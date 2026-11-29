@@ -54,8 +54,8 @@ int main(int argc,char **argv) { @autoreleasepool {
         BOOL expected=[row[@"accept"] boolValue],observed=POFightingRequest(row[@"request"]);all=all&&expected==observed;
         [results addObject:@{@"id":row[@"id"],@"expected":@(expected),@"observed":@(observed)}];
     }
-    NSDictionary *result=@{@"passed":@(all),@"vectors":results,@"scope":@"Actual Foundation request-shape validation only; no provider roster or UIKit runtime acceptance."};
-    NSData *resultData=[NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingPrettyPrinted error:nil];
+    NSDictionary *vectorReport=@{@"passed":@(all),@"vectors":results,@"scope":@"Actual Foundation request-shape validation only; no provider roster or UIKit runtime acceptance."};
+    NSData *resultData=[NSJSONSerialization dataWithJSONObject:vectorReport options:NSJSONWritingPrettyPrinted error:nil];
     if(![resultData writeToFile:[NSString stringWithUTF8String:argv[2]] atomically:YES])return 2;
     std::cout<<(all?"PASS ":"FAIL ")<<results.count<<" shared character request vectors under actual Foundation\n";
     if(!all)return 1;

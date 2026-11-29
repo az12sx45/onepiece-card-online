@@ -5266,7 +5266,7 @@
   "native/po_ios_fighting.h": "e9f3f6cd402d2a86801bf27bf600fa4fbef3bfdc187d66f22ffe8ef82168ff1d",
   "tests/check_fighting_ios.sh": "aee52f78abc844a42dd3e66311c7c4d080cc51398afe6ad6de236a4e2f7d397e",
   "tests/fighting_bootstrap_test.cjs": "2b1281269e7909aa1ba3b683a3f1c60936ce98a060b6021b9169285d3703447a",
-  "tests/fighting_contract_test.mm": "71c3c96e45ad73d4f42c2cd85f2fd4706bcd59990c4e64384c804ea5bf8e2e2d",
+  "tests/fighting_contract_test.mm": "f89a5cdf9a88fd1323758c6deaaa166d54aecd0e43fef040aa35ce4d50c0008c",
   "tests/fighting_policy_test.cpp": "1a74cdb7a3540474fd724b1424655546383e6b7f1ccc58790cf98a7ff73617aa",
   "tests/fighting_webkit_policy_test.mm": "c9b3ec243b2b83789a5959581a5813d85e9baa8abcf9d7de5b6db4682cd5592f",
   "native/po_fighting_ledger.h": "16e096e86f69a510011c709965c7f31fac0544fc389b6a8af69a5507fc657ed8",
