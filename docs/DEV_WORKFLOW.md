@@ -62,3 +62,10 @@ Repacked the verified v061 unsigned IPA with exactly two payload changes: Info.p
 
 ## 2026-11-01 v063 dimensional Marineford launcher box
 Updated only three launcher presentation files and added two own-game box/interior images; native binaries unchanged. Same 1086x1448 asset drives masked lid/shell with original opening animation. Candidate manifests/version63 updated. IPA repack verified2859 entries; iOS still requires owner signing. WebKit packaged-source layout 740x320/844x390 and launch animation checked using isolated bridge; Windows WebKit has PNG color-quantization artifacts even without UI, not claimed as physical iPhone visual acceptance. Evidence D:/Codex_QA/marineford-box-20261101.
+
+
+## 2026-11-30: isolated iOS fighting host candidate
+
+Added separate nonpersistent WKWebView native entry and nonce-bound typed open/poll/close/update-room bridge with bounded closed-opening history, optional provider pin, fixed provider/PeerJS/metadata resources and no account bootstrap or generic URL/eval. Existing game/storage identity retained. See docs/IOS_FIGHTING_HOST_20261130.md. Windows compiled policy57 and native ledger329 checks; exact injected JavaScript35 checks passed. Added actual Foundation/WebKit/iOS-SDK header and full bridge syntax gates with pinned Godot4.7 generated headers, plus10-minute feature-only CI and bounded diagnostics. Apple SDK/full App/phone/private-save acceptance pending; no install, signing, publication or player-data change.
+
+CI review follow-up: the feature-only Apple check checkout is sparse to candidate/native and candidate/tests, retaining default cone behavior and avoiding unrelated candidate media/App inputs. Native code and tests remain the exact V2 candidate; source V3 records only this CI materialization and documentation adjustment.

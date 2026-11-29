@@ -11,6 +11,7 @@
 #include "po_marineford_store.h"
 #include "po_ios_launcher.h"
 #include "po_ios_web_game.h"
+#include "po_ios_fighting.h"
 
 using namespace godot;
 static NSString *ns(const String &value) { return [NSString stringWithUTF8String:value.utf8().get_data()]; }
@@ -89,6 +90,7 @@ class PoIOSBridge : public RefCounted {
     __strong PODownloader *downloader=nil;
     __strong POLauncher *launcher=nil;
     __strong POWebGame *webGame=nil;
+    __strong POFightingWebGame *fighting=nil;
     __strong POMarinefordStore *marineford=nil;
     __strong NSString *marinefordSharedRoot=nil;
 protected:
@@ -112,6 +114,12 @@ protected:
         ClassDB::bind_method(D_METHOD("launcher_reply","identifier","result"),&PoIOSBridge::launcher_reply);
         ClassDB::bind_method(D_METHOD("web_game_open","game_id"),&PoIOSBridge::web_game_open);
         ClassDB::bind_method(D_METHOD("web_game_active"),&PoIOSBridge::web_game_active);
+        ClassDB::bind_method(D_METHOD("fighting_available"),&PoIOSBridge::fighting_available);
+        ClassDB::bind_method(D_METHOD("fighting_open","request_json"),&PoIOSBridge::fighting_open);
+        ClassDB::bind_method(D_METHOD("fighting_poll","binding_json"),&PoIOSBridge::fighting_poll);
+        ClassDB::bind_method(D_METHOD("fighting_close","binding_json"),&PoIOSBridge::fighting_close);
+        ClassDB::bind_method(D_METHOD("fighting_update_room","binding_json"),&PoIOSBridge::fighting_update_room);
+        ClassDB::bind_method(D_METHOD("fighting_active"),&PoIOSBridge::fighting_active);
         ClassDB::bind_method(D_METHOD("marineford_request","method"),&PoIOSBridge::marineford_request);
         ClassDB::bind_method(D_METHOD("marineford_shared_media","root"),&PoIOSBridge::marineford_shared_media);
         ClassDB::bind_method(D_METHOD("open_settings"),&PoIOSBridge::open_settings);
@@ -135,7 +143,29 @@ public:
             [controller presentViewController:share animated:YES completion:nil];opened=true;
         });return opened;
     }
-    ~PoIOSBridge() override { [downloader close]; video_remove(); ui([&]{[marineford close];marineford=nil;[webGame close];webGame=nil;[launcher close];launcher=nil;}); }
+    ~PoIOSBridge() override { [downloader close]; video_remove(); ui([&]{[fighting closeReason:@"host-dispose"];fighting=nil;[marineford close];marineford=nil;[webGame close];webGame=nil;[launcher close];launcher=nil;}); }
+    bool fighting_available(){if(@available(iOS 11.0,*))return true;return false;}
+    bool fighting_active(){bool value=false;ui([&]{value=fighting.active;});return value;}
+    String fighting_open(const String &request_json){
+        NSDictionary *request=POFightingParse(ns(request_json));String value;
+        ui([&]{
+            if(webGame.gameId.length){value=json(@{@"opened":@NO,@"error":@"another-game-active"});return;}
+            if(!fighting)fighting=[POFightingWebGame new];
+            value=json([fighting open:request]);
+        });return value;
+    }
+    String fighting_poll(const String &binding_json){
+        NSDictionary *binding=POFightingParse(ns(binding_json));String value;
+        ui([&]{value=json([fighting poll:binding]?:@[]);});return value;
+    }
+    String fighting_close(const String &binding_json){
+        NSDictionary *binding=POFightingParse(ns(binding_json));String value;
+        ui([&]{value=json([fighting close:binding]?:@{@"closed":@NO});});return value;
+    }
+    String fighting_update_room(const String &binding_json){
+        NSDictionary *binding=POFightingParse(ns(binding_json));String value;
+        ui([&]{value=json([fighting updateRoom:binding]?:@{@"updated":@NO});});return value;
+    }
     String web_game_active(){String value;ui([&]{value=gs(webGame.gameId);});return value;}
     void marineford_shared_media(const String &root) {
         NSString *path=ns(root).stringByStandardizingPath;
@@ -173,6 +203,7 @@ public:
         return result;
     }
     bool web_game_open(const String &game_id){
+        if(fighting_active())return false;
         bool ok=false;NSDictionary *session=read_key(@"session",ok);if(!ok)return false;
         NSDictionary *device=read_key(@"device",ok);if(!ok)return false;
         bool opened=false;ui([&]{
@@ -208,7 +239,7 @@ public:
         });return opened;
     }
     bool open_settings(){bool available=false;ui([&]{NSURL *url=[NSURL URLWithString:UIApplicationOpenSettingsURLString];available=[UIApplication.sharedApplication canOpenURL:url];if(available)[UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];});return available;}
-    bool launcher_show(bool reload){bool ok=false;ui([&]{if(!launcher)launcher=[POLauncher new];ok=[launcher show:reload];});return ok;}
+    bool launcher_show(bool reload){bool ok=false;ui([&]{[fighting closeReason:@"launcher-return"];if(!launcher)launcher=[POLauncher new];ok=[launcher show:reload];});return ok;}
     void launcher_hide(){ui([&]{[launcher hide];});}
     void launcher_games_changed(){ui([&]{[launcher notifyGameState];});}
     void launcher_game_failed(){ui([&]{[launcher notifyGameLaunchFailed];});}

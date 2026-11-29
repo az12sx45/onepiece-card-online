@@ -1,0 +1,36 @@
+name: iOS fighting host bounded checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [candidate/board-fighting-ios-20261130]
+    paths:
+      - candidate/native/*fighting*
+      - candidate/native/po_ios_bridge.mm
+      - candidate/tests/**
+      - .github/workflows/ios-fighting-host-check.yml
+permissions:
+  contents: read
+jobs:
+  apple-policy-and-syntax:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            candidate/native
+            candidate/tests
+      - name: Compile and run actual contract, compile WebKit policy and check iOS syntax
+        run: bash candidate/tests/check_fighting_ios.sh "$RUNNER_TEMP/po-fighting-ios-check"
+      - name: Save bounded diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-fighting-host-check
+          path: |
+            ${{ runner.temp }}/po-fighting-ios-check/*.json
+            ${{ runner.temp }}/po-fighting-ios-check/*.log
+          retention-days: 1
+          if-no-files-found: warn
