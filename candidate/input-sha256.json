@@ -5261,7 +5261,7 @@
   "project/native_battle_cosmetic_frame.gd": "4d65dc6376045aa05294bfc14485ed31a5e62d3a24fb01a8132cb47300567c2d",
   "project/native_battle_cosmetic_layer.gdshader": "c28fb0f1b15a6365509e18455fe226b2ae94cc70c64d399945459269e64e1cc7",
   "native/po_fighting_bootstrap.h": "ae9431618add52c4deb0c095b4fec16603244152ae7ca2b91ab371dbc3f79650",
-  "native/po_fighting_contract.h": "28b444e0547c8718559db5a4a2d9d2510777121cb6ec96b8ae6647ad2095097e",
+  "native/po_fighting_contract.h": "734fb658ea37b2048fe80e844bd757291d61bc9e11dda3929b79eb1a10a77edf",
   "native/po_fighting_policy.h": "e5ac6928037b335967298e1906800fa1e82ccc29a64c9cdb63d5722e39572507",
   "native/po_ios_fighting.h": "f4514f4c8239040652cd4f5c60be3d147ae84601fafceeb49279d7b2c256d43d",
   "tests/check_fighting_ios.sh": "2d3f10ab95bf1056679f1321824783e8fe5394262e00d8b0f6b837a4cd4b34ce",

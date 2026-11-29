@@ -68,8 +68,16 @@ static NSArray *POFightingResourceRules(void) {
         @{@"trigger":@{@"url-filter":@"^https://onepiece-card-online\\.onrender\\.com/board-fighting/"},@"action":@{@"type":@"ignore-previous-rules"}},
         @{@"trigger":@{@"url-filter":@"^https://onepiece-card-online\\.onrender\\.com/api/board-fighting/provider$"},@"action":@{@"type":@"ignore-previous-rules"}},
         @{@"trigger":@{@"url-filter":@"^https://www\\.one-piexel\\.gg/"},@"action":@{@"type":@"ignore-previous-rules"}},
-        @{@"trigger":@{@"url-filter":@"^(https|wss)://0\\.peerjs\\.com(:443)?/peerjs([/?]|$)"},@"action":@{@"type":@"ignore-previous-rules"}},
-        @{@"trigger":@{@"url-filter":@"^(blob:|data:)"},@"action":@{@"type":@"ignore-previous-rules"}}
+        @{@"trigger":@{@"url-filter":@"^https://0\\.peerjs\\.com/peerjs$"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^https://0\\.peerjs\\.com/peerjs[/?]"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^https://0\\.peerjs\\.com:443/peerjs$"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^https://0\\.peerjs\\.com:443/peerjs[/?]"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^wss://0\\.peerjs\\.com/peerjs$"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^wss://0\\.peerjs\\.com/peerjs[/?]"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^wss://0\\.peerjs\\.com:443/peerjs$"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^wss://0\\.peerjs\\.com:443/peerjs[/?]"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^blob:"},@"action":@{@"type":@"ignore-previous-rules"}},
+        @{@"trigger":@{@"url-filter":@"^data:"},@"action":@{@"type":@"ignore-previous-rules"}}
     ];
 }
 static BOOL POFightingData(NSString *type, NSDictionary *data, NSDictionary *request) {

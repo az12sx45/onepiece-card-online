@@ -80,6 +80,12 @@ The page must emit ready within30 seconds or native closes with error/closed.
   Foundation schema tests, WebKit content-rule compilation and arm64 iOS SDK
   header and full actual PoIOSBridge syntax against generated pinned Godot4.7
   C++ headers. Apple SDK checks have not been run on this Windows host.
+- Actual Mac CI run46296065614 on candidate24a1e465 passed portable policy57,
+  EventLedger329 and Foundation61. WebKit rule compilation then failed because
+  its URL-filter parser does not support disjunctions. V4 uses separate fixed
+  HTTPS/WSS, exact/prefix, default/443-port and blob/data rules without groups or
+  alternation;36 source-boundary fixtures passed. Actual WebKit compilation must
+  be repeated. The iOS header and full bridge stages were not reached in run1.
 - Full Godot GDExtension linking, unsigned IPA packaging, signing/overwrite,
   physical iPhone, WebRTC two-player play, Canvas/audio/touch and old private
   save continuity remain unverified. Node/MSVC checks do not satisfy those gates.
