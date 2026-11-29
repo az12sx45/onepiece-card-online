@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "protocol": 1,
+  "purpose": "Shared native request-shape conformance only; fixture fighter names and ASCII edge IDs do not assert membership of the original provider roster.",
+  "characterPattern": "^[A-Za-z0-9._:-]{1,128}$",
+  "vectors": [
+    {
+      "id": "legacy-no-character",
+      "accept": true,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "both-character-ids",
+      "accept": true,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "fixture-fighter-1"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human",
+          "character": "fixture_fighter_2"
+        }
+      }
+    },
+    {
+      "id": "only-p1-character",
+      "accept": true,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "fixture-fighter-1"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "ascii-safe-punctuation",
+      "accept": true,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "A.z_0:-"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "character-128-ascii",
+      "accept": true,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human",
+          "character": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "reject-character-empty",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": ""
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-null",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": null
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-number",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": 2
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-bool",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": true
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-array",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": []
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-object",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": {}
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-129-ascii",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-space",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "fighter id"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-slash",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "fighter/id"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-url",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "https://example.com"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-control",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "bad\nID"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-character-unicode",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human",
+          "character": "角色"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        }
+      }
+    },
+    {
+      "id": "reject-player-unknown",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human",
+          "character": "fixture-fighter-2",
+          "script": "alert(1)"
+        }
+      }
+    },
+    {
+      "id": "reject-root-attempt",
+      "accept": false,
+      "request": {
+        "protocol": 1,
+        "eventId": "qa-character-event",
+        "matchId": "qa-character-match",
+        "role": "host",
+        "mode": "local",
+        "roomCode": null,
+        "p1": {
+          "playerId": "qa-p1",
+          "name": "QA Player 1",
+          "controller": "human"
+        },
+        "p2": {
+          "playerId": "qa-p2",
+          "name": "QA Player 2",
+          "controller": "human"
+        },
+        "attempt": 1
+      }
+    }
+  ]
+}

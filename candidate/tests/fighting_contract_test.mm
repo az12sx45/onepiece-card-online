@@ -3,7 +3,7 @@
 #include <iostream>
 static unsigned checks=0;
 #define CHECK(test) do {++checks;if(!(test)){std::cerr << "FAIL line " << __LINE__ << "\n";return 1;}} while(false)
-int main() { @autoreleasepool {
+int main(int argc,char **argv) { @autoreleasepool {
     NSDictionary *request=@{@"protocol":@1,@"eventId":@"event-1",@"matchId":@"match-1",@"role":@"host",@"mode":@"versusCpu",@"roomCode":NSNull.null,
         @"p1":@{@"playerId":@"p1",@"name":@"玩家一",@"controller":@"human"},@"p2":@{@"playerId":@"p2",@"name":@"玩家二",@"controller":@"cpu"}};
     CHECK(POFightingRequest(request));
@@ -45,4 +45,18 @@ int main() { @autoreleasepool {
     for(NSString *url in @[@"http://onepiece-card-online.onrender.com/board-fighting/index.html",@"https://onepiece-card-online.onrender.com/start.html",@"https://user@onepiece-card-online.onrender.com/board-fighting/index.html",@"https://onepiece-card-online.onrender.com/board-fighting/index.html?secret=x",@"https://onepiece-card-online.onrender.com.evil.test/board-fighting/index.html"])
         CHECK(!POFightingEntryURL([NSURL URLWithString:url]));
     std::cout << "PASS " << checks << " actual Foundation contract checks\n";
+    if(argc!=3){std::cerr<<"Pass shared character fixture and result path\n";return 2;}
+    NSData *fixture=[NSData dataWithContentsOfFile:[NSString stringWithUTF8String:argv[1]]];
+    NSDictionary *vectors=[NSJSONSerialization JSONObjectWithData:fixture options:0 error:nil];
+    if(![vectors isKindOfClass:NSDictionary.class]||![vectors[@"vectors"] isKindOfClass:NSArray.class])return 2;
+    NSMutableArray *results=[NSMutableArray new];BOOL all=YES;
+    for(NSDictionary *row in vectors[@"vectors"]){
+        BOOL expected=[row[@"accept"] boolValue],observed=POFightingRequest(row[@"request"]);all=all&&expected==observed;
+        [results addObject:@{@"id":row[@"id"],@"expected":@(expected),@"observed":@(observed)}];
+    }
+    NSDictionary *result=@{@"passed":@(all),@"vectors":results,@"scope":@"Actual Foundation request-shape validation only; no provider roster or UIKit runtime acceptance."};
+    NSData *resultData=[NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingPrettyPrinted error:nil];
+    if(![resultData writeToFile:[NSString stringWithUTF8String:argv[2]] atomically:YES])return 2;
+    std::cout<<(all?"PASS ":"FAIL ")<<results.count<<" shared character request vectors under actual Foundation\n";
+    if(!all)return 1;
 } }

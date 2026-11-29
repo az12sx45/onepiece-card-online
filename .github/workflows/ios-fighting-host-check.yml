@@ -2,11 +2,17 @@ name: iOS fighting host bounded checks
 on:
   workflow_dispatch:
   push:
-    branches: [candidate/board-fighting-ios-20261130]
+    branches: [candidate/board-fighting-ios-20261130, candidate/board-fighting-ios-full-20261130]
     paths:
       - candidate/native/*fighting*
       - candidate/native/po_ios_bridge.mm
-      - candidate/tests/**
+      - candidate/tests/check_fighting_ios.sh
+      - candidate/tests/fighting_contract_test.mm
+      - candidate/tests/fighting_webkit_policy_test.mm
+      - candidate/tests/fighting_policy_test.cpp
+      - candidate/tests/fighting_ledger_test.cpp
+      - candidate/tests/fighting_request_vectors.json
+      - candidate/tests/prepare_fighting_godot_cpp.py
       - .github/workflows/ios-fighting-host-check.yml
 permissions:
   contents: read

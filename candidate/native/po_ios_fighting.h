@@ -13,6 +13,7 @@ static NSString *const POFightingEntry = @"https://onepiece-card-online.onrender
 static const BOOL POFightingOnlineConfigured = YES;
 
 @class POFightingWebGame;
+@class POFightingContainerController;
 @interface POFightingMessageProxy : NSObject <WKScriptMessageHandler>
 @property(nonatomic,weak) POFightingWebGame *owner;
 @end
@@ -26,6 +27,8 @@ static const BOOL POFightingOnlineConfigured = YES;
 @property(nonatomic,strong) NSDictionary *request;
 @property(nonatomic,strong) NSMutableSet<NSString *> *seen;
 @property(nonatomic,strong) POFightingMessageProxy *messageProxy;
+@property(nonatomic,strong) POFightingContainerController *containerController;
+@property(nonatomic,weak) UIViewController *ownerController;
 @property(nonatomic) BOOL active;
 - (NSDictionary *)open:(NSDictionary *)request;
 - (NSArray *)poll:(NSDictionary *)binding;
@@ -33,6 +36,28 @@ static const BOOL POFightingOnlineConfigured = YES;
 - (NSDictionary *)updateRoom:(NSDictionary *)binding;
 - (void)receive:(WKScriptMessage *)message;
 - (void)closeReason:(NSString *)reason;
+- (void)releaseInputs:(NSString *)reason;
+- (void)finish;
+@end
+
+@interface POFightingContainerController : UIViewController
+@property(nonatomic,weak) POFightingWebGame *owner;
+@property(nonatomic) BOOL attached;
+@property(nonatomic) BOOL visibleOnce;
+@end
+
+@implementation POFightingContainerController
+- (void)didMoveToParentViewController:(UIViewController *)parent {
+    [super didMoveToParentViewController:parent];BOOL detached=_attached&&!parent;_attached=parent!=nil;
+    if(detached&&_owner.active)[_owner closeReason:@"owner-disappeared"];
+}
+- (void)viewDidAppear:(BOOL)animated { [super viewDidAppear:animated];_visibleOnce=YES; }
+- (void)viewDidDisappear:(BOOL)animated { [super viewDidDisappear:animated];if(_visibleOnce&&_owner.active)[_owner closeReason:@"owner-disappeared"]; }
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+    [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];[_owner releaseInputs:@"orientationchange"];
+}
+- (NSArray<UIKeyCommand *> *)keyCommands { return @[[UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(closeFighting:)]]; }
+- (void)closeFighting:(UIKeyCommand *)command { [_owner finish]; }
 @end
 
 @implementation POFightingMessageProxy
@@ -57,13 +82,20 @@ static const BOOL POFightingOnlineConfigured = YES;
 }
 - (void)closeReason:(NSString *)reason {
     if (!_active) return;
+    NSString *closed=POFightingJSON([self message:@"closed" data:@{@"reason":reason}]);
     [self releaseInputs:reason];_active=NO;
-    _ledger.close(std::string(POFightingJSON([self message:@"closed" data:@{@"reason":reason}]).UTF8String));_request=nil;
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    _containerController.owner=nil;
+    if(_containerController.parentViewController)[_containerController willMoveToParentViewController:nil];
     [_web stopLoading];_web.navigationDelegate=nil;_web.UIDelegate=nil;
     [_web.configuration.userContentController removeScriptMessageHandlerForName:@"poFighting"];
     [_web.configuration.userContentController removeAllUserScripts];
-    [_web removeFromSuperview];[_surface removeFromSuperview];_web=nil;_surface=nil;_status=nil;_messageProxy=nil;
+    [_web removeFromSuperview];[_surface removeFromSuperview];
+    if(_containerController.parentViewController)[_containerController removeFromParentViewController];
+    _web=nil;_surface=nil;_status=nil;_messageProxy=nil;_containerController=nil;_ownerController=nil;
+    // The parent Godot/root controller remains in place. Publish closed only
+    // after its child view, WebView and handlers have actually been removed.
+    _ledger.close(std::string(closed.UTF8String));_request=nil;
 }
 - (void)fail:(NSString *)code { if (!_active) return; [self enqueue:@"error" data:@{@"code":code,@"message":@"格鬥視窗無法繼續，請返回航海錄後重試。"}];[self closeReason:code]; }
 - (void)finish { [self closeReason:@"native-close"]; }
@@ -79,11 +111,15 @@ static const BOOL POFightingOnlineConfigured = YES;
         if ([scene isKindOfClass:UIWindowScene.class] && scene.activationState==UISceneActivationStateForegroundActive)
             for (UIWindow *candidate in ((UIWindowScene *)scene).windows) if (candidate.isKeyWindow) window=candidate;
     if (!window) return @{@"opened":@NO,@"error":@"no-active-window"};
+    UIViewController *owner=window.rootViewController;
+    if(!owner||owner.presentedViewController||!owner.view.window)return @{@"opened":@NO,@"error":@"owner-unavailable"};
     NSMutableDictionary *bound=[request mutableCopy];bound[@"nonce"]=NSUUID.UUID.UUIDString;
     _request=[bound copy];[_seen removeAllObjects];_active=YES;
     _ledger.open({std::string([_request[@"eventId"] UTF8String]),std::string([_request[@"matchId"] UTF8String]),std::string([_request[@"nonce"] UTF8String])});
-    _surface=[[UIView alloc] initWithFrame:window.bounds];_surface.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
-    _surface.backgroundColor=UIColor.blackColor;[window addSubview:_surface];
+    _ownerController=owner;_containerController=[POFightingContainerController new];_containerController.owner=self;
+    _surface=[[UIView alloc] initWithFrame:owner.view.bounds];_surface.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
+    _surface.backgroundColor=UIColor.blackColor;_containerController.view=_surface;
+    [owner addChildViewController:_containerController];[owner.view addSubview:_surface];[_containerController didMoveToParentViewController:owner];
     _status=[UILabel new];_status.translatesAutoresizingMaskIntoConstraints=NO;_status.text=@"正在開啟格鬥場…";_status.textColor=UIColor.whiteColor;_status.textAlignment=NSTextAlignmentCenter;[_surface addSubview:_status];
     [NSLayoutConstraint activateConstraints:@[[_status.centerXAnchor constraintEqualToAnchor:_surface.centerXAnchor],[_status.centerYAnchor constraintEqualToAnchor:_surface.centerYAnchor]]];
     UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem];close.translatesAutoresizingMaskIntoConstraints=NO;[close setTitle:@"返回航海錄" forState:UIControlStateNormal];[close setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];close.backgroundColor=[UIColor colorWithWhite:0 alpha:.65];

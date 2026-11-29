@@ -21,7 +21,7 @@ xcrun clang++ -std=c++17 "$source_root/tests/fighting_ledger_test.cpp" -o "$qa_r
 "$qa_root/ledger-test" | tee "$qa_root/ledger-test.log"
 stage=foundation-contract
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -framework Foundation -framework CoreFoundation "$source_root/tests/fighting_contract_test.mm" -o "$qa_root/contract-test"
-"$qa_root/contract-test" | tee "$qa_root/contract-test.log"
+"$qa_root/contract-test" "$source_root/tests/fighting_request_vectors.json" "$qa_root/character-vectors.json" | tee "$qa_root/contract-test.log"
 stage=webkit-resource-policy
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -framework Foundation -framework CoreFoundation -framework WebKit "$source_root/tests/fighting_webkit_policy_test.mm" -o "$qa_root/webkit-policy-test"
 "$qa_root/webkit-policy-test" | tee "$qa_root/webkit-policy-test.log"

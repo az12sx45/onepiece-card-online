@@ -33,9 +33,10 @@ static NSString *POFightingJSON(id value) {
     return data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
 }
 static BOOL POFightingPlayer(id value) {
-    return POFightingKeys(value, @[@"playerId",@"name",@"controller"], @[@"playerId",@"name",@"controller"]) &&
+    return POFightingKeys(value, @[@"playerId",@"name",@"controller",@"character"], @[@"playerId",@"name",@"controller"]) &&
         POFightingText(value[@"playerId"], 96, YES) && POFightingText(value[@"name"], 64, NO) &&
-        [@[@"human",@"cpu"] containsObject:value[@"controller"]];
+        [@[@"human",@"cpu"] containsObject:value[@"controller"]] &&
+        (!value[@"character"] || POFightingText(value[@"character"],128,YES));
 }
 static BOOL POFightingRequest(NSDictionary *value) {
     return POFightingKeys(value, @[@"protocol",@"eventId",@"matchId",@"role",@"mode",@"roomCode",@"p1",@"p2",@"providerVersion"],

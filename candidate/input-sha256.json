@@ -5261,15 +5261,16 @@
   "project/native_battle_cosmetic_frame.gd": "4d65dc6376045aa05294bfc14485ed31a5e62d3a24fb01a8132cb47300567c2d",
   "project/native_battle_cosmetic_layer.gdshader": "c28fb0f1b15a6365509e18455fe226b2ae94cc70c64d399945459269e64e1cc7",
   "native/po_fighting_bootstrap.h": "ae9431618add52c4deb0c095b4fec16603244152ae7ca2b91ab371dbc3f79650",
-  "native/po_fighting_contract.h": "734fb658ea37b2048fe80e844bd757291d61bc9e11dda3929b79eb1a10a77edf",
+  "native/po_fighting_contract.h": "49eaa9fbd8919036aa54e75b944249acc454624b0e0d25698b9073d5afdcea04",
   "native/po_fighting_policy.h": "e5ac6928037b335967298e1906800fa1e82ccc29a64c9cdb63d5722e39572507",
-  "native/po_ios_fighting.h": "f4514f4c8239040652cd4f5c60be3d147ae84601fafceeb49279d7b2c256d43d",
-  "tests/check_fighting_ios.sh": "2d3f10ab95bf1056679f1321824783e8fe5394262e00d8b0f6b837a4cd4b34ce",
+  "native/po_ios_fighting.h": "e9f3f6cd402d2a86801bf27bf600fa4fbef3bfdc187d66f22ffe8ef82168ff1d",
+  "tests/check_fighting_ios.sh": "aee52f78abc844a42dd3e66311c7c4d080cc51398afe6ad6de236a4e2f7d397e",
   "tests/fighting_bootstrap_test.cjs": "2b1281269e7909aa1ba3b683a3f1c60936ce98a060b6021b9169285d3703447a",
-  "tests/fighting_contract_test.mm": "85a2d003264e534cfa9adddbbd949f9c89b0a76f1b5efc45526b6c0e7a9e260e",
+  "tests/fighting_contract_test.mm": "71c3c96e45ad73d4f42c2cd85f2fd4706bcd59990c4e64384c804ea5bf8e2e2d",
   "tests/fighting_policy_test.cpp": "1a74cdb7a3540474fd724b1424655546383e6b7f1ccc58790cf98a7ff73617aa",
   "tests/fighting_webkit_policy_test.mm": "c9b3ec243b2b83789a5959581a5813d85e9baa8abcf9d7de5b6db4682cd5592f",
   "native/po_fighting_ledger.h": "16e096e86f69a510011c709965c7f31fac0544fc389b6a8af69a5507fc657ed8",
   "tests/fighting_ledger_test.cpp": "b5a92846fbc180a84f3cc72d6c1e11b01f3e1982c92295b90b301b1515b2aa38",
-  "tests/prepare_fighting_godot_cpp.py": "90ca101d6eca150f7a5ecac6a108929cb87cbdfc66a7ec8aa7a8df89974bf1fb"
+  "tests/prepare_fighting_godot_cpp.py": "90ca101d6eca150f7a5ecac6a108929cb87cbdfc66a7ec8aa7a8df89974bf1fb",
+  "tests/fighting_request_vectors.json": "ef73d2393c9622663aa62dd6645cfb71e9cbda4cd54ff43ac3e5a29b1cdd6414"
 }
