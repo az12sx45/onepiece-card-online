@@ -151,3 +151,20 @@ the streams separately with the same bounds. A replay fixture uses the actual
 captured stderr-only help. Native/observer/Godot caller, install180s single
 attempt, fixed commands, readiness, ownership and cleanup gates are unchanged.
 Neither V7 nor this source fix proves installation or a UIKit lifecycle pass.
+
+## V9 exercise the main failure path before another simulator run
+
+V8 run46350297179 linked the actual App again and passed the real help probe.
+It then failed before create/boot/install: main's existing local phase variable
+shadowed the V7 diagnostic phase function, causing UnboundLocalError in try,
+except and finally. The UI loop local is now named ui_phase; the diagnostic
+function and all operational gates are unchanged.
+
+A separate TEST_ONLY fixture executes the exact frozen V8 main first (red),
+then current main (green), with every external command/network/device state
+mocked. Green means the planned fake boot failure reaches except and owned
+cleanup while remaining the primary failure. It never supplies ready, closed
+or a game result and makes no real simulator/deletion claim. Symtable confirms
+phase is global in main again. The actual1363-byte stderr help replay and eight
+bounded logger fixtures are retained and run against current source too.
+Root must rerun the finite main fixture and review the source before CI push.

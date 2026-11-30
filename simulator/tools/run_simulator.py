@@ -131,9 +131,9 @@ def main():
             if state_file:
                 try:state=json.loads(state_file.read_bytes())
                 except (json.JSONDecodeError,OSError):state={}
-                phase=state.get('phase')
-                if phase in {'before','ready','closed','passed','failed'} and phase not in captured:
-                    image=out/'screenshots'/(phase+'.png');sim('io',identifier,'screenshot','--type=png',image,timeout=20);captured.add(phase);result['screenshots'].append(image.name)
+                ui_phase=state.get('phase')
+                if ui_phase in {'before','ready','closed','passed','failed'} and ui_phase not in captured:
+                    image=out/'screenshots'/(ui_phase+'.png');sim('io',identifier,'screenshot','--type=png',image,timeout=20);captured.add(ui_phase);result['screenshots'].append(image.name)
             report_file=find_file(container,'sim-ui-result.json')
             if report_file:
                 runtime_report=json.loads(report_file.read_bytes());shutil.copyfile(report_file,out/'actual-godot-ui-result.json');break
