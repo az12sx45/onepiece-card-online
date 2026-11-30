@@ -9892,3 +9892,15 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ## 2026-11-30 手機Runtime provider修正正式內容發布
 
 唯一existing PUBLIC native-game-runtime.js由714a4aec…／35544B升為89fb639c27e9842d18cd56837b127574cad739825f333b9a28dd63bb3779b02a／39443B。原317c803e JS及42ce4252 GD／原iOS compiled HTTP不變，改由已允許runtime端點取得snapshot；有界8秒／16attempt、PENDING退避與同GET在途coalesce，原account不等格鬥資料。遊戲端42Node／10原GDC／同V6存檔matching red6-green8／14獨立review及59body retain核驗通過。原consumer真HTTP Android163與iOS84checks，seq2→3→4分階段；真正seq3→4各只Runtime39443B，原Appprofile72/base260f409c/RSA及QA marker／choice保留，非實機App或私人舊檔UI驗收。Backend先Live＋原GDC固定正式HTTPS metadata驗收後，條件IfMatch切兩個既有host72指標至seq4，再公告127；實際發布／公開讀回以此輪新RELEASED逐SHA為準。原c710 backend／b6 DB修正、所有舊正式收據保持；不重建EXE／APK／IPA、不改其他遊戲。
+
+
+## 2026-11-30 弗克西開賽版本刷新與失敗恢復
+
+海格選挑戰後、新賽事建立前強制刷新公開格鬥metadata及原生能力，並等待房間同一providerVersion的capability確認，再提交start。修正原站主程式fda458…換為24fe9e…時，長開客戶端仍用舊版本造成正確authority拒絕、卻直接消耗挑戰的缺口；沒有放寬版本或原生白名單。refresh與tick共用在途工作，過期能力回覆不能覆寫新版本。來源回合／行動玩家／海格／事件序號在第一個await前固定，晚到失敗不得綁到下一回合。未建賽事保留重新開始，只有明確放棄才applyPostResolution。已存在的賽事身分不改寫。
+
+變更public/js/board_game.js、手機既有PUBLIC original-core.js／native-fighting-markup.js及tests/board-fighting-start-recovery.test.cjs。Node實函式／真service.attach定向11項與獨立原碼契約14項通過；同版完整ACK及舊版對新authority拒絕、修後新版本ACK→原生開場→兩張賽事卡→選卡抽角的matching QuickJS證據見D:\Codex_QA\board-foxy-start-failure-20261130\mobile\MOBILE_START_R4_READY.json。新24fe原作普通IAB QA iframe CPU對戰實際ready→start→72.152秒自然索隆勝利→正常返回closed已驗，不冒稱Electron IPC、實機或私人存檔操作。正式body、原App/base與完整29／30保留集合、實際下載及公開發布以本輪handoff與RELEASED為準；不重建IPA／APK／EXE，不改Update4 runtime89fb、server、GDC、機率或其他遊戲。
+
+
+## 2026-11-30 Update5開賽修正統一內容發布
+
+遊戲來源採ROOT_READY 4ad98dce94f5c7cb256d4f7b1c34725b37692f37413201ce0a83c1535b676e6c；桌面只更新Board主程式49f971f8…／4029872B，full6596／59program的新package-9a08a8413d1056e1與catalog／manifest同cohort。手機原host72／base260f與409c／RSA3072不變，seq4→5只替換original-core.js b3895175…／8276604B及native-fighting-markup.js e6a3f332…／6753B；27／28項保留，包含Runtime89fb／GDC／媒體索引。兩平台原consumer以seq2→4→5各四coldprocess驗證，phase2各兩個真正HTTP blob GET合8283357B、final59body逐hash、QA sentinel保持，247checks passed。後置摘要V1曾誤比當時seq2 choice而失敗，保留原失敗與R2修正，未重跑或修改成功raw。此為本機原生更新器來源／loopbackHTTP驗證，非實機App或私人存檔UI驗收。先條件IfMatch啟用兩mobile5指標並公開逐byte核對，再一次main帶新桌面cohort／公告128／文件部署；正式Live與公開最終收據以本次獨立RELEASED為準。未重建安裝包，未改server／owned／native／存檔資料及其他遊戲。

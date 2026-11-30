@@ -1,7 +1,32 @@
 {
   "schemaVersion": 1,
-  "revision": 127,
+  "revision": 128,
   "announcements": [
+    {
+      "id": "board-20261130-foxy-start-recovery-update5",
+      "status": "published",
+      "publishedAt": "2026-11-30T13:29:52.636Z",
+      "scope": "board",
+      "category": "update",
+      "version": "航海錄遊戲修正／Android・iOS v072 Update5",
+      "title": "新世界航海錄｜修正挑戰卡開賽與失敗重試",
+      "summary": "開賽前重新核對格鬥版本，暫時失敗可重試，保留比賽開場及第二次選牌流程。",
+      "body": [
+        "修正選擇弗克西挑戰卡後，因格鬥版本更新或房間能力尚未同步，出現「未能開始」的情況；開賽前會重新核對版本並等待房間回覆。",
+        "暫時無法開始時保留本次挑戰，可選擇重試或明確放棄，不再直接當作事件完成。",
+        "選挑戰卡後仍依序顯示競技賽開場、第二組兩張賽事卡及抽角色；目前兩張均為格鬥，鬥智尚未開放。挑戰機率、重抽費用及排名獎勵保持。",
+        "Windows只更新航海錄主程式；Android與iOS各更新兩個遊戲檔，約8.3MB。原Windows啟動器1.2.35與手機App v072不需重裝EXE、APK或IPA。",
+        "請在原下載管理更新新世界航海錄；手機確認Update5下載完成後，完整關閉App再重新開啟，然後讀取原紀錄。多人房內真人都需更新；請勿先刪除App或存檔。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-9a08a8413d1056e1"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261130-native-runtime-provider-update4",
       "status": "published",
@@ -2289,30 +2314,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.16"
-      }
-    },
-    {
-      "id": "launcher-1.2.17-fishing-adventure",
-      "status": "published",
-      "publishedAt": "2026-10-01T18:22:32.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.17",
-      "title": "自由選餌與釣點｜啟動器 1.2.17",
-      "summary": "釣魚改為獨立玩法；選餌、選海域、拋竿搏魚，每次成功釣起就收藏一尾。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-adventure-1.2.17.webp",
-        "alt": "船舷魚竿面向岸邊、珊瑚礁與深海，甲板上擺著蚯蚓、蝦與擬餌三種選擇"
-      },
-      "body": [
-        "生活基地新增獨立釣魚入口，不再把海釣算作角色工作，也不消耗工作次數或發放工作金幣；可以反覆拋竿。",
-        "先選蚯蚓、蝦或擬餌，再選近岸、珊瑚礁或外海；不同組合會遇到不同魚。拋竿後觀察浮標，沉下時抽竿，再看魚往哪裡衝來調整牽制、捲線與放線。",
-        "每次成功釣起且收藏未滿，就立即新增一尾漁獲，不必累積三次才結算。新增五種參照航海王遊戲魚名的魚，三個釣點有各自的海面場景與魚種分布。",
-        "原有魚與水族箱展示保留。收藏滿 64 尾時仍可釣魚，但新魚無法入帳；可以先到收藏放生一尾。三款桌遊規則與既有存檔沒有調整。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.17"
       }
     }
   ]

@@ -9919,22 +9919,31 @@
     }
     return fightingNormalizedBridge;
   }
-  async function refreshFightingCapability() {
-    const now = Date.now();
-    fightingBridge();
-    if (now - fightingProviderProbeAt > 45000) {
-      fightingProviderProbeAt = now;
-      try {
-        const response = await fetch("/api/board-fighting/provider", { cache: "no-store", credentials: "same-origin" });
-        const provider = await response.json();
-        window.BOARD_FIGHTING_PROVIDER = response.ok && provider.protocol === 1 && provider.available === true ? provider : { available: false };
-      } catch (_) { window.BOARD_FIGHTING_PROVIDER = { available: false }; }
+  async function refreshFightingCapability(options = {}) {
+    if (refreshFightingCapability.pending) {
+      await refreshFightingCapability.pending;
+      if (options.force !== true) return;
     }
-    if (now - fightingNativeProbeAt > 1000) {
-      fightingNativeProbeAt = now;
-      try { fightingNativeReady = fightingRawBridge?.protocol === 1 && await fightingRawBridge.available() === true; }
-      catch (_) { fightingNativeReady = false; }
-    }
+    const task = (async () => {
+      const now = Date.now();
+      fightingBridge();
+      if (options.force === true || now - fightingProviderProbeAt > 45000) {
+        fightingProviderProbeAt = now;
+        try {
+          const response = await fetch("/api/board-fighting/provider", { cache: "no-store", credentials: "same-origin" });
+          const provider = await response.json();
+          window.BOARD_FIGHTING_PROVIDER = response.ok && provider.protocol === 1 && provider.available === true ? provider : { available: false };
+        } catch (_) { window.BOARD_FIGHTING_PROVIDER = { available: false }; }
+      }
+      if (options.force === true || now - fightingNativeProbeAt > 1000) {
+        fightingNativeProbeAt = now;
+        try { fightingNativeReady = fightingRawBridge?.protocol === 1 && await fightingRawBridge.available() === true; }
+        catch (_) { fightingNativeReady = false; }
+      }
+    })();
+    refreshFightingCapability.pending = task;
+    try { await task; }
+    finally { if (refreshFightingCapability.pending === task) refreshFightingCapability.pending = null; }
   }
   function fightingIsActive() { return !!state.gameState?.activeFightingTournament || !!state.gameState?.fightingRecoveryNotice || fightingStartPending; }
   function fightingLocalControlledIds() {
@@ -9949,13 +9958,14 @@
     const lobbySource = (state.lobby?.players || []).find((p) => Number(p.userId) === Number(source?.userId || source?.id));
     return localPlayerIsLobbyHost() && (!lobbySource || lobbySource.online === false || isCpuPlayer(source));
   }
-  function fightingCardAvailable() {
+  function fightingStartReady() {
     const module = fightingModule(), capability = module?.capability(fightingBridge());
     const count = state.gameState?.players?.length || 0;
-    if (!capability?.available || count < 2 || count > 4 || fightingIsActive() || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
+    if (!capability?.available || count < 2 || count > 4 || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
     if (!boardLan.enabled && typeof window.crypto?.getRandomValues !== "function") return false;
     return !boardLan.enabled || fightingRemoteCapabilities.available && fightingRemoteCapabilities.providerVersion === capability.providerVersion;
   }
+  function fightingCardAvailable() { return !fightingIsActive() && fightingStartReady(); }
   function normalizeFightingForGame() {
     const game = state.gameState, module = fightingModule();
     if (!game) return;
@@ -10092,26 +10102,84 @@
     if (fightingTickBusy || boardLan.applying || boardLan.awaitingInitialState) return;
     window.setTimeout(renderFightingUi, 0);
   }
+  function fightingStartSource(player, tile) {
+    const game = state.gameState;
+    return { seed: String(game?.seed || ""), round: Number(game?.round || 1), playerIndex: Number(game?.currentPlayerIndex || 0), playerId: String(player?.id || ""), tileId: String(tile?.id || ""), sequence: Number(game?.fightingEventSequence || 0) };
+  }
+  function fightingStartSourceCurrent(source, tile) {
+    const game = state.gameState, actor = game?.players?.[Number(game?.currentPlayerIndex || 0)];
+    return !!game && game.phase === "main" && !game.activeFightingTournament && String(game.seed || "") === source.seed && Number(game.round || 1) === source.round
+      && Number(game.currentPlayerIndex || 0) === source.playerIndex && String(actor?.id || "") === source.playerId && Number(game.fightingEventSequence || 0) === source.sequence
+      && String(tile?.id || "") === source.tileId && actor?.location?.kind === "route" && String(actor.location.routeId) === String(tile?.routeId) && Number(actor.location.tileIndex) === Number(tile?.index);
+  }
+  function showFightingStartFailure(player, tile, error, source = fightingStartSource(player, tile)) {
+    if (!fightingStartSourceCurrent(source, tile)) { scheduleFightingUi(); return; }
+    const code = String(error?.code || error?.message || "fighting_start_failed");
+    const reason = ({ fighting_disconnected: "連線尚未恢復。", fighting_timeout: "尚未收到賽事回覆。", fighting_sync_timeout: "航程仍在同步。", fighting_provider_unavailable: "格鬥資料暫時無法取得。", fighting_capability_unavailable: "格鬥功能尚未準備完成。", fighting_provider_mismatch: "選手的格鬥資料版本尚未一致。" })[code] || "賽事尚未建立。";
+    state.gameState.resolutionLock = true;
+    openModal('<section class="fighting-start-status"><h2>挑戰尚未開始</h2><p>' + reason + '這次挑戰仍保留，可以重新嘗試。</p><button class="board-action-btn" id="fightingStartRetryBtn">重新開始</button><button class="board-action-btn" id="fightingStartCancelBtn">放棄本次挑戰</button></section>', "force-choice no-backdrop-close");
+    let acting = false;
+    const takeAction = () => {
+      if (acting || fightingStartPending || !fightingStartSourceCurrent(source, tile)) return false;
+      acting = true;
+      const retryButton = document.getElementById("fightingStartRetryBtn"), cancelButton = document.getElementById("fightingStartCancelBtn");
+      if (retryButton) retryButton.disabled = true;
+      if (cancelButton) cancelButton.disabled = true;
+      return true;
+    };
+    document.getElementById("fightingStartRetryBtn")?.addEventListener("click", () => {
+      if (takeAction()) void startFightingSeaEvent(currentPlayer(), tile);
+    });
+    document.getElementById("fightingStartCancelBtn")?.addEventListener("click", () => {
+      if (!takeAction()) return;
+      closeModal(); state.gameState.resolutionLock = false;
+      applyPostResolution(currentPlayer(), {});
+    });
+  }
   async function startFightingSeaEvent(player, tile) {
-    if (!fightingCardAvailable()) { shared.showToast("目前有選手尚未具備格鬥功能，這次賽事已取消。"); state.gameState.resolutionLock = false; applyPostResolution(player, {}); return; }
-    fightingStartPending = true; fightingUiError = ""; closeModal();
+    if (fightingStartPending || state.gameState?.activeFightingTournament) return;
+    const source = fightingStartSource(player, tile);
+    if (!fightingStartSourceCurrent(source, tile)) return;
+    fightingStartPending = true; fightingUiError = "";
+    state.gameState.resolutionLock = true;
     try {
+      openModal('<section class="fighting-start-status"><h2>弗克西PK挑戰</h2><p>正在召集選手、確認本場賽事……</p></section>', "force-choice no-backdrop-close");
+      // A drawn sea card can outlive the provider cache. Refresh before asking
+      // the authority to create a tournament, never rebind an existing match.
+      await refreshFightingCapability({ force: true });
+      if (!fightingStartSourceCurrent(source, tile)) return;
+      const capability = fightingModule()?.capability(fightingBridge());
+      if (!capability?.available) throw new Error("fighting_capability_unavailable");
+      if (boardLan.enabled) {
+        if (!boardLan.socket || !boardLan.connected || boardLan.awaitingInitialState) throw new Error("fighting_disconnected");
+        const socket = boardLan.socket;
+        const result = await new Promise((resolve) => {
+          let done = false;
+          const timer = window.setTimeout(() => { if (!done) { done = true; resolve({ ok: false, error: "fighting_timeout" }); } }, 7000);
+          socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...capability, competitionVersion: 2 }, (value = {}) => {
+            if (!done) { done = true; window.clearTimeout(timer); resolve(value); }
+          });
+        });
+        if (!fightingStartSourceCurrent(source, tile)) return;
+        if (!result.ok) throw new Error(result.error || "fighting_capability_unavailable");
+        fightingRemoteCapabilities = result.capabilities || { available: false, providerVersion: "" };
+        if (!fightingRemoteCapabilities.available || fightingRemoteCapabilities.providerVersion !== capability.providerVersion) throw new Error("fighting_provider_mismatch");
+        fightingCapabilityKey = `${socket.id || ""}:${boardLan.connected}:${capability.available}:${capability.providerVersion}:2`;
+      }
+      if (!fightingStartReady()) throw new Error("fighting_capability_unavailable");
       if (boardLan.enabled) {
         pushBoardLanState("fighting-card");
         const deadline = Date.now() + 7000;
         while ((boardLan.pendingState || boardLan.inFlightState) && Date.now() < deadline) await new Promise((resolve) => window.setTimeout(resolve, 40));
         if (boardLan.pendingState || boardLan.inFlightState) throw new Error("fighting_sync_timeout");
       }
-      const capability = fightingModule().capability(fightingBridge());
+      if (!fightingStartSourceCurrent(source, tile)) return;
       const competitionVersion = !boardLan.enabled || Number(fightingRemoteCapabilities.competitionVersion || 0) >= 2 ? 2 : 1;
       await fightingCommand({ type: "start", briefingVersion: competitionVersion, eventId: fightingModule().eventIdFor(state.gameState, tile.id), tileId: tile.id, providerVersion: capability.providerVersion, transport: boardLan.enabled ? "online" : "local" });
     } catch (error) {
       console.warn("[board fighting start]", String(error?.message || "failed"));
-      if (!state.gameState.activeFightingTournament) {
-        state.gameState.resolutionLock = true;
-        openModal(`<section><h2>格鬥賽事未能開始</h2><p>沒有計入勝負或獎勵，原本的航程仍在。</p><button class="board-action-btn" id="fightingStartReturnBtn">返回航程</button></section>`, "force-choice no-backdrop-close");
-        document.getElementById("fightingStartReturnBtn")?.addEventListener("click", () => { closeModal(); state.gameState.resolutionLock = false; applyPostResolution(currentPlayer(), {}); });
-      } else fightingError(error);
+      if (!state.gameState?.activeFightingTournament) showFightingStartFailure(player, tile, error, source);
+      else fightingError(error);
     } finally { fightingStartPending = false; scheduleFightingUi(); }
   }
   function finishFightingResume() {
@@ -10152,7 +10220,7 @@
         const cap = module.capability(fightingBridge()), capKey = `${boardLan.socket?.id || ""}:${boardLan.connected}:${cap.available}:${cap.providerVersion}:2`;
         if (boardLan.enabled && boardLan.connected && boardLan.socket && fightingCapabilityKey !== capKey) {
           fightingCapabilityKey = capKey;
-          boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap, competitionVersion: 2 }, (value = {}) => { if (value.capabilities) fightingRemoteCapabilities = value.capabilities; });
+          boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap, competitionVersion: 2 }, (value = {}) => { if (value.capabilities && module.capability(fightingBridge()).providerVersion === cap.providerVersion) fightingRemoteCapabilities = value.capabilities; });
         }
         await fightingRunner.tick();
         finishFightingResume();

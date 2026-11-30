@@ -3385,3 +3385,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ### 2026-11-30 手機Update4與舊紀錄挑戰卡相容
 
 Android／iOS既有native72僅更新原遊戲Runtime檔，即可沿已支援HTTP入口取得格鬥資料，修正舊紀錄把挑戰卡判成不可用的問題。host72 full29／30保持，原bakedbase與Core／GDC／App身份及原帳號存檔位置不變；無新APK／IPA。Windows仍launcher1.2.35／board package-a25。Update4啟用／公告與原GDC正式讀回收據分開留證，未把手機原consumer測試冒稱實機續玩。
+
+
+## 2026-11-30 弗克西挑戰開賽恢復
+
+新賽事沿用「海域挑戰卡 → 比賽開場 → 兩張賽事卡再選一次 → 抽角／鎖角 → 真格鬥 → 排名 → 航程」；目前益智停用，所以兩張賽事卡均為格鬥。建立賽事前先刷新格鬥資料並等房間能力確認，避免外部原作更新後使用舊快取。開賽失敗保留該次挑戰與原回合，可重試或明確放棄；不將失敗當成比賽完成。既有賽事版本不可冒充新版本。手機透過既有original-core.js內容更新，原native72與存檔位置不變。

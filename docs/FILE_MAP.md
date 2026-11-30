@@ -2663,3 +2663,11 @@ server/board-fighting-provider.js：新增同步getProviderSnapshot，沿原reso
 ### 2026-11-30 Update4唯一內容差異
 
 既有PUBLIC target res://native-game-runtime.js：39443B／SHA89fb639c27e9842d18cd56837b127574cad739825f333b9a28dd63bb3779b02a；Android與iOS同body，原native-runtime-http.js317c803e…／native_runtime_http.gd42ce4252…及原GDC不變。host72 Android29／iOS30 full manifests仍用原base260f631b…／409cc7da…，seq3→4只此target；其他28／29body保留。server/index.js與board-fighting-provider.js提供nonblocking snapshot，tests/board-fighting-provider-snapshot.test.cjs保cache／失敗／account契約；新遊戲與發布完整來源／真consumer／正式讀回見本輪交付與RELEASED，原R6/V7/b6事故歷史不覆蓋。
+
+
+### 2026-11-30 弗克西新賽事preflight
+
+- public/js/board_game.js：refreshFightingCapability(force)在途共用；fightingStartReady供卡池與preflight檢查；fightingStartSource／Current固定來源；showFightingStartFailure提供重新開始與明確放棄；startFightingSeaEvent先刷新資料、等同版能力ACK、同步航程後才start；tick忽略舊版能力回覆。
+- tests/board-fighting-start-recovery.test.cjs：可攜Node regression，真Board函式／reducer／service.attach與合成資料，無本機絕對路徑或外網依賴。
+- 手機既有PUBLIC res://original-core.js與native-fighting-markup.js：由同Board函式定向同步，並映射精確fighting-start-status與重新開始／放棄按鈕；既有runtime89fb／原GDC／原生接頭及其他27／28body保留；不是新增App或target。
+- docs/FOXY_START_RECOVERY_20261130.md：原因、驗證範圍與發布交接索引。
