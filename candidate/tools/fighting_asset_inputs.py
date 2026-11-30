@@ -6,6 +6,7 @@ import re
 
 REQUIRED_ASSETS={
     'images/board/events/foxy_pk_card_v1.png',
+    'images/board/events/foxy_pk_fighting_v1.png',
     'images/board/items/evolution_material_chest.png',
 }
 
@@ -35,7 +36,7 @@ def parse_program_index(raw):
 def validate_assets(plan,project):
     rows=plan['bundledAssets']
     if not isinstance(rows,list) or len(rows)!=len(REQUIRED_ASSETS):
-        raise ValueError('The two final owned image descriptors are required')
+        raise ValueError('The three exact competition, category and chest image descriptors are required')
     catalog=json.loads((Path(project)/'ios-media.json').read_bytes())
     signed_index=parse_program_index((Path(project)/'native-media-index.json').read_bytes())
     seen=set()

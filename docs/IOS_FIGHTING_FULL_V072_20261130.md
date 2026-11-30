@@ -330,3 +330,39 @@ directory, using find on actual log files so an early failure does not hide
 media fixture evidence. Full native compilation/link, actual final PCK root
 and media checkpoints, immutable-script/remap checks and independent IPA
 readback remain mandatory. V7 and its failed CI are historical evidence.
+
+
+## V9 exact Mobile V6 competition and three-image candidate
+
+The historical V8 full IPA remains unchanged. This next candidate uses only
+Mobile V6 owner seal
+`0c11d38d307bd2517d7cbe5c8e6b731be50c0dd3eb2322fb522167444183653a`
+and Root integration contract
+`87d5072f545db7cdee87eb2f67b7b007cd8c3e6f881240f9d94e3421a6db2812`.
+The authority validator requires exact candidate-foxy-v6, its exact owner seal,
+the Root contract, matching observed provider, and unpublished scope. It still
+rejects withdrawn V3, previous V5 even if relabeled, and pending providers.
+
+The complete set remains 29 game targets plus native-media-index.json: 30.
+The strict 531-byte canonical index has three rows: the generic competition
+card49984, the new category reveal cardec519, and the chest12273. Runtime JSON
+contains only schema/game/image descriptors. Provenance stays in the sidecar.
+The exact approved third PNG path is now required for initial seed validation;
+safe-path, type, count, byte and SHA checks remain. All other original catalog
+entries are unchanged. No Board/native_asset_cache source is edited.
+
+All four raw/GDC/remap pairs come from sealed V6. CI materializes only the V6
+small compiled witness folder, while unchanged retained21/12 GDC and every old
+remap remain byte-checked. The source-derived target base is
+`409cc7da909d0eaf00047a89e737aa2840d87eaa14b4d8778f23a66c47118466`;
+actual exported PCK and independent IPA readback must derive it again.
+Full compiled-root, three real cache/decode/ImageTexture callbacks, immutable
+scripts/remaps, complete link and package gates are unchanged and mandatory.
+
+Native host72, App bundle/Keychain/save identity and signed game-update policy
+are unchanged. The separate tiny simulator QA does not include this content.
+The prepared player-facing bundledVersion is Board iOS v072; the existing
+qaVersion stays a QA label and does not replace the installed release label.
+No candidate is formally published or installed on a player's device. Old V5
+native and package evidence does not prove the new V6 content, phone gameplay,
+or old-save continuity. Root exact V9 plan/source review precedes candidate CI.

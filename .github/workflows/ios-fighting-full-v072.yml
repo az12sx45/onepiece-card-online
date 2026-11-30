@@ -28,7 +28,7 @@ jobs:
             candidate/tools
             candidate/tests
             candidate/program-baseline-71
-            candidate/program-products-foxy-v5
+            candidate/program-products-foxy-v6
       - name: Initialise isolated build folders
         run: |
           mkdir -p "$RUNNER_TEMP/po-fighting-temp" "$RUNNER_TEMP/po-fighting-diagnostics"

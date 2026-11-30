@@ -1,38 +1,47 @@
 {
   "schemaVersion": 1,
-  "status": "ROOT_REVIEWED_V5_CANDIDATE_READY",
-  "sourceSelection": "candidate-foxy-v5",
+  "status": "ROOT_REVIEWED_V6_CANDIDATE_READY",
+  "sourceSelection": "candidate-foxy-v6",
   "ownerCodeSeal": {
-    "path": "D:\\Codex_QA\\board-one-piexel-implementation-20261130\\mobile\\foxy\\MOBILE_FOXY_V5_READY.json",
-    "bytes": 21085,
-    "sha256": "32faf5cc6ce7c2e6931cd4f976164c8bc5b65250b18bea833831f25959ad1079"
+    "path": "D:\\Codex_QA\\board-one-piexel-implementation-20261130\\mobile\\foxy\\MOBILE_FOXY_V6_READY.json",
+    "bytes": 26777,
+    "sha256": "0c11d38d307bd2517d7cbe5c8e6b731be50c0dd3eb2322fb522167444183653a"
   },
   "effectiveTargetsAuthority": {
-    "path": "D:\\Codex_QA\\board-one-piexel-implementation-20261130\\mobile\\foxy\\EFFECTIVE_TARGETS_V5.json",
-    "bytes": 37190,
-    "sha256": "1cee9670a824cc332631d44f4257c55f67dab7815fb86dcc42f0e86757d25252"
+    "path": "D:\\Codex_QA\\board-one-piexel-implementation-20261130\\mobile\\foxy\\EFFECTIVE_TARGETS_V6_HOST_UNION.json",
+    "bytes": 39006,
+    "sha256": "3a119a0f74e795b436d23fb8c3afdc1fa01d865df47dae80db15fd935f01801d"
   },
   "baselineAuthority": {
     "path": "D:\\Codex_QA\\board-fighting-hosts-20261130\\full-baseline\\CURRENT_HOST71_PROGRAM_BASELINE_V2.json",
     "bytes": 38219,
     "sha256": "aaaf871e814769df61f0e02df8304fd72c3acefebf087fc6f8903cdf7a95803c"
   },
-  "finalIntegrationContractSha256": "a94192e2a2baa0f9885f247a139aa617fbec0a70a3ae2ff61c4db75f93b37362",
+  "finalIntegrationContractSha256": "87d5072f545db7cdee87eb2f67b7b007cd8c3e6f881240f9d94e3421a6db2812",
   "rootIntegrationContract": {
-    "path": "D:\\Codex_QA\\board-fighting-hosts-20261130\\foxy-v5-code-intake\\CONTENT_INTEGRATION_CONTRACT_V5.json",
-    "bytes": 35797,
-    "sha256": "a94192e2a2baa0f9885f247a139aa617fbec0a70a3ae2ff61c4db75f93b37362"
+    "path": "D:\\Codex_QA\\board-fighting-hosts-20261130\\competition-v6-code-intake\\CONTENT_INTEGRATION_CONTRACT_V6.json",
+    "bytes": 39420,
+    "sha256": "87d5072f545db7cdee87eb2f67b7b007cd8c3e6f881240f9d94e3421a6db2812"
   },
-  "artworkScope": "OWNER_SEALED_V5_ORIGINAL_FRAME_MASKED_CANDIDATE",
+  "artworkScope": "OWNER_SEALED_V6_GENERIC_COMPETITION_CATEGORY_CANDIDATE",
   "noExtraArtworkApprovalBlock": true,
-  "providerVersion": "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.5e5aa2d1",
-  "artApprovalStatus": "OWNER_CURRENT_ORIGINAL_FRAME_MASKED_CANDIDATE",
-  "artworkAuthority": "Root explicitly selected these candidate bodies for unpublished complete-package testing; card is non-character symbol replacement, not old rejected gold-frame1986... image.",
+  "providerVersion": "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.4f91e9c7",
+  "artApprovalStatus": "OWNER_SEALED_GENERIC_COMPETITION_AND_CATEGORY_CANDIDATE",
+  "artworkAuthority": {
+    "path": "D:\\Codex_QA\\board-fighting-hosts-20261130\\competition-style-v3-art-intake\\ROOT_ART_BUNDLE_INTAKE.json",
+    "bytes": 2091,
+    "sha256": "5bbe851a966630b310d4372a59168c6d35254632254bcd8ba7df36cb5109e8fa"
+  },
   "candidateArtwork": [
     {
       "path": "images/board/events/foxy_pk_card_v1.png",
-      "bytes": 2150767,
-      "sha256": "cd0a3c5e43e91a074f0eb6daa938bc72dfa59269e5fc8b5170a8889cd20315a3"
+      "bytes": 2628672,
+      "sha256": "49984b1d947190aa7dab212d76af883ffab7ca98dc9b2aa62e21d0e63f418c22"
+    },
+    {
+      "path": "images/board/events/foxy_pk_fighting_v1.png",
+      "bytes": 2642449,
+      "sha256": "ec519e64795aa8575845089a410002d71538bb44733d0578e72fb9725943ffe2"
     },
     {
       "path": "images/board/items/evolution_material_chest.png",
@@ -46,7 +55,7 @@
   "builtinRemaps": [
     {
       "target": "native_app_stage.gd.remap",
-      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/native_app_stage.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v6/ios/native_app_stage.gd.remap",
       "bytes": 43,
       "sha256": "c83aaec52586232b76c483fe2cc9512459bb528533a31b139cad5e464660ca3e",
       "nlink": 1,
@@ -54,7 +63,7 @@
     },
     {
       "target": "po_fighting_bridge_adapter.gd.remap",
-      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/po_fighting_bridge_adapter.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v6/ios/po_fighting_bridge_adapter.gd.remap",
       "bytes": 53,
       "sha256": "de846d82e4d765a0a610851b6502dcb0cccc125f97cca5868ebd4a5c419a7d16",
       "nlink": 1,
@@ -62,7 +71,7 @@
     },
     {
       "target": "native_fighting_event_modal.gd.remap",
-      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/native_fighting_event_modal.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v6/ios/native_fighting_event_modal.gd.remap",
       "bytes": 54,
       "sha256": "ef6770a227a183ba710b82955add2620f5b37961ce112e38e57625c3ed28ff0f",
       "nlink": 1,
@@ -70,14 +79,14 @@
     },
     {
       "target": "native_choice_modal.gd.remap",
-      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/native_choice_modal.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v6/ios/native_choice_modal.gd.remap",
       "bytes": 46,
       "sha256": "a8e84f465d2fd44db40484696c45dd6d5d9f5c9ff14bdc089b848fc3ee9cbf2d",
       "nlink": 1,
       "kind": "BUILTIN_REMAP_DEPENDENCY_NOT_EFFECTIVE_PROGRAM_ALLOWLIST_TARGET"
     }
   ],
-  "compiledWitnessDirectory": "program-products-foxy-v5",
+  "compiledWitnessDirectory": "program-products-foxy-v6",
   "publicKeyReplaced": false,
   "gameSaveNamespaceChanged": false,
   "published": false,
@@ -85,7 +94,7 @@
   "oldBuiltinMediaSha256": "1e95c00b1341ac5388f72c2fbd056e1390fa1ea7890c255b65a6124cae48eb2b",
   "newBuiltinMedia": {
     "path": "D:\\Codex_Release_Worktrees\\board-fighting-ios-full-20261130\\candidate\\project\\ios-media.json",
-    "bytes": 1281467,
-    "sha256": "1e95c00b1341ac5388f72c2fbd056e1390fa1ea7890c255b65a6124cae48eb2b"
+    "bytes": 1281636,
+    "sha256": "6b3d69773272fc457e83b11a7a933ef2acd8831ab96885aebbd39f21cc4c060e"
   }
 }

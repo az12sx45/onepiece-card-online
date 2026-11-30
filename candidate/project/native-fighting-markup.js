@@ -38,5 +38,12 @@ exports.project=function(html,bridge){
  function body(node){if(typeof node==='string')return node;if(node===heading||node===rules||node===current||seatNodes.includes(node)||node.tag==='button'||node.tag==='table'||node.tag==='img')return '';const value=(node.children||[]).map(body).join('');return ['p','div','section','article','li','tr','h4','br'].includes(node.tag)?value+'\n':value;}
  function ruleCopy(node){if(typeof node==='string')return node;if(node.tag==='summary')return '';const value=(node.children||[]).map(ruleCopy).join('');return ['p','li','div','br'].includes(node.tag)?value+'\n':value;}
  const clean=value=>value.replace(/[\t ]+/g,' ').replace(/\n[ ]*/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
- return {kind:'fighting-event',title:copy(heading)||'弗克西 PK 大賽',subtitle:'',current:copy(current),body:clean(body(root)),rules:clean(rules?ruleCopy(rules):''),hero:'images/board/events/foxy_pk_card_v1.png',seats,tables,sourceText:copy(root),actions:[...actionsByNode].filter(([node])=>!seatButtons.has(node)).map(([,action])=>action)};
+ const presentationNode=nodes.find(node=>Object.hasOwn(node.attrs||{},'data-fighting-presentation'));
+ let presentation=null;
+ if(presentationNode){
+  const step=presentationNode.attrs['data-fighting-presentation'],eventId=presentationNode.attrs['data-fighting-event-id'],picture=find(presentationNode,'fighting-presentation-art'),art=picture?.attrs?.src||'';
+  if(!['intro','category'].includes(step)||typeof eventId!=='string'||!eventId||eventId.length>240||!['images/board/events/foxy_pk_card_v1.png','images/board/events/foxy_pk_fighting_v1.png'].includes(art))throw Error('Invalid competition presentation contract');
+  presentation={step,eventId,art,copy:clean(copy(find(presentationNode,'fighting-presentation-copy'))),unavailable:copy(find(presentationNode,'fighting-presentation-unavailable'))};
+ }
+ return {kind:'fighting-event',title:copy(heading)||'弗克西 PK 大賽',subtitle:'',current:copy(current),body:clean(body(root)),rules:clean(rules?ruleCopy(rules):''),hero:'images/board/events/foxy_pk_card_v1.png',presentation,seats,tables,sourceText:copy(root),actions:[...actionsByNode].filter(([node])=>!seatButtons.has(node)).map(([,action])=>action)};
 };

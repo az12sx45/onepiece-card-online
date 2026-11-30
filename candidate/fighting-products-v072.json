@@ -3,8 +3,8 @@
   "platform": "ios",
   "candidateBuild": 72,
   "hostBuild": 72,
-  "ownerSealSha256": "32faf5cc6ce7c2e6931cd4f976164c8bc5b65250b18bea833831f25959ad1079",
-  "providerVersion": "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.5e5aa2d1",
+  "ownerSealSha256": "0c11d38d307bd2517d7cbe5c8e6b731be50c0dd3eb2322fb522167444183653a",
+  "providerVersion": "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.4f91e9c7",
   "newTargets": {
     "native-fighting-markup.js": 2097152,
     "native_choice_modal.gdc": 2097152,
@@ -16,8 +16,8 @@
     {
       "projectPath": "native-fighting-markup.js",
       "packedPath": "native-fighting-markup.js",
-      "bytes": 4483,
-      "sha256": "590cd4997db5d4f422f908f465ac7fbf796472572f3abfaed2214271ae5ad0a5"
+      "bytes": 5304,
+      "sha256": "b5efcf8127593b4c7723ccbb2782083aac65ff50165ba6191dd7b603d87234f0"
     },
     {
       "projectPath": "native-game-runtime.js",
@@ -28,8 +28,8 @@
     {
       "projectPath": "native-media-index.json",
       "packedPath": "native-media-index.json",
-      "bytes": 369,
-      "sha256": "febc41977b034e7d9bf9e2d1419ee48fe38462870ed7584129116a72a78e21ab"
+      "bytes": 531,
+      "sha256": "0495118b01496bd0fb97066f6bc4ba5943f5d9d52c2ad552e6ac84978200e0e6"
     },
     {
       "projectPath": "native-modal-bridge.js",
@@ -60,18 +60,18 @@
     {
       "projectPath": "native_fighting_event_modal.gd",
       "packedPath": "native_fighting_event_modal.gdc",
-      "bytes": 10805,
-      "sha256": "e961425ea8d3a9f5f552594eea504700cec7bbfe2d29d394c483498bac0752d3",
-      "packedBytes": 8605,
-      "packedSha256": "04537792876dafebdf421f78a2e198a85b5af8d01395215d6c64d56744d003a6",
+      "bytes": 14708,
+      "sha256": "3243f52e4e56497ca2731845f7b64618bfe3ae3186a7b16de1d250b2a8d77686",
+      "packedBytes": 11320,
+      "packedSha256": "e703c9ccca81effe44611239f6b630d15895662d281ee5778c521312bfdb53d0",
       "remapBytes": 54,
       "remapSha256": "ef6770a227a183ba710b82955add2620f5b37961ce112e38e57625c3ed28ff0f"
     },
     {
       "projectPath": "original-core.js",
       "packedPath": "original-core.js",
-      "bytes": 8258540,
-      "sha256": "948de411c80c718159e46911cac01e30061d78c6657a1c36b539b59a894d9520"
+      "bytes": 8263487,
+      "sha256": "632ff9cc614b6a48a30d2eb7f7b0759b38f578ef3f10e88f5ad85e5769a367d3"
     },
     {
       "projectPath": "po_fighting_bridge_adapter.gd",
@@ -151,8 +151,13 @@
   "bundledAssets": [
     {
       "path": "images/board/events/foxy_pk_card_v1.png",
-      "bytes": 2150767,
-      "sha256": "cd0a3c5e43e91a074f0eb6daa938bc72dfa59269e5fc8b5170a8889cd20315a3"
+      "bytes": 2628672,
+      "sha256": "49984b1d947190aa7dab212d76af883ffab7ca98dc9b2aa62e21d0e63f418c22"
+    },
+    {
+      "path": "images/board/events/foxy_pk_fighting_v1.png",
+      "bytes": 2642449,
+      "sha256": "ec519e64795aa8575845089a410002d71538bb44733d0578e72fb9725943ffe2"
     },
     {
       "path": "images/board/items/evolution_material_chest.png",

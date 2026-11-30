@@ -140,7 +140,7 @@ def prepare_project(project, plan, *, retained_root=None):
     # actual compilation from actual packed program bytes, never a receipt hash.
     base = PENDING_BASE
     profile = dict(baseline)
-    profile.update(hostBuild=BUILD, base=base, bundledVersion="Board Fighting host72 candidate", qaVersion="Board QA v072.1",
+    profile.update(hostBuild=BUILD, base=base, bundledVersion="Board iOS v072", qaVersion="Board QA v072.1",
                    manifestUrl=ORIGIN + "release.json", blobBaseUrl=ORIGIN + "blobs/", resourceLimits=dict(sorted(limits.items())),
                    storeRoot="user://po-ios-board-program/host-72")
     preset_file = project / "export_presets.cfg"
