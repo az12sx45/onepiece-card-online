@@ -9801,3 +9801,12 @@ Main/Core六logical edits、五diffblocks精確逆回原bytes，原三回合期�
 Publisher從真confirmed A19/I24 state/PCK/source-index起跑，在匹配QJS QA與實際載入module path/hash門檻下完成原Updater本機/正常公開stage-trial-confirm-cold與factory/mount/合成舊帳號save哨兵；Windows actual stock1.2.34隔離更新器及全6590manifest diff分別列證。bounded fixture與fullgame界線詳Gate，不宣稱實裝完整1.6GB、私人正式帳號/存檔、實體手機或自然完整戰役。官方QJS QA後端版本匹配，不宣稱精確手機library逐byte相同。所有V8錯backend C0005、失敗試驗a264/c293、QA adapter首輪時間欄錯誤與歷史FAIL保留。
 
 公開Gate D:\Codex_QA\board-ngplus-lineage-release-20261120/PUBLIC_UPDATE_VERIFIED.json；SHA256 6108448627fdae83ce070ae1059ea0000a94765dda010b2b5ad16a0effc090e6。Runtime provider已Live，公告後仍核最終公告Live/公開metadata再封唯一RELEASED。公告revision122保99則deeporder，最舊Board原記錄封存。原DEV完整prefix只追加本段。LATTICE API缺席，不宣稱持久任務/SQL/Graph，清理零刪且保護原版、回復、compiler/SDK/QA。
+
+
+## 2026-11-30：格鬥固定入口受控部署準備
+
+僅整合已封版 R5 的 server/index、格鬥 authority/provider、共用 reducer UMD、owned viewer 全11檔、可重建 bundle 腳本與4份對應測試，供新原生候選包從固定匿名入口驗證真引擎。既有 Board 主程式、Items、HTML、圖片、57項程式設定、catalog／manifest、公告與四平台下載指標均保留正式cf296d基底。共用 reducer 是伺服器必要相依，新檔不在舊57程式集合中。
+
+這不是弗克西內容／安裝包正式發布，也不代表原生完整對戰、實體手機或舊存檔驗收通過。所有 native unavailable／provider版本不一致的舊宿主仍無法進入事件池。精確來源、測試與部署讀回證據存 D:/Codex_QA/board-fighting-hosts-20261130/owned-glue-deploy/。Windows被自動審核拒絕的原作預覽不重試。
+
+驗證：隔離 npm start 實啟、6條HTTP驗證通過（owned index／bundle／provider、health、原3c193 Board runtime、普通瀏覽器Board程式403）。相同backend配合已封新client的純Node相容測試74項，67PASS／7retired upstream404 SKIP。原保留舊client不含新函式，初次6個擷取測試失敗；另QA漏baseline卡牌資料的一次失敗均保留，非產品改動。稀疏QA checkout缺少baseline desktop模組／三遊戲manifest／Marineford卡牌JSON的啟動失敗亦保留，補入精確基底後真npmstart通過。未使用私人DB／帳號、未啟Windows原作預覽。

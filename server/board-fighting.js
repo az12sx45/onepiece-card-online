@@ -1,0 +1,136 @@
+"use strict";
+const fighting = require("../public/js/board_fighting_event");
+const crypto = require("node:crypto");
+
+/** Dedicated commands own the competition; ordinary BOARD_GAME_STATE never
+ * accepts client-authored results or competition rewards. Match reports remain
+ * client engine observations, not an anti-cheat guarantee; two humans must agree.
+ */
+function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, isRoomHost, sanitizeRoomCode, resolveProvider, randomInt = crypto.randomInt }) {
+  function roomFor(socket, message) {
+    // roomCode routes the Board socket. A room-created command carries the
+    // independent original-engine room in matchRoomCode, never this field.
+    const code = sanitizeRoomCode(message.roomCode || socket.data?.boardRoomCode || "");
+    const room = rooms.get(code);
+    if (!room || !room.sockets.has(socket.id)) throw Object.assign(new Error("stale_socket"), { code: "stale_socket" });
+    return room;
+  }
+  function capabilities(room) {
+    const game = room.gamePayload?.gameState;
+    const humans = (game?.players || room.players || []).filter((p) => !fighting.isCpu(p));
+    const providerVersions = new Set(), availablePlayerIds = [];
+    for (const player of humans) {
+      const capability = [...(room.fightingCapabilities || new Map()).values()].find((cap) => {
+        const meta = room.sockets.get(cap.socketId);
+        return meta && cap.available && canDrivePlayer(player, room, meta, meta.clientId);
+      });
+      if (capability) { availablePlayerIds.push(String(player.id ?? player.userId)); providerVersions.add(capability.providerVersion); }
+    }
+    if (game && humans.length === 0) {
+      for (const cap of (room.fightingCapabilities || new Map()).values()) {
+        const meta = room.sockets.get(cap.socketId);
+        if (meta && cap.available && isRoomHost(room, meta)) providerVersions.add(cap.providerVersion);
+      }
+    }
+    return {
+      protocol: 1, roomCode: room.roomCode,
+      available: !!game && (game.players || []).length >= 2 && (game.players || []).length <= 4 && humans.length === availablePlayerIds.length && providerVersions.size === 1,
+      availablePlayerIds,
+      providerVersion: providerVersions.size === 1 ? [...providerVersions][0] : "",
+    };
+  }
+  function emitCapabilities(room) {
+    const value = capabilities(room), key = JSON.stringify(value);
+    if (room.fightingCapabilitiesKey === key) return value;
+    room.fightingCapabilitiesKey = key;
+    io.to(`board:${room.roomCode}`).emit("BOARD_FIGHTING_CAPABILITIES", value);
+    return value;
+  }
+  function context(room, socket) {
+    const game = room.gamePayload?.gameState, meta = room.sockets.get(socket.id) || {};
+    const controlledPlayerIds = (game?.players || []).filter((p) => canDrivePlayer(p, room, meta, meta.clientId)).map((p) => String(p.id));
+    const tournament = game?.activeFightingTournament;
+    const source = (game?.players || [])[Number(game?.currentPlayerIndex || 0)];
+    const sourceOnline = source && [...room.sockets.values()].some((m) => !fighting.isCpu(source) && canDrivePlayer(source, room, m, m.clientId));
+    const host = isRoomHost(room, meta);
+    return {
+      controlledPlayerIds, isHost: host,
+      canStart: !!source && canDrivePlayer(source, room, meta, meta.clientId),
+      canResume: !!source && (canDrivePlayer(source, room, meta, meta.clientId) || host && (!sourceOnline || fighting.isCpu(source))),
+      hasBattle: !!room.gamePayload?.battleState,
+      providerAvailable: capabilities(room).available,
+      tournament, randomInt,
+    };
+  }
+  function envelope(room) {
+    return { roomCode: room.roomCode, payload: room.gamePayload, version: Number(room.gameVersion || 0), sourceClientId: "board-fighting-authority", reason: "fighting-command" };
+  }
+  function handle(socket, message = {}, provider = null) {
+    let room;
+    try {
+      if (Buffer.byteLength(JSON.stringify(message), "utf8") > 24 * 1024) return { ok: false, error: "fighting_command_too_large" };
+      room = roomFor(socket, message);
+      if (message.type === "capability") {
+        const version = String(message.providerVersion || "");
+        if (version.length > 160) return { ok: false, error: "fighting_invalid_provider" };
+        room.fightingCapabilities ||= new Map();
+        room.fightingCapabilities.set(socket.id, { socketId: socket.id, available: message.available === true && message.protocol === 1 && version.length > 0, providerVersion: version });
+        return { ok: true, capabilities: emitCapabilities(room), version: Number(room.gameVersion || 0) };
+      }
+      if (!room.gamePayload?.gameState) return { ok: false, error: "fighting_game_not_started" };
+      if (message.type === "room" && typeof message.matchRoomCode !== "string") return { ok: false, error: "fighting_invalid_room", ...envelope(room) };
+      const ctx = context(room, socket), game = room.gamePayload.gameState;
+      if (provider) ctx.fighters = fighting.catalog(provider.fighters);
+      if (message.type === "start") {
+        if (message.providerVersion !== capabilities(room).providerVersion) return { ok: false, error: "fighting_provider_mismatch" };
+        const actor = game.players[Number(game.currentPlayerIndex || 0)];
+        const tile = (game.boardData?.seaTiles || []).find((t) => t.id === message.tileId);
+        if (!tile || actor?.location?.kind !== "route" || String(actor.location.routeId) !== String(tile.routeId) || Number(actor.location.tileIndex) !== Number(tile.index)) return { ok: false, error: "fighting_not_on_event_tile" };
+        if (message.transport !== "online") return { ok: false, error: "fighting_invalid_transport" };
+      }
+      const outcome = fighting.apply(game, message, ctx);
+      const currentVersion = Number(room.gameVersion || 0);
+      if (!outcome.duplicate && message.baseVersion !== currentVersion) return { ok: false, error: "stale_version", ...envelope(room) };
+      if (outcome.changed) {
+        room.gamePayload = { ...room.gamePayload, gameState: outcome.game, boardUiEvent: null };
+        room.gameVersion = currentVersion + 1;
+        room.gameSourceClientId = "board-fighting-authority";
+        room.gameUpdatedAt = Date.now(); room.updatedAt = Date.now();
+        const packet = envelope(room);
+        stateSender.broadcast(io, socket, packet);
+        stateSender.send(socket, packet, { full: true });
+      }
+      return { ok: true, duplicate: !!outcome.duplicate, ...envelope(room) };
+    } catch (error) {
+      return { ok: false, error: String(error.code || error.message || "fighting_failed"), ...(room?.gamePayload ? envelope(room) : {}) };
+    }
+  }
+  function attach(socket) {
+    socket.on("BOARD_FIGHTING_ACTION", async (message = {}, callback) => {
+      let provider = null;
+      if (message.type === "start") {
+        try {
+          provider = await resolveProvider();
+          if (provider?.available !== true || provider.version !== message.providerVersion || provider.fighters?.length !== 53) return callback?.({ ok: false, error: "fighting_provider_unavailable" });
+          fighting.catalog(provider.fighters);
+        } catch (_) { return callback?.({ ok: false, error: "fighting_provider_unavailable" }); }
+      }
+      return callback?.(handle(socket, message, provider));
+    });
+    socket.on("disconnect", () => {
+      for (const room of rooms.values()) if (room.fightingCapabilities?.delete(socket.id)) emitCapabilities(room);
+    });
+  }
+  function permitsState(room, socket, nextPayload, reason) {
+    const previous = room?.gamePayload?.gameState, next = nextPayload?.gameState;
+    if (!previous || !next) return true;
+    try {
+      if (reason !== "load-save" && previous.activeFightingTournament && JSON.stringify(room.gamePayload.battleState || null) !== JSON.stringify(nextPayload.battleState || null)) return false;
+      if (!fighting.permitsSnapshot(previous, next, String(reason || ""))) return false;
+      if (reason === "fighting-resume" && previous.activeFightingTournament) return context(room, socket).canResume;
+      return true;
+    } catch (_) { return false; }
+  }
+  return { attach, handle, capabilities, emitCapabilities, permitsState, context };
+}
+module.exports = { createBoardFightingService };

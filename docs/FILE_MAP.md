@@ -2593,3 +2593,6 @@ Android／iOS 各三個既有 PUBLIC 目標；十四個 HOST、Core、Portrait�
 - 手機既有 native-game-runtime.js：bindNativeLineageClock，將原控制器第一階段的時鐘原值按當前 target UID 同步給原生呈現，保留 scope／dispose 清除。
 - 手機既有 native_app_stage.gd／iOS native_app_stage.gdc：RecoverableLineage 與 AlignedLineageOutcome，安全區排版、原圖取景、單一裝置、九十度轉向、即時雷射和同時鐘縮圈；兩平台原有差異保留。
 - 候選／測試／產品與未測限制：D:/Codex_QA/board-ngplus-lineage-tomes-20261120/COMBINED_READY.json；正式版本以 publisher RELEASED 收據為準。此資料夾名稱中的 tomes 是最初誤解的歷史名稱，本輪不修改典籍或角色技能。
+
+
+2026-11-30：受控格鬥固定入口／匿名 provider 已備，完整內容和安裝包仍候選；範圍及驗證見 DEV_WORKFLOW 同日紀錄。

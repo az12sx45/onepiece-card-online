@@ -3321,3 +3321,6 @@ Preserve final critical recovery/text behavior and existing game-only host71 flo
 研究系統開放後，打倒敵人島所產生的臨時醫療服務／酒館服務，同樣使用研究所／競技場畫面與入口；商店維持商店。既有舊存檔直接依有效島嶼類型解析，原三回合重生規則不變。Windows 與手機共用此規則修正。
 
 Android／iOS 抽取畫面重排選擇彈巢、裝置、目標和文字；雷射接合即時槍口，發射前完成九十度旋轉，消除重複裝置與殘留特效。第一階段縮圈與原判定共用原始時鐘。平台測試、發布狀態以本輪 COMBINED_READY 及 publisher 正式收據為準，非要求重裝 App。
+
+
+2026-11-30：受控格鬥固定入口／匿名 provider 已備，完整內容和安裝包仍候選；範圍及驗證見 DEV_WORKFLOW 同日紀錄。

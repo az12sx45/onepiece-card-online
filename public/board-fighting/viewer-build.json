@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "build": "5e5aa2d1dda64e3c5522f4d5a70579e5ee5c722918cc0c454e8fd139016d72b6",
+  "inputs": [
+    "index.html",
+    "bootstrap.js",
+    "adapter.js",
+    "patcher.js",
+    "provider-contract.js",
+    "engine-session.js",
+    "zh-TW.json",
+    "display.json",
+    "roster.json"
+  ],
+  "bundleSha256": "4343fde01527fef9fd7d19324a2f1e8b7055ec6496ba3966e003fb12d0bf7eb0"
+}

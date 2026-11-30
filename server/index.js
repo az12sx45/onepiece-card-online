@@ -14,6 +14,8 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const { Chess } = require("chess.js");
 const { createBoardStateSender } = require("./board-state-wire");
+const { createBoardFightingService } = require("./board-fighting");
+const { registerProviderRoutes, resolveProvider } = require("./board-fighting-provider");
 const { createDesktopDistribution } = require("./desktop-distribution");
 const {
   RELEASE_PATH: MARINEFORD_RELEASE_PATH,
@@ -69,6 +71,7 @@ console.log("[env] DATABASE_URL exists:", !!process.env.DATABASE_URL);
 
 const app = express();
 app.use(express.json({ limit: "30mb" }));
+registerProviderRoutes(app);
 const publicDir = path.join(__dirname, "..", "public");
 const desktopDistribution = createDesktopDistribution({ publicDir });
 app.use(desktopDistribution.middleware);
@@ -1208,6 +1211,7 @@ const marinefordRecords=require('./marineford-records').createStore(pool);
 const marinefordRuntime = require('./marineford-rooms').attach(io,{recordMatch:match=>marinefordRecords.record(match),getProfile:id=>marinefordRecords.profile(id)});
 const rooms = new Map();
 const boardRooms = new Map();
+const boardFighting = createBoardFightingService({ rooms: boardRooms, io, stateSender: boardStateSender, canDrivePlayer: boardSocketCanDriveActor, isRoomHost: boardSocketIsRoomHost, sanitizeRoomCode: sanitizeBoardRoomCode, resolveProvider });
 const chessRooms = new Map();
 
 // Account appearance is independent of saved turns. Never let a client's old
@@ -2365,6 +2369,8 @@ function canAcceptBoardGameStateUpdate(room, socket, sourceClientId = "", nextPa
     return boardSocketIsRoomHost(room, socketMeta);
   }
   const normalizedReason = String(reason || "");
+  if (!boardFighting.permitsState(room, socket, nextPayload, normalizedReason)) return false;
+  if (normalizedReason === "fighting-resume" && previousPayload?.gameState?.activeFightingTournament) return boardFighting.context(room, socket).canResume;
   if (normalizedReason !== "load-save" && boardGamePhaseRank(nextPayload) < boardGamePhaseRank(previousPayload)) {
     return false;
   }
@@ -3625,6 +3631,7 @@ function runCpuLoop(roomId){
 
 // ——— Socket.IO ———
 io.on("connection", (socket) => {
+  boardFighting.attach(socket);
   desktopDistribution.installSocketGuard(socket);
   let joinedRoom = null;
   // Pin Board identity to verified account state before any lobby or state handler.
@@ -4515,6 +4522,7 @@ io.on("connection", (socket) => {
       room.gameUpdatedAt = Date.now();
       room.updatedAt = Date.now();
       boardStateSender.broadcast(io, socket, { roomCode: room.roomCode, payload, version, sourceClientId, reason: message.reason || "" });
+      boardFighting.emitCapabilities(room);
       return cb?.({ ok:true, version });
     }catch(e){
       console.error("[BOARD_GAME_STATE] error:", e);
