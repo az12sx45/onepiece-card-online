@@ -1,6 +1,6 @@
 {
   ".github/workflows/ios-fighting-simulator-check.yml": "f13eb29be6c39d4a2faecc0380f0f382a98744be02e3b06e18bde3550f08bd80",
-  "simulator/README.md": "8d4600f7fd830dd0466b9ac3a8b4a9265a0fc1abdb82f6dda81f60cd8e842bf3",
+  "simulator/README.md": "09643a5ce47aa40fae48ebacb222f863a5a0e311f27ce8670d53431128de7690",
   "simulator/native/SConstruct": "a590704d16bf6f008239d1c7cf2548f27fb3ac9ce2b97d240057b55ee5ab6161",
   "simulator/native/po_sim_ui_qa.mm": "922a30c2cab34f44319b68f8322959e45dfcd403aaf5129c0818ae3fcaf58a0d",
   "simulator/project/project.godot": "c0b25cccd8d7fc03953813dd5d8067b0f3b4ac8a7a14c662c4c6575093de2588",
@@ -12,5 +12,5 @@
   "simulator/tools/check_inputs.py": "162461df9bd4f4433a49446acaa567a9caef8274be9d526b53f3f14e999374cb",
   "simulator/tools/collect_evidence.py": "39f109def85fc109211a34fa54243a42be85368dedc08cdcfb3a2721b95998a7",
   "simulator/tools/inspect_sim_binary.py": "c7fe05718812a9667fdf663911edd41f49526adfe41893f78fab4c120615bbcc",
-  "simulator/tools/run_simulator.py": "9b71b0f5dcfa12b1aca2a41d5e743bcffb86b594560d40ddeec47eff4fee3e80"
+  "simulator/tools/run_simulator.py": "e2a9d5d3f55f5e4118fffeea7e874259f49158a854b7da1be2ebe70a8679870f"
 }

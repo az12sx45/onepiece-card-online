@@ -118,3 +118,22 @@ SHA256 `e84d9eba45f27de787ae285c8aacc36d9cdfb195df51b601d911f37691fcb1bf`.
 The separate new unified game/art seal is still pending. The previous six-file
 artwork-only plan was conditional; it must expand if the final Board/Core body
 set or new image paths change. No new art is included in this QA App.
+# V7 bounded install diagnostics after the real Intel attempt
+
+Run46347149452 compiled and linked the actual x86_64 simulator App and both
+unchanged native frameworks with Mach-O platform7. The fresh owned simulator
+completed bootstatus, but the single install command exceeded60seconds.
+Subsequent screenshot/cleanup commands also timed out. There was no launch,
+typed ready, UIKit lifecycle acceptance or verified simulator deletion.
+The original small evidence artifact and failure remain preserved separately.
+
+The next isolated attempt records each fixed command's phase, elapsed time,
+exit/timeout and bounded stdout/stderr. Limits are96commands,64KiB per stream
+per command and1MiB total retained output. Read-only own-device states and host
+load/memory diagnostics surround install. The install is still a single
+attempt, now bounded at180seconds and requiring a real exit0. Actual Godot
+ready/closed/child teardown and screenshot gates remain mandatory. Cleanup
+still requires fresh ownership verification and exact own-UDID absence.
+No global service restart, erase-all, unrelated device cleanup, fake ready or
+native/policy/observer changes are introduced. Framework metadata differences
+remain observations and do not establish the cause of this timeout.
