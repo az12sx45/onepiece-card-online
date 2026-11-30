@@ -1,0 +1,9 @@
+import os
+from SCons.Script import Default, SConscript
+cpp=os.environ.get('GODOT_CPP_DIR')
+if not cpp:raise RuntimeError('Pinned GODOT_CPP_DIR is required')
+env=SConscript(os.path.join(cpp,'SConstruct'))
+if env['platform']!='ios' or not env['ios_simulator']:raise RuntimeError('QA inspector is simulator-only')
+env.Append(CXXFLAGS=['-fobjc-arc','-fblocks'])
+env.Append(LINKFLAGS=['-framework','Foundation','-framework','UIKit','-framework','WebKit'])
+Default(env.SharedLibrary('bin/po_sim_ui_qa'+env['suffix']+env['SHLIBSUFFIX'],['po_sim_ui_qa.mm']))

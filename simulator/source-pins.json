@@ -1,0 +1,124 @@
+{
+  "baseCommit": "0008dab368fab6b281e9cc9dee7e78930c4b9316",
+  "cppCommit": "d7b6162249ed52796a8301d216c24ee71d68c2bf",
+  "files": {
+    "candidate/dependencies.json": {
+      "bytes": 1536,
+      "sha256": "f8d3ba27482ee0736ac8e90b527a07bda6fb68fa74f13c3177074e133374ee7c"
+    },
+    "candidate/native/SConstruct": {
+      "bytes": 810,
+      "sha256": "13f6a62c02aa38731422cf2ff45c06fba8e96bef64354fa47332c2a19e0c4b1d"
+    },
+    "candidate/native/po_fighting_bootstrap.h": {
+      "bytes": 2006,
+      "sha256": "ae9431618add52c4deb0c095b4fec16603244152ae7ca2b91ab371dbc3f79650"
+    },
+    "candidate/native/po_fighting_contract.h": {
+      "bytes": 8292,
+      "sha256": "49eaa9fbd8919036aa54e75b944249acc454624b0e0d25698b9073d5afdcea04"
+    },
+    "candidate/native/po_fighting_ledger.h": {
+      "bytes": 2349,
+      "sha256": "16e096e86f69a510011c709965c7f31fac0544fc389b6a8af69a5507fc657ed8"
+    },
+    "candidate/native/po_fighting_policy.h": {
+      "bytes": 2182,
+      "sha256": "e5ac6928037b335967298e1906800fa1e82ccc29a64c9cdb63d5722e39572507"
+    },
+    "candidate/native/po_ios_bridge.mm": {
+      "bytes": 24626,
+      "sha256": "3c2758abe6bd795d4a09d1bd0134a0e6e97872e9306db8399b8a7f73558fd995"
+    },
+    "candidate/native/po_ios_download.h": {
+      "bytes": 7613,
+      "sha256": "ffcb314dc1eadd699670e40f3531214a99682af5b2db1bea1cafbea5c55ea1d8"
+    },
+    "candidate/native/po_ios_fighting.h": {
+      "bytes": 16363,
+      "sha256": "e9f3f6cd402d2a86801bf27bf600fa4fbef3bfdc187d66f22ffe8ef82168ff1d"
+    },
+    "candidate/native/po_ios_launcher.h": {
+      "bytes": 7690,
+      "sha256": "db05a5fad1565edb86380ad6fb3b07c5b74c5f2f06c730a125fc544e009ca300"
+    },
+    "candidate/native/po_ios_web_game.h": {
+      "bytes": 16170,
+      "sha256": "148d2bbe482fe32e3db2e4dab6550bacd654a949e9580e579858d3aff8adb42e"
+    },
+    "candidate/native/po_launcher_assets.h": {
+      "bytes": 2662,
+      "sha256": "819bb38a7d3c742cf11ea653561ce4ffa10295947f5c77a8cabf65d7c87dadd4"
+    },
+    "candidate/native/po_marineford_assets.h": {
+      "bytes": 6021,
+      "sha256": "077bb958d1ed296a85ab01224019d3495e6a462760a999a45f1a9975685a5f47"
+    },
+    "candidate/native/po_marineford_program.h": {
+      "bytes": 19208,
+      "sha256": "bfa58bc6d7c69148aa1a11ad4e21e64bcf9e0b9423a893c19838b29c584dd102"
+    },
+    "candidate/native/po_marineford_store.h": {
+      "bytes": 15930,
+      "sha256": "368c4c6c7c48e4a7c475fff32ec75e9ac6c6824cda299e07e8bb6d1c69a8ea9a"
+    },
+    "candidate/native/po_web_game_policy.h": {
+      "bytes": 557,
+      "sha256": "846596351a8f75391f154a122b88ba269c2fb8d346580b3ef60f6b0b2f79c898"
+    },
+    "candidate/project/export_presets.cfg": {
+      "bytes": 838,
+      "sha256": "105a75e84df88a279ef482a93c7d50f73137278a77c9a9975c550b5abe077997"
+    },
+    "candidate/project/ios-icon.png": {
+      "bytes": 50727,
+      "sha256": "6a8316b8166313b043ee46e43ea42d273ec91605ca6df1704f93e57e8927286b"
+    },
+    "candidate/tools/build_macos.py": {
+      "bytes": 25802,
+      "sha256": "6a8f643d3e627063cd2169d2babfd0a47f90f833360c6b4f73100acace5e05b9"
+    },
+    "candidate/tools/fighting_asset_inputs.py": {
+      "bytes": 4989,
+      "sha256": "9c0d46032c96421e54ea7a6b7acdd891a0fa0c194aa8dbb121d624b5a32a8c91"
+    },
+    "candidate/tools/fighting_full_profile.py": {
+      "bytes": 15114,
+      "sha256": "ba0e4a8c2921f51894b905272803bd5c408f8ccc1cccb08aebe26a61c8196387"
+    },
+    "candidate/tools/fighting_immutable_scripts.py": {
+      "bytes": 1859,
+      "sha256": "edebb84d43918792ccd05835d1d9fde507a2797fe1be5058e8c403fd0f591021"
+    },
+    "candidate/tools/fighting_intake_authority.py": {
+      "bytes": 2065,
+      "sha256": "5fabd442c473f9f0b048ee411b92a88583ab0cf8b26391c9cb07c8517aa53952"
+    },
+    "candidate/tools/fighting_pack_overlay.py": {
+      "bytes": 3070,
+      "sha256": "2275551c3c9fc91ba5a13b608d7dc922648f3fead9b2bdd67997257ca6baf27b"
+    },
+    "candidate/tools/probe_fighting_runtime.py": {
+      "bytes": 4530,
+      "sha256": "c5f2b64a1fab77cb136fa9c5e2d74082074d95048e8012f603476355615b808d"
+    },
+    "candidate/tools/raw_resources.py": {
+      "bytes": 1924,
+      "sha256": "7a92ee5dad3bf8545df4ee080cef695d31ffa701632ff2ec131c83caa0769b35"
+    },
+    "candidate/tools/setup_macos.py": {
+      "bytes": 1923,
+      "sha256": "f280607a713376252bf490d4d55941dca17fa10cc3cb3f297f50fc4a77d0a52d"
+    },
+    "candidate/tools/verify_ipa.py": {
+      "bytes": 4981,
+      "sha256": "fc7674f375e833db7df8a2071d8e659fc4e1c469fbc58c150a3e3df69bea0d07"
+    }
+  },
+  "godotJsRequired": false,
+  "godotVersion": "4.7.2.stable.official.ed1daf0bf",
+  "physicalDeviceOrAccountUsed": false,
+  "renderer": "gl_compatibility",
+  "schemaVersion": 1,
+  "scope": "Exact unchanged V8 native and borrowed build helpers, icon/preset/dependency lock. New QA sources are pinned separately."
+}

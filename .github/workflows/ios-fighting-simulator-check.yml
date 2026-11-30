@@ -1,0 +1,67 @@
+name: Isolated iOS simulator Godot native UIKit check
+on:
+  push:
+    branches: [candidate/board-fighting-ios-simulator-20261130]
+    paths:
+      - simulator/**
+      - .github/workflows/ios-fighting-simulator-check.yml
+permissions:
+  contents: read
+concurrency:
+  group: po-fighting-isolated-simulator-check
+  cancel-in-progress: false
+jobs:
+  simulator-native-ui:
+    if: github.repository == 'az12sx45/onepiece-card-online' && github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            /candidate/native/
+            /candidate/tools/
+            /candidate/project/ios-icon.png
+            /candidate/project/export_presets.cfg
+            /candidate/dependencies.json
+            /simulator/
+            /.github/workflows/ios-fighting-simulator-check.yml
+          sparse-checkout-cone-mode: false
+      - name: Verify exact V8 native and isolated QA source
+        run: |
+          python3 -B simulator/tools/check_inputs.py --root .
+          python3 -B simulator/tests/test_sim_binary.py
+      - name: Prepare pinned tools without Apple credentials
+        env:
+          TMPDIR: ${{ runner.temp }}
+          PIP_CACHE_DIR: ${{ runner.temp }}/po-sim-pip-cache
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/po-sim-python"
+          "$RUNNER_TEMP/po-sim-python/bin/python" -m pip install --disable-pip-version-check SCons==4.11.1
+          "$RUNNER_TEMP/po-sim-python/bin/python" -B candidate/tools/setup_macos.py --root "$RUNNER_TEMP/po-sim-sdk"
+      - name: Verify actual engine architecture then compile and link simulator App
+        env:
+          TMPDIR: ${{ runner.temp }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          "$RUNNER_TEMP/po-sim-python/bin/python" -B simulator/tools/build_simulator.py --root . --godot "$RUNNER_TEMP/po-sim-sdk/Godot.app/Contents/MacOS/Godot" --out "$RUNNER_TEMP/po-sim-build"
+      - name: Run actual Godot to native child WK ready close and detach
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          "$RUNNER_TEMP/po-sim-python/bin/python" -B simulator/tools/run_simulator.py --build "$RUNNER_TEMP/po-sim-build" --out "$RUNNER_TEMP/po-sim-runtime" --run-id "${{ github.run_id }}"
+      - name: Collect bounded evidence only
+        if: always()
+        run: |
+          python3 -B simulator/tools/collect_evidence.py --build "$RUNNER_TEMP/po-sim-build" --runtime "$RUNNER_TEMP/po-sim-runtime" --out "$RUNNER_TEMP/po-sim-evidence"
+      - name: Upload QA results logs and screenshots without App or IPA
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-simulator-native-ui-evidence
+          path: ${{ runner.temp }}/po-sim-evidence/
+          retention-days: 1
+          if-no-files-found: warn
