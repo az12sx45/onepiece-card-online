@@ -1,7 +1,35 @@
 {
   "schemaVersion": 1,
-  "revision": 122,
+  "revision": 123,
   "announcements": [
+    {
+      "id": "board-20261130-foxy-competition-fighting-update",
+      "status": "published",
+      "publishedAt": "2026-11-30T05:02:14.012Z",
+      "scope": "board",
+      "category": "update",
+      "version": "Windows 1.2.35／Android v072／iOS v072",
+      "title": "新世界航海錄｜海盜競技賽與原作格鬥登場",
+      "summary": "海格二選一卡加入同風格競技賽卡面，先看比賽開場再抽類型；目前開放格鬥。",
+      "body": [
+        "沿用原航海錄海格二選一的卡片格式，加入海盜競技賽卡面與開場；揭曉類型後才開始抽角色，目前只開放格鬥。",
+        "接入 One Piexel 原作格鬥與繁體中文介面，在同一遊戲畫面進出，完賽後顯示排名，再回原航海錄回合。",
+        "每人先免費抽一位角色；可花 200 航海貝里重抽，每人最多三次。鎖定後使用抽到的角色參賽。",
+        "二至四人採循環賽；勝得三分、和局一分、敗零分。第一名獲進化素材箱一個、第二名獲 300 航海貝里，其餘名次扣 200，最低扣至零。",
+        "本次新增原生格鬥介面，須先更新一次宿主：Windows 啟動器 1.2.35、Android v072、iOS v072。多人房須全員使用相容版本。",
+        "Windows 可在啟動器檢查更新；Android v071 有適用的約 11.6 MB 差量，下載後仍需完成系統覆蓋安裝，請勿先解除安裝。",
+        "iOS 下載 v072 IPA 後，需用原 Apple 帳號透過 iLoader 覆蓋簽署安裝；不能只在 iPhone 網頁直接安裝。簽章到期仍需續簽。",
+        "完成本次宿主更新後，後續航海錄內容仍可在 App 內更新。本次保留原 App 身分與存檔位置，請勿先刪除 App。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-7f27204d6a08980e"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261120-ngplus-lineage-services-update",
       "status": "published",
@@ -2288,30 +2316,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.22"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-fishing-hud-and-content-updates",
-      "status": "published",
-      "publishedAt": "2026-10-02T16:39:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23",
-      "title": "海釣儀表與啟動器更新改善｜1.2.23",
-      "summary": "釣竿表上移，中央雙端把手會隨收線與放線轉動；六處釣點的水花配合各自水色。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "騙人布在千陽號上持竿，魯夫在旁等待魚上鉤的海釣主圖"
-      },
-      "body": [
-        "釣竿表移到較高的位置，縮短畫面說明，移除魚與竿的方向文字卡片；保留剩餘魚距、線強度與拉力讀數。",
-        "中央線輪改成穿過輪軸的雙端手把：按住收線時順轉，主動放線時反轉，停手就停止。近岸、珊瑚礁、外海、淡水池、熔岩潭與虹色水域的水花改為各自配色，熔岩潭另用重繪水花。",
-        "從舊版升至 1.2.23 仍須經過一次啟動器安裝更新。此版本加入簽章內容更新能力；往後若只變更啟動器介面與素材，可下載變更的檔案，重新開啟啟動器後套用，不必每次重新安裝整個啟動器。",
-        "若更新涉及啟動器核心或 Electron，仍須執行安裝更新；可重用舊安裝檔區塊時優先下載差異區塊，無法重用時會退回完整下載。三款桌遊的內容更新維持原有逐檔方式。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
       }
     }
   ]
