@@ -1,7 +1,31 @@
 {
   "schemaVersion": 1,
-  "revision": 125,
+  "revision": 126,
   "announcements": [
+    {
+      "id": "board-20261130-database-query-pool-hotfix",
+      "status": "published",
+      "publishedAt": "2026-11-30T10:39:43.691Z",
+      "scope": "board",
+      "category": "update",
+      "version": "伺服器緊急修正／既有 App 適用",
+      "title": "新世界航海錄｜修復紀錄讀取與服務連線",
+      "summary": "修正紀錄查詢對資料庫的記憶體負擔，並處理背景資料庫斷線造成的服務退出。",
+      "body": [
+        "調整航海紀錄列表與選中紀錄查詢，避免重複拆開包含完整世界及備份的大型資料；存檔格式、紀錄、備份與多人權限保持。",
+        "補上資料庫連線池的背景錯誤處理；已失效的閒置連線由連線池移除，後續請求可建立新連線。失敗中的存檔請求仍回報失敗，不會假裝保存成功或自動重送交易。",
+        "本次僅更新伺服器，未改 App、遊戲更新通道、存檔位置或遊戲規則；Windows、Android、iOS 沿用目前版本，不需重新安裝 APK 或 IPA。",
+        "若剛才在斷線期間操作，請重新連線或重開 App 後回大廳，再開啟航海紀錄；請勿先刪除 App 或存檔。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-a25cc6a89ce646b8"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261130-campaign-memory-server-fix",
       "status": "published",
@@ -2291,31 +2315,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.18"
-      }
-    },
-    {
-      "id": "launcher-1.2.19-fishing-controls",
-      "status": "published",
-      "publishedAt": "2026-10-02T04:58:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.19",
-      "title": "海釣操作更新｜啟動器 1.2.19",
-      "summary": "按住蓄力決定拋竿遠近；搏魚時可拖動控竿、主動放線，再把魚穩穩收近。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "騙人布在千陽號上持竿，魯夫在旁期待，紅白浮標被魚拉入海中濺起水花"
-      },
-      "body": [
-        "拋竿改為按住蓄力、放開出竿；力度條會顯示近處、中距或遠處落點，觸控和鍵盤都能操作。",
-        "魚咬鉤後，按住捲線可向左右拖動控竿；魚向左衝就往右牽，向右衝就往左牽。半圓釣線表會顯示張力，浮標也會隨收線靠向船邊；魚線吃緊時可按住放線再找時機收竿。",
-        "魚的拉扯和放線改由伺服器判定；重新連線時會恢復該竿進度，不靠畫面動畫自行發放漁獲。",
-        "六處釣點、26 種圖鑑魚、已收藏漁獲、水族箱及佛朗基釣竿改裝保留；釣魚仍不限次數，也不計入工作或發放商城金幣。",
-        "三款桌遊規則及存檔未調整。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.19"
       }
     }
   ]

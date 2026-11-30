@@ -10,7 +10,7 @@ function context(extra={}){
  for(const name of ['boardCampaignClone','boardCampaignMemberKey','boardCampaignFindMember','boardCampaignBasePayload','boardCampaignLocationSummary','boardCampaignCrewSummary','boardCampaignRecordSummary','serializeBoardCampaign','boardCampaignsForIdentity','isValidBoardCampaign','readBoardCampaignForOpen'])vm.runInContext(declaration(name),ctx);
  return ctx;
 }
-test('real PostgreSQL projections preserve existing modern and legacy list summaries',()=>{
+test('verified PostgreSQL projections preserve existing modern and legacy list summaries',()=>{
  assert.equal(hash(projection.listQuery(null).text),data.listQuerySha256);
  assert.equal(hash(projection.metadataQuery('VQA1').text),data.metadataQuerySha256);
  assert.equal(hash(projection.openQuery('VQA1').text),data.openQuerySha256);

@@ -2430,7 +2430,19 @@
       "updatedAt": 2
     }
   },
-  "listQuerySha256": "06020520038be6bbbedeeb81b7907dd565475e5da30aebf55d0fd4a52cbef08e",
-  "metadataQuerySha256": "74dceefe376848ca887ebfaca8da74bc35b7978d7979e496f3cd94a7ada1384c",
-  "openQuerySha256": "dc8d96bb876e74d8f5f8a80e580288fd07180f616be4b3fa24492b1f44dff042"
+  "listQuerySha256": "5520ffa4465832312076adff9966aba6299235bf8d1ecdbcc27400392ac91df8",
+  "metadataQuerySha256": "73f5adfda68ebd7d70e5ea4dc1a16941140d93da82b3ff8c93be2845707014ea",
+  "openQuerySha256": "b78788bcd33b2e532b7c18324fe46a9352360cbf202a61af73c5d0783f8b3f68",
+  "verification": {
+    "engine": "PGlite PostgreSQL",
+    "fixtureOnly": true,
+    "productionDatabase": false,
+    "source": {
+      "path": "D:/Codex_Release_Worktrees/board-db-pool-error-fix-20261130/server/board-campaign-projection.js",
+      "bytes": 8112,
+      "sha256": "4f290ca27ebd1196833ae417fd1972d161a466d1c5c41f2d21c74f05601fb698"
+    },
+    "historicalBaselineRowsReverifiedByDeepEquality": true,
+    "listingTieOrderPreservedFromHistoricalFixture": true
+  }
 }

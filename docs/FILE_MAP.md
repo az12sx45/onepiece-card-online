@@ -2648,3 +2648,8 @@ V6總READY0c11d38d…／HANDOFFfcd05b32…、MOBILE_V6_ROOT_INTAKE_VERIFIED.json
 ### 2026-11-30 航海紀錄記憶體路徑
 
 server/board-campaign-projection.js：PostgreSQL metadata列表／薄header／固定選中world SQL，及單檔preview摘要。server/index.js：readBoardCampaignForOpen與in-flight同帳號列表去重，原full-read/write路徑保留。server/board-voyage-records.js：逐checkpoint深clone與copy私有owned-payload入口；公開API／JSON格式保持。tests/board-campaign-projection.test.cjs、board-voyage-records-memory.test.cjs及兩synthetic fixtures驗既有摘要、SQL、schema語義、備份與別名隔離。BOARD_CAMPAIGN_MEMORY_20261130.md記錄事故、反證與實測界線。
+
+
+### 2026-11-30 DB查詢與pool-error維護
+
+server/board-campaign-projection.js：直接LATERAL jsonb_to_record拆17個top-level JSONB欄位，原list／metadata／open API及摘要不變。server/db.js：pool背景error監聽與不含Error/client資料的受限code記錄。scripts/check-db-pool-error.cjs：真pg＋本機PostgreSQL wire紅／綠及in-flight失敗檢查（QA僅plaintext transport，不是正式TLS／DB驗收）。tests/fixtures/board-campaign-projection-postgres.json更新為已執行新SQL的synthetic PGlite結果與SQL hash；原projection／records Node測試仍涵蓋摘要、選中世界、權限與備份語義。DB_QUERY_POOL_20261130.md記錄此次新事故及未驗界線。

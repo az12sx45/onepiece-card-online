@@ -9877,3 +9877,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ## 2026-11-30 舊航海紀錄服務端記憶體修正
 
 正式84c58f4b在08:41:15Z發生V8 JSON.parse heap limit fatal／exit134，Render自動重啟。僅修server/index.js、server/board-campaign-projection.js、server/board-voyage-records.js：DB列表只投影顯示摘要，選中世界以薄header保持原Number(schemaVersion)語義再讀單world；backup/branch明確複製和所有寫入保持完整來源。相同帳號/includeRemoved只合併in-flight列表、完成或錯誤即清；save/copy保留JSON深隔離與原5份auto規則，減少整包重複clone。新projection及records測試覆蓋真PostgreSQL純synthetic CTE／摘要相等／schema02、2.0、array2／雙call與失敗清理／備份全保留。QA與根因／界線見BOARD_CAMPAIGN_MEMORY_20261130.md。此次server-only＋公告125同批部署，無public程式、manifest、host72seq3、native72、installer、heap參數、compute或正式資料寫改；實體手機／私人帳號舊檔另由用戶驗收。
+
+
+## 2026-11-30 再次斷線事故：資料庫查詢與連線池修正
+
+49e6正式版在10:28起多次exit1，實stack為pg-pool閒置連線Connection terminated unexpectedly未監聽error。資料庫同時有多次backend signal9／recovery，不能把health200當可玩或僅補pool listener結案。server/board-campaign-projection.js改直接LATERAL jsonb_to_record，17個原top欄位全部jsonb，保留型別、schema Number判斷及原摘要／單world契約，減少反覆提取大型TOAST envelope；server/db.js監聽背景pool error，只記固定文字與受限code，無全域吞錯、SQL／交易自動重送或敏感client dump。驗證包括227個實際PGlite old/new SQL結果對比（43邊界形狀）、22個既有Node回歸、真pg8.17.2 loopback TCP舊版exit1／新版移除deadclient再query新連線／active失敗仍reject／safe logging及無DB分支；npmstart11HTTP。原生PostgreSQL18大合成資料記憶體與實際Socket整合以最後收據為準，不以小SQL測試冒稱正式256MB或私人舊檔驗收。詳見DB_QUERY_POOL_20261130.md；公告126與server-only同一cohort，無App／channel／費用／heap／plan調整。

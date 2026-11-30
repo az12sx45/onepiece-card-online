@@ -38,44 +38,53 @@ function checkpointSummary(value) {
 }
 
 function campaignProjection(worldField = null) {
-  const current = worldField === 'payload' ? `payload->'payload'` : worldSummary(`payload->'payload'`, true);
-  const base = worldField === 'basePayload' ? `payload->'basePayload'` : worldSummary(`payload->'basePayload'`, true);
+  const current = worldField === 'payload' ? `doc."payload"` : worldSummary(`doc."payload"`, true);
+  const base = worldField === 'basePayload' ? `doc."basePayload"` : worldSummary(`doc."basePayload"`, true);
   return `jsonb_build_object(
-    'schemaVersion', payload->'schemaVersion', 'campaignId', payload->'campaignId',
-    'revision', payload->'revision', 'roomName', payload->'roomName',
-    'createdAt', payload->'createdAt', 'updatedAt', payload->'updatedAt',
-    'parentCampaignId', payload->'parentCampaignId', 'sourceRevision', payload->'sourceRevision',
-    'savedAt', payload->'savedAt', 'saveKind', payload->'saveKind', 'members', payload->'members',
-    'memberRecords', CASE WHEN jsonb_typeof(payload->'memberRecords') IN ('object','array') THEN '{}'::jsonb ELSE 'null'::jsonb END,
+    'schemaVersion', doc."schemaVersion", 'campaignId', doc."campaignId",
+    'revision', doc."revision", 'roomName', doc."roomName",
+    'createdAt', doc."createdAt", 'updatedAt', doc."updatedAt",
+    'parentCampaignId', doc."parentCampaignId", 'sourceRevision', doc."sourceRevision",
+    'savedAt', doc."savedAt", 'saveKind', doc."saveKind", 'members', doc."members",
+    'memberRecords', CASE WHEN jsonb_typeof(doc."memberRecords") IN ('object','array') THEN '{}'::jsonb ELSE 'null'::jsonb END,
     'payload', ${current}, 'basePayload', ${base},
     'backups', (SELECT COALESCE(jsonb_agg(${checkpointSummary('b.value')} ORDER BY b.ordinality), '[]'::jsonb)
-      FROM jsonb_array_elements(CASE WHEN jsonb_typeof(payload->'backups')='array' THEN payload->'backups' ELSE '[]'::jsonb END)
+      FROM jsonb_array_elements(CASE WHEN jsonb_typeof(doc."backups")='array' THEN doc."backups" ELSE '[]'::jsonb END)
       WITH ORDINALITY b(value, ordinality)),
-    'manualSave', CASE WHEN jsonb_typeof(payload->'manualSave')='object' THEN ${checkpointSummary(`payload->'manualSave'`)} ELSE 'null'::jsonb END,
+    'manualSave', CASE WHEN jsonb_typeof(doc."manualSave")='object' THEN ${checkpointSummary(`doc."manualSave"`)} ELSE 'null'::jsonb END,
     'branchRecords', (SELECT COALESCE(jsonb_object_agg(br.key, ${checkpointSummary('br.value')}), '{}'::jsonb)
-      FROM jsonb_each(CASE WHEN jsonb_typeof(payload->'branchRecords')='object' THEN payload->'branchRecords' ELSE '{}'::jsonb END) br)
+      FROM jsonb_each(CASE WHEN jsonb_typeof(doc."branchRecords")='object' THEN doc."branchRecords" ELSE '{}'::jsonb END) br)
   )`;
 }
 
 const LIST_PROJECTION = campaignProjection();
 const CURRENT_PROJECTION = campaignProjection('payload');
 const LEGACY_PROJECTION = campaignProjection('basePayload');
+// Expand the large TOASTed envelope once per row in a Function Scan. Repeated
+// root JSONB operators each detoast the entire world plus all saved checkpoints.
+// The resulting fields are JSONB values, preserving the original JSON types.
+const ROW_SOURCE = `board_campaigns stored CROSS JOIN LATERAL jsonb_to_record(
+  CASE WHEN jsonb_typeof(stored.payload)='object' THEN stored.payload ELSE '{}'::jsonb END
+) AS doc("schemaVersion" jsonb, "campaignId" jsonb, "revision" jsonb, "roomName" jsonb,
+  "createdAt" jsonb, "updatedAt" jsonb, "parentCampaignId" jsonb, "sourceRevision" jsonb,
+  "savedAt" jsonb, "saveKind" jsonb, "members" jsonb, "memberRecords" jsonb,
+  "payload" jsonb, "basePayload" jsonb, "backups" jsonb, "manualSave" jsonb, "branchRecords" jsonb)`;
 function listQuery(identityUserId = null) {
   const where = identityUserId == null ? '' : `WHERE EXISTS (
-    SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(payload->'members')='array' THEN payload->'members' ELSE '[]'::jsonb END) member
+    SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(doc."members")='array' THEN doc."members" ELSE '[]'::jsonb END) member
     WHERE member->>'userId'=$1)`;
-  return { text: `SELECT ${LIST_PROJECTION} AS payload FROM board_campaigns ${where} ORDER BY updated_at DESC`,
+  return { text: `SELECT ${LIST_PROJECTION} AS payload FROM ${ROW_SOURCE} ${where} ORDER BY stored.updated_at DESC`,
     values: identityUserId == null ? [] : [String(Number(identityUserId))] };
 }
 function metadataQuery(campaignId) {
-  return { text: `SELECT ${LIST_PROJECTION} AS payload FROM board_campaigns WHERE campaign_id=$1 LIMIT 1`, values: [campaignId] };
+  return { text: `SELECT ${LIST_PROJECTION} AS payload FROM ${ROW_SOURCE} WHERE stored.campaign_id=$1 LIMIT 1`, values: [campaignId] };
 }
 function openQuery(campaignId, schemaVersion = 2) {
   // Match the established JavaScript Number(schemaVersion) contract, including
   // historical "2.0"/"02" values, without risky SQL numeric casts. The first
   // bounded metadata read chooses exactly one complete world for the next read.
   const selected = Number(schemaVersion) === 2 ? CURRENT_PROJECTION : LEGACY_PROJECTION;
-  return { text: `SELECT ${selected} AS payload FROM board_campaigns WHERE campaign_id=$1 LIMIT 1`, values: [campaignId] };
+  return { text: `SELECT ${selected} AS payload FROM ${ROW_SOURCE} WHERE stored.campaign_id=$1 LIMIT 1`, values: [campaignId] };
 }
 // Filesystem preview uses the same small read view after parsing one file, so it
 // does not retain all complete envelopes while building the list either.

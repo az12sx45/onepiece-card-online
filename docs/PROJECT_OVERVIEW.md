@@ -3370,3 +3370,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ### 2026-11-30 舊存檔讀取記憶體修正
 
 航海紀錄服務端改用metadata列表投影及單一選中世界讀取，合併同帳號同時的重複列表請求，降低讀取多份紀錄與備份的記憶體峰值。保存格式、進度、備份、多人成員及複製權限保持；沒有App或遊戲內容版本變更，既有Windows1.2.35／native72／host72 Update3可沿用。事故證據與測試範圍見BOARD_CAMPAIGN_MEMORY_20261130.md。
+
+
+### 2026-11-30 資料庫查詢與背景斷線修復
+
+航海紀錄讀取以直接jsonb_to_record Function Scan拆開大型envelope後投影既有欄位，降低DB反覆配置大型JSONB的負擔；連線池補背景error監聽，避免已失效閒置連線連帶退出全部服務。原存檔、備份、權限與App／game-only通道保持。這次將PostgreSQL端記憶體與Node連線池分開驗證，不沿上一版健康檢查推定玩家可玩，實際證據見DB_QUERY_POOL_20261130.md及新incident RELEASED。
