@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "createdAt": "2026-11-20T07:22:10.962Z",
+  "createdAt": "2026-11-30T03:38:25.421Z",
   "assetBlobBaseUrl": "https://game-assets.rihdi.tw/desktop/blobs/sha256",
   "sourceTrees": {
     "images": "74fa0c9a822f0098f115f7e2313b31836298c58e",
@@ -18,12 +18,12 @@
       "totalBytes": 847886504
     },
     "board": {
-      "releaseId": "package-3c19374b974a5dc5",
-      "manifestPath": "desktop/manifests/board-package-3c19374b974a5dc5.json",
-      "manifestSha256": "ee6aedd849e81bd3cc272395b3fc1381b92fe64866b631b7de367289f955bf15",
+      "releaseId": "package-7f27204d6a08980e",
+      "manifestPath": "desktop/manifests/board-package-7f27204d6a08980e.json",
+      "manifestSha256": "4a611ee754476bd31923ffbc0dad9a8b13497ba94be1bb4565449f33535094ae",
       "entryPath": "board_start.html",
-      "totalFiles": 6590,
-      "totalBytes": 1599365825
+      "totalFiles": 6596,
+      "totalBytes": 1609389764
     },
     "chess": {
       "releaseId": "package-ee4627881596bdad",

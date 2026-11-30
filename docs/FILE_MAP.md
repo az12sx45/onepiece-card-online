@@ -2596,3 +2596,25 @@ Android／iOS 各三個既有 PUBLIC 目標；十四個 HOST、Core、Portrait�
 
 
 2026-11-30：受控格鬥固定入口／匿名 provider 已備，完整內容和安裝包仍候選；範圍及驗證見 DEV_WORKFLOW 同日紀錄。
+
+
+## 2026-11-30 競技賽開場與同畫風卡面（R6候選，NOT_RELEASED）
+
+- public/js/board_game.js：823c2e3c…，fightingPresentation唯一新global、start帶briefingVersion1、render intro／category及穩定source complete；無新topfn，音訊focus／原回合及room分流保留。
+- public/js/board_fighting_event.js：4a3c8cc2…，briefingPending持久gate、complete-briefing／legacy相容／cancel，關flag才原autoDraft；schema仍2、native API不變。
+- public/board_game.html：最終6afa403d…（971925B），原海格卡與共用既有native panel／button skin；初版837、R2c43、R3827皆歷史，無新AI frame。
+- public/images/board/events/foxy_pk_card_v1.png：trophy49984b1d…；foxy_pk_fighting_v1.png：分類glovesec519e64…；items/evolution_material_chest.png：12273afc…。原money direct style edit，三圖assets／CAS，非program target。舊cd0a／portrait留歷史不進V6。
+- art來源／exact prompts：QA/art/COMPETITION_ART_V3_BUNDLE.json、COMPETITION_CARD_STYLE_V3_PROMPT.md、SAME_STYLE_FIGHTING_REVEAL_PROMPT.md。
+- public/board-fighting/bootstrap.js／bootstrap.bundle.js／viewer-build.json：01c4efbc…／4e6e1b92…／build4f91e9c7…，central onceReady只扣重ready，不抑制error／result。engine／labels／原作物理規則不因這個修正改。
+- tests/board-fighting*：七檔含audio／briefing；FINAL_V6_ALL_SEVEN_NODE_TESTS_20261130.tap及process清單107／100PASS／7 retired404SKIP；onceReady31=原26＋新5，briefing新9，舊93／37-only不可當全套。
+- mobile/foxy/v6-source-r3/native-fighting-markup.js：b5efcf81…；native_fighting_event_modal.gd：3243f52e…／實際GDCe703c9cc…；Core632ff9cc…。其餘Stage／Runtime／ModalBridge／JNI／choice與V5 bytes相同，17新globals。總READY已封0c11d38d…，Android／iOS各31，game程式可交host整合、非正式發布。
+- mobile/foxy/V6_PROJECTOR_REPORT.json：真UMD markup到projector29／29；ui-v6-compiled/REPORT.json：實際compiled modal GPU52／52、原panel-row／無scrollbar／44footer，非手機／正式CAS。
+- mobile/foxy/EFFECTIVE_TARGETS_V6_HOST_UNION.json：game29＋publisher native-media-index.json531B／0495118b…，Android29／iOS30 source union；完整包另讀bodies重算。
+- parent backend／owned Live readback：D:/Codex_QA/board-fighting-hosts-20261130/owned-glue-deploy/PUBLIC_READBACK.json及ready-once-fix/PUBLIC_READBACK.json；正式catalog57／A20／I25未變，不是新玩法發布。
+- docs/BOARD_FIGHTING_EVENT_20261130.md與QA/FOXY_PROVISIONAL_HANDOFF_R6_20261130.md：最新R6範圍與已封mobile總收據，R5全文／交接／snapshot已獨立保留。publisher DEV只merge append，保留main4d169 backend追加，不整檔覆蓋。
+
+V6總READY0c11d38d…／HANDOFFfcd05b32…、MOBILE_V6_ROOT_INTAKE_VERIFIED.json為現行手機整合入口：70descriptor／A29-I30實body sourcebase驗證；compiled52／projector29／peer160、兩平台QJS31各過，完整包另驗。
+
+- desktop-only新asset：images/board/events/foxy_competition_panel_v1.png2640952B／7d549004…，art/DESKTOP_SHARED_NATIVE_PANEL_SOURCE.json原bytecopy證據；不進mobile index，native三圖／A29-I30不變。
+- FINAL_DESKTOP_GUI_R4_READY.json：四source／九evidence，R3實際free／cancel功能＋R4最終CSSfit；COMPETITION_V6_QA_HARNESS_DIFF.json僅修QA ASIDE遮點、無forceclick。Android run10原native完整場收據在hosts/android/full-apk/runtime/ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json，非V6Board整局。
+- MAIN_DOCUMENTS_INTAKE_R6.json：五main target及exact payload；DEV append-only，其他大父文件scope section merge，QA handoff／snapshot是provenance不入main。

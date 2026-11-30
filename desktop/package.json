@@ -1,6 +1,6 @@
 {
   "name": "onepiece-tabletop-desktop",
-  "version": "1.2.34",
+  "version": "1.2.35",
   "private": true,
   "description": "Windows launcher for ONE PIECE tabletop games with account login, verified game downloads and incremental updates.",
   "main": "main.js",
@@ -26,6 +26,8 @@
       "main.js",
       "preload.js",
       "game-preload.js",
+      "fighting-host.js",
+      "fighting-viewer-preload.js",
       "game-session-policy.js",
       "game-cursor-policy.js",
       "native-card-bridge.js",
@@ -891,7 +893,11 @@
           "manifests/board-package-83b5cb65d174761d.json",
           "manifests/chess-package-ee4627881596bdad.json",
           "manifests/card-package-1b7337cdeb75bb0b.json",
-          "manifests/board-package-d5de74cc1d666b8b.json"
+          "manifests/board-package-d5de74cc1d666b8b.json",
+          "manifests/board-package-3c19374b974a5dc5.json",
+          "manifests/board-package-7f27204d6a08980e.json",
+          "manifests/marineford-package-c41f83e3008d7c52.json",
+          "marineford-release-v1.json"
         ]
       },
       {

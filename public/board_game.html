@@ -27777,6 +27777,90 @@
   <link rel="stylesheet" href="css/board_sea_event_reveal.css?v=20260921-sea-reveal-v2">
   <link rel="stylesheet" href="css/board_adventure_art.css?v=20260922-adventure-art-v1">
   <link rel="stylesheet" href="css/board_audio_ui.css?v=20260921-board-audio-v1">
+
+  <style id="foxy-pk-game-skin">
+    /* Reuse the original card silhouette when painting the new challenge art. */
+    #boardModal img[src*="/foxy_pk_card_v1.png"],#boardModal img[src*="/foxy_pk_fighting_v1.png"]{-webkit-mask-image:url("images/board/sea_event_ui/sea_event_card_money.webp");mask-image:url("images/board/sea_event_ui/sea_event_card_money.webp");-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mask-mode:alpha}
+    #boardModal.fighting-tournament-modal{width:min(1080px,96vw);max-height:92dvh;padding:0;background:radial-gradient(ellipse at top right,#234858,#071b2a 66%);color:#f9ebcc;border:2px solid #bd9253;box-shadow:0 20px 85px #000b,inset 0 0 40px #06101d;border-radius:20px;overflow:hidden}
+    #boardModal .fighting-tournament{padding:clamp(14px,2vw,26px);max-height:90dvh;overflow:auto;scrollbar-color:#bd9253 #071b2a;line-height:1.5}
+    #boardModal .fighting-tournament h2,#boardModal .fighting-tournament h3{color:#ffe3a1;line-height:1.2}
+    #boardModal .fighting-tournament h2{font-size:clamp(24px,3vw,36px);margin:6px 0 12px}
+    #boardModal .fighting-tournament p{margin:8px 0}
+    #boardModal .fighting-foxy-hero{display:flex;gap:22px;align-items:center;border-bottom:1px solid #d6ae6555;padding-bottom:14px;margin-bottom:16px}
+    #boardModal img.fighting-foxy-host,#boardModal .fighting-foxy-host img{display:block;width:120px;height:180px;object-fit:cover;border-radius:12px;border:1px solid #d6ae65;flex:0 0 auto}
+    #boardModal .fighting-draft.fighting-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+    #boardModal .fighting-player-card{padding:16px;background:linear-gradient(150deg,#183d4b,#0a2130);border:1px solid #63858c;border-radius:13px;min-width:0}
+    #boardModal .fighting-player-card[data-locked="true"]{border-color:#7cb792;background:linear-gradient(150deg,#21473f,#0a2130)}
+    #boardModal .fighting-draft-order{color:#e6ba6b;font-size:13px;font-weight:700}
+    #boardModal .fighting-captain-name{color:#f9ebcc;font-weight:700;overflow-wrap:anywhere}
+    #boardModal .fighting-character-name{font-size:24px;font-weight:800;color:#ffe3a1;min-height:36px;margin:10px 0 6px}
+    #boardModal .fighting-purse,#boardModal .fighting-reroll-count{font-size:14px;color:#b8dbd9}
+    #boardModal .fighting-current{padding:10px 14px;border-left:3px solid #edc477;background:#bd92531c;color:#ffe3a1;font-weight:700}
+    #boardModal .fighting-actions{display:flex;gap:9px;flex-wrap:wrap;background:#0b2434!important;padding:10px 0;top:0}
+    #boardModal .fighting-actions button{min-height:46px;padding:10px 18px;border:1px solid #d6ae65;border-radius:10px;background:linear-gradient(#a9702c,#754414);color:#fff4db;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:inset 0 1px #f5db9788,0 2px 4px #0005}
+    #boardModal .fighting-actions button:hover:not(:disabled){filter:brightness(1.16)}
+    #boardModal .fighting-actions button:focus-visible{outline:3px solid #b7f1fa;outline-offset:2px}
+    #boardModal .fighting-actions button:disabled{opacity:.45;cursor:default;box-shadow:none}
+    #boardModal .fighting-tournament table{width:100%;border-collapse:collapse;margin:12px 0}
+    #boardModal .fighting-tournament td,#boardModal .fighting-tournament th{padding:10px 8px;text-align:left;border-bottom:1px solid #d6ae6544;color:#f9ebcc}
+    #boardModal .fighting-tournament th{font-size:13px;color:#b8dbd9}
+    #boardModal .fighting-rules{margin-top:14px;padding:10px 14px;background:#061826;border:1px solid #63858c66;border-radius:10px;font-size:14px}
+    #boardModal .fighting-rules summary{cursor:pointer;color:#ffe3a1;font-weight:700;min-height:24px}
+    #boardModal .fighting-schedule{gap:12px;margin-top:16px}
+    #boardModal .fighting-round{padding:10px 14px;border:1px solid #63858c66;border-radius:10px;background:#071b2a}
+    #boardModal.fighting-presentation-modal{width:min(97vw,calc(95dvh * 1.5));height:min(95dvh,64.6667vw);aspect-ratio:3/2;max-height:95dvh;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
+    #boardModal .fighting-presentation{position:relative;display:block;width:100%;height:100%;max-height:none;padding:0;overflow:hidden;filter:drop-shadow(0 15px 20px #0009)}
+    #boardModal .fighting-presentation-frame{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:fill;pointer-events:none}
+    #boardModal .fighting-presentation header{position:absolute;z-index:3;top:5.2%;left:23%;width:54%;height:13.8%;display:grid;place-items:center;text-align:center;pointer-events:none}
+    #boardModal .fighting-presentation header h2{margin:0;color:#fff2bd;font-size:clamp(18px,2.4vw,32px);line-height:1.1;letter-spacing:.08em;text-shadow:0 3px 2px #130b05}
+    #boardModal .fighting-eyebrow{display:none}
+    #boardModal .fighting-presentation-stage{position:absolute;z-index:3;top:27%;left:12%;right:12%;bottom:22%;display:grid;grid-template-columns:.82fr 1.18fr;gap:5%;min-height:0;margin:0}
+    #boardModal .fighting-presentation-art{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;justify-self:center;filter:drop-shadow(0 6px 8px #0006)}
+    #boardModal .fighting-presentation-info{min-width:0;min-height:0;height:100%;padding:0 2%;overflow:auto;scrollbar-width:thin;scrollbar-color:#bd9253 #071b2a;text-align:center;text-shadow:0 2px 2px #061315}
+    #boardModal .fighting-presentation-info .fighting-current{font-size:clamp(14px,1.9vw,23px);color:#ffe3a1;font-weight:800;margin:0 0 8px}
+    #boardModal .fighting-presentation-copy{color:#d9e9df;font-size:clamp(12px,1.3vw,17px);line-height:1.35;margin:6px 0}
+    #boardModal .fighting-presentation-prize{color:#e4bd70;font-size:clamp(12px,1.25vw,17px);margin:6px 0}
+    #boardModal .fighting-presentation-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+    #boardModal .fighting-presentation-roster .fighting-entrant{padding:4px 0;border:0;background:none;box-shadow:none;min-width:0}
+    #boardModal .fighting-entrant .fighting-draft-order{font-size:11px;line-height:1.15}
+    #boardModal .fighting-entrant .fighting-captain-name{font-size:clamp(14px,1.6vw,20px);margin:3px 0;overflow-wrap:anywhere}
+    #boardModal .fighting-category-disabled{font-size:11px;line-height:1.3;color:#a8bbb5;margin:6px 0}
+    #boardModal .fighting-presentation .fighting-actions{position:absolute;z-index:4;top:80.8%;left:17%;width:66%;height:12.8%;min-height:44px;display:flex;flex-wrap:nowrap;gap:3%;justify-content:center;align-items:stretch;margin:0;padding:0;background:none}
+    #boardModal .fighting-presentation .fighting-actions button{position:relative;flex:1 1 0;min-width:0;max-width:300px;height:100%;min-height:44px;padding:7px 12px;border:0;border-radius:0;background:transparent url("images/board/encounter_ui/encounter_action_button_frame.webp") center/100% 100% no-repeat;box-shadow:none;color:#fff0b6;font-size:clamp(11px,1.35vw,18px);font-weight:950;line-height:1.15;letter-spacing:.04em;text-shadow:0 2px 2px #170c04}
+    #boardModal .fighting-presentation .fighting-actions button:hover,#boardModal .fighting-presentation .fighting-actions button:focus-visible{filter:brightness(1.12);outline:none;transform:translateY(-1px)}
+    #boardModal .fighting-briefing-wait{display:grid;place-items:center;flex:1;min-width:0;font-size:clamp(12px,1.3vw,18px);color:#e1c990}
+    #boardModal .fighting-category-reveal{animation:fighting-category-reveal .42s ease-out both;transform-origin:center}
+    @keyframes fighting-category-reveal{0%{transform:perspective(900px) rotateY(-70deg) scale(.9);opacity:.3}100%{transform:perspective(900px) rotateY(0) scale(1);opacity:1}}
+    @media(prefers-reduced-motion:reduce){#boardModal .fighting-category-reveal{animation:none}}
+    @media(max-width:760px){#boardModal .fighting-presentation-info .fighting-current{font-size:14px;margin-bottom:5px}#boardModal .fighting-presentation-roster{gap:3px;margin:5px 0}#boardModal .fighting-presentation-roster .fighting-entrant{padding:2px 0}#boardModal .fighting-presentation header h2{font-size:clamp(18px,3vw,25px)}}
+    @media(max-width:760px){#boardModal .fighting-foxy-hero{gap:12px}#boardModal img.fighting-foxy-host,#boardModal .fighting-foxy-host img{width:84px;height:126px}#boardModal .fighting-draft.fighting-order{grid-template-columns:repeat(2,minmax(0,1fr))}#boardModal .fighting-player-card{padding:10px}#boardModal .fighting-actions button{flex:1 1 130px}#boardModal .fighting-tournament td,#boardModal .fighting-tournament th{padding:8px 5px}}
+    /* Exact original generic panel used by the mobile native interface. */
+    #boardModal.fighting-tournament-modal{isolation:isolate;border:0;border-radius:0;background:none!important;box-shadow:none;filter:drop-shadow(0 16px 22px #0008)}
+    #boardModal.fighting-tournament-modal::after{display:none!important}
+    #boardModal.fighting-tournament-modal::before{content:"";position:absolute;inset:0;z-index:0;box-sizing:border-box;border:28px solid transparent;border-image-source:url("images/board/events/foxy_competition_panel_v1.png");border-image-slice:224 fill;border-image-width:28px;border-image-outset:0;border-image-repeat:stretch;background:none;pointer-events:none}
+    #boardModal .fighting-tournament{position:relative;z-index:1;padding:clamp(34px,3.8vw,52px);background:none}
+    #boardModal .fighting-foxy-hero{border-bottom:1px solid #aa85494d}
+    #boardModal img.fighting-foxy-host,#boardModal .fighting-foxy-host img{object-fit:contain;border:0;border-radius:0}
+    #boardModal .fighting-player-card,#boardModal .fighting-player-card[data-locked="true"]{background:none;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid #aa85494d}
+    #boardModal .fighting-player-card[data-locked="true"] .fighting-draft-order{color:#9ed1ae}
+    #boardModal .fighting-rules,#boardModal .fighting-round{background:none;border:0;border-radius:0;box-shadow:none}
+    #boardModal .fighting-current{padding:0;border:0;background:none}
+    #boardModal .fighting-actions{background:transparent!important}
+    #boardModal .fighting-actions button{min-height:44px;border:0;border-radius:0;background:transparent url("images/board/encounter_ui/encounter_action_button_frame.webp") center/100% 100% no-repeat;box-shadow:none;color:#fff0b6;padding:10px 20px;text-shadow:0 2px 2px #170c04}
+    #boardModal .fighting-actions button:focus-visible{outline:2px solid #b9d5bd;outline-offset:-5px}
+    #boardModal.fighting-presentation-modal{width:min(1080px,96vw);height:min(620px,92dvh);max-height:92dvh;aspect-ratio:auto}
+    #boardModal .fighting-presentation{position:relative;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.5dvh,14px);width:100%;height:100%;max-height:none;padding:clamp(34px,3.8vw,48px);overflow:hidden;filter:none}
+    #boardModal .fighting-presentation-frame{display:none!important}
+    #boardModal .fighting-presentation header{position:static;display:block;top:auto;left:auto;width:auto;height:auto;min-width:0;margin:0;text-align:center}
+    #boardModal .fighting-presentation header h2{margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.1}
+    #boardModal .fighting-presentation-stage{position:static;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);grid-template-rows:minmax(0,1fr);align-items:center;top:auto;right:auto;bottom:auto;left:auto;gap:clamp(10px,3vw,32px);width:100%;height:100%;min-height:0;max-width:none;margin:0;overflow:hidden}
+    #boardModal .fighting-presentation-art{align-self:stretch;justify-self:center;display:block;min-width:0;min-height:0;width:100%;height:100%;max-width:260px;max-height:100%;object-fit:contain}
+    #boardModal .fighting-presentation-info{align-self:center;width:100%;height:auto;max-height:100%;min-height:0;min-width:0;padding:0 2%;background:none;overflow:auto}
+    #boardModal .fighting-presentation-info .fighting-current{padding:0;border:0;background:none}
+    #boardModal .fighting-presentation .fighting-actions{position:static;top:auto;right:auto;bottom:auto;left:auto;display:flex;flex-wrap:nowrap;justify-content:center;align-items:stretch;gap:12px;width:100%;height:clamp(44px,7dvh,54px);min-height:44px;margin:0;padding:0;background:transparent!important}
+    #boardModal .fighting-presentation .fighting-actions button{flex:1 1 0;max-width:300px;min-width:0;min-height:44px;height:100%;padding:7px 12px}
+    @media(max-width:760px){#boardModal .fighting-tournament{padding:34px}#boardModal .fighting-presentation{padding:32px;gap:8px}#boardModal .fighting-presentation-stage{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:12px}#boardModal .fighting-presentation .fighting-actions{gap:8px}#boardModal .fighting-presentation-info .fighting-current{font-size:14px}}
+  </style>
 </head>
 <body>
   <main class="page">
@@ -27964,6 +28048,8 @@
   <script src="js/board_art_collection.js?v=20260922-adventure-art-v1"></script>
   <script src="js/board_audio_ui.js?v=20261107-crew-level-up-v1"></script>
   <script src="js/board_hotkeys.js?v=20260922-hotkeys-v1"></script>
+  <script src="js/po-fighting-bridge.js?v=20261130-fighting-v1"></script>
+  <script src="js/board_fighting_event.js?v=20261130-fighting-v1"></script>
   <script src="js/board_game.js?v=20261108-cpu-turn-recovery-v1"></script>
 </body>
 </html>

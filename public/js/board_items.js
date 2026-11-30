@@ -508,6 +508,14 @@
   });
   key("sea_train_golden_ticket", "海上列車黃金票", "S", "key_judicial_secret_1", "可固定前往水之七島，也能在島上標記終點；之後召喚海上列車移動到目的地並直接進入。", { kind: "sea_train_golden_ticket" }, { consumeOnUse: false });
   key("judicial_clear_chest", "司法島通關寶箱", "S", "key_judicial_clear_chest", "打開後從被打穿的旗幟、海上列車黃金票、海樓石手銬、梅利號的救援中選 1 個。", { kind: "judicial_clear_chest" }, { consumeOnUse: true });
+  key("evolution_material_chest", "進化素材寶箱", "S", "key_evolution_material_chest", "在自己的航海回合從背包打開，隨機獲得 1 個普通進化素材；不含特殊進化秘密素材。", {
+    kind: "evolution_material_chest", pool: ["pierced_flag", "new_world_newspaper_3d2y", "prime_vivre_card"],
+  }, {
+    consumeOnUse: true, important: true, tradable: false,
+    image: "images/board/items/evolution_material_chest.png",
+    revealTitle: "進化素材寶箱", revealLine: "弗克西PK挑戰的冠軍獎勵，留在背包，想開的時候再打開。",
+    balanceNote: "弗克西PK挑戰第一名（含並列）每人獲得 1 個；不自動開箱，不加入一般隨機掉落池。",
+  });
   key("pierced_flag", "被打穿的旗幟", "A", "key_evolution_1", "草帽團進化用的重要物品，進化時會消耗。", { kind: "crew_evolution_material", crew: "straw_hat" }, {
     consumeOnUse: true,
     image: "images/board/items/pierced_flag.webp",

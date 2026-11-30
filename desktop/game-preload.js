@@ -1,6 +1,28 @@
 'use strict';
 
-const { ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
+
+if (process.isMainFrame && window.location.origin === 'https://onepiece-card-online.onrender.com' &&
+    window.location.pathname === '/board_game.html') {
+  const openings = new Map();
+  const key = value => `${String(value?.eventId || '')}\u0000${String(value?.matchId || '')}`;
+  const binding = value => ({ eventId: value?.eventId, matchId: value?.matchId,
+    nonce: value?.nonce ?? openings.get(key(value)) });
+  contextBridge.exposeInMainWorld('POFightingBridge', Object.freeze({
+    protocol: 1,
+    available: () => ipcRenderer.invoke('fighting:available'),
+    open: async request => {
+      const result = await ipcRenderer.invoke('fighting:open', request);
+      if (result?.opened && typeof result.nonce === 'string') openings.set(key(request), result.nonce);
+      return result;
+    },
+    // Capture the nonce before invoking IPC. An old async close/update cannot
+    // silently target a newly opened instance of the same persistent match.
+    poll: value => ipcRenderer.invoke('fighting:poll', binding(value)),
+    close: value => ipcRenderer.invoke('fighting:close', binding(value)),
+    updateRoom: value => ipcRenderer.invoke('fighting:update-room', { ...binding(value), roomCode: value?.roomCode })
+  }));
+}
 
 try {
   const payload = ipcRenderer.sendSync('game:get-bootstrap') || {};

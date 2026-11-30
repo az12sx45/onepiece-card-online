@@ -9,6 +9,7 @@ const { Readable } = require('node:stream');
 const {
   app,
   BrowserWindow,
+  WebContentsView,
   dialog,
   ipcMain,
   Menu,
@@ -45,6 +46,7 @@ const { RuntimeAssetCache } = require('./runtime-asset-cache');
 const { HttpsProgramRuntime } = require('./program-runtime');
 const { installGameCursorPolicy } = require('./game-cursor-policy');
 const { createNativeCardRunner } = require('./native-card-runner');
+const { createFightingHost } = require('./fighting-host');
 
 const REMOTE_ORIGIN = 'https://onepiece-card-online.onrender.com';
 const ASSET_ORIGIN = 'https://game-assets.rihdi.tw';
@@ -195,6 +197,7 @@ let readyPromise = null;
 let stateRevision = 0;
 let smokeFinished = false;
 const gameWindows = new Map();
+let fightingHost = null;
 const gameLaunchPromises = new Map();
 const gameSessions = new Map();
 const gameSessionPromises = new Map();
@@ -1029,6 +1032,16 @@ function publicError(error, fallback = '操作失敗，請稍後再試。') {
 }
 
 function registerLauncherIpc() {
+  fightingHost = createFightingHost({ WebContentsView, session, ipcMain,
+    getBoardWindow: () => gameWindows.get('board'),
+    isBoardAuthorized: event => {
+      if (!authenticated || authService?.previewMode) return false;
+      try {
+        const target = new URL(event.senderFrame.url);
+        return target.origin === REMOTE_ORIGIN && target.pathname === '/board_game.html' && !target.username && !target.password;
+      } catch { return false; }
+    }
+  });
   const guarded = (handler, { localOnly = false, requiresAssets = false } = {}) => async (event, ...args) => {
     if (!isLauncherSender(event)) return { ok: false, error: '拒絕未授權的啟動器要求。' };
     try {
@@ -1479,6 +1492,7 @@ async function createGameWindow(gameId) {
 }
 
 async function closeGameWindows() {
+  await fightingHost?.closeOwner(gameWindows.get('board'));
   nativeCardRunner?.close();
   const pending = [];
   for (const window of gameWindows.values()) {
@@ -1492,6 +1506,7 @@ async function closeGameWindows() {
 }
 
 async function closeGameWindow(gameId) {
+  if (gameId === 'board') await fightingHost?.closeOwner(gameWindows.get('board'));
   if (gameId === 'card') nativeCardRunner?.close();
   await gameSessionPromises.get(gameId)?.catch(() => {});
   await runtimeRepairChecks.get(gameId)?.catch(() => {});
@@ -2313,6 +2328,7 @@ if (!gotLock) {
 
 app.on('before-quit', () => {
   appQuitting = true;
+  fightingHost?.dispose().catch(() => {});
   nativeCardRunner?.close();
   destroyTray();
   runtimeAssetCache.clearAll();

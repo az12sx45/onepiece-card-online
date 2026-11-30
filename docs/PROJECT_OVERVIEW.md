@@ -3324,3 +3324,26 @@ Android／iOS 抽取畫面重排選擇彈巢、裝置、目標和文字；雷射
 
 
 2026-11-30：受控格鬥固定入口／匿名 provider 已備，完整內容和安裝包仍候選；範圍及驗證見 DEV_WORKFLOW 同日紀錄。
+
+
+## 2026-11-30 同畫風競技賽開場（R6候選，NOT_RELEASED）
+
+新使用者要求「圖本身同畫風」「先競技賽樣子再抽格鬥或益智」。工作假設採用同原money卡畫風的競技卡＋開場／分類揭曉；optional澄清未收到回答，這是實作範圍判斷，不當成使用者明確批准，也不新增等批准的gate。益智仍未驗收而停用，當前分類池只有格鬥，先競技賽再揭曉格鬥，不提前展示抽角。
+
+海格競技卡trophy→海盜競技賽開場→抽取分類gloves格鬥→召集人開始抽角，briefingPending持久gate阻擋提前CPU抽角／native對戰，source穩定complete-briefing才清flag。legacy無flag不改，取消仍原closed／endTurn。其後53人抽角／200最多3重抽、單循環排名／首箱次300與原背包流程沿用。
+
+Board823c2e3c…／UMD4a3c8cc2…／初版HTML83766f67…已封桌面，最終CSS-only HTML6afa403d…由rootGUI R4取代；七實際檔一次fullsuite107／100PASS／7 retired404SKIP。owned per-opening onceReady保留error／result，build4f91e9c7…／bundle4e6e1b92…；backend2cad及owned4d169真Live/public18routes，但catalog57／A20／I25仍舊，不是新玩法發布。
+
+原money directedit三圖trophy49984／glovesec519／chest12273取代cd0a／portrait，installed原panel-row不新造frame。真UMD projector29／29、compiled modalGPU52／52與root短橫向原框／短句／無scrollbar／44footer核對屬fixture，非手機／CAS。
+
+手機V6總READY已封MOBILE_FOXY_V6_READY_FOR_HOST_INTEGRATION_NOT_RELEASED：MOBILE_FOXY_V6_READY.json26777B／SHA0c11d38d307bd2517d7cbe5c8e6b731be50c0dd3eb2322fb522167444183653a，HANDOFF2157B／fcd05b3287f1a21638a506be2d73f5170892ae4be81cfb83d2eaeb0333b11441。Core632ff9cc614b6a48a30d2eb7f7b0759b38f578ef3f10e88f5ad85e5769a367d3，modal3243f52e…／GDCe703c9cc…、projectorb5efcf81…；Stage／Runtime／ModalBridge／JNI／choice bytes同V5，17新globals。Android raw及iOS真四GDC各31 focused matching QuickJS cleanPASS，compiled modalGPU52、真UMD projector29、獨立peer160／0bad；是源碼／原生組件／Socket及fixture驗證，不是手機原作整局／CAS／私人帳號。
+
+root MOBILE_V6_ROOT_INTAKE_VERIFIED.json實讀70 descriptors及全部Android29／iOS30 source body並canonical重算相符；70檔案descriptors與31＋31功能checks不可混算。source base Android260f631b81bb4ac78764ecb60b25c7b857d2fd343a8297af145d04755cddaf67／iOS409cc7da909d0eaf00047a89e737aa2840d87eaa14b4d8778f23a66c47118466；完整union含publisher native-media-index.json531B／0495118b…，仍是source集合，不是最終APK／IPA包體驗收。
+
+V6source union Android29／iOS30含publisher media index531B／0495118b…；V5完整包及舊art通過屬歷史，需為V6UI／三圖新cohort重包。原生完整terminal／activeoverride／CAS／舊檔獨立更新仍待收據，Windows policy未重試，53HD未完成。DEV來源基於cf296d，publisher必須merge append保留main4d169的backend紀錄。
+
+FINAL_DESKTOP_GUI_R4_READY.json3836B／ab4754a007aa91efb6e618599297e15f72e9213a9cd8822be3ee86244a371260列最終4source／9evidence：HTML971925B／6afa403d591d8de3a6ef513efd244dbbbaed552e7c3a94bf0dac5f536c77ce29。root實看最終原skin無empty slots／斷框／不透明矩形，卡圖完整；640卡185.2h在185.2parent內，兩controls44且inside。852×393為requested viewport、DOM實際innerHeight394依raw記，不假稱exact393。R3同Board／UMD自然點已完成card→intro→category→complete→規則展開／收起→免費霍迪（1200不變、0重抽）→cancel→原QA船長二可擲骰；R4只有CSS image/grid fit，未重打整場。起始狀態／iframe是QA fixture，此UI run沒有開原作戰鬥。
+
+desktop另加入images/board/events/foxy_competition_panel_v1.png2640952B／7d549004421f8262be07bb3291ed3abb61d65dd28ac66fdca6eaae878977f320，是installed native mobile-panel-v013.png原bytes的desktop-only共用skin，不是第4張新AI圖。native仍3張PNG／media index531B／0495118b…與A29-I30／260f-409c source bases不動；Windowsasset6596／9CAS／59是publisher候選核算，不是正式catalog變更。
+
+Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json10710B／76c0ef9c736ced6547052381dfdd00a4b94823ca614fe26c7c32374c7237a5e6，same已裝QA842f0509…APK／PID／Activity，唯一ready4f91→cpuVsCpu luffy／zoro rain-dinners→84.123s自然winnerSide1索隆→user-close／binding{}／原Godot恢復、emulator正常關閉，無input／winner注入。這是真native原作一場，不是新V6Board整局／排名結算／私人save／PVP／6595asset驗收；不拿API result借稱完整Board已驗。

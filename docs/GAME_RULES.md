@@ -2356,3 +2356,20 @@ CPU 推進戰後劇情時，與手動操作呼叫相同的故事處理函式。�
 既有 researchLabsActive 開放時，醫療服務顯示並操作研究所，酒館服務顯示並操作競技場，包含打倒敵人島後出現的臨時服務；商店不變。保存狀態沿用原 hospital／tavern 值以保持舊檔相容，有效類型在入口、地圖與訊息統一解析。原隨機權重、三回合期限和敵人重生條件不改。
 
 手機抽取第一階段的縮圈現在沿用原控制器 target 建立時間，避免晚繪製造成看見重合卻錯判。Perfect／Good／Miss 門檻、原控制器判定、三階段難度、抽取器消耗與獎勵機率不變。其餘修改為裝置與雷射的呈現及排版。
+
+
+## 海盜競技賽／弗克西PK挑戰（R6候選，NOT_RELEASED）
+
+新使用者要求「圖本身同畫風」「先競技賽樣子再抽格鬥或益智」。工作假設採用同原money卡畫風的競技卡＋開場／分類揭曉；optional澄清未收到回答，這是實作範圍判斷，不當成使用者明確批准，也不新增等批准的gate。益智仍未驗收而停用，當前分類池只有格鬥，先競技賽再揭曉格鬥，不提前展示抽角。
+
+原海格二選一卡先顯示同畫風trophy「競技賽」，選中後開場「海盜競技賽」與「全員到齊，揭曉本場賽事。」按抽取賽事才顯示gloves「本場賽事：格鬥」，短句「接著依序抽角，對戰排名決定獎勵。」益智註記僅在分類頁顯示未開放；不以timer／CPU偷跳開場。
+
+新入口start帶briefingVersion:1，schema2保存briefingPending=true，autoDraft／matchReady／native open受gate阻擋，CPU也不提前抽角。local fightingPresentation依eventId顯示intro→reveal-category分類頁，不送假結果；source召集人以穩定commandId fighting-briefing:${eventId}與source.playerId送complete-briefing，authority確認canResume後清flag才原autoDraft。未opt-in舊start／無flag舊save沿原即時draft；取消清flag後仍原resuming／真closed／endTurn，不加timer、不動native API。
+
+開始抽角後照既有53人catalog、crypto順位保存、免費1次、每200重抽最多3次、不重複自己歷史或搶他人角色、鎖角整場。CPU自己順位抽鎖、不花錢重抽；取消不退重抽費。2／3／4人單循環1／3／6場、勝3和1負0，同分比同分群再並列。首名進化素材箱1、次+300、其餘-200最低0，並列按原規則；箱入原背包自願開普通材料，不含特殊秘密素材，點關重要展示回包不endTurn。
+
+格鬥音訊在真open ACK取得BGM focus，同binding真closed才恢復，不改偏好；one-report／晚到play與room欄位分流保留。owned viewer一opening只一ready、error／result正常；全套107／100／7為程式測試，不代表自然完整新intro對局或手機。
+
+同畫風三圖／既有panel-row及44footer的fixture GPU已核；手機V6總READY已封，各31matchingQJS，仍不稱真機／CAS。backend與owned接頭雖Live，正式catalog57／A20／I25未換，新玩法尚未發布。舊V5對局／包與舊圖只作歷史，V6需新cohort，Windows policy不重試，53HD未完成。
+
+R6最終GUI已自然點通競技卡／開場／分類／開始抽角／免費霍迪／取消回下一玩家；640／852及desktop視覺以FINAL_DESKTOP_GUI_R4_READY為準，finalHTML6afa403d…，R4僅CSS fit，未重打一局。桌面panel是既有native原bytecopy非新AI圖，手機仍三圖；原生Androidrun10另證同QA APK的CPU自然對局＋關閉返回，不能當新V6Board整局／私人存檔驗收。

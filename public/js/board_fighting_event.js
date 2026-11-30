@@ -5,7 +5,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
   const SCHEMA = 2;
-  const ACTIONS = new Set(["draw", "reroll", "lock", "ready", "opened", "room", "result", "retry", "cancel", "resume"]);
+  const ACTIONS = new Set(["complete-briefing", "draw", "reroll", "lock", "ready", "opened", "room", "result", "retry", "cancel", "resume"]);
   const DRAFT_COST = 200, MAX_REROLLS = 3, CHEST_ID = "evolution_material_chest";
   const CHALLENGE_KINDS = Object.freeze([Object.freeze({ id: "fighting", enabled: true }), Object.freeze({ id: "puzzle", enabled: false })]);
   const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -53,6 +53,7 @@
     entry.character = choices[pickIndex(context, choices.length)].id; entry.history.push(entry.character);
   }
   function autoDraft(t, context) {
+    if (t.briefingPending === true) return;
     while (t.draft.cursor < t.draft.order.length) {
       const entry = draftCurrent(t);
       if (playerOf(t, entry.playerId)?.controller !== "cpu") break;
@@ -100,11 +101,12 @@
   function readyPlayers(tournament, match) {
     return [match.p1, match.p2].filter((playerId) => playerOf(tournament, playerId)?.controller === "human");
   }
-  function matchReady(tournament, match) { return tournament.status !== "drafting" && readyPlayers(tournament, match).every((playerId) => match.ready.includes(playerId)); }
+  function matchReady(tournament, match) { return tournament.briefingPending !== true && tournament.status !== "drafting" && readyPlayers(tournament, match).every((playerId) => match.ready.includes(playerId)); }
   function create(game, options = {}, context = {}) {
     const isFoxy = Array.isArray(context.fighters), participants = isFoxy ? shuffle(roster(game), context) : roster(game), sourcePlayer = currentPlayer(game);
     requireValue(game.phase === "main" && sourcePlayer && !game.activeFightingTournament, "fighting_busy");
     requireValue(id(String(options.tileId || "")) && typeof options.providerVersion === "string" && options.providerVersion.length > 0 && options.providerVersion.length <= 160, "fighting_provider_unavailable");
+    requireValue(options.briefingVersion === undefined || options.briefingVersion === 1 && isFoxy, "fighting_invalid_briefing");
     const eventId = eventIdFor(game, options.tileId);
     const tournament = {
       schemaVersion: isFoxy ? SCHEMA : 1, eventId, revision: 0, status: isFoxy ? "drafting" : "preparing", transport: options.transport === "online" ? "online" : "local",
@@ -116,7 +118,8 @@
       tournament.challengeKind = "fighting";
       tournament.draft = { fighters: catalog(context.fighters), order: shuffle(participants.map((p) => p.id), context), cursor: 0,
         entries: participants.map((p) => ({ playerId: p.id, character: null, history: [], rerolls: 0, locked: false })) };
-      autoDraft(tournament, context);
+      if (options.briefingVersion === 1) tournament.briefingPending = true;
+      else autoDraft(tournament, context);
     }
     return tournament;
   }
@@ -132,6 +135,7 @@
     requireValue(new Set(participants.map((p) => p.id)).size === participants.length, "fighting_duplicate_players");
     if (tournament.schemaVersion === SCHEMA) {
       requireValue(tournament.challengeKind === "fighting" && tournament.draft && Array.isArray(tournament.draft.entries), "fighting_invalid_draft");
+      requireValue(tournament.briefingPending === undefined || typeof tournament.briefingPending === "boolean", "fighting_invalid_briefing");
       const draft = tournament.draft, fighters = catalog(draft.fighters), ids = participants.map((p) => p.id);
       requireValue(Array.isArray(draft.order) && draft.order.length === ids.length && new Set(draft.order).size === ids.length && draft.order.every((pid) => ids.includes(pid))
         && Number.isSafeInteger(draft.cursor) && draft.cursor >= 0 && draft.cursor <= ids.length && draft.entries.length === ids.length, "fighting_invalid_draft_order");
@@ -144,6 +148,8 @@
         requireValue(position < draft.cursor ? entry.locked && !!entry.character : !entry.locked, "fighting_invalid_draft_lock");
         if (position > draft.cursor) requireValue(entry.history.length === 0, "fighting_premature_draw");
       }
+      if (tournament.briefingPending === true) requireValue(tournament.status === "drafting" && draft.cursor === 0
+        && draft.entries.every((entry) => entry.history.length === 0 && entry.character === null && !entry.locked), "fighting_briefing_already_drafted");
       const characters = draft.entries.map((entry) => entry.character).filter(Boolean);
       requireValue(new Set(characters).size === characters.length, "fighting_duplicate_character");
       if (!["drafting", "resuming"].includes(tournament.status)) requireValue(draft.cursor === ids.length, "fighting_draft_unfinished");
@@ -219,8 +225,9 @@
   function fingerprint(command) { const copy = { ...command }; delete copy.baseVersion; delete copy.expectedRevision; return JSON.stringify(copy); }
   function apply(game, command, context = {}) {
     requireValue(command && id(command.commandId) && typeof command.type === "string", "fighting_invalid_command");
-    if (["start", "draw", "reroll", "lock"].includes(command.type)) {
+    if (["start", "complete-briefing", "draw", "reroll", "lock"].includes(command.type)) {
       const allowed = ["type", "commandId", "eventId", "expectedRevision", "baseVersion", "roomCode", "playerId", "tileId", "providerVersion", "transport", "matchId", "attempt"];
+      if (command.type === "start") allowed.push("briefingVersion");
       requireValue(Object.keys(command).every((key) => allowed.includes(key)), "fighting_client_selection_forbidden");
     }
     const before = game.activeFightingTournament;
@@ -237,7 +244,7 @@
       tournament.receipts.push({ commandId: command.commandId, fingerprint: fingerprint(command) });
       next.activeFightingTournament = tournament;
       next.fightingEventSequence = Math.max(0, Number(game.fightingEventSequence || 0)) + 1;
-      next.resolutionLock = true; next.turnStep = tournament.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
+      next.resolutionLock = true; next.turnStep = tournament.briefingPending === true ? "弗克西PK挑戰・賽事開幕" : tournament.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
       return { game: next, changed: true };
     }
     requireValue(ACTIONS.has(command.type), "fighting_unknown_action");
@@ -252,7 +259,14 @@
       if (command.type === "resume") requireValue(t.status === "ranking", "fighting_unfinished");
       else requireValue(["drafting", "preparing", "playing"].includes(t.status), "fighting_cannot_cancel_finished");
       t.status = "resuming"; t.outcome = command.type === "cancel" ? "cancelled" : "completed";
+      if (t.briefingPending === true) t.briefingPending = false;
+    } else if (command.type === "complete-briefing") {
+      requireValue(context.canResume === true, "fighting_not_resume_driver");
+      requireValue(t.schemaVersion === SCHEMA && t.status === "drafting" && t.briefingPending === true, "fighting_briefing_finished");
+      t.briefingPending = false; autoDraft(t, context);
+      next.turnStep = t.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
     } else if (["draw", "reroll", "lock"].includes(command.type)) {
+      requireValue(t.briefingPending !== true, "fighting_briefing_pending");
       const entry = draftCurrent(t), actorId = String(command.playerId || "");
       requireValue(t.schemaVersion === SCHEMA && t.status === "drafting" && entry && entry.playerId === actorId && controlled(context, actorId), "fighting_not_draft_player");
       requireValue(playerOf(t, actorId)?.controller === "human" && !entry.locked, "fighting_draft_locked");
@@ -374,6 +388,19 @@
   function markup(tournament, options = {}) {
     const t = normalize(tournament), match = currentMatch(t), canResume = options.canResume === true;
     const playerCoins = options.playerCoins || {};
+    if (t.briefingPending === true) {
+      const step = options.presentationStep === "category" ? "category" : "intro", revealed = step === "category";
+      const seats = t.draft.order.map((pid, index) => {
+        const player = playerOf(t, pid);
+        return `<article class="fighting-player-card fighting-entrant" data-fighting-draft-player="${escape(pid)}"><span class="fighting-draft-order">抽角第 ${index + 1} 位</span><h3 class="fighting-captain-name">${escape(player.name)}${player.controller === "cpu" ? "・CPU" : ""}</h3></article>`;
+      }).join("");
+      const art = revealed ? "images/board/events/foxy_pk_fighting_v1.png" : "images/board/events/foxy_pk_card_v1.png";
+      const title = revealed ? "本場賽事：格鬥" : "海盜競技賽";
+      const current = revealed ? "接著依序抽角，對戰排名決定獎勵。" : "全員到齊，揭曉本場賽事。";
+      const buttons = !revealed ? '<button class="board-action-btn" data-fighting-action="reveal-category">抽取賽事</button>'
+        : canResume ? '<button class="board-action-btn" data-fighting-action="complete-briefing">開始抽角</button>' : '<p class="fighting-briefing-wait">等待召集人開始抽角。</p>';
+      return `<section class="fighting-tournament fighting-presentation" data-fighting-presentation="${step}" data-fighting-event-id="${escape(t.eventId)}"><img class="fighting-presentation-frame sea-event-ui-panel-frame" src="images/board/sea_event_ui/sea_event_result_panel_frame.webp" alt="" aria-hidden="true"><header><h2>${title}</h2></header><div class="fighting-presentation-stage"><img class="fighting-presentation-art${revealed ? " fighting-category-reveal" : ""}" src="${art}" alt="${revealed ? "格鬥賽事" : "海盜競技賽"}"><div class="fighting-presentation-info"><p class="fighting-current">${current}</p><div class="fighting-presentation-roster">${seats}</div>${revealed ? '<p class="fighting-category-disabled fighting-presentation-unavailable">益智賽事尚未開放。</p>' : ""}</div></div>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-actions">${buttons}${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>' : ""}</div></section>`;
+    }
     if (t.status === "drafting") {
       const current = draftCurrent(t), controlled = (options.controlledPlayerIds || []).includes(current.playerId), owner = playerOf(t, current.playerId);
       const seats = t.draft.order.map((pid, index) => {
@@ -383,7 +410,7 @@
       const buttons = !controlled ? `<p>等待 ${escape(owner.name)} 抽選並確認角色。</p>` : !current.character
         ? `<button class="board-action-btn" data-fighting-action="draw" data-player-id="${escape(current.playerId)}">免費抽取角色</button>`
         : `<button class="board-action-btn" data-fighting-action="reroll" data-player-id="${escape(current.playerId)}"${current.rerolls >= MAX_REROLLS || Number(playerCoins[current.playerId] || 0) < DRAFT_COST ? " disabled" : ""}>花 ${DRAFT_COST} 貝里重抽（剩 ${MAX_REROLLS - current.rerolls} 次）</button><button class="board-action-btn" data-fighting-action="lock" data-player-id="${escape(current.playerId)}">確認鎖定，全賽事使用此角色</button>`;
-      return `<section class="fighting-tournament"><header class="fighting-foxy-hero"><img src="images/board/events/foxy_pk_card_v1.png" alt="弗克西發出PK挑戰" class="fighting-foxy-host"><div><p>格鬥挑戰</p><h2>弗克西PK挑戰</h2></div></header><p class="fighting-current">輪到 ${escape(owner.name)}・${current.character ? "可重抽或確認鎖定" : "免費抽取角色"}</p><details class="fighting-rules"><summary>完整規則</summary><p>依隨機順序每人免費抽 1 名原作格鬥角色；可花 200 貝里重抽，最多 3 次。重抽不會重複自己曾抽過的角色，也不會搶走其他人目前持有的角色。確認後整場賽事固定使用該角色。CPU 自動抽選並確認，不花錢重抽。</p><p>每兩位玩家交手一次；勝 3 分、和 1 分、負 0 分。同分先比彼此交手積分，再相同則並列。</p><p>第一名獲進化素材寶箱 1 個；第二名 +300 貝里，其餘 -200 貝里，最低 0。重抽費不退還。並列第一各得 1 箱；其他並列名次均分所占名次的金錢。益智挑戰尚未開放，本次為格鬥。</p></details>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-draft fighting-order">${seats}</div><div class="fighting-actions">${buttons}${canResume ? `<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>` : ""}</div></section>`;
+      return `<section class="fighting-tournament"><header class="fighting-foxy-hero"><img src="images/board/events/foxy_pk_card_v1.png" alt="海盜競技賽" class="fighting-foxy-host"><div><p>格鬥挑戰</p><h2>弗克西PK挑戰</h2></div></header><p class="fighting-current">輪到 ${escape(owner.name)}・${current.character ? "可重抽或確認鎖定" : "免費抽取角色"}</p><details class="fighting-rules"><summary>完整規則</summary><p>依隨機順序每人免費抽 1 名原作格鬥角色；可花 200 貝里重抽，最多 3 次。重抽不會重複自己曾抽過的角色，也不會搶走其他人目前持有的角色。確認後整場賽事固定使用該角色。CPU 自動抽選並確認，不花錢重抽。</p><p>每兩位玩家交手一次；勝 3 分、和 1 分、負 0 分。同分先比彼此交手積分，再相同則並列。</p><p>第一名獲進化素材寶箱 1 個；第二名 +300 貝里，其餘 -200 貝里，最低 0。重抽費不退還。並列第一各得 1 箱；其他並列名次均分所占名次的金錢。益智挑戰尚未開放，本次為格鬥。</p></details>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-draft fighting-order">${seats}</div><div class="fighting-actions">${buttons}${canResume ? `<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>` : ""}</div></section>`;
     }
     const ranking = standings(t), names = (pid) => escape(playerOf(t, pid)?.name || "玩家");
     const rows = ranking.map((row) => { const reward = t.rewards?.find((r) => r.playerId === row.playerId), character = t.draft?.fighters.find((fighter) => fighter.id === draftEntry(t, row.playerId)?.character); return `<tr><td>${row.tied ? "並列" : ""}${row.rank}</td><td>${escape(row.name)}${character ? `<small>・${escape(character.name)}</small>` : ""}</td><td>${row.wins}／${row.draws}／${row.losses}</td><td>${row.points}</td>${t.rewards ? `<td>${reward?.items?.length ? "進化素材寶箱 ×1" : `${Number(reward?.coins || 0) > 0 ? "+" : ""}${Number(reward?.coins || 0)} 貝里`}</td>` : ""}</tr>`; }).join("");
@@ -487,7 +514,8 @@
       busy = true;
       try {
         const t = current(), m = t && currentMatch(t), bridge = options.getBridge();
-        requireValue(t && m && matchReady(t, m) && capability(bridge).available, "fighting_provider_unavailable");
+        if (t?.briefingPending === true) { await close(); return; }
+        requireValue(t && t.briefingPending !== true && m && matchReady(t, m) && capability(bridge).available, "fighting_provider_unavailable");
         const playerId = localReporter(t, m);
         // A completed local report can precede the peer's report. Reopening
         // here would create a new native nonce and erase the pending result

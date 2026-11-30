@@ -4760,6 +4760,7 @@
   };
 
   const SEA_EVENT_TYPE_INFO = {
+    fighting: { type: "弗克西PK挑戰", teaser: "海盜競技賽開幕，全員參賽，依名次獲得獎勵或懲罰。" },
     money: { type: "金錢", teaser: "和貝里有關，但賺賠都說不準。" },
     weather: { type: "天氣", teaser: "風向與海流會決定你的航程變化。" },
     treasure: { type: "寶藏", teaser: "可能撿到好東西，也可能被反咬一口。" },
@@ -9499,6 +9500,7 @@
   const TEMPORARY_ENEMY_ISLAND_SERVICE_ROUNDS = 3;
 
   const SEA_CARD_BACK_IMAGE_MAP = {
+    fighting: "images/board/events/foxy_pk_card_v1.png",
     money: "images/board/sea_event_ui/sea_event_card_money.webp",
     weather: "images/board/sea_event_ui/sea_event_card_weather.webp",
     treasure: "images/board/sea_event_ui/sea_event_card_treasure.webp",
@@ -9559,6 +9561,7 @@
   }
 
   const SEA_CARD_EFFECTS = {
+    fighting: [{ title: "弗克西PK挑戰", desc: "全員參加海盜競技賽，先揭曉賽事，再依規則競賽；第一名獲進化素材寶箱。", apply() { return { startFightingTournament: true }; } }],
     money: [
       {
         title: "漂流補給船",
@@ -9850,6 +9853,291 @@
     remoteBattleFlushTimer: 0,
     sentBattleVisualIds: new Set(),
   };
+  // Persistent competition state owns this flow; the native viewer never
+  // advances a Voyage turn or grants its own rewards.
+  let fightingStartPending = false;
+  let fightingCommandSequence = 0;
+  let fightingCommandTail = Promise.resolve();
+  let fightingUiKey = "";
+  let fightingPresentation = null;
+  let fightingUiError = "";
+  let fightingRunner = null;
+  let fightingTickBusy = false;
+  let fightingRemoteCapabilities = { available: false, providerVersion: "" };
+  let fightingCapabilityKey = "";
+  let fightingNativeReady = false;
+  let fightingRawBridge = null;
+  let fightingNormalizedBridge = null;
+  let fightingAudioLeases = new Map();
+  let fightingNativeProbeAt = 0;
+  let fightingProviderProbeAt = 0;
+  let fightingResumeScheduled = null;
+
+  function fightingModule() { return window.BoardFightingEvent; }
+  function fightingRandomInt(max) {
+    if (!Number.isSafeInteger(max) || max < 1 || max > 4294967296 || typeof window.crypto?.getRandomValues !== "function") throw new Error("fighting_rng_unavailable");
+    const values = new Uint32Array(1), limit = 4294967296 - (4294967296 % max);
+    for (let i = 0; i < 128; i++) { window.crypto.getRandomValues(values); if (values[0] < limit) return values[0] % max; }
+    throw new Error("fighting_rng_unavailable");
+  }
+  function fightingBridge() {
+    const raw = window.POFightingBridge;
+    if (!raw) return null;
+    if (raw !== fightingRawBridge) {
+      fightingRawBridge = raw; fightingNativeReady = false;
+      const audioBindingKey = (binding) => binding && [binding.eventId, binding.matchId].every((value) => typeof value === "string" && value.length > 0 && value.length <= 240 && !/[\x00-\x1f\x7f]/.test(value)) && typeof binding.nonce === "string" && /^[A-Za-z0-9_-]{16,128}$/.test(binding.nonce)
+        ? JSON.stringify([binding.eventId, binding.matchId, binding.nonce]) : "";
+      fightingNormalizedBridge = {
+        protocol: raw.protocol,
+        get providerVersion() { return window.BOARD_FIGHTING_PROVIDER?.available === true ? String(window.BOARD_FIGHTING_PROVIDER.version || "") : ""; },
+        available: () => fightingNativeReady && window.BOARD_FIGHTING_PROVIDER?.available === true,
+        async open(request) {
+          const result = await raw.open(request);
+          try {
+            const key = request?.protocol === 1 && result?.opened === true ? audioBindingKey({ ...request, nonce: result.nonce }) : "";
+            if (key && !fightingAudioLeases.has(key)) {
+              const lease = window.BgmManager?.acquireAudioFocus?.(`fighting:${key}`, { volumeRatio: 0, fadeOutMs: 0, fadeInMs: 320 });
+              if (typeof lease?.release === "function") fightingAudioLeases.set(key, lease);
+            }
+          } catch (_) { /* Optional audio cannot prevent a native opening. */ }
+          return result;
+        },
+        async poll(request) {
+          const messages = await raw.poll(request);
+          try {
+            const key = audioBindingKey(request);
+            if (key && fightingAudioLeases.has(key) && Array.isArray(messages) && messages.some((message) => message?.protocol === 1 && message.type === "closed" && audioBindingKey(message) === key)) {
+              const lease = fightingAudioLeases.get(key); fightingAudioLeases.delete(key);
+              lease.release();
+            }
+          } catch (_) { /* A real closed receipt must still reach the turn flow. */ }
+          return messages;
+        },
+        close: (request) => raw.close(request),
+        updateRoom: (request) => typeof raw.updateRoom === "function" ? raw.updateRoom(request) : Promise.resolve({ ok: false }),
+      };
+    }
+    return fightingNormalizedBridge;
+  }
+  async function refreshFightingCapability() {
+    const now = Date.now();
+    fightingBridge();
+    if (now - fightingProviderProbeAt > 45000) {
+      fightingProviderProbeAt = now;
+      try {
+        const response = await fetch("/api/board-fighting/provider", { cache: "no-store", credentials: "same-origin" });
+        const provider = await response.json();
+        window.BOARD_FIGHTING_PROVIDER = response.ok && provider.protocol === 1 && provider.available === true ? provider : { available: false };
+      } catch (_) { window.BOARD_FIGHTING_PROVIDER = { available: false }; }
+    }
+    if (now - fightingNativeProbeAt > 1000) {
+      fightingNativeProbeAt = now;
+      try { fightingNativeReady = fightingRawBridge?.protocol === 1 && await fightingRawBridge.available() === true; }
+      catch (_) { fightingNativeReady = false; }
+    }
+  }
+  function fightingIsActive() { return !!state.gameState?.activeFightingTournament || !!state.gameState?.fightingRecoveryNotice || fightingStartPending; }
+  function fightingLocalControlledIds() {
+    return (state.gameState?.players || []).filter((player) => !boardLan.enabled || canBoardLanControlPlayerIdentity(player)).map((player) => String(player.id));
+  }
+  function fightingCanResume() {
+    const t = state.gameState?.activeFightingTournament;
+    const source = (state.gameState?.players || []).find((p) => String(p.id) === String(t?.source?.playerId || currentPlayer()?.id));
+    if (!boardLan.enabled) return true;
+    if (!boardLan.connected || boardLan.awaitingInitialState || boardLan.applying) return false;
+    if (source && canBoardLanControlPlayerIdentity(source)) return true;
+    const lobbySource = (state.lobby?.players || []).find((p) => Number(p.userId) === Number(source?.userId || source?.id));
+    return localPlayerIsLobbyHost() && (!lobbySource || lobbySource.online === false || isCpuPlayer(source));
+  }
+  function fightingCardAvailable() {
+    const module = fightingModule(), capability = module?.capability(fightingBridge());
+    const count = state.gameState?.players?.length || 0;
+    if (!capability?.available || count < 2 || count > 4 || fightingIsActive() || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
+    if (!boardLan.enabled && typeof window.crypto?.getRandomValues !== "function") return false;
+    return !boardLan.enabled || fightingRemoteCapabilities.available && fightingRemoteCapabilities.providerVersion === capability.providerVersion;
+  }
+  function normalizeFightingForGame() {
+    const game = state.gameState, module = fightingModule();
+    if (!game) return;
+    game.fightingEventSequence = Math.max(0, Math.floor(Number(game.fightingEventSequence || 0)));
+    game.fightingEventReceipts = Array.isArray(game.fightingEventReceipts) ? game.fightingEventReceipts.slice(-16) : [];
+    if (!game.activeFightingTournament) { game.activeFightingTournament = null; return; }
+    try {
+      if (!module) throw new Error("missing_fighting_module");
+      game.activeFightingTournament = module.normalize(game.activeFightingTournament, game);
+      game.resolutionLock = true;
+    } catch (_) {
+      game.activeFightingTournament = null;
+      game.resolutionLock = true;
+      game.fightingRecoveryNotice = true;
+    }
+  }
+  function applyFightingAuthority(result) {
+    if (!result?.payload || !boardLan.enabled) return;
+    clearBoardLanQueuedState();
+    // A dedicated acknowledgement must be applied before the next queued
+    // command computes its revision. Map presentation playback can wait; it
+    // must not delay binding an actual native opening or accepting its result.
+    applyBoardLanPayload({ roomCode: boardLan.roomCode, payload: result.payload, version: result.version, sourceClientId: "board-fighting-authority", reason: "fighting-command", __skipTransientUiDelay: true });
+  }
+  function fightingCommand(command) {
+    const commandId = command.commandId || `fight-command:${String(profile.clientId || profile.userId || "local").replace(/[^a-zA-Z0-9_:.\/-]/g, "").slice(0, 80)}:${Date.now()}:${++fightingCommandSequence}`;
+    const operation = async () => {
+      const module = fightingModule();
+      if (!module) throw new Error("fighting_module_unavailable");
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const t = state.gameState?.activeFightingTournament;
+        // Keep an older caller's viewer room before the LAN envelope adds its
+        // independent Board routing roomCode. New callers use matchRoomCode.
+        const packet = { ...command, ...(command.type === "room" && command.matchRoomCode === undefined && typeof command.roomCode === "string" ? { matchRoomCode: command.roomCode } : {}), commandId, eventId: command.eventId || t?.eventId, expectedRevision: t?.revision };
+        if (!boardLan.enabled) {
+          const outcome = module.apply(state.gameState, packet, { controlledPlayerIds: (state.gameState.players || []).map((p) => String(p.id)), canStart: true, canResume: true, isHost: true, providerAvailable: module.capability(fightingBridge()).available, hasBattle: !!state.battleState, fighters: window.BOARD_FIGHTING_PROVIDER?.fighters, randomInt: fightingRandomInt });
+          state.gameState = outcome.game; fightingUiError = ""; renderAll(); scheduleFightingUi();
+          return outcome;
+        }
+        if (!boardLan.socket || !boardLan.connected || boardLan.awaitingInitialState) throw new Error("fighting_disconnected");
+        const result = await new Promise((resolve) => {
+          let done = false;
+          const timer = window.setTimeout(() => { if (!done) { done = true; resolve({ ok: false, error: "fighting_timeout" }); } }, 7000);
+          boardLan.socket.emit("BOARD_FIGHTING_ACTION", { ...packet, roomCode: boardLan.roomCode, baseVersion: boardLan.version }, (value = {}) => { if (!done) { done = true; window.clearTimeout(timer); resolve(value); } });
+        });
+        applyFightingAuthority(result);
+        if (result.ok) { fightingUiError = ""; scheduleFightingUi(); return result; }
+        if (!["stale_version", "fighting_stale_revision"].includes(result.error)) throw new Error(result.error || "fighting_command_failed");
+        await new Promise((resolve) => window.setTimeout(resolve, 100));
+      }
+      throw new Error("fighting_state_changed");
+    };
+    const task = fightingCommandTail.then(operation, operation);
+    fightingCommandTail = task.catch(() => {});
+    return task;
+  }
+  function fightingError(error) {
+    console.warn("[board fighting]", String(error?.code || error?.message || "failed"));
+    fightingUiError = ({ fighting_cannot_reroll: "重抽次數已用完，或貝里不足 200。", fighting_not_draft_player: "請等待目前抽角的玩家確認。", fighting_draft_locked: "角色已鎖定，本次賽事不能更換。", fighting_briefing_pending: "請先揭曉本場賽事，再開始抽角。" })[error?.code || error?.message] || "對戰暫時無法繼續。可以重新對戰，或取消挑戰返回原本航程。";
+    fightingUiKey = ""; scheduleFightingUi();
+  }
+  function renderFightingUi() {
+    const game = state.gameState, module = fightingModule(), t = game?.activeFightingTournament;
+    if (game?.fightingRecoveryNotice && fightingCanResume()) {
+      if (refs.modal.classList.contains("fighting-recovery-modal")) return;
+      openModal(`<section><h2>格鬥賽事已中止</h2><p>這份賽事紀錄無法安全恢復，沒有新增勝負或獎勵。返回原本航程後可繼續遊玩。</p><button class="board-action-btn" id="fightingRecoveryReturnBtn">返回航程</button></section>`, "fighting-recovery-modal force-choice no-backdrop-close");
+      document.getElementById("fightingRecoveryReturnBtn")?.addEventListener("click", async () => {
+        try {
+          await fightingRunner?.close();
+          if (state.gameState !== game || !game.fightingRecoveryNotice || fightingRunner?.state()) return;
+          game.fightingRecoveryNotice = false; game.resolutionLock = false; closeModal();
+          endTurn({ fightingRoundComplete: true, reason: "fighting-resume" });
+        } catch (error) { fightingError(error); }
+      });
+      return;
+    }
+    if (!t || !module) return;
+    if (t.status === "resuming" && fightingResumeScheduled?.eventId === t.eventId && fightingResumeScheduled.game === game) return;
+    if (t.briefingPending === true && fightingPresentation?.eventId !== t.eventId) fightingPresentation = { eventId: t.eventId, step: "intro" };
+    const presentationStep = t.briefingPending === true ? fightingPresentation?.step || "intro" : "";
+    const key = `${t.eventId}:${t.revision}:${presentationStep}:${fightingUiError}:${fightingCanResume()}:${fightingLocalControlledIds().join(",")}`;
+    if (key === fightingUiKey && refs.modal.classList.contains("fighting-tournament-modal")) return;
+    fightingUiKey = key;
+    openModal(module.markup(t, { controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep }), "fighting-tournament-modal" + (t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
+    refs.modal.querySelectorAll("[data-fighting-action]").forEach((button) => button.addEventListener("click", () => {
+      if (button.disabled) return;
+      const action = button.dataset.fightingAction, current = state.gameState?.activeFightingTournament, match = current && module.currentMatch(current);
+      if (!current || current.eventId !== t.eventId) return;
+      if (action === "reveal-category") {
+        if (current.briefingPending !== true) return;
+        button.disabled = true; fightingPresentation = { eventId: current.eventId, step: "category" }; fightingUiKey = ""; scheduleFightingUi(); return;
+      }
+      if (action === "complete-briefing") {
+        if (current.briefingPending !== true || !fightingCanResume()) return;
+        button.disabled = true;
+        void fightingCommand({ type: action, playerId: current.source.playerId, commandId: `fighting-briefing:${current.eventId}` }).catch(fightingError); return;
+      }
+      if (action === "play" || action === "spectate") { void fightingRunner?.open(action === "spectate"); return; }
+      const playerId = button.dataset.playerId || module.requiredReporters(current, match || {}).find((pid) => fightingLocalControlledIds().includes(pid)) || current.source.playerId;
+      const entry = module.draftEntry(current, playerId), draftAction = ["draw", "reroll", "lock"].includes(action);
+      const commandId = draftAction ? `fighting-draft:${current.eventId}:${playerId}:${action}:${entry?.history.length || 0}` : undefined;
+      if (draftAction) button.disabled = true;
+      void fightingCommand({ type: action, playerId, ...(commandId ? { commandId } : {}), ...(match ? { matchId: match.id, attempt: match.attempt } : {}) }).catch(fightingError);
+    }));
+  }
+  function scheduleFightingUi() {
+    if (fightingTickBusy || boardLan.applying || boardLan.awaitingInitialState) return;
+    window.setTimeout(renderFightingUi, 0);
+  }
+  async function startFightingSeaEvent(player, tile) {
+    if (!fightingCardAvailable()) { shared.showToast("目前有選手尚未具備格鬥功能，這次賽事已取消。"); state.gameState.resolutionLock = false; applyPostResolution(player, {}); return; }
+    fightingStartPending = true; fightingUiError = ""; closeModal();
+    try {
+      if (boardLan.enabled) {
+        pushBoardLanState("fighting-card");
+        const deadline = Date.now() + 7000;
+        while ((boardLan.pendingState || boardLan.inFlightState) && Date.now() < deadline) await new Promise((resolve) => window.setTimeout(resolve, 40));
+        if (boardLan.pendingState || boardLan.inFlightState) throw new Error("fighting_sync_timeout");
+      }
+      const capability = fightingModule().capability(fightingBridge());
+      await fightingCommand({ type: "start", briefingVersion: 1, eventId: fightingModule().eventIdFor(state.gameState, tile.id), tileId: tile.id, providerVersion: capability.providerVersion, transport: boardLan.enabled ? "online" : "local" });
+    } catch (error) {
+      console.warn("[board fighting start]", String(error?.message || "failed"));
+      if (!state.gameState.activeFightingTournament) {
+        state.gameState.resolutionLock = true;
+        openModal(`<section><h2>格鬥賽事未能開始</h2><p>沒有計入勝負或獎勵，原本的航程仍在。</p><button class="board-action-btn" id="fightingStartReturnBtn">返回航程</button></section>`, "force-choice no-backdrop-close");
+        document.getElementById("fightingStartReturnBtn")?.addEventListener("click", () => { closeModal(); state.gameState.resolutionLock = false; applyPostResolution(currentPlayer(), {}); });
+      } else fightingError(error);
+    } finally { fightingStartPending = false; scheduleFightingUi(); }
+  }
+  function finishFightingResume() {
+    const game = state.gameState, t = game?.activeFightingTournament;
+    if (t?.status !== "resuming" || !fightingCanResume() || fightingRunner?.state()) return;
+    if (fightingResumeScheduled?.eventId === t.eventId && fightingResumeScheduled.game === game) return;
+    fightingResumeScheduled = { eventId: t.eventId, game };
+    const module = fightingModule();
+    const completed = module.completeResume(game);
+    closeModal(); fightingUiKey = ""; fightingUiError = "";
+    endTurn({
+      fightingRoundComplete: true, reason: "fighting-resume", subtitle: "格鬥祭結束，繼續原本航程。",
+      beforeAnnouncement() {
+        // endTurn may wait for the existing item-reveal queue. Keep durable
+        // resuming state until the actor really advances, not when we request it.
+        state.gameState.activeFightingTournament = null;
+        state.gameState.fightingEventReceipts = completed.game.fightingEventReceipts;
+        fightingResumeScheduled = null;
+        addLog(t.outcome === "cancelled" ? "弗克西PK挑戰已取消，返回原本航程。" : "弗克西PK挑戰排名與獎勵已結算，返回原本航程。");
+        pushBoardLanStateUnchecked("fighting-resume", { bypassDedupe: true });
+      },
+    });
+  }
+  function setupFightingEventFlow() {
+    const module = fightingModule();
+    if (!module) return;
+    if (document.head?.appendChild && !document.getElementById("board-fighting-styles")) {
+      const style = document.createElement("style"); style.id = "board-fighting-styles";
+      style.textContent = ".fighting-tournament{max-height:82vh;overflow:auto}.fighting-foxy-hero{display:flex;align-items:center;gap:14px}.fighting-foxy-host{max-height:150px;max-width:30%;object-fit:contain}.fighting-draft{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.fighting-draft article{padding:10px;background:#071c27;border:1px solid #ba9655}.fighting-draft article[data-locked=true]{border-color:#58c5b0}.fighting-character-portrait{max-height:150px;max-width:100%;object-fit:contain}.fighting-character-name{display:block;font-size:1.25em}.fighting-draft-order{color:#e1bd72}.fighting-tournament header h2{margin:.2em 0}.fighting-actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:2;padding:8px 0;background:#10242d}.fighting-actions button{min-height:44px}.fighting-tournament table{width:100%;border-collapse:collapse}.fighting-tournament td,.fighting-tournament th{padding:7px;border-bottom:1px solid #c39b5555;text-align:left}.fighting-schedule{display:flex;gap:14px;flex-wrap:wrap}.fighting-round{flex:1;min-width:180px}.fighting-round p{display:flex;gap:8px;flex-wrap:wrap}.fighting-round span{color:#d9b66a}";
+      document.head.appendChild(style);
+    }
+    fightingRunner = module.createRunner({ getTournament: () => state.gameState?.activeFightingTournament, controlledPlayerIds: fightingLocalControlledIds, getBridge: fightingBridge, send: fightingCommand, onError: fightingError });
+    async function tick() {
+      if (fightingTickBusy) return;
+      fightingTickBusy = true;
+      try {
+        await refreshFightingCapability();
+        const cap = module.capability(fightingBridge()), capKey = `${boardLan.socket?.id || ""}:${boardLan.connected}:${cap.available}:${cap.providerVersion}`;
+        if (boardLan.enabled && boardLan.connected && boardLan.socket && fightingCapabilityKey !== capKey) {
+          fightingCapabilityKey = capKey;
+          boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap }, (value = {}) => { if (value.capabilities) fightingRemoteCapabilities = value.capabilities; });
+        }
+        await fightingRunner.tick();
+        finishFightingResume();
+      } catch (error) { fightingError(error); }
+      finally { fightingTickBusy = false; }
+      renderFightingUi();
+    }
+    window.setInterval(tick, 300);
+    window.addEventListener("beforeunload", () => { void fightingRunner.close(); });
+    void tick();
+  }
+
+
   const remotePlayback = window.BoardRemotePlayback.create({
     apply: (kind, message) => kind === "event" ? applyBoardLanGameEvent(message) : applyBoardLanPayload(message),
     duration: remoteBoardPlaybackDuration,
@@ -12530,6 +12818,7 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
       state.battleState.transitionLocked = false;
     }
     normalizeDungeonBossHpForGame(game);
+    normalizeFightingForGame();
     return true;
   }
 
@@ -12833,6 +13122,7 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
       tradePrompt: source.tradePrompt ? safeJsonClone(source.tradePrompt) : null,
       activeTrade: source.activeTrade ? safeJsonClone(source.activeTrade) : null,
       activeSpar: source.activeSpar ? safeJsonClone(source.activeSpar) : null,
+      activeFightingTournament: source.activeFightingTournament ? safeJsonClone(source.activeFightingTournament) : null,
       coopBattlePrompt: source.coopBattlePrompt ? safeJsonClone(source.coopBattlePrompt) : null,
       islandDecision: source.islandDecision ? safeJsonClone(source.islandDecision) : null,
       pendingMove: source.pendingMove ? safeJsonClone(source.pendingMove) : null,
@@ -12849,6 +13139,8 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
     state.gameState.tradePrompt = liveFlow.tradePrompt ? safeJsonClone(liveFlow.tradePrompt) : null;
     state.gameState.activeTrade = liveFlow.activeTrade ? safeJsonClone(liveFlow.activeTrade) : null;
     state.gameState.activeSpar = liveFlow.activeSpar ? safeJsonClone(liveFlow.activeSpar) : null;
+    state.gameState.activeFightingTournament = liveFlow.activeFightingTournament ? safeJsonClone(liveFlow.activeFightingTournament) : null;
+    if (state.gameState.activeFightingTournament || state.gameState.fightingRecoveryNotice) state.gameState.resolutionLock = true;
     state.gameState.coopBattlePrompt = liveFlow.coopBattlePrompt ? safeJsonClone(liveFlow.coopBattlePrompt) : null;
     state.gameState.islandDecision = liveFlow.islandDecision ? safeJsonClone(liveFlow.islandDecision) : null;
     state.gameState.pendingMove = liveFlow.pendingMove ? safeJsonClone(liveFlow.pendingMove) : null;
@@ -13010,6 +13302,8 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
       }
       return true;
     }
+    scheduleFightingUi();
+    if (state.gameState.activeFightingTournament || state.gameState.fightingRecoveryNotice) return true;
     scheduleRecoveredResearchStoryIfNeeded();
     scheduleAutoResumeBattleForCurrentPlayer();
     scheduleAutoResumePendingMoveForCurrentPlayer();
@@ -13047,6 +13341,10 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
   }
 
   function canPushBoardLanState(reason = "state") {
+    if (fightingIsActive()) {
+      if (reason === "fighting-resume") return fightingCanResume();
+      if (reason !== "load-save" && reason !== "fighting-card") return false;
+    }
     if (!boardLan.enabled) return true;
     if (!state.gameState) return false;
     const normalizedReason = String(reason || "state");
@@ -13838,6 +14136,10 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
     });
     boardLan.socket.on("BOARD_GAME_STATE", boardStateReceiver?.receive || receiveBoardLanPayload);
     boardLan.socket.on("BOARD_GAME_EVENT", receiveBoardLanGameEvent);
+    boardLan.socket.on("BOARD_FIGHTING_CAPABILITIES", (value = {}) => {
+      if (value.roomCode && sanitizeRoomCode(value.roomCode) !== boardLan.roomCode) return;
+      fightingRemoteCapabilities = value;
+    });
     boardLan.socket.on("BOARD_STATE_REQUEST", () => {
       if (boardLan.awaitingInitialState) {
         if (!seedBoardLanInitialState("join")) scheduleBoardLanInitialStateRetry(220);
@@ -22816,7 +23118,7 @@ const BOARD_STORY_BGM_PROFILES = Object.freeze({
   }
 
   function isGameActionLocked() {
-    return state.gameState.phase !== "main"
+    return fightingIsActive() || !!state.gameState.fightingRecoveryNotice || state.gameState.phase !== "main"
       || !!turnHandoffVisualLock
       || !!state.gameState.pendingMove
       || !!state.gameState.movementAnimating
@@ -27345,6 +27647,7 @@ const BOARD_STORY_BGM_PROFILES = Object.freeze({
     schedulePendingAokijiCaptureStory();
     scheduleBoardLanStatePush("render");
     scheduleBoardCampaignAutoSave();
+    scheduleFightingUi();
   }
 
   function syncTurnActionButtons() {
@@ -34631,6 +34934,7 @@ function resolveImpelDownEventPrimary(player, context = null) {
   }
 
   async function rollDice() {
+    if (fightingIsActive()) { scheduleFightingUi(); return; }
     if (state.gameState.phase !== "main" || state.gameState.pendingMove || state.gameState.movementAnimating || state.gameState.diceRolling || state.battleState || state.gameState.resolutionLock) return;
     const player = currentPlayer();
     if (warnBoardLanTurnLocked(player)) return;
@@ -34710,6 +35014,7 @@ function resolveImpelDownEventPrimary(player, context = null) {
   }
 
   async function continueMove() {
+    if (fightingIsActive()) return;
     const pending = state.gameState.pendingMove;
     const player = currentPlayer();
     if (!pending || !player || pending.playerId !== player.id || state.gameState.resolutionLock) return;
@@ -40778,6 +41083,7 @@ function resolveImpelDownEventPrimary(player, context = null) {
     }
 
   function resolveSeaTile(player, tile) {
+    if (fightingIsActive()) { scheduleFightingUi(); return; }
     if (!tile) {
       endTurn();
       return;
@@ -40827,6 +41133,7 @@ function resolveImpelDownEventPrimary(player, context = null) {
   function getSeaEventChoicePool(zone, player = null) {
     const pool = SEA_CARD_TYPE_POOLS[zone || "mid"] || SEA_CARD_TYPE_POOLS.mid;
     const choices = pool.filter((entry) => entry.id !== "encounter");
+    if (fightingCardAvailable()) choices.push({ id: "fighting", weight: 2 });
     const eventBuff = (player?.activeMapBuffs || []).find((buff) => ["increase_event_pool", "increase_rare_event"].includes(buff?.kind));
     if (eventBuff) {
       const preferredType = eventBuff.kind === "increase_rare_event"
@@ -40867,6 +41174,7 @@ function resolveImpelDownEventPrimary(player, context = null) {
   }
 
   function openSeaEventChoice(player, tile, options = {}) {
+    if (fightingIsActive()) { scheduleFightingUi(); return; }
     if (warnBoardLanTurnLocked(player)) return;
     const dangerLevel = tile?.zone === "danger" ? 4 : tile?.zone === "mid" ? 3 : 2;
     playBgmForContext({
@@ -41408,10 +41716,17 @@ function resolveImpelDownEventPrimary(player, context = null) {
   }
 
   function triggerSeaEvent(player, tile, typeId, slotId = "", preselectedEffectDef = null) {
+    if (fightingIsActive()) return;
     if (warnBoardLanTurnLocked(player)) return;
     const effectDef = preselectedEffectDef || drawSeaCardEffect(typeId, tile, player, slotId);
     const revealBefore = window.BoardSeaEventVisuals?.capture(player);
     const result = effectDef.apply ? (effectDef.apply(player, state.gameState, tile) || {}) : {};
+    if (result.startFightingTournament) {
+      recordMissionEvent(player, { type: "sea_event", seaType: typeId, zone: tile?.zone || "" });
+      addLog(`${player.name} 翻開「弗克西PK挑戰」，全員進入抽角與格鬥賽。`);
+      void startFightingSeaEvent(player, tile);
+      return;
+    }
     if (result.openTreasureChestDraft) {
       recordMissionEvent(player, { type: "sea_event", seaType: typeId, zone: tile?.zone || "" });
       openSeaTreasureChestDraft(player, tile, effectDef, typeId, slotId);
@@ -60435,8 +60750,9 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
   }
 
   function endTurn(options = {}) {
+      if (fightingIsActive() && !options.fightingRoundComplete) return;
       const player = currentPlayer();
-      if (!options.sparRoundComplete && warnBoardLanTurnLocked(player)) return;
+      if (!options.sparRoundComplete && !options.fightingRoundComplete && warnBoardLanTurnLocked(player)) return;
       if (!options.itemRevealWaitComplete && itemRevealIsPending()) {
         deferEndTurnUntilItemRevealIdle(options);
         return;
@@ -60605,6 +60921,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
   function backpackKeyItemShortMeta(itemDef) {
     const effect = itemDef?.effect || {};
     const kind = effect.kind || "";
+    if (kind === "evolution_material_chest") return "自願打開，隨機得 1 個普通進化素材；不含特殊進化。";
     if (["training_material", "training_material_small"].includes(kind)) {
       return `${trainingStatBonusText(effect.trainingType, trainingItemPoints(itemDef))}。選 1 名船員。`;
     }
@@ -60640,6 +60957,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
 
   function keyBackpackAction(itemDef) {
     const kind = itemDef?.effect?.kind || "";
+    if (kind === "evolution_material_chest") return `open_evolution_material_chest:${itemDef.id}`;
     if (kind === "judicial_clear_chest") return `open_judicial_chest:${itemDef.id}`;
     if (kind === "sea_train_golden_ticket") return `use_sea_train_ticket:${itemDef.id}`;
     if (["training_material", "training_material_small", "training_tier_material"].includes(kind)) return `select_training_target:${itemDef.id}`;
@@ -60654,6 +60972,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
 
   function keyItemUseHint(itemDef) {
     const kind = itemDef?.effect?.kind || "";
+    if (kind === "evolution_material_chest") return " 可在自己的航海回合從背包打開。";
     if (kind === "judicial_clear_chest") return " 可從背包打開。";
     if (kind === "sea_train_golden_ticket") return " 可從背包前往水之七島、標記島嶼或搭乘海上列車。";
     if (["training_material", "training_material_small", "training_tier_material"].includes(kind)) return " 可從背包選船員修行。";
@@ -60699,6 +61018,27 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
       image: itemImageForDisplay(def),
       category: normalizeGameItemCategory(def.category),
     };
+  }
+
+  function openEvolutionMaterialChest(player, itemId = "evolution_material_chest") {
+    const game = state.gameState, itemDef = gameItemDef(itemId);
+    if (!game || !player || !game.players.includes(player) || String(currentPlayer()?.id) !== String(player.id) || !itemDef || itemDef.effect?.kind !== "evolution_material_chest" || fightingIsActive() || state.battleState || game.phase !== "main"
+      || game.resolutionLock || game.pendingMove || game.movementAnimating || itemRevealIsPending() || warnBoardLanTurnLocked(player) || inventoryItemCount(player, itemDef.id) <= 0) return false;
+    const pool = (itemDef.effect.pool || []).map(gameItemDef).filter((item) => item && ["crew_evolution_material", "new_world_evolution_material", "prime_era_evolution_material"].includes(item.effect?.kind));
+    if (!pool.length) return false;
+    const selected = pool[fightingRandomInt(pool.length)];
+    if (!removeFormalItemFromPlayer(player, itemDef.id, 1)) return false;
+    const awarded = grantFormalItemToPlayer(player, selected.id, 1, { reveal: !isCpuPlayer(player) && !!selected.important });
+    if (!awarded) { addInventoryItem(player, itemDef.id, 1); return false; }
+    recordMissionEvent(player, { type: "use_item_category", category: "key", itemId: itemDef.id, itemName: itemDef.name });
+    addLog(`${player.name} 打開${itemDef.name}，獲得 ${awarded.name}。`);
+    emitItemUseBoardEvent(player, itemDef, `${player.name} 打開${itemDef.name}。`);
+    renderAll(); pushBoardLanState("evolution-material-chest");
+    if (!isCpuPlayer(player)) waitForItemRevealIdle(() => {
+      if (state.gameState !== game || String(currentPlayer()?.id) !== String(player.id)) return;
+      openBackpackModal({ pocketId: "key", itemName: awarded.name });
+    });
+    return true;
   }
 
   function grantJudicialClearChestContents(player, choiceId = "") {
@@ -62171,6 +62511,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
 
   function useMapItemFromBackpack(player, itemId) {
     const itemDef = gameItemDef(itemId);
+    if (itemDef?.effect?.kind === "evolution_material_chest") return openEvolutionMaterialChest(player, itemDef.id);
     if (!player || !itemDef || backpackUsableItemCount(player, itemDef.id) <= 0) return;
     const effect = itemDef.effect || {};
     let summary = itemDef.logText?.use || `${player.name} 使用了 ${itemDef.name}。`;
@@ -62343,7 +62684,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
       } else if (selectedAction.startsWith("select_training_reset:")) {
         actionButton.hidden = false;
         actionButton.textContent = "選擇船員";
-      } else if (selectedAction.startsWith("open_judicial_chest:")) {
+      } else if (selectedAction.startsWith("open_judicial_chest:") || selectedAction.startsWith("open_evolution_material_chest:")) {
         actionButton.hidden = false;
         actionButton.textContent = "打開";
       } else if (selectedAction.startsWith("use_sea_train_ticket:")) {
@@ -62414,6 +62755,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
       if (selectedAction.startsWith("select_passive_target:")) openBackpackCrewTargetModal(player, selectedAction.slice("select_passive_target:".length), "passiveTraining");
       if (selectedAction.startsWith("select_training_reset:")) openBackpackCrewTargetModal(player, selectedAction.slice("select_training_reset:".length), "resetTraining");
       if (selectedAction.startsWith("open_judicial_chest:")) openJudicialClearChest(player, selectedAction.slice("open_judicial_chest:".length));
+      if (selectedAction.startsWith("open_evolution_material_chest:")) openEvolutionMaterialChest(player, selectedAction.slice("open_evolution_material_chest:".length));
       if (selectedAction.startsWith("use_sea_train_ticket:")) openSeaTrainGoldenTicketModal(player, selectedAction.slice("use_sea_train_ticket:".length));
       if (selectedAction === "activate_final_island") activateFinalIslandFromBackpack(player);
       if (selectedAction === "activate_york_tracking") activateYorkTrackingFromBackpack(player);
@@ -63876,6 +64218,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
 
   function devObserverTryUseMapRecovery(player) {
     if (!player || state.gameState.resolutionLock || state.gameState.movementAnimating || state.gameState.pendingMove) return "";
+    if (!devObserverMapMaintenanceBlocked() && inventoryItemCount(player, "evolution_material_chest") > 0 && openEvolutionMaterialChest(player)) return "打開進化素材寶箱，收下普通進化素材。";
     if (!devObserverNeedsRecovery(player, false)) return "";
     const item = devObserverMapHealingItem(player);
     if (!item) return "";
@@ -66297,6 +66640,7 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
   }
 
   function shouldRunCpuAutoStep() {
+    if (fightingIsActive()) return false;
     if (!state.gameState || boardLan.applying || devObserver.running || cpuAuto.busy || draftWheelAnimationBusy) return false;
     if (turnHandoffVisualLock || state.gameState.battleExitLock) return false;
     if (state.battleState && (state.battleState.animating || !battlePageReadyForOpeningVisuals())) return false;
@@ -67144,5 +67488,6 @@ function sparApplySwitch(battle, participant, nextIndex, reason = "switch") {
     boardLan.initialStateWaitStartedAt = Date.now();
     showBoardLanInitialStateWait({ force: true });
   }
+  setupFightingEventFlow();
   setupCpuAutomation();
 })();

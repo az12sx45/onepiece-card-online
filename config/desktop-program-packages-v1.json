@@ -85,6 +85,7 @@
         "js/board_character_depth.js",
         "js/board_cosmetic_frame_preview.js",
         "js/board_enemy_spawn_regions.js",
+        "js/board_fighting_event.js",
         "js/board_game.js",
         "js/board_hotkeys.js",
         "js/board_impel_down.js",
@@ -109,6 +110,7 @@
         "js/choose_bgm.js",
         "js/game_cursor_feedback_v1.js",
         "js/onepiece_prebattle_lines.js",
+        "js/po-fighting-bridge.js",
         "vendor/licenses/Socket.IO-4.8.1-LICENSE.txt",
         "vendor/socket.io-client/4.8.1/socket.io.min.js"
       ]
