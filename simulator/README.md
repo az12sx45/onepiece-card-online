@@ -61,7 +61,7 @@ keychain identity, certificate or provisioning. It does not sign the retained IP
 
 ## Runtime and resource bounds
 
-The30-minute candidate-only job uses a standard macos-26 runner and at most3 native
+The30-minute candidate-only job uses a standard macos-26-intel runner and at most3 native
 compile jobs. It downloads only pinned build dependencies, not a mirrored game
 client/media package. Native WK loads the actual public fixed entry and original
 provider resources itself. There is no complete IPA rebuild or large game PCK copy.
@@ -98,6 +98,18 @@ The build result records actual App/framework DTPlatformName, DTSDKName and
 CFBundleSupportedPlatforms alongside real selected-CPU Mach-O platform7.
 Metadata is not rewritten speculatively; actual Xcode link and simctl execution
 must establish whether the generated bundle is accepted.
+
+The initial standard ARM runner attempt46345100251 stopped before native compile:
+lipo did not list that runner architecture. The old helper had not saved its raw
+architecture arrays/object diagnostics, so it does not prove total ARM absence.
+The new helper preserves those observations before the unchanged dual lipo plus
+actual-target/platform7 gate. This candidate uses the officially documented
+standard Intel `macos-26-intel` label, not paid `-large` or `-xlarge`. It still
+records actual uname/SDK/binary architecture at runtime. A successful Intel
+simulator run will not be ARM simulator, complete Board or physical iPhone proof.
+Official standard-runner references:
+https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+https://github.blog/changelog/2026-02-26-macos-26-is-now-generally-available-for-github-hosted-runners/
 
 Official source research receipt (QA only):
 `D:/Codex_QA/board-fighting-hosts-20261130/ios/simulator/source-research/OFFICIAL_SIMULATOR_BUILD_RESEARCH_V1.json`

@@ -76,10 +76,15 @@ def main():
     if '4.11.1' not in subprocess.check_output([sys.executable,'-m','SCons','--version'],text=True):raise ValueError('Pinned SCons4.11.1 required')
     template=Path.home()/'Library/Application Support/Godot/export_templates/4.7.2.stable/ios.zip'
     engine=vendor/'engine-simulator.a';member=framework_library(template,arch,engine)
-    lipo_archs=subprocess.check_output(['xcrun','lipo','-archs',str(engine)],text=True).split()
-    if arch not in lipo_archs:raise ValueError('Actual engine archive does not contain runner architecture')
-    engine_evidence=inspect(engine,arch)
-    (out/'engine-architecture-gate.json').write_text(json.dumps({'runnerMachine':arch,'platformMachine':platform.platform(),'sdk':sdk,'sdkVersion':sdk_version,'templateMember':member,'actualLipoArchitectures':lipo_archs,'engine':engine_evidence,'godotJsRequiredOrLoaded':False},indent=2)+'\n')
+    lipo=subprocess.run(['xcrun','lipo','-archs',str(engine)],text=True,capture_output=True)
+    lipo_archs=lipo.stdout.split();engine_evidence=None;probe_error=None
+    try:engine_evidence=inspect(engine,arch)
+    except Exception as error:probe_error=error
+    with engine.open('rb') as stream:header=stream.read(16).hex()
+    gate={'runnerMachine':arch,'platformMachine':platform.platform(),'sdk':sdk,'sdkVersion':sdk_version,'templateMember':member,'actualLipoExitCode':lipo.returncode,'actualLipoArchitectures':lipo_archs,'actualLipoStdout':lipo.stdout[:2000],'actualLipoStderr':lipo.stderr[:2000],'archiveHeader16Hex':header,'engineArchive':fact(engine),'engine':engine_evidence,'targetProbeErrorType':type(probe_error).__name__ if probe_error else None,'targetProbeError':str(probe_error)[:2000] if probe_error else None,'godotJsRequiredOrLoaded':False}
+    (out/'engine-architecture-gate.json').write_text(json.dumps(gate,indent=2)+'\n')
+    if lipo.returncode or arch not in lipo_archs:raise ValueError('Actual lipo did not report runner architecture; inspect saved lipo and independent bounded object evidence')
+    if probe_error:raise probe_error
     # Stop before native compilation if the real required engine object is absent.
     lock=json.loads((root/'candidate/dependencies.json').read_bytes());cpp_tar=vendor/'godot-cpp.tar.gz';fetch(lock['godotCpp'],cpp_tar);cpp=vendor/'godot-cpp';cpp.mkdir();extract_cpp(cpp_tar,cpp)
     env={**os.environ,'GODOT_CPP_DIR':str(cpp)};project=out/'project';shutil.copytree(root/'simulator/project',project)
