@@ -15,6 +15,10 @@ var cards: Array[Dictionary]=[]
 var targets: Array[Control]=[]
 var epoch:=0
 var prepared_textures: Dictionary={}
+const FOXY_CARD="images/board/events/foxy_pk_card_v1.png"
+const FOXY_MASK="images/board/sea_event_ui/sea_event_card_money.webp"
+const FOXY_UNKNOWN="images/board/sea_event_ui/sea_event_card_unknown.webp"
+var foxy_shader: Shader
 
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_STOP
@@ -53,15 +57,39 @@ func _draw() -> void:draw_rect(Rect2(Vector2.ZERO,size),Color("081925"))
 func _prepare_image(control: TextureRect) -> void:
 	control.mouse_filter=Control.MOUSE_FILTER_IGNORE;control.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;control.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
+func _foxy_texture(path: String) -> Texture2D:
+	var texture: Texture2D=prepared_textures.get(path)
+	if texture==null and not cache.failed.has(path):texture=cache.request(path)
+	return texture
+
+func _refresh_foxy_picture(control: TextureRect) -> void:
+	var source: Texture2D=_foxy_texture(FOXY_CARD)
+	var silhouette: Texture2D=_foxy_texture(FOXY_MASK)
+	if source!=null and silhouette!=null:
+		if foxy_shader==null:
+			foxy_shader=Shader.new();foxy_shader.code="shader_type canvas_item; render_mode unshaded; uniform sampler2D silhouette: filter_linear_mipmap,repeat_disable; void fragment(){COLOR.a*=texture(silhouette,UV).a;}"
+		var effect: ShaderMaterial=control.get_meta("foxy_mask_material") if control.has_meta("foxy_mask_material") else null
+		if effect==null:effect=ShaderMaterial.new();effect.shader=foxy_shader;control.set_meta("foxy_mask_material",effect)
+		effect.set_shader_parameter("silhouette",silhouette);control.material=effect;control.texture=source;control.set_meta("loaded",FOXY_CARD)
+	else:
+		# A source arriving before its mask never becomes an opaque rectangle.
+		# The original unknown card is the only picture fallback; the Foxy caption
+		# and source-authored controls remain in place, never a money coin picture.
+		control.material=null;control.texture=_foxy_texture(FOXY_UNKNOWN);control.set_meta("loaded",FOXY_UNKNOWN if control.texture!=null else "")
+
 func _image(control: Control,path: String) -> void:
 	control.set_meta("wanted",path)
+	if path==FOXY_CARD and control is TextureRect:_refresh_foxy_picture(control as TextureRect);return
+	control.material=null
 	var texture: Texture2D=prepared_textures.get(path)
 	if texture==null:texture=cache.request(path)
 	if texture!=null:control.texture=texture;control.set_meta("loaded",path)
 
 func _asset_ready(path: String,texture: Texture2D) -> void:
+	if path in [FOXY_CARD,FOXY_MASK,FOXY_UNKNOWN]:prepared_textures[path]=texture
 	for control in targets:
-		if control.get_meta("wanted","")==path:control.texture=texture;control.set_meta("loaded",path)
+		if control is TextureRect and control.get_meta("wanted","")==FOXY_CARD and path in [FOXY_CARD,FOXY_MASK,FOXY_UNKNOWN]:_refresh_foxy_picture(control as TextureRect)
+		elif control.get_meta("wanted","")==path:control.material=null;control.texture=texture;control.set_meta("loaded",path)
 
 func apply_json(value: String) -> void:
 	var next: Dictionary=JSON.parse_string(value)
@@ -74,8 +102,13 @@ func apply_json(value: String) -> void:
 
 func _load_then_apply(value: Dictionary,token: int) -> void:
 	var paths: Array=["mobile/art-ui/mobile-panel-v013.png"]
+	var optional: Array=[]
 	if value.kind=="sea-choice":
 		for entry in value.entries:paths.append(entry.image)
+		if paths.has(FOXY_CARD):
+			optional.append(FOXY_CARD)
+			for path in [FOXY_MASK,FOXY_UNKNOWN]:
+				if not paths.has(path):paths.append(path);optional.append(path)
 	else:
 		paths.append(value.image)
 	for action in value.get("actions",[]):paths.append(action.image)
@@ -85,10 +118,12 @@ func _load_then_apply(value: Dictionary,token: int) -> void:
 		var ready:=true
 		for path in paths:
 			if available.has(path):continue
-			if cache.failed.has(path):push_error("Native choice image failed: "+str(path));return
+			if cache.failed.has(path):
+				if optional.has(path):available[path]=null;continue
+				push_error("Native choice image failed: "+str(path));return
 			var texture: Texture2D=cache.request(path)
 			if texture!=null:available[path]=texture
-			else:ready=false
+			elif not optional.has(path):ready=false
 		if ready:break
 		if Time.get_ticks_msec()>deadline:push_error("Native choice images timed out");return
 		await get_tree().process_frame

@@ -52,10 +52,12 @@ func configure(config: Dictionary) -> bool:
 	for name in resource_limits:
 		if not name is String or name.length() > 128 or name.begins_with(".") or name.contains(".."):
 			return false
-		if not _has_only(name, "abcdefghijklmnopqrstuvwxyz0123456789-_.") or not name.get_extension() in extensions:
+		var media_index: bool=platform=="ios" and int(build)==72 and name=="native-media-index.json"
+		if not _has_only(name, "abcdefghijklmnopqrstuvwxyz0123456789-_.") or (not name.get_extension() in extensions and not media_index):
 			return false
 		if not _whole_number(resource_limits[name], 1, RESOURCE_BYTES_LIMIT):
 			return false
+		if media_index and int(resource_limits[name])>2*1024*1024:return false
 		limits[name] = int(resource_limits[name])
 		paths.append(name)
 	if not _channel_url(manifest_url) or manifest_url.ends_with("/"):

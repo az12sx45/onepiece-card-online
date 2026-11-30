@@ -1,0 +1,95 @@
+name: iOS fighting host72 full unsigned candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [candidate/board-fighting-ios-full-20261130]
+    paths:
+      - candidate/**
+      - .github/workflows/ios-fighting-full-v072.yml
+permissions:
+  contents: read
+concurrency:
+  group: po-ios-fighting-full-candidate72
+  cancel-in-progress: false
+jobs:
+  full-device-candidate:
+    if: github.repository == 'az12sx45/onepiece-card-online' && github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            candidate/native
+            candidate/project
+            candidate/bundle-resources
+            candidate/tools
+            candidate/tests
+            candidate/program-baseline-71
+            candidate/program-products-foxy-v5
+      - name: Initialise isolated build folders
+        run: |
+          mkdir -p "$RUNNER_TEMP/po-fighting-temp" "$RUNNER_TEMP/po-fighting-diagnostics"
+      - name: Verify final owner products and all candidate source inputs
+        run: python3 -B candidate/tools/fighting_full_preflight.py --candidate candidate --plan candidate/fighting-products-v072.json --report "$RUNNER_TEMP/po-fighting-diagnostics/source-preflight.json"
+      - name: Verify candidate profile preparation and pack gates
+        run: |
+          python3 -B candidate/tests/fighting_full_profile_test.py --out "$RUNNER_TEMP/po-fighting-profile-tests"
+          cp "$RUNNER_TEMP/po-fighting-profile-tests/RESULT.json" "$RUNNER_TEMP/po-fighting-diagnostics/profile-tests.json"
+      - name: Read simulator runtime and device inventory without booting
+        run: python3 -B candidate/tools/ios_simulator_inventory.py --report "$RUNNER_TEMP/po-fighting-diagnostics/simulator-before-build.json"
+      - name: Prepare exact build environment without Apple credentials
+        env:
+          TMPDIR: ${{ runner.temp }}/po-fighting-temp
+          PIP_CACHE_DIR: ${{ runner.temp }}/po-fighting-pip-cache
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/po-fighting-python"
+          "$RUNNER_TEMP/po-fighting-python/bin/python" -m pip install --disable-pip-version-check SCons==4.11.1
+          "$RUNNER_TEMP/po-fighting-python/bin/python" -B candidate/tools/setup_macos.py --root "$RUNNER_TEMP/po-fighting-sdk"
+      - name: Actually compile link export and package arm64 unsigned host72
+        env:
+          TMPDIR: ${{ runner.temp }}/po-fighting-temp
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          "$RUNNER_TEMP/po-fighting-python/bin/python" -B candidate/tests/check_fighting_media.py --godot "$RUNNER_TEMP/po-fighting-sdk/Godot.app/Contents/MacOS/Godot" --out "$RUNNER_TEMP/po-fighting-media-tests"
+          cp "$RUNNER_TEMP/po-fighting-media-tests/RESULT.json" "$RUNNER_TEMP/po-fighting-diagnostics/media-fixtures.json"
+          "$RUNNER_TEMP/po-fighting-python/bin/python" -B candidate/tools/build_macos.py --candidate candidate --godot "$RUNNER_TEMP/po-fighting-sdk/Godot.app/Contents/MacOS/Godot" --out "$RUNNER_TEMP/po-fighting-build" --fighting-host-v072 --fighting-plan candidate/fighting-products-v072.json
+      - name: Independently read actual full IPA and retain one candidate payload
+        run: |
+          "$RUNNER_TEMP/po-fighting-python/bin/python" -B candidate/tools/verify_ipa.py --ipa "$RUNNER_TEMP/po-fighting-build/PO-iOS-Board-Fighting-v072-UNSIGNED.ipa" --candidate candidate --report "$RUNNER_TEMP/po-fighting-diagnostics/full-ipa-source-readback.json"
+          "$RUNNER_TEMP/po-fighting-python/bin/python" -B candidate/tools/verify_fighting_ipa.py --ipa "$RUNNER_TEMP/po-fighting-build/PO-iOS-Board-Fighting-v072-UNSIGNED.ipa" --plan candidate/fighting-products-v072.json --prepared "$RUNNER_TEMP/po-fighting-build/fighting-prepared.json" --build-result "$RUNNER_TEMP/po-fighting-build/build-result.json" --report "$RUNNER_TEMP/po-fighting-diagnostics/fighting-ipa-readback.json"
+          "$RUNNER_TEMP/po-fighting-python/bin/python" - <<'PY'
+          import os
+          from pathlib import Path
+          ipa=Path(os.environ['RUNNER_TEMP'])/'po-fighting-build/PO-iOS-Board-Fighting-v072-UNSIGNED.ipa'
+          if ipa.stat().st_size>600*1024*1024:raise SystemExit('Candidate exceeds the bounded600MiB artifact size; upload stopped')
+          PY
+      - name: Collect bounded build evidence
+        if: always()
+        run: |
+          python3 -B candidate/tools/ios_simulator_inventory.py --report "$RUNNER_TEMP/po-fighting-diagnostics/simulator-sdk-inventory.json" --godot-template "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable/ios.zip" --godotjs-archive "$RUNNER_TEMP/po-fighting-build/vendor/godotjs.zip" --native-xcframework "$RUNNER_TEMP/po-fighting-build/project/addons/po-ios/po-ios.xcframework"
+          if [ -d "$RUNNER_TEMP/po-fighting-build/logs" ]; then cp "$RUNNER_TEMP/po-fighting-build/logs/"*.log "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
+          if [ -f "$RUNNER_TEMP/po-fighting-build/build-result.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/build-result.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
+          if [ -f "$RUNNER_TEMP/po-fighting-build/fighting-prepared.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/fighting-prepared.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
+          if [ -f "$RUNNER_TEMP/po-fighting-build/packed-runtime-probe.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/packed-runtime-probe.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
+          if [ -f "$RUNNER_TEMP/po-fighting-build/packed-runtime-probe-api.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/packed-runtime-probe-api.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
+          if [ -d "$RUNNER_TEMP/po-fighting-media-tests" ]; then find "$RUNNER_TEMP/po-fighting-media-tests" -maxdepth 1 -type f \( -name '*.json' -o -name '*.log' \) -exec cp {} "$RUNNER_TEMP/po-fighting-diagnostics/" \;; fi
+      - name: Save diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-fighting-full-v072-diagnostics
+          path: ${{ runner.temp }}/po-fighting-diagnostics/
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Save exactly one unsigned IPA candidate
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: PO-iOS-Board-Fighting-v072-UNSIGNED
+          path: ${{ runner.temp }}/po-fighting-build/PO-iOS-Board-Fighting-v072-UNSIGNED.ipa
+          retention-days: 1
+          compression-level: 0

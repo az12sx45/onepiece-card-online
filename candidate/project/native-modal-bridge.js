@@ -15,13 +15,13 @@ class NativeModalBridge{
     control(key,dataset={},initialText=''){
         let text=initialText,disabled=false;
         const control={id:key,dataset,addEventListener:(type,listener)=>{if(type!=='click'||typeof listener!=='function')throw Error('Unsupported native modal listener');this.listeners.set(key,listener);}};
-        Object.defineProperty(control,'disabled',{get:()=>disabled,set:value=>{disabled=!!value;if(this.model?.kind==='tavern-result')this.application.get('tavern_modal').call('set_control_disabled',key,disabled);else if(this.model?.kind==='move-learn')this.application.get('move_learn_modal').call('set_control_disabled',key,disabled);else if(this.model?.kind==='crew-detail'&&key.startsWith('crewMaterialMap-'))this.application.get('crew_modal').call('set_material_locator_disabled',key,disabled);}});
+        Object.defineProperty(control,'disabled',{get:()=>disabled,set:value=>{disabled=!!value;if(this.model?.kind==='fighting-event')this.application.get('fighting_modal').call('set_control_disabled',key,disabled);else if(this.model?.kind==='tavern-result')this.application.get('tavern_modal').call('set_control_disabled',key,disabled);else if(this.model?.kind==='move-learn')this.application.get('move_learn_modal').call('set_control_disabled',key,disabled);else if(this.model?.kind==='crew-detail'&&key.startsWith('crewMaterialMap-'))this.application.get('crew_modal').call('set_material_locator_disabled',key,disabled);}});
         control.click=()=>{if(!disabled)this.listeners.get(key)?.();};control.focus=()=>{};
         const geometry=()=>JSON.parse(this.application.call('modal_button_state_json',key));
         control.getBoundingClientRect=()=>geometry().rect;
         Object.defineProperty(control,'hidden',{get:()=>!geometry().visible});
         Object.defineProperty(control,'nativeComputedStyle',{get:()=>({display:geometry().visible?'block':'none',visibility:'visible',pointerEvents:'auto'})});
-        Object.defineProperty(control,'textContent',{get:()=>text,set:value=>{text=String(value??'');if(key===this.model?.quantityKey)this.model.quantity=text;if(key===this.model?.totalKey)this.model.total=text;this.application.get(this.model?.kind==='move-learn'?'move_learn_modal':'shop_modal').call('update_text',key,text);}});
+        Object.defineProperty(control,'textContent',{get:()=>text,set:value=>{text=String(value??'');if(this.model?.kind==='fighting-event'){this.application.get('fighting_modal').call('update_text',key,text);return;}if(key===this.model?.quantityKey)this.model.quantity=text;if(key===this.model?.totalKey)this.model.total=text;this.application.get(this.model?.kind==='move-learn'?'move_learn_modal':'shop_modal').call('update_text',key,text);}});
         this.controls.set(key,control);return control;
     }
     bindNativeButton(control,key){
@@ -61,8 +61,19 @@ class NativeModalBridge{
         }
         if(html.includes('final-ending-screen final-ending-cinematic')){
             this.application.call('begin_modal_transition');
-            this.story=new (require('./native-story-bridge').NativeStoryBridge)(this.application,this.controls,html,{decode,field,asset});this.model=this.story.model;return;
+            this.story=new (require('./native-story-bridge').NativeStoryBridge)(this.application,this.controls,html,{decode,field,asset});
+            const owner=this.story;
+            owner.screen.remove=()=>{
+                if(this.story!==owner||owner.disposed)return;
+                owner.dispose();
+                for(const [key,node]of owner.nodes)if(this.controls.get(key)===node)this.controls.delete(key);
+                this.story=null;if(this.model===owner.model)this.model=null;
+                this.application.get('story_modal').call('close_surface');
+            };
+            this.model=this.story.model;return;
         }
+        const fightingModel=require('./native-fighting-markup').project(html,this);
+        if(fightingModel){this.model=fightingModel;this.application.call('show_fighting_modal',JSON.stringify(fightingModel));return;}
         let model=require('./native-marineford-entry-markup').project(html,this);
         if(model){this.model=model;this.application.call('show_save_modal',JSON.stringify(model));return;}
         model=require('./native-spectator-rewards-markup').project(html,this,{decode,field});

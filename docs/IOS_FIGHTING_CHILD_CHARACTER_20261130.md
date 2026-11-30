@@ -1,6 +1,6 @@
 # New host72 native character/child-container candidate
 
-Status: IMPLEMENTED_NOT_YET_MAC_RECHECKED_OR_DEVICE_ACCEPTED.
+Status: ACTUAL_MAC_CONTRACT_AND_IOS_COMPILE_PASS_NOT_UIKIT_RUNTIME_OR_DEVICE_ACCEPTANCE.
 This is only the independent full-source branch; frozen native0272448 and its
 previous Mac evidence remain unchanged.
 
@@ -37,3 +37,13 @@ The bounded Mac native workflow now also accepts this independent full-source
 branch. Its push paths are limited to native and native-check inputs, so unrelated
 full-package helper changes do not rerun it. Root reviews/commits/pushes; this
 agent does not publish, sign, install or request Apple credentials.
+
+Actual Mac run46301483104 at commit2be5d11a0a31591bfde3bfbaa8e23e5d877bcdc3
+passed policy57, ledger329, Foundation61, the common19 vectors, real WebKit
+content-rule compilation, and actual arm64 iOS header/bridge syntax. Root's
+receipt is ios/full-ipa/APPLE_CHILD_CHARACTER_CHECKS_PASS.json, SHA256
+c00bb14df4f94ae4613911bcf49f79ae2271ef077706105d631f62f2bf080a12.
+This is not linked-App, actual child UIKit lifecycle, simulator or phone proof.
+The first new-vector check failed because of a duplicate local test variable;
+its original logs remain in ci-run-46301200580. The test-only fix and rerun are
+preserved separately, not described as a native product failure.

@@ -65,6 +65,10 @@ func _request(method: String,args: Dictionary) -> Dictionary:
 			if is_instance_valid(game):return {"ok":false,"error":"請先結束航海錄，再開另一款。"}
 			return {"ok":true} if bridge.call("web_game_open",target) else {"ok":false,"error":"遊戲無法開啟，請稍後再試。"}
 		if not board_updates.prepare_board():return {"ok":false,"error":"請關閉並重新開啟 App，以回到可用的航海錄版本。"}
+		var assets: Node=get_node("/root/IOSServices").assets
+		if assets==null or not assets.call("prepare_board_media",board_updates.read_media_index()):
+			board_updates.fail_board()
+			return {"ok":false,"error":"遊戲圖片更新索引驗證失敗，請重新開啟 App 回到可用版本。"}
 		_start_game.call_deferred(target);return {"ok":true}
 	if method=="chooseCacheLocation":return {"ok":bool(bridge.call("open_settings")),"cacheRoot":"iPhone App 儲存空間","managedSandbox":true}
 	if "Update" in method:return {"ok":true,"state":{"status":"unavailable","currentVersion":installed_version,"message":"iOS 測試版請透過 iloader 安裝新版；遊戲圖片會按需下載。","error":"iOS 測試版請透過 iloader 安裝新版。"}}

@@ -4,6 +4,10 @@ signal resolved(ticket: String, result_json: String)
 const BASE = "https://game-assets.rihdi.tw/desktop/blobs/sha256/"
 const CLIENT_UA = "ONEPIECE_TABLETOP_IOS/0.1.0 (Electron/44.1.1 compatibility) PO-Native-Godot/0.1"
 var catalog: Dictionary = {}
+var _builtin_catalog: Dictionary = {}
+var program_media_sha256 := ""
+const MEDIA_INDEX_LIMIT := 2 * 1024 * 1024
+const MEDIA_ROW_LIMIT := 4096
 var queue: Array[Dictionary] = []
 var active: Dictionary = {}
 var sequence := 0
@@ -16,8 +20,58 @@ var network_requests := 0
 
 func _ready() -> void:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://ios-media.json"))
-	if data is Dictionary: catalog = data
+	if data is Dictionary: _builtin_catalog=data;catalog=data.duplicate(true)
 	DirAccess.make_dir_recursive_absolute(cache_root)
+
+func _safe_image_path(value: Variant) -> bool:
+	if not value is String or value.length()>240 or not value.begins_with("images/") or not value.get_extension() in ["png","webp","jpg","jpeg"]:return false
+	for character in value:
+		if not "abcdefghijklmnopqrstuvwxyz0123456789-_./".contains(character):return false
+	for part in value.split("/"):
+		if part.is_empty() or part.begins_with("."):return false
+	return true
+
+func parse_program_media(raw: PackedByteArray) -> Dictionary:
+	if raw.is_empty() or raw.size()>MEDIA_INDEX_LIMIT:return {"ok":false}
+	var text:=raw.get_string_from_utf8()
+	if text.to_utf8_buffer()!=raw:return {"ok":false}
+	if text.ends_with("\n"):text=text.left(-1)
+	var data: Variant=JSON.parse_string(text)
+	if not data is Dictionary or data.size()!=3 or not data.has_all(["schemaVersion","game","files"]):return {"ok":false}
+	if data.schemaVersion!=1 or data.schemaVersion is bool or data.game!="board":return {"ok":false}
+	if not data.files is Array or data.files.size()>MEDIA_ROW_LIMIT:return {"ok":false}
+	var entries: Dictionary={}
+	var canonical_rows: Array=[]
+	for row in data.files:
+		if not row is Dictionary or row.size()!=4 or not row.has_all(["path","kind","bytes","sha256"]):return {"ok":false}
+		if not _safe_image_path(row.path) or entries.has(row.path) or row.kind!="image":return {"ok":false}
+		if not (row.bytes is int or row.bytes is float) or row.bytes<1 or row.bytes>64*1024*1024 or row.bytes!=int(row.bytes):return {"ok":false}
+		if not row.sha256 is String or row.sha256.length()!=64:return {"ok":false}
+		for character in row.sha256:
+			if not "0123456789abcdef".contains(character):return {"ok":false}
+		entries[row.path]={"kind":"image","size":int(row.bytes),"sha256":row.sha256}
+		canonical_rows.append({"path":row.path,"kind":"image","bytes":int(row.bytes),"sha256":row.sha256})
+	# Godot JSON parses numbers as doubles. Normalize the schema's integers before
+	# canonical comparison; duplicate keys/alternate numeric spellings still fail.
+	if JSON.stringify({"schemaVersion":1,"game":"board","files":canonical_rows},"",true)!=text:return {"ok":false}
+	return {"ok":true,"entries":entries}
+
+func prepare_board_media(snapshot: Dictionary) -> bool:
+	if snapshot.size()!=4 or not snapshot.has_all(["ok","body","sha256","source"]) or snapshot.ok!=true or not snapshot.body is PackedByteArray or not snapshot.source in ["bundled","signed-program"]:return false
+	if snapshot.body.is_empty() or snapshot.body.size()>MEDIA_INDEX_LIMIT:return false
+	var hash:=HashingContext.new();hash.start(HashingContext.HASH_SHA256);hash.update(snapshot.body)
+	if hash.finish().hex_encode()!=snapshot.sha256:return false
+	var parsed:=parse_program_media(snapshot.body)
+	if parsed.get("ok")!=true:return false
+	var next:=_builtin_catalog.duplicate(true)
+	for path in parsed.entries:
+		var row: Dictionary=parsed.entries[path].duplicate()
+		var builtin: Dictionary=_builtin_catalog.get(path,{})
+		# A signed replacement must not seed old bundled pixels under a new SHA.
+		if builtin.get("bundled")==true and builtin.get("kind")=="image" and builtin.get("size")==row.size and builtin.get("sha256")==row.sha256:row.bundled=true
+		next[path]=row
+	catalog=next;program_media_sha256=str(snapshot.sha256)
+	return true
 
 func resolve_image(ticket: String, path: String) -> void: _resolve(ticket, path, "image")
 func resolve_audio(ticket: String, path: String) -> void: _resolve(ticket, path, "audio")
@@ -32,7 +86,12 @@ func _resolve(ticket: String, path: String, kind: String) -> void:
 	var limit := 512*1024*1024 if kind == "video" else 64*1024*1024
 	if digest.length() != 64 or not digest.is_valid_hex_number(false) or int(entry.get("size", 0)) <= 0 or int(entry.size) > limit:
 		_reply.call_deferred(ticket, {"ok":false,"error":"invalid_media"}); return
-	queue.append({"ticket":ticket,"path":path,"sha256":digest,"size":int(entry.size)})
+	var item: Dictionary={"ticket":ticket,"path":path,"sha256":digest,"size":int(entry.size)}
+	# A new host can carry exact media seeds. Requests still require the pinned
+	# catalog and publish the same verified user-cache callback as remote media.
+	if entry.get("bundled",false)==true and kind=="image" and path.begins_with("images/") and not path.is_absolute_path() and not ":" in path and not "\\" in path and not ".." in path.split("/"):
+		item.bundled_file="res://"+path
+	queue.append(item)
 	_pump()
 
 func _pump() -> void:
@@ -49,6 +108,19 @@ func _pump() -> void:
 				valid = handle.get_length() == item.size
 				handle.close()
 			if valid: valid = FileAccess.get_sha256(item.file) == item.sha256
+			if not valid and item.has("bundled_file"):
+				var source:=FileAccess.open(item.bundled_file,FileAccess.READ)
+				if source:
+					var bytes:=source.get_buffer(source.get_length()) if source.get_length()==int(item.size) else PackedByteArray()
+					source.close()
+					var hash:=HashingContext.new();hash.start(HashingContext.HASH_SHA256);hash.update(bytes)
+					if bytes.size()==int(item.size) and hash.finish().hex_encode()==str(item.sha256):
+						var temporary: String=str(item.file)+".seed-"+str(get_instance_id())+"-"+str(id)
+						var output:=FileAccess.open(temporary,FileAccess.WRITE)
+						if output:
+							output.store_buffer(bytes);output.close()
+							valid=FileAccess.get_sha256(temporary)==str(item.sha256) and DirAccess.rename_absolute(temporary,item.file)==OK
+						if FileAccess.file_exists(temporary):DirAccess.remove_absolute(temporary)
 			_cached.call_deferred(id, valid)
 		)
 		tasks.append(task)

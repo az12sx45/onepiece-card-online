@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Two-file cross-language algorithm fixture; not a full game program base",
+  "examples": [
+    {
+      "identity": {
+        "schemaVersion": 1,
+        "platform": "android",
+        "hostBuild": 72,
+        "files": [
+          {
+            "path": "a.js",
+            "bytes": 10,
+            "sha256": "c2d6903c5069286783e93833a53178a8cf7410460db6c41e6552cd2d2977970c"
+          },
+          {
+            "path": "b.gdc",
+            "bytes": 10,
+            "sha256": "5818ed3edc9da4d66233201dce65726fee17a5d14a85e2642ce47dec6fb97ac7"
+          }
+        ]
+      },
+      "canonicalJson": "{\"files\":[{\"bytes\":10,\"path\":\"a.js\",\"sha256\":\"c2d6903c5069286783e93833a53178a8cf7410460db6c41e6552cd2d2977970c\"},{\"bytes\":10,\"path\":\"b.gdc\",\"sha256\":\"5818ed3edc9da4d66233201dce65726fee17a5d14a85e2642ce47dec6fb97ac7\"}],\"hostBuild\":72,\"platform\":\"android\",\"schemaVersion\":1}",
+      "inputUtf8Bytes": 297,
+      "base": "94b2a37c2f90717a600154907ebe38ae6639b27fa6499676e93a0575c88f9135"
+    },
+    {
+      "identity": {
+        "schemaVersion": 1,
+        "platform": "ios",
+        "hostBuild": 72,
+        "files": [
+          {
+            "path": "a.js",
+            "bytes": 10,
+            "sha256": "c2d6903c5069286783e93833a53178a8cf7410460db6c41e6552cd2d2977970c"
+          },
+          {
+            "path": "b.gdc",
+            "bytes": 10,
+            "sha256": "5818ed3edc9da4d66233201dce65726fee17a5d14a85e2642ce47dec6fb97ac7"
+          }
+        ]
+      },
+      "canonicalJson": "{\"files\":[{\"bytes\":10,\"path\":\"a.js\",\"sha256\":\"c2d6903c5069286783e93833a53178a8cf7410460db6c41e6552cd2d2977970c\"},{\"bytes\":10,\"path\":\"b.gdc\",\"sha256\":\"5818ed3edc9da4d66233201dce65726fee17a5d14a85e2642ce47dec6fb97ac7\"}],\"hostBuild\":72,\"platform\":\"ios\",\"schemaVersion\":1}",
+      "inputUtf8Bytes": 293,
+      "base": "9ee75aaca5d1726ff1351e4960494a080572e33c8b7e7efd1de395e4bab0bb93"
+    }
+  ]
+}

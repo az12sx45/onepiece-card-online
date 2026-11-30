@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "status": "ROOT_REVIEWED_V5_CANDIDATE_READY",
+  "sourceSelection": "candidate-foxy-v5",
+  "ownerCodeSeal": {
+    "path": "D:\\Codex_QA\\board-one-piexel-implementation-20261130\\mobile\\foxy\\MOBILE_FOXY_V5_READY.json",
+    "bytes": 21085,
+    "sha256": "32faf5cc6ce7c2e6931cd4f976164c8bc5b65250b18bea833831f25959ad1079"
+  },
+  "effectiveTargetsAuthority": {
+    "path": "D:\\Codex_QA\\board-one-piexel-implementation-20261130\\mobile\\foxy\\EFFECTIVE_TARGETS_V5.json",
+    "bytes": 37190,
+    "sha256": "1cee9670a824cc332631d44f4257c55f67dab7815fb86dcc42f0e86757d25252"
+  },
+  "baselineAuthority": {
+    "path": "D:\\Codex_QA\\board-fighting-hosts-20261130\\full-baseline\\CURRENT_HOST71_PROGRAM_BASELINE_V2.json",
+    "bytes": 38219,
+    "sha256": "aaaf871e814769df61f0e02df8304fd72c3acefebf087fc6f8903cdf7a95803c"
+  },
+  "finalIntegrationContractSha256": "a94192e2a2baa0f9885f247a139aa617fbec0a70a3ae2ff61c4db75f93b37362",
+  "rootIntegrationContract": {
+    "path": "D:\\Codex_QA\\board-fighting-hosts-20261130\\foxy-v5-code-intake\\CONTENT_INTEGRATION_CONTRACT_V5.json",
+    "bytes": 35797,
+    "sha256": "a94192e2a2baa0f9885f247a139aa617fbec0a70a3ae2ff61c4db75f93b37362"
+  },
+  "artworkScope": "OWNER_SEALED_V5_ORIGINAL_FRAME_MASKED_CANDIDATE",
+  "noExtraArtworkApprovalBlock": true,
+  "providerVersion": "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.5e5aa2d1",
+  "artApprovalStatus": "OWNER_CURRENT_ORIGINAL_FRAME_MASKED_CANDIDATE",
+  "artworkAuthority": "Root explicitly selected these candidate bodies for unpublished complete-package testing; card is non-character symbol replacement, not old rejected gold-frame1986... image.",
+  "candidateArtwork": [
+    {
+      "path": "images/board/events/foxy_pk_card_v1.png",
+      "bytes": 2150767,
+      "sha256": "cd0a3c5e43e91a074f0eb6daa938bc72dfa59269e5fc8b5170a8889cd20315a3"
+    },
+    {
+      "path": "images/board/items/evolution_material_chest.png",
+      "bytes": 2016083,
+      "sha256": "12273afc7703f1f20247f7cf85026749b1946369aadea71494458d13b1aa7cee"
+    }
+  ],
+  "expectedTargetCount": 30,
+  "ownerTargetCount": 29,
+  "extraHostTarget": "native-media-index.json",
+  "builtinRemaps": [
+    {
+      "target": "native_app_stage.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/native_app_stage.gd.remap",
+      "bytes": 43,
+      "sha256": "c83aaec52586232b76c483fe2cc9512459bb528533a31b139cad5e464660ca3e",
+      "nlink": 1,
+      "kind": "BUILTIN_REMAP_DEPENDENCY_NOT_EFFECTIVE_PROGRAM_ALLOWLIST_TARGET"
+    },
+    {
+      "target": "po_fighting_bridge_adapter.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/po_fighting_bridge_adapter.gd.remap",
+      "bytes": 53,
+      "sha256": "de846d82e4d765a0a610851b6502dcb0cccc125f97cca5868ebd4a5c419a7d16",
+      "nlink": 1,
+      "kind": "BUILTIN_REMAP_DEPENDENCY_NOT_EFFECTIVE_PROGRAM_ALLOWLIST_TARGET"
+    },
+    {
+      "target": "native_fighting_event_modal.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/native_fighting_event_modal.gd.remap",
+      "bytes": 54,
+      "sha256": "ef6770a227a183ba710b82955add2620f5b37961ce112e38e57625c3ed28ff0f",
+      "nlink": 1,
+      "kind": "BUILTIN_REMAP_DEPENDENCY_NOT_EFFECTIVE_PROGRAM_ALLOWLIST_TARGET"
+    },
+    {
+      "target": "native_choice_modal.gd.remap",
+      "path": "D:/Codex_QA/board-one-piexel-implementation-20261130/mobile/candidate-foxy-v5/ios/native_choice_modal.gd.remap",
+      "bytes": 46,
+      "sha256": "a8e84f465d2fd44db40484696c45dd6d5d9f5c9ff14bdc089b848fc3ee9cbf2d",
+      "nlink": 1,
+      "kind": "BUILTIN_REMAP_DEPENDENCY_NOT_EFFECTIVE_PROGRAM_ALLOWLIST_TARGET"
+    }
+  ],
+  "compiledWitnessDirectory": "program-products-foxy-v5",
+  "publicKeyReplaced": false,
+  "gameSaveNamespaceChanged": false,
+  "published": false,
+  "built": false,
+  "oldBuiltinMediaSha256": "1e95c00b1341ac5388f72c2fbd056e1390fa1ea7890c255b65a6124cae48eb2b",
+  "newBuiltinMedia": {
+    "path": "D:\\Codex_Release_Worktrees\\board-fighting-ios-full-20261130\\candidate\\project\\ios-media.json",
+    "bytes": 1281467,
+    "sha256": "1e95c00b1341ac5388f72c2fbd056e1390fa1ea7890c255b65a6124cae48eb2b"
+  }
+}

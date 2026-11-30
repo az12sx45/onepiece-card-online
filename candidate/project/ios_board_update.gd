@@ -8,6 +8,8 @@ const BUNDLED := ""
 const QA_MANIFEST_LIMIT := 24 * 1024
 const QA_MANIFEST_FILE := "qa-envelope.json"
 const UNUSED_CACHE_SECONDS := 7 * 24 * 60 * 60
+const MEDIA_INDEX := "native-media-index.json"
+const MEDIA_INDEX_LIMIT := 2 * 1024 * 1024
 
 var _transport: Node
 var _identity: String
@@ -228,6 +230,28 @@ func prepare_board() -> bool:
 			_save(next)
 	changed.emit()
 	return true
+
+func read_media_index() -> Dictionary:
+	# This fixed resource is consumed only after prepare_board selected and
+	# verified the mounted program. It cannot select a URL or arbitrary file.
+	if not _prepared or _blocked_until_restart or not _files.has(MEDIA_INDEX):return {"ok":false}
+	var expected: Dictionary=_base_files.get(MEDIA_INDEX,{})
+	var source:="bundled"
+	if _mounted!=BUNDLED:
+		var result: Dictionary=_transport.verify_envelope(Marshalls.base64_to_raw(_mounted))
+		if not _valid_manifest(result):return {"ok":false}
+		expected={}
+		for row in result.manifest.files:
+			if row.path==MEDIA_INDEX:expected=row;break
+		source="signed-program"
+	var file:=FileAccess.open("res://"+MEDIA_INDEX,FileAccess.READ)
+	if expected.is_empty() or file==null:return {"ok":false}
+	var size:=file.get_length()
+	if size<=0 or size>MEDIA_INDEX_LIMIT or size!=int(expected.bytes):file.close();return {"ok":false}
+	var body:=file.get_buffer(size);file.close()
+	var hash:=HashingContext.new();hash.start(HashingContext.HASH_SHA256);hash.update(body)
+	if body.size()!=size or hash.finish().hex_encode()!=str(expected.sha256):return {"ok":false}
+	return {"ok":true,"body":body,"sha256":str(expected.sha256),"source":source}
 
 func confirm_board() -> void:
 	if not _mounted_trial or _disk.pending != _mounted:

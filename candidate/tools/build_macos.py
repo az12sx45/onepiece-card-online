@@ -18,6 +18,12 @@ import urllib.request
 import zipfile
 from raw_resources import verify_runtime_files
 from verify_ipa import read_pck
+from fighting_full_profile import prepare_project as prepare_fighting_project, verify_pack as verify_fighting_pack
+from fighting_pack_overlay import apply_retained_pack
+from fighting_asset_inputs import keep_asset_seeds
+from probe_fighting_runtime import probe as probe_fighting_runtime
+from fighting_immutable_scripts import verify as verify_immutable_fighting_scripts
+from fighting_intake_authority import read as read_intake_authority
 
 
 BOARD_PARITY_V071_HANDOFF_SHA = '2dbc622be80fa9bfcde0e715b643016b0732847775a8e9ae759ec82d85aed2e2'
@@ -195,14 +201,25 @@ def main():
                        help='Verify the exact Judicial Island baseline and prepare a separate unsigned Board QA blob')
     board.add_argument('--board-parity-host-v071',action='store_true',
                        help='Verify the exact Board parity baseline and prepare a separate unsigned Board QA blob')
+    board.add_argument('--fighting-host-v072',action='store_true',
+                       help='Build the isolated unsigned fighting host72 candidate with final owned products')
+    parser.add_argument('--fighting-plan',type=Path)
     args=parser.parse_args()
+    if args.fighting_host_v072 != bool(args.fighting_plan):
+        parser.error('--fighting-host-v072 and --fighting-plan are required together')
     if sys.platform!='darwin': parser.error('macOS/Xcode required; no Windows build success may be reported')
     candidate=args.candidate.resolve(); out=args.out.resolve()
     if out.exists(): raise ValueError('Use a new build output folder')
     lock=json.loads((candidate/'dependencies.json').read_text())
-    for name,expected in json.loads((candidate/'input-sha256.json').read_text()).items():
+    input_manifest=json.loads((candidate/'input-sha256.json').read_text())
+    for name,expected in input_manifest.items():
         file=(candidate/name).resolve()
         if not file.is_relative_to(candidate) or sha(file)!=expected: raise ValueError('Candidate input changed: '+name)
+    if args.fighting_host_v072:
+        plan_path=args.fighting_plan.resolve()
+        if not plan_path.is_relative_to(candidate) or input_manifest.get(plan_path.relative_to(candidate).as_posix())!=sha(plan_path):
+            raise ValueError('Final fighting plan must be sealed inside the candidate input manifest')
+        fighting_authority=read_intake_authority(candidate,json.loads(plan_path.read_bytes()),input_manifest)
     if args.board_parity_host_v071:
         verify_board_parity_source_v071(candidate/'project')
     version=subprocess.check_output([str(args.godot),'--version'],text=True).strip()
@@ -215,6 +232,11 @@ def main():
     out.mkdir(parents=True); logs=out/'logs';logs.mkdir()
     project=out/'project';shutil.copytree(candidate/'project',project)
     native=out/'native';shutil.copytree(candidate/'native',native)
+    if args.fighting_host_v072:
+        fighting_plan=json.loads(args.fighting_plan.read_text())
+        fighting_prepared=prepare_fighting_project(project,fighting_plan)
+        keep_asset_seeds(project,fighting_plan)
+        (out/'fighting-prepared.json').write_text(json.dumps(fighting_prepared,ensure_ascii=False,indent=2)+'\n')
     run(['clang','-fobjc-arc','-framework','Cocoa','-framework','WebKit','-I',native,candidate/'tools/check_launcher_webkit.m','-o',out/'launcher-webkit-check'],out,logs/'launcher-check-compile.log')
     run([out/'launcher-webkit-check',candidate/'bundle-resources/launcher-web'],out,logs/'launcher-webkit-check.log')
     run(['clang++','-fobjc-arc','-framework','Cocoa','-framework','WebKit','-I',native,candidate/'tools/check_marineford_webkit.mm','-o',out/'marineford-webkit-check'],out,logs/'marineford-check-compile.log')
@@ -278,6 +300,8 @@ ios.release="res://addons/po-ios/po-ios.xcframework"
     app=apps[0]
     packs=list(app.rglob('*.pck'))
     if len(packs)!=1:raise ValueError('Expected one exported game pack')
+    if args.fighting_host_v072:
+        fighting_retained_overlay=apply_retained_pack(args.godot,packs[0],candidate,project,fighting_plan,fighting_prepared,out,run)
     entries=read_pck(packs[0].read_bytes())
     raw_verified=verify_runtime_files(entries,candidate/'project')
     board_level_up_pack=verify_board_pack(entries,candidate/'project',
@@ -291,7 +315,12 @@ ios.release="res://addons/po-ios/po-ios.xcframework"
         board_update_host = verify_board_update_host_v070(entries,candidate/'project',out)
     if args.board_parity_host_v071:
         board_parity_host = verify_board_parity_host_v071(entries,candidate/'project',out)
+    if args.fighting_host_v072:
+        fighting_host=verify_fighting_pack(entries,project,fighting_plan,fighting_prepared)
+        fighting_immutable=verify_immutable_fighting_scripts(entries,candidate,fighting_prepared)
     del entries
+    if args.fighting_host_v072:
+        fighting_runtime_probe=probe_fighting_runtime(args.godot,packs[0],project,candidate,fighting_plan,out,run)
     shutil.copytree(candidate/'bundle-resources',app,dirs_exist_ok=True)
     launcher=json.loads((candidate/'launcher-manifest.json').read_text())
     for record in launcher['files']:
@@ -302,6 +331,8 @@ ios.release="res://addons/po-ios/po-ios.xcframework"
         raise ValueError('Unexpected Board update host build number')
     if args.board_parity_host_v071 and int(info['CFBundleVersion']) != 71:
         raise ValueError('Unexpected Board parity host build number')
+    if args.fighting_host_v072 and int(info['CFBundleVersion']) != 72:
+        raise ValueError('Unexpected fighting candidate build number')
     executable=app/info['CFBundleExecutable']
     arch=subprocess.check_output(['lipo','-archs',str(executable)],text=True).strip()
     if arch!='arm64': raise ValueError('Unexpected device architectures')
@@ -327,7 +358,7 @@ ios.release="res://addons/po-ios/po-ios.xcframework"
                 if subprocess.check_output(['lipo','-archs',str(file)],text=True).strip()!='arm64':raise ValueError('Extension architecture mismatch')
                 found=True
         if not found: raise ValueError('Missing native entry symbol: '+needle)
-    package=out/'PO-iOS-UNSIGNED.ipa'
+    package=out/('PO-iOS-Board-Fighting-v072-UNSIGNED.ipa' if args.fighting_host_v072 else 'PO-iOS-UNSIGNED.ipa')
     with zipfile.ZipFile(package,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
         for file in app.rglob('*'):
             if file.is_file(): archive.write(file,'Payload/'+app.name+'/'+file.relative_to(app).as_posix())
@@ -342,6 +373,25 @@ ios.release="res://addons/po-ios/po-ios.xcframework"
         report['boardUpdateHost'] = board_update_host
     if args.board_parity_host_v071:
         report['boardParityHost'] = board_parity_host
+    if args.fighting_host_v072:
+        report['baselineVersion']=71
+        report['linkedApp']=True
+        report['nativeExtensionBuiltAndBundled']=True
+        report['retainedCurrentPackedPrograms']=fighting_retained_overlay
+        report['legacyGdPackSourceHashesAreStructuralOnly']=True
+        report['boardFightingHost']=fighting_host
+        report['packedRuntimeProbe']=fighting_runtime_probe
+        report['retainedHostImmutableScripts']=fighting_immutable
+        report['fightingPlanSha256']=sha(args.fighting_plan)
+        report['ownerSealSha256']=fighting_plan['ownerSealSha256']
+        report['candidateOnly']=True
+        report['bundleIdentityRetained']='tw.rihdi.po.native.ios'
+        report['keychainServiceRetained']='tw.rihdi.po.native.session.v1'
+        report['oldHost71ProgramStoreTouched']=False
+        report['formalUpdateSequenceAllocated']=False
+        report['physicalSaveOverwriteAccepted']=False
+        report['finalIntegrationContractSha256']=fighting_authority['finalIntegrationContractSha256']
+        report['artApprovalStatus']=fighting_authority['artApprovalStatus']
     report['macWebKitLauncherChecked']=True
     report['macWebKitMarinefordChecked']=True
     report['macWebKitMarinefordProgramChecked']=True

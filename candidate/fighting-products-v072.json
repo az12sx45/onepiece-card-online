@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "platform": "ios",
+  "candidateBuild": 72,
+  "hostBuild": 72,
+  "ownerSealSha256": "32faf5cc6ce7c2e6931cd4f976164c8bc5b65250b18bea833831f25959ad1079",
+  "providerVersion": "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.5e5aa2d1",
+  "newTargets": {
+    "native-fighting-markup.js": 2097152,
+    "native_choice_modal.gdc": 2097152,
+    "native_fighting_event_modal.gdc": 2097152,
+    "po_fighting_bridge_adapter.gdc": 2097152,
+    "native-media-index.json": 2097152
+  },
+  "products": [
+    {
+      "projectPath": "native-fighting-markup.js",
+      "packedPath": "native-fighting-markup.js",
+      "bytes": 4483,
+      "sha256": "590cd4997db5d4f422f908f465ac7fbf796472572f3abfaed2214271ae5ad0a5"
+    },
+    {
+      "projectPath": "native-game-runtime.js",
+      "packedPath": "native-game-runtime.js",
+      "bytes": 35544,
+      "sha256": "714a4aecddd021bf3b050be4df311382a6ef929ec44c3cd0b389693f8acbdfbd"
+    },
+    {
+      "projectPath": "native-media-index.json",
+      "packedPath": "native-media-index.json",
+      "bytes": 369,
+      "sha256": "febc41977b034e7d9bf9e2d1419ee48fe38462870ed7584129116a72a78e21ab"
+    },
+    {
+      "projectPath": "native-modal-bridge.js",
+      "packedPath": "native-modal-bridge.js",
+      "bytes": 34685,
+      "sha256": "68bf71337d6b725b90155b9fac8596fa128d63ba9ed4c73b6d47573893fa7ec8"
+    },
+    {
+      "projectPath": "native_app_stage.gd",
+      "packedPath": "native_app_stage.gdc",
+      "bytes": 147062,
+      "sha256": "7b19a95ad2398bc6b4748f91e689c5440c2106cc9b97693cac7c96a2f501fca4",
+      "packedBytes": 102785,
+      "packedSha256": "2f1686123c1e95fc55c7a8d3f9f3c2e7609af8585477a8f3982c38c6235d4f2b",
+      "remapBytes": 43,
+      "remapSha256": "c83aaec52586232b76c483fe2cc9512459bb528533a31b139cad5e464660ca3e"
+    },
+    {
+      "projectPath": "native_choice_modal.gd",
+      "packedPath": "native_choice_modal.gdc",
+      "bytes": 11254,
+      "sha256": "045dde711341072b7eaded1b21d12b484ccfea602440343acb2bcb088de50c2c",
+      "packedBytes": 8731,
+      "packedSha256": "e596b5500b30f883b5d173ef616f80b2f44e567b811daad5fd8d5db12c85e2fd",
+      "remapBytes": 46,
+      "remapSha256": "a8e84f465d2fd44db40484696c45dd6d5d9f5c9ff14bdc089b848fc3ee9cbf2d"
+    },
+    {
+      "projectPath": "native_fighting_event_modal.gd",
+      "packedPath": "native_fighting_event_modal.gdc",
+      "bytes": 10805,
+      "sha256": "e961425ea8d3a9f5f552594eea504700cec7bbfe2d29d394c483498bac0752d3",
+      "packedBytes": 8605,
+      "packedSha256": "04537792876dafebdf421f78a2e198a85b5af8d01395215d6c64d56744d003a6",
+      "remapBytes": 54,
+      "remapSha256": "ef6770a227a183ba710b82955add2620f5b37961ce112e38e57625c3ed28ff0f"
+    },
+    {
+      "projectPath": "original-core.js",
+      "packedPath": "original-core.js",
+      "bytes": 8258540,
+      "sha256": "948de411c80c718159e46911cac01e30061d78c6657a1c36b539b59a894d9520"
+    },
+    {
+      "projectPath": "po_fighting_bridge_adapter.gd",
+      "packedPath": "po_fighting_bridge_adapter.gdc",
+      "bytes": 8026,
+      "sha256": "e3a90c3f15e30e6a54e6241c0855e0837da68f4ea75a1cf3bdfab8f57206333a",
+      "packedBytes": 5937,
+      "packedSha256": "ad5d4629fa9c4d45783f9d397351576fe4fea17d565683d8b9943e37f6dbb798",
+      "remapBytes": 53,
+      "remapSha256": "de846d82e4d765a0a610851b6502dcb0cccc125f97cca5868ebd4a5c419a7d16"
+    }
+  ],
+  "expectedResourceCount": 30,
+  "baselineAuthoritySha256": "aaaf871e814769df61f0e02df8304fd72c3acefebf087fc6f8903cdf7a95803c",
+  "retainedPacked": {
+    "native_adventure_gallery.gdc": {
+      "payloadPath": "program-baseline-71/native_adventure_gallery.gdc",
+      "bytes": 7169,
+      "sha256": "d288a3ef2ba9046a8bfc7fc6360510ad8ca4663d1a5bec7b919fb08a02848f60"
+    },
+    "native_backpack_modal.gdc": {
+      "payloadPath": "program-baseline-71/native_backpack_modal.gdc",
+      "bytes": 9843,
+      "sha256": "db6ebcc3a6bbc10dfb7dbe5b0da724eac18b99d30ee95604377563a7d522ffd0"
+    },
+    "native_battle_cosmetic_frame.gdc": {
+      "payloadPath": "program-baseline-71/native_battle_cosmetic_frame.gdc",
+      "bytes": 4389,
+      "sha256": "b5336904b6a1b0815338123a9414dee673e9066df323cc392f5a6e17d0fb2f97"
+    },
+    "native_battle_stage.gdc": {
+      "payloadPath": "program-baseline-71/native_battle_stage.gdc",
+      "bytes": 14367,
+      "sha256": "299b7c5f65a73c28436faa8ab38e0d8141461a1c745341189aa2374524c64320"
+    },
+    "native_battle_timeline.gdc": {
+      "payloadPath": "program-baseline-71/native_battle_timeline.gdc",
+      "bytes": 20599,
+      "sha256": "30efb1e13c556f49f771ef2a5963cb88f0feb9d7365cac349b03094f84857fbe"
+    },
+    "native_battle_view.gdc": {
+      "payloadPath": "program-baseline-71/native_battle_view.gdc",
+      "bytes": 38420,
+      "sha256": "3dd6146deed3747b17a2d00665f9b5d97d0313eff7a4d3ba508bd2685fd2c919"
+    },
+    "native_cosmetic_modal.gdc": {
+      "payloadPath": "program-baseline-71/native_cosmetic_modal.gdc",
+      "bytes": 8590,
+      "sha256": "e6f791a69d45f26d72aefb8f8f9775f727ccfb381b7af38e05fd16d424b3ff95"
+    },
+    "native_crew_modal.gdc": {
+      "payloadPath": "program-baseline-71/native_crew_modal.gdc",
+      "bytes": 13470,
+      "sha256": "2e3b661389fb2e66bc27cf0372d690a8aa00fa57a5fcd6efe085181381b8c102"
+    },
+    "native_game_tools.gdc": {
+      "payloadPath": "program-baseline-71/native_game_tools.gdc",
+      "bytes": 8405,
+      "sha256": "f5dd9a2eba7bb1660853e60de04c1c60cc7c2c33792dd4cd793a87163ed54b6d"
+    },
+    "native_map_hud.gdc": {
+      "payloadPath": "program-baseline-71/native_map_hud.gdc",
+      "bytes": 4006,
+      "sha256": "16d60210844863fa6e8ae605c47a6c38418fac34b4e4dd3440aee58ae2eeb08a"
+    },
+    "native_portrait_card.gdc": {
+      "payloadPath": "program-baseline-71/native_portrait_card.gdc",
+      "bytes": 12015,
+      "sha256": "5d80cbde804d048c9c20956363f3433dd1a9613ac8364c52b72a3ce6705b6767"
+    },
+    "native_reward_choice_modal.gdc": {
+      "payloadPath": "program-baseline-71/native_reward_choice_modal.gdc",
+      "bytes": 5982,
+      "sha256": "fc996cc475c3f4dc5a5f57a44d82aa21639be23130f804ce096e82f3bdec20c4"
+    }
+  },
+  "bundledAssets": [
+    {
+      "path": "images/board/events/foxy_pk_card_v1.png",
+      "bytes": 2150767,
+      "sha256": "cd0a3c5e43e91a074f0eb6daa938bc72dfa59269e5fc8b5170a8889cd20315a3"
+    },
+    {
+      "path": "images/board/items/evolution_material_chest.png",
+      "bytes": 2016083,
+      "sha256": "12273afc7703f1f20247f7cf85026749b1946369aadea71494458d13b1aa7cee"
+    }
+  ]
+}
