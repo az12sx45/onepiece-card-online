@@ -9867,3 +9867,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ### 2026-11-30 最終補證與遊戲內容發布交接
 
 追加精確舊4f91 provider相容：只owned bootstrap與建置guard／新provider-compat測試，保留舊request identity，七個非UI檔案fullSHA及原作／資料必須吻合。最終owned00e41d25，取代未發布96；完整十檔152=145PASS/7SKIP/0FAIL，CRLF-aware diffcheck通過。原Node檢查139數是此補丁前歷史，不當最終數。新V2與舊V6 normal manual-loader各完整自然原作賽程、獎勵／下一位回合已驗。原更新consumer A113/I61實際四檔HTTP8,307,081/8,299,885B、三cold各通過；received boot及同V6 JSON再由matching Core／native modal_command續玩，captured舊4f91 request過strict native schema，測試transport非實機。最終20path及完整owned11由FINAL_SOURCE_SEAL交啟動器，維持native72與base260f/409c，僅遊戲／owned內容更新，不重建安裝包。正式發布與攻略同步待新的RELEASED／公開讀回，保留舊收據。
+
+
+## 2026-11-30 啟動器發布：海格30%與手機格鬥操作遊戲更新
+
+已核完整59程式／6596筆 desktop package-a25cc6a89ce646b8，以及host72 Android29／iOS30原RSA sequence3內容通道。Windows啟動器1.2.35與Android／iOS native72、App身分／存檔namespace／下載指標不變；沒有重建或重簽EXE/APK/IPA。owned00e41保留正式4f91同引擎舊賽事相容，未知身分仍拒絕。發布先精確stage62內容物件、部署同cohort後再以強ETag條件更新兩個遊戲JSON；公開通道／原簽章讀回通過才發布revision124公告。驗證包括原consumer真HTTP4檔A8307081B／I8299885B與冷掛載、完整同cohort npmstart20routes、遊戲owner真Socket與自然賽程／舊V6讀檔續回合；未冒稱私人帳號存檔、實機或被拒Windows原作預覽驗收。新發布收據另存v7-publication，原R6 RELEASED及失敗證據保留，無清理。

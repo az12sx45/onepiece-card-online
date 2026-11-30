@@ -2638,3 +2638,8 @@ V6總READY0c11d38d…／HANDOFFfcd05b32…、MOBILE_V6_ROOT_INTAKE_VERIFIED.json
 手機完整29/30程式目標與raw/GDC由mobile-v7封版cohort交啟動器簽署發布，native72與原baked base不改。無新圖／音訊／原生程式／安裝包。
 
 補充：scripts/build-board-fighting.cjs加七個非UI來源fullSHA相容guard；tests/board-fighting-provider-compat.test.mjs為13正負測試。最終owned00e41d25取代96候選，engine-session.js原bytes不變。新V2／舊V6完整賽程及29／30程式更新consumer證據均在獨立Q2／native QA；正式交付以FINAL_SOURCE_SEAL和本輪RELEASED核對。
+
+
+### 2026-11-30 發布索引
+
+`public/desktop/catalog-v3.json`指向`desktop/manifests/board-package-a25cc6a89ce646b8.json`（59程式／6596筆）。host72 Android／iOS原RSA sequence3通道沿原29／30有效target與baked base；public/board-fighting owned00e41、server/board-fighting.js與遊戲程式同cohort，config/launcher-announcements-v1.json revision124於通道讀回後公告。原Windows1.2.35/native72安裝指標與R6歷史收據保持。

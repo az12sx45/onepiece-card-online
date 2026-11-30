@@ -3360,3 +3360,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 手機左8方向搖桿，右大普攻與五技能；完整16:9場景等比盡量填滿，MP／腳部留清楚。已裝v072只做遊戲內容更新，無新IPA／APK、無新native API、無新目標。完整驗收／未測界線與發布收據入口見BOARD_SEA30_CONTROLS_20261130.md；候選不當已發布。
 
 最終補證：owned00e41d25精確支援正式4f91舊未完成賽事，同引擎／資料全等才接受；原V6正常讀檔後自然完賽、開獎及下一位移動已驗。Android/iOS原consumer各三cold實際下載四個遊戲檔，無新App。最終結果／限制／發布交接見BOARD_SEA30_CONTROLS_20261130.md。
+
+
+### 2026-11-30 遊戲內容更新發布
+
+海格挑戰基礎配重30%與雙賽事卡、手機搖桿／分區技能操作、舊未完成競技賽版本相容修正，已隨desktop package-a25cc6a89ce646b8／host72 Android及iOS sequence3同批發布。既有Windows1.2.35／native72保持；已安裝v072可只在App內更新航海錄，簽章續期仍為iOS獨立作業。實機／私人舊存檔不列為已驗。
