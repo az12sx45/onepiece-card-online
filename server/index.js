@@ -48,6 +48,7 @@ const launcherAnnouncements = createLauncherAnnouncements({ verifyRelease: async
 const { completedChessMatch, recordCompletedChessMatch, sanitizeChessStatsPatch } = require("./chess-match-records");
 const boardStateSender = createBoardStateSender();
 const voyageRecords = require("./board-voyage-records");
+const campaignProjection = require("./board-campaign-projection");
 const {
   createInitialState,
   applyAction,
@@ -634,6 +635,7 @@ const BOARD_CAMPAIGN_PREFERENCES_DIR = path.join(__dirname, "data", "board_campa
 const BOARD_CAMPAIGN_SCHEMA_VERSION = 2;
 const BOARD_DB_PERSISTENCE_ENABLED = Boolean(process.env.DATABASE_URL);
 const boardCampaignWriteQueues = new Map();
+const boardCampaignListReads = new Map();
 
 // The shared launcher and Board entry use this read-only capability flag to
 // select formal same-origin authentication or the isolated loopback preview.
@@ -752,6 +754,29 @@ async function readBoardCampaign(campaignId){
   return campaign;
 }
 
+// Opening the current world is read-only. Historical worlds stay in PostgreSQL;
+// only their progress labels travel with the selected world. Explicit backup or
+// branch copies use readBoardCampaign so their original payload is preserved.
+async function readBoardCampaignForOpen(campaignId, options = {}){
+  if(!BOARD_DB_PERSISTENCE_ENABLED || options.backupRevision != null || options.legacyBranch === true){
+    return readBoardCampaign(campaignId);
+  }
+  const safeId = sanitizeBoardCampaignId(campaignId);
+  await waitForBoardPersistence();
+  const metadataQuery = campaignProjection.metadataQuery(safeId);
+  const metadata = await pool.query(metadataQuery.text, metadataQuery.values);
+  if(!metadata.rows.length){ const error = new Error("campaign not found"); error.code = "ENOENT"; throw error; }
+  if(!isValidBoardCampaign(metadata.rows[0].payload)){ const error = new Error("invalid campaign"); error.code = "INVALID_CAMPAIGN"; throw error; }
+  const schemaVersion = metadata.rows[0].payload.schemaVersion;
+  const query = campaignProjection.openQuery(safeId, schemaVersion);
+  const result = await pool.query(query.text, query.values);
+  if(!result.rows.length){ const error = new Error("campaign not found"); error.code = "ENOENT"; throw error; }
+  const campaign = result.rows[0].payload;
+  if(!isValidBoardCampaign(campaign)){ const error = new Error("invalid campaign"); error.code = "INVALID_CAMPAIGN"; throw error; }
+  if((Number(campaign.schemaVersion) === 2) !== (Number(schemaVersion) === 2)) throw new Error("revision_conflict");
+  return campaign;
+}
+
 async function writeBoardCampaign(campaign, expectedRevision = null){
   if(!isValidBoardCampaign(campaign)) throw new Error("invalid_campaign");
   const normalized = { ...campaign, campaignId:sanitizeBoardCampaignId(campaign.campaignId), updatedAt:Date.now() };
@@ -786,14 +811,8 @@ async function writeBoardCampaign(campaign, expectedRevision = null){
 async function listBoardCampaigns(identityUserId = null){
   if(BOARD_DB_PERSISTENCE_ENABLED){
     await waitForBoardPersistence();
-    const result = identityUserId == null
-      ? await pool.query("SELECT payload FROM board_campaigns ORDER BY updated_at DESC")
-      : await pool.query(
-        `SELECT payload FROM board_campaigns
-         WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(payload->'members') member WHERE member->>'userId'=$1)
-         ORDER BY updated_at DESC`,
-        [String(Number(identityUserId))]
-      );
+    const query = campaignProjection.listQuery(identityUserId);
+    const result = await pool.query(query.text, query.values);
     return result.rows.map((row) => row.payload).filter(isValidBoardCampaign);
   }
   let entries = [];
@@ -807,7 +826,7 @@ async function listBoardCampaigns(identityUserId = null){
   for(const entry of entries){
     if(!entry.isFile() || !entry.name.toLowerCase().endsWith(".json")) continue;
     try{
-      campaigns.push(await readBoardCampaign(path.basename(entry.name, ".json")));
+      campaigns.push(campaignProjection.summaryCampaign(await readBoardCampaign(path.basename(entry.name, ".json"))));
     }catch(error){
       console.warn("[board-campaign:list] skipped invalid file", entry.name, String(error?.message || error));
     }
@@ -1887,17 +1906,27 @@ function serializeBoardCampaign(campaign, identity = {}, avatars = null){
 }
 
 async function boardCampaignsForIdentity(identity = {}, includeRemoved = false){
-  const campaigns = await listBoardCampaigns(identity.userId);
-  const preferences = await boardCampaignPreferences(identity);
-  const visible = campaigns.filter(campaign => includeRemoved || !preferences.get(campaign.campaignId)?.removedAt);
-  const avatars = await boardCampaignAvatarProjection(visible, identity);
-  return visible
-    .map((campaign) => {
-      const summary = serializeBoardCampaign(campaign, identity, avatars);
-      return summary && { ...summary, removedAt:0, visibilityRevision:0, ...preferences.get(campaign.campaignId) };
-    })
-    .filter(Boolean)
-    .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  const key = `${Number(identity.userId)}:${includeRemoved === true ? 1 : 0}`;
+  const existing = boardCampaignListReads.get(key);
+  if(existing) return existing;
+  // The desktop and native lobby may both request the first list from two
+  // social-ready listeners. Share only that in-flight read, never a stale cache.
+  const pending = (async () => {
+    const campaigns = await listBoardCampaigns(identity.userId);
+    const preferences = await boardCampaignPreferences(identity);
+    const visible = campaigns.filter(campaign => includeRemoved || !preferences.get(campaign.campaignId)?.removedAt);
+    const avatars = await boardCampaignAvatarProjection(visible, identity);
+    return visible
+      .map((campaign) => {
+        const summary = serializeBoardCampaign(campaign, identity, avatars);
+        return summary && { ...summary, removedAt:0, visibilityRevision:0, ...preferences.get(campaign.campaignId) };
+      })
+      .filter(Boolean)
+      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  })();
+  boardCampaignListReads.set(key, pending);
+  try { return await pending; }
+  finally { if(boardCampaignListReads.get(key) === pending) boardCampaignListReads.delete(key); }
 }
 
 function boardCampaignRoomPlayer(member, profile, campaignId, isActiveHuman){
@@ -4102,7 +4131,7 @@ io.on("connection", (socket) => {
       const profile = authenticatedBoardProfile(socket, payload.profile);
       if(!profile) return cb?.({ ok:false, error:"auth_required" });
       return await withBoardCampaignWriteLock(payload.campaignId, async () => {
-      let campaign = await readBoardCampaign(sanitizeBoardCampaignId(payload.campaignId));
+      let campaign = await readBoardCampaignForOpen(sanitizeBoardCampaignId(payload.campaignId), payload);
       if(!boardCampaignFindMember(campaign, profile)) return cb?.({ ok:false, error:"not_campaign_member" });
       if((await boardCampaignPreferences(profile)).get(campaign.campaignId)?.removedAt) return cb?.({ ok:false, error:"campaign_removed" });
       let mode = ["solo", "copy"].includes(String(payload.mode)) ? String(payload.mode) : "gather";
@@ -4380,7 +4409,7 @@ io.on("connection", (socket) => {
         const joinedHumans = room.players.filter((player) => !boardPlayerIsCpu(player));
         const notReady = joinedHumans.filter((player) => !player.ready);
         if(notReady.length) return cb?.({ ok:false, error:"not_all_ready" });
-        const campaign = await readBoardCampaign(room.campaignId);
+        const campaign = await readBoardCampaignForOpen(room.campaignId);
         if(Number(campaign.revision) !== Number(room.campaignRevision)) return cb?.({ ok:false, error:"revision_conflict", revision:campaign.revision });
         room.gamePayload = assembleBoardCampaignPayload(campaign, room);
         if(!isValidBoardSavePayload(room.gamePayload)) return cb?.({ ok:false, error:"campaign_assemble_failed" });

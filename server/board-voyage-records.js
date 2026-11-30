@@ -30,10 +30,10 @@ function context(campaign, mode){
   return { schemaVersion:2, campaignId:campaign.campaignId, revision:Number(campaign.revision || 0), mode:mode || (campaign.members.length > 1 ? "gather" : "solo"), roomName:campaign.roomName, memberUserIds:campaign.members.map((member) => Number(member.userId)), parentCampaignId:campaign.parentCampaignId || "" };
 }
 
-function create({ payload, members, name, parentCampaignId = "", sourceRevision = 0, saveKind = "manual", campaignId = newId() }){
+function createRecord({ payload, members, name, parentCampaignId = "", sourceRevision = 0, saveKind = "manual", campaignId = newId() }, ownedPayload = false){
   if(!validPayload(payload) || !members?.length) throw new Error("invalid_payload");
   const now = Date.now();
-  const campaign = { schemaVersion:2, campaignId, revision:1, roomName:nameOf(name), createdAt:now, updatedAt:now, members:clone(members), payload:clone(payload), backups:[], manualSave:null, parentCampaignId, sourceRevision:Number(sourceRevision || 0), saveKind, savedAt:new Date(now).toISOString() };
+  const campaign = { schemaVersion:2, campaignId, revision:1, roomName:nameOf(name), createdAt:now, updatedAt:now, members:clone(members), payload:ownedPayload ? payload : clone(payload), backups:[], manualSave:null, parentCampaignId, sourceRevision:Number(sourceRevision || 0), saveKind, savedAt:new Date(now).toISOString() };
   campaign.payload.campaignContext = context(campaign);
   campaign.payload.schemaVersion = 2;
   campaign.payload.savedAt = campaign.savedAt;
@@ -43,10 +43,34 @@ function create({ payload, members, name, parentCampaignId = "", sourceRevision 
   return campaign;
 }
 
+function create(options){
+  return createRecord(options);
+}
+
+// Copy retained checkpoints individually, without serializing the entire history.
+// The array wrapper preserves JSON's nulls for holes and undefined array entries.
+function retainedField(campaign, key, count = Infinity){
+  if(!Object.hasOwn(campaign, key)) return { present:false };
+  const value = campaign[key];
+  if(key === "backups" && Array.isArray(value)){
+    return { present:true, value:Array.from(value.slice(0, count), (entry) => clone([entry])[0]) };
+  }
+  const normalized = clone({ [key]:value });
+  return { present:Object.hasOwn(normalized, key), value:normalized[key] };
+}
+
+function campaignFieldOrder(campaign, next){
+  const existing = Object.keys(campaign).filter((key) => Object.hasOwn(next, key)
+    && campaign[key] !== undefined && typeof campaign[key] !== "function" && typeof campaign[key] !== "symbol");
+  const seen = new Set(existing);
+  return Object.fromEntries([...existing, ...Object.keys(next).filter((key) => !seen.has(key))].map((key) => [key, next[key]]));
+}
+
 function save(campaign, payload, { name, saveKind = "manual", mode } = {}){
   if(Number(campaign.schemaVersion) !== 2) throw new Error("legacy_copy_required");
   if(!validPayload(payload)) throw new Error("invalid_payload");
-  const next = clone(campaign);
+  // Preserve unknown envelope metadata without cloning worlds being replaced.
+  const next = clone(Object.fromEntries(Object.entries(campaign).filter(([key]) => !["payload", "backups", "manualSave"].includes(key))));
   next.revision = Number(campaign.revision || 0) + 1;
   next.updatedAt = Date.now();
   next.savedAt = new Date(next.updatedAt).toISOString();
@@ -57,9 +81,16 @@ function save(campaign, payload, { name, saveKind = "manual", mode } = {}){
   next.payload.savedAt = next.savedAt;
   next.payload.campaignContext = context(next, mode);
   const checkpoint = { revision:next.revision, savedAt:next.savedAt, saveKind:next.saveKind, payload:clone(next.payload) };
-  if(next.saveKind === "auto") next.backups = [checkpoint, ...(next.backups || [])].slice(0, 5);
-  else next.manualSave = checkpoint;
-  return next;
+  const backups = retainedField(campaign, "backups", next.saveKind === "auto" ? 4 : Infinity);
+  if(next.saveKind === "auto"){
+    next.backups = [checkpoint, ...(backups.value || [])].slice(0, 5);
+    const manual = retainedField(campaign, "manualSave");
+    if(manual.present) next.manualSave = manual.value;
+  }else{
+    if(backups.present) next.backups = backups.value;
+    next.manualSave = checkpoint;
+  }
+  return campaignFieldOrder(campaign, next);
 }
 
 function checkpoint(campaign, revision){
@@ -86,10 +117,11 @@ function copy(campaign, identity, { backupRevision, legacyBranch = false, name }
     const owner = Number(player.userId ?? player.id) === Number(identity.userId);
     if(Number(player.userId ?? player.id) > 0){
       player.isCPU = !owner; player.isCpu = false; player.cpu = false;
-      player.isProxyCPU = !owner; player.proxyOwnerUserId = owner ? 0 : Number(player.userId ?? player.id);
+      const proxyOwner = Number(player.userId ?? player.id);
+      player.isProxyCPU = !owner; player.proxyOwnerUserId = owner ? 0 : (Number.isFinite(proxyOwner) ? proxyOwner : null);
     }
   });
-  return create({ payload, members:[{ ...member, seatIndex:payload.gameState.players.findIndex((player) => Number(player.userId ?? player.id) === Number(identity.userId)) }], name:name || `${campaign.roomName || "航海錄"}・個人副本`, parentCampaignId:campaign.campaignId, sourceRevision:backupRevision ?? campaign.revision ?? 0 });
+  return createRecord({ payload, members:[{ ...member, seatIndex:payload.gameState.players.findIndex((player) => Number(player.userId ?? player.id) === Number(identity.userId)) }], name:name || `${campaign.roomName || "航海錄"}・個人副本`, parentCampaignId:campaign.campaignId, sourceRevision:backupRevision ?? campaign.revision ?? 0 }, true);
 }
 
 module.exports = { clone, validPayload, newId, nameOf, progress, membersFromRoom, context, create, save, checkpoint, copy };

@@ -3365,3 +3365,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ### 2026-11-30 遊戲內容更新發布
 
 海格挑戰基礎配重30%與雙賽事卡、手機搖桿／分區技能操作、舊未完成競技賽版本相容修正，已隨desktop package-a25cc6a89ce646b8／host72 Android及iOS sequence3同批發布。既有Windows1.2.35／native72保持；已安裝v072可只在App內更新航海錄，簽章續期仍為iOS獨立作業。實機／私人舊存檔不列為已驗。
+
+
+### 2026-11-30 舊存檔讀取記憶體修正
+
+航海紀錄服務端改用metadata列表投影及單一選中世界讀取，合併同帳號同時的重複列表請求，降低讀取多份紀錄與備份的記憶體峰值。保存格式、進度、備份、多人成員及複製權限保持；沒有App或遊戲內容版本變更，既有Windows1.2.35／native72／host72 Update3可沿用。事故證據與測試範圍見BOARD_CAMPAIGN_MEMORY_20261130.md。

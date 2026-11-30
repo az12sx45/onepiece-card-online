@@ -1,0 +1,2436 @@
+{
+  "scope": "Actual PostgreSQL read-only CTE, synthetic values only, schema coercion R2",
+  "fixtures": [
+    {
+      "schemaVersion": 2,
+      "campaignId": "VQA1",
+      "revision": 7,
+      "roomName": "合成驗證",
+      "createdAt": 1,
+      "updatedAt": 2,
+      "savedAt": "now",
+      "saveKind": "manual",
+      "members": [
+        {
+          "key": "user-920001",
+          "userId": 920001,
+          "name": "QA船長",
+          "avatar": 3,
+          "title": "QA",
+          "seatIndex": 0
+        }
+      ],
+      "payload": {
+        "schemaVersion": 2,
+        "savedAt": "2026-11-30T00:00:00Z",
+        "serverSavedAt": "server-stamp",
+        "gameState": {
+          "boardData": {
+            "notList": "CURRENT-QA-ONLY"
+          },
+          "players": [
+            {
+              "id": 920001,
+              "userId": 920001,
+              "name": "QA船長",
+              "coins": 17,
+              "bounty": 999,
+              "location": {
+                "kind": "island",
+                "islandId": "QA-島",
+                "x": 4
+              },
+              "crew": [
+                {
+                  "cardId": "qa-0",
+                  "name": "測試角色0",
+                  "level": 1,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-1",
+                  "name": "測試角色1",
+                  "level": 2,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-2",
+                  "name": "測試角色2",
+                  "level": 3,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-3",
+                  "name": "測試角色3",
+                  "level": 4,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-4",
+                  "name": "測試角色4",
+                  "level": 5,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-5",
+                  "name": "測試角色5",
+                  "level": 6,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-6",
+                  "name": "測試角色6",
+                  "level": 7,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-7",
+                  "name": "測試角色7",
+                  "level": 8,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                }
+              ]
+            }
+          ],
+          "round": 12,
+          "postgameWorld": {
+            "unlocked": true,
+            "notList": "CURRENT-QA-ONLY"
+          }
+        },
+        "battleState": null,
+        "notList": "CURRENT-QA-ONLY"
+      },
+      "manualSave": {
+        "revision": 6,
+        "savedAt": "before",
+        "saveKind": "manual",
+        "payload": {
+          "schemaVersion": 2,
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp",
+          "gameState": {
+            "boardData": {
+              "notList": "MANUAL-NOT-LOADED"
+            },
+            "players": [
+              {
+                "id": 920001,
+                "userId": 920001,
+                "name": "QA船長",
+                "coins": 17,
+                "bounty": 999,
+                "location": {
+                  "kind": "island",
+                  "islandId": "QA-島",
+                  "x": 4
+                },
+                "crew": [
+                  {
+                    "cardId": "qa-0",
+                    "name": "測試角色0",
+                    "level": 1,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-1",
+                    "name": "測試角色1",
+                    "level": 2,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-2",
+                    "name": "測試角色2",
+                    "level": 3,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-3",
+                    "name": "測試角色3",
+                    "level": 4,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-4",
+                    "name": "測試角色4",
+                    "level": 5,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-5",
+                    "name": "測試角色5",
+                    "level": 6,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-6",
+                    "name": "測試角色6",
+                    "level": 7,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  },
+                  {
+                    "cardId": "qa-7",
+                    "name": "測試角色7",
+                    "level": 8,
+                    "portrait": "qa.png",
+                    "privateGameStats": {
+                      "notList": "MANUAL-NOT-LOADED"
+                    }
+                  }
+                ]
+              }
+            ],
+            "round": 6,
+            "postgameWorld": {
+              "unlocked": false,
+              "notList": "MANUAL-NOT-LOADED"
+            }
+          },
+          "battleState": null,
+          "notList": "MANUAL-NOT-LOADED"
+        }
+      },
+      "backups": [
+        {
+          "revision": 1,
+          "savedAt": "auto-1",
+          "saveKind": "auto",
+          "payload": {
+            "schemaVersion": 2,
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp",
+            "gameState": {
+              "boardData": {
+                "notList": "BACKUP-NOT-LOADED-1"
+              },
+              "players": [
+                {
+                  "id": 920001,
+                  "userId": 920001,
+                  "name": "QA船長",
+                  "coins": 17,
+                  "bounty": 999,
+                  "location": {
+                    "kind": "island",
+                    "islandId": "QA-島",
+                    "x": 4
+                  },
+                  "crew": [
+                    {
+                      "cardId": "qa-0",
+                      "name": "測試角色0",
+                      "level": 1,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-1",
+                      "name": "測試角色1",
+                      "level": 2,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-2",
+                      "name": "測試角色2",
+                      "level": 3,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-3",
+                      "name": "測試角色3",
+                      "level": 4,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-4",
+                      "name": "測試角色4",
+                      "level": 5,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-5",
+                      "name": "測試角色5",
+                      "level": 6,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-6",
+                      "name": "測試角色6",
+                      "level": 7,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    },
+                    {
+                      "cardId": "qa-7",
+                      "name": "測試角色7",
+                      "level": 8,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-1"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "round": 1,
+              "postgameWorld": {
+                "unlocked": false,
+                "notList": "BACKUP-NOT-LOADED-1"
+              }
+            },
+            "battleState": null,
+            "notList": "BACKUP-NOT-LOADED-1"
+          }
+        },
+        {
+          "revision": 2,
+          "savedAt": "auto-2",
+          "saveKind": "auto",
+          "payload": {
+            "schemaVersion": 2,
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp",
+            "gameState": {
+              "boardData": {
+                "notList": "BACKUP-NOT-LOADED-2"
+              },
+              "players": [
+                {
+                  "id": 920001,
+                  "userId": 920001,
+                  "name": "QA船長",
+                  "coins": 17,
+                  "bounty": 999,
+                  "location": {
+                    "kind": "island",
+                    "islandId": "QA-島",
+                    "x": 4
+                  },
+                  "crew": [
+                    {
+                      "cardId": "qa-0",
+                      "name": "測試角色0",
+                      "level": 1,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-1",
+                      "name": "測試角色1",
+                      "level": 2,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-2",
+                      "name": "測試角色2",
+                      "level": 3,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-3",
+                      "name": "測試角色3",
+                      "level": 4,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-4",
+                      "name": "測試角色4",
+                      "level": 5,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-5",
+                      "name": "測試角色5",
+                      "level": 6,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-6",
+                      "name": "測試角色6",
+                      "level": 7,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    },
+                    {
+                      "cardId": "qa-7",
+                      "name": "測試角色7",
+                      "level": 8,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-2"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "round": 2,
+              "postgameWorld": {
+                "unlocked": false,
+                "notList": "BACKUP-NOT-LOADED-2"
+              }
+            },
+            "battleState": null,
+            "notList": "BACKUP-NOT-LOADED-2"
+          }
+        },
+        {
+          "revision": 3,
+          "savedAt": "auto-3",
+          "saveKind": "auto",
+          "payload": {
+            "schemaVersion": 2,
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp",
+            "gameState": {
+              "boardData": {
+                "notList": "BACKUP-NOT-LOADED-3"
+              },
+              "players": [
+                {
+                  "id": 920001,
+                  "userId": 920001,
+                  "name": "QA船長",
+                  "coins": 17,
+                  "bounty": 999,
+                  "location": {
+                    "kind": "island",
+                    "islandId": "QA-島",
+                    "x": 4
+                  },
+                  "crew": [
+                    {
+                      "cardId": "qa-0",
+                      "name": "測試角色0",
+                      "level": 1,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-1",
+                      "name": "測試角色1",
+                      "level": 2,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-2",
+                      "name": "測試角色2",
+                      "level": 3,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-3",
+                      "name": "測試角色3",
+                      "level": 4,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-4",
+                      "name": "測試角色4",
+                      "level": 5,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-5",
+                      "name": "測試角色5",
+                      "level": 6,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-6",
+                      "name": "測試角色6",
+                      "level": 7,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    },
+                    {
+                      "cardId": "qa-7",
+                      "name": "測試角色7",
+                      "level": 8,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-3"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "round": 3,
+              "postgameWorld": {
+                "unlocked": false,
+                "notList": "BACKUP-NOT-LOADED-3"
+              }
+            },
+            "battleState": null,
+            "notList": "BACKUP-NOT-LOADED-3"
+          }
+        },
+        {
+          "revision": 4,
+          "savedAt": "auto-4",
+          "saveKind": "auto",
+          "payload": {
+            "schemaVersion": 2,
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp",
+            "gameState": {
+              "boardData": {
+                "notList": "BACKUP-NOT-LOADED-4"
+              },
+              "players": [
+                {
+                  "id": 920001,
+                  "userId": 920001,
+                  "name": "QA船長",
+                  "coins": 17,
+                  "bounty": 999,
+                  "location": {
+                    "kind": "island",
+                    "islandId": "QA-島",
+                    "x": 4
+                  },
+                  "crew": [
+                    {
+                      "cardId": "qa-0",
+                      "name": "測試角色0",
+                      "level": 1,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-1",
+                      "name": "測試角色1",
+                      "level": 2,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-2",
+                      "name": "測試角色2",
+                      "level": 3,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-3",
+                      "name": "測試角色3",
+                      "level": 4,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-4",
+                      "name": "測試角色4",
+                      "level": 5,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-5",
+                      "name": "測試角色5",
+                      "level": 6,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-6",
+                      "name": "測試角色6",
+                      "level": 7,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    },
+                    {
+                      "cardId": "qa-7",
+                      "name": "測試角色7",
+                      "level": 8,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-4"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "round": 4,
+              "postgameWorld": {
+                "unlocked": false,
+                "notList": "BACKUP-NOT-LOADED-4"
+              }
+            },
+            "battleState": {
+              "notList": "BACKUP-NOT-LOADED-4"
+            },
+            "notList": "BACKUP-NOT-LOADED-4"
+          }
+        },
+        {
+          "revision": 5,
+          "savedAt": "auto-5",
+          "saveKind": "auto",
+          "payload": {
+            "schemaVersion": 2,
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp",
+            "gameState": {
+              "boardData": {
+                "notList": "BACKUP-NOT-LOADED-5"
+              },
+              "players": [
+                {
+                  "id": 920001,
+                  "userId": 920001,
+                  "name": "QA船長",
+                  "coins": 17,
+                  "bounty": 999,
+                  "location": {
+                    "kind": "island",
+                    "islandId": "QA-島",
+                    "x": 4
+                  },
+                  "crew": [
+                    {
+                      "cardId": "qa-0",
+                      "name": "測試角色0",
+                      "level": 1,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-1",
+                      "name": "測試角色1",
+                      "level": 2,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-2",
+                      "name": "測試角色2",
+                      "level": 3,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-3",
+                      "name": "測試角色3",
+                      "level": 4,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-4",
+                      "name": "測試角色4",
+                      "level": 5,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-5",
+                      "name": "測試角色5",
+                      "level": 6,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-6",
+                      "name": "測試角色6",
+                      "level": 7,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    },
+                    {
+                      "cardId": "qa-7",
+                      "name": "測試角色7",
+                      "level": 8,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BACKUP-NOT-LOADED-5"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "round": 5,
+              "postgameWorld": {
+                "unlocked": false,
+                "notList": "BACKUP-NOT-LOADED-5"
+              }
+            },
+            "battleState": null,
+            "notList": "BACKUP-NOT-LOADED-5"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "campaignId": "VQA2",
+      "revision": 7,
+      "roomName": "合成驗證",
+      "createdAt": 1,
+      "updatedAt": 2,
+      "savedAt": "now",
+      "saveKind": "manual",
+      "members": [
+        {
+          "key": "user-920001",
+          "userId": 920001,
+          "name": "QA船長",
+          "avatar": 3,
+          "title": "QA",
+          "seatIndex": 0
+        }
+      ],
+      "payload": null,
+      "manualSave": null,
+      "backups": [],
+      "memberRecords": {
+        "user-920001": {
+          "notList": "MEMBER-NOT-LOADED"
+        }
+      },
+      "basePayload": {
+        "schemaVersion": 2,
+        "savedAt": "2026-11-30T00:00:00Z",
+        "serverSavedAt": "server-stamp",
+        "gameState": {
+          "boardData": {
+            "notList": "LEGACY-CURRENT"
+          },
+          "players": [
+            {
+              "id": 920001,
+              "userId": 920001,
+              "name": "QA船長",
+              "coins": 17,
+              "bounty": 999,
+              "location": {
+                "kind": "island",
+                "islandId": "QA-島",
+                "x": 4
+              },
+              "crew": [
+                {
+                  "cardId": "qa-0",
+                  "name": "測試角色0",
+                  "level": 1,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-1",
+                  "name": "測試角色1",
+                  "level": 2,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-2",
+                  "name": "測試角色2",
+                  "level": 3,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-3",
+                  "name": "測試角色3",
+                  "level": 4,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-4",
+                  "name": "測試角色4",
+                  "level": 5,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-5",
+                  "name": "測試角色5",
+                  "level": 6,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-6",
+                  "name": "測試角色6",
+                  "level": 7,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                },
+                {
+                  "cardId": "qa-7",
+                  "name": "測試角色7",
+                  "level": 8,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "LEGACY-CURRENT"
+                  }
+                }
+              ]
+            }
+          ],
+          "round": 8,
+          "postgameWorld": {
+            "unlocked": false,
+            "notList": "LEGACY-CURRENT"
+          }
+        },
+        "battleState": null,
+        "notList": "LEGACY-CURRENT"
+      },
+      "branchRecords": {
+        "user-920001": {
+          "revision": 3,
+          "savedAt": "branch",
+          "payload": {
+            "schemaVersion": 2,
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp",
+            "gameState": {
+              "boardData": {
+                "notList": "BRANCH-NOT-LOADED"
+              },
+              "players": [
+                {
+                  "id": 920001,
+                  "userId": 920001,
+                  "name": "QA船長",
+                  "coins": 17,
+                  "bounty": 999,
+                  "location": {
+                    "kind": "island",
+                    "islandId": "QA-島",
+                    "x": 4
+                  },
+                  "crew": [
+                    {
+                      "cardId": "qa-0",
+                      "name": "測試角色0",
+                      "level": 1,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-1",
+                      "name": "測試角色1",
+                      "level": 2,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-2",
+                      "name": "測試角色2",
+                      "level": 3,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-3",
+                      "name": "測試角色3",
+                      "level": 4,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-4",
+                      "name": "測試角色4",
+                      "level": 5,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-5",
+                      "name": "測試角色5",
+                      "level": 6,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-6",
+                      "name": "測試角色6",
+                      "level": 7,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    },
+                    {
+                      "cardId": "qa-7",
+                      "name": "測試角色7",
+                      "level": 8,
+                      "portrait": "qa.png",
+                      "privateGameStats": {
+                        "notList": "BRANCH-NOT-LOADED"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "round": 4,
+              "postgameWorld": {
+                "unlocked": false,
+                "notList": "BRANCH-NOT-LOADED"
+              }
+            },
+            "battleState": {
+              "notList": "BRANCH-NOT-LOADED"
+            },
+            "notList": "BRANCH-NOT-LOADED"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "02",
+      "campaignId": "VQA3",
+      "revision": 7,
+      "roomName": "合成驗證",
+      "createdAt": 1,
+      "updatedAt": 2,
+      "savedAt": "now",
+      "saveKind": "manual",
+      "members": [
+        {
+          "key": "user-920001",
+          "userId": 920001,
+          "name": "QA船長",
+          "avatar": 3,
+          "title": "QA",
+          "seatIndex": 0
+        }
+      ],
+      "payload": {
+        "schemaVersion": 2,
+        "savedAt": "2026-11-30T00:00:00Z",
+        "serverSavedAt": "server-stamp",
+        "gameState": {
+          "boardData": {
+            "notList": "CURRENT-QA-ONLY"
+          },
+          "players": [
+            {
+              "id": 920001,
+              "userId": 920001,
+              "name": "QA船長",
+              "coins": 17,
+              "bounty": 999,
+              "location": {
+                "kind": "island",
+                "islandId": "QA-島",
+                "x": 4
+              },
+              "crew": [
+                {
+                  "cardId": "qa-0",
+                  "name": "測試角色0",
+                  "level": 1,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-1",
+                  "name": "測試角色1",
+                  "level": 2,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-2",
+                  "name": "測試角色2",
+                  "level": 3,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-3",
+                  "name": "測試角色3",
+                  "level": 4,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-4",
+                  "name": "測試角色4",
+                  "level": 5,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-5",
+                  "name": "測試角色5",
+                  "level": 6,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-6",
+                  "name": "測試角色6",
+                  "level": 7,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-7",
+                  "name": "測試角色7",
+                  "level": 8,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                }
+              ]
+            }
+          ],
+          "round": 12,
+          "postgameWorld": {
+            "unlocked": true,
+            "notList": "CURRENT-QA-ONLY"
+          }
+        },
+        "battleState": null,
+        "notList": "CURRENT-QA-ONLY"
+      },
+      "manualSave": null,
+      "backups": []
+    },
+    {
+      "schemaVersion": "2.0",
+      "campaignId": "VQA4",
+      "revision": 7,
+      "roomName": "合成驗證",
+      "createdAt": 1,
+      "updatedAt": 2,
+      "savedAt": "now",
+      "saveKind": "manual",
+      "members": [
+        {
+          "key": "user-920001",
+          "userId": 920001,
+          "name": "QA船長",
+          "avatar": 3,
+          "title": "QA",
+          "seatIndex": 0
+        }
+      ],
+      "payload": {
+        "schemaVersion": 2,
+        "savedAt": "2026-11-30T00:00:00Z",
+        "serverSavedAt": "server-stamp",
+        "gameState": {
+          "boardData": {
+            "notList": "CURRENT-QA-ONLY"
+          },
+          "players": [
+            {
+              "id": 920001,
+              "userId": 920001,
+              "name": "QA船長",
+              "coins": 17,
+              "bounty": 999,
+              "location": {
+                "kind": "island",
+                "islandId": "QA-島",
+                "x": 4
+              },
+              "crew": [
+                {
+                  "cardId": "qa-0",
+                  "name": "測試角色0",
+                  "level": 1,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-1",
+                  "name": "測試角色1",
+                  "level": 2,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-2",
+                  "name": "測試角色2",
+                  "level": 3,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-3",
+                  "name": "測試角色3",
+                  "level": 4,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-4",
+                  "name": "測試角色4",
+                  "level": 5,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-5",
+                  "name": "測試角色5",
+                  "level": 6,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-6",
+                  "name": "測試角色6",
+                  "level": 7,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-7",
+                  "name": "測試角色7",
+                  "level": 8,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                }
+              ]
+            }
+          ],
+          "round": 12,
+          "postgameWorld": {
+            "unlocked": true,
+            "notList": "CURRENT-QA-ONLY"
+          }
+        },
+        "battleState": null,
+        "notList": "CURRENT-QA-ONLY"
+      },
+      "manualSave": null,
+      "backups": []
+    },
+    {
+      "schemaVersion": [
+        2
+      ],
+      "campaignId": "VQA5",
+      "revision": 7,
+      "roomName": "合成驗證",
+      "createdAt": 1,
+      "updatedAt": 2,
+      "savedAt": "now",
+      "saveKind": "manual",
+      "members": [
+        {
+          "key": "user-920001",
+          "userId": 920001,
+          "name": "QA船長",
+          "avatar": 3,
+          "title": "QA",
+          "seatIndex": 0
+        }
+      ],
+      "payload": {
+        "schemaVersion": 2,
+        "savedAt": "2026-11-30T00:00:00Z",
+        "serverSavedAt": "server-stamp",
+        "gameState": {
+          "boardData": {
+            "notList": "CURRENT-QA-ONLY"
+          },
+          "players": [
+            {
+              "id": 920001,
+              "userId": 920001,
+              "name": "QA船長",
+              "coins": 17,
+              "bounty": 999,
+              "location": {
+                "kind": "island",
+                "islandId": "QA-島",
+                "x": 4
+              },
+              "crew": [
+                {
+                  "cardId": "qa-0",
+                  "name": "測試角色0",
+                  "level": 1,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-1",
+                  "name": "測試角色1",
+                  "level": 2,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-2",
+                  "name": "測試角色2",
+                  "level": 3,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-3",
+                  "name": "測試角色3",
+                  "level": 4,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-4",
+                  "name": "測試角色4",
+                  "level": 5,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-5",
+                  "name": "測試角色5",
+                  "level": 6,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-6",
+                  "name": "測試角色6",
+                  "level": 7,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-7",
+                  "name": "測試角色7",
+                  "level": 8,
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                }
+              ]
+            }
+          ],
+          "round": 12,
+          "postgameWorld": {
+            "unlocked": true,
+            "notList": "CURRENT-QA-ONLY"
+          }
+        },
+        "battleState": null,
+        "notList": "CURRENT-QA-ONLY"
+      },
+      "manualSave": null,
+      "backups": []
+    }
+  ],
+  "result": {
+    "listed": [
+      {
+        "backups": [],
+        "basePayload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": null,
+            "players": null,
+            "postgameWorld": {
+              "unlocked": null
+            },
+            "round": null
+          },
+          "savedAt": null,
+          "serverSavedAt": null
+        },
+        "branchRecords": {},
+        "campaignId": "VQA5",
+        "createdAt": 1,
+        "manualSave": null,
+        "memberRecords": null,
+        "members": [
+          {
+            "avatar": 3,
+            "key": "user-920001",
+            "name": "QA船長",
+            "seatIndex": 0,
+            "title": "QA",
+            "userId": 920001
+          }
+        ],
+        "parentCampaignId": null,
+        "payload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": true,
+            "players": [
+              {
+                "bounty": 999,
+                "coins": 17,
+                "crew": [
+                  {
+                    "cardId": "qa-0",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 1,
+                    "name": "測試角色0",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-1",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 2,
+                    "name": "測試角色1",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-2",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 3,
+                    "name": "測試角色2",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-3",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 4,
+                    "name": "測試角色3",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-4",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 5,
+                    "name": "測試角色4",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-5",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 6,
+                    "name": "測試角色5",
+                    "portrait": "qa.png"
+                  }
+                ],
+                "location": {
+                  "islandId": "QA-島",
+                  "kind": "island",
+                  "x": 4
+                },
+                "name": "QA船長"
+              }
+            ],
+            "postgameWorld": {
+              "unlocked": true
+            },
+            "round": 12
+          },
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp"
+        },
+        "revision": 7,
+        "roomName": "合成驗證",
+        "saveKind": "manual",
+        "savedAt": "now",
+        "schemaVersion": [
+          2
+        ],
+        "sourceRevision": null,
+        "updatedAt": 2
+      },
+      {
+        "backups": [],
+        "basePayload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": null,
+            "players": null,
+            "postgameWorld": {
+              "unlocked": null
+            },
+            "round": null
+          },
+          "savedAt": null,
+          "serverSavedAt": null
+        },
+        "branchRecords": {},
+        "campaignId": "VQA4",
+        "createdAt": 1,
+        "manualSave": null,
+        "memberRecords": null,
+        "members": [
+          {
+            "avatar": 3,
+            "key": "user-920001",
+            "name": "QA船長",
+            "seatIndex": 0,
+            "title": "QA",
+            "userId": 920001
+          }
+        ],
+        "parentCampaignId": null,
+        "payload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": true,
+            "players": [
+              {
+                "bounty": 999,
+                "coins": 17,
+                "crew": [
+                  {
+                    "cardId": "qa-0",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 1,
+                    "name": "測試角色0",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-1",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 2,
+                    "name": "測試角色1",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-2",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 3,
+                    "name": "測試角色2",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-3",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 4,
+                    "name": "測試角色3",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-4",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 5,
+                    "name": "測試角色4",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-5",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 6,
+                    "name": "測試角色5",
+                    "portrait": "qa.png"
+                  }
+                ],
+                "location": {
+                  "islandId": "QA-島",
+                  "kind": "island",
+                  "x": 4
+                },
+                "name": "QA船長"
+              }
+            ],
+            "postgameWorld": {
+              "unlocked": true
+            },
+            "round": 12
+          },
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp"
+        },
+        "revision": 7,
+        "roomName": "合成驗證",
+        "saveKind": "manual",
+        "savedAt": "now",
+        "schemaVersion": "2.0",
+        "sourceRevision": null,
+        "updatedAt": 2
+      },
+      {
+        "backups": [],
+        "basePayload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": null,
+            "players": null,
+            "postgameWorld": {
+              "unlocked": null
+            },
+            "round": null
+          },
+          "savedAt": null,
+          "serverSavedAt": null
+        },
+        "branchRecords": {},
+        "campaignId": "VQA3",
+        "createdAt": 1,
+        "manualSave": null,
+        "memberRecords": null,
+        "members": [
+          {
+            "avatar": 3,
+            "key": "user-920001",
+            "name": "QA船長",
+            "seatIndex": 0,
+            "title": "QA",
+            "userId": 920001
+          }
+        ],
+        "parentCampaignId": null,
+        "payload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": true,
+            "players": [
+              {
+                "bounty": 999,
+                "coins": 17,
+                "crew": [
+                  {
+                    "cardId": "qa-0",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 1,
+                    "name": "測試角色0",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-1",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 2,
+                    "name": "測試角色1",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-2",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 3,
+                    "name": "測試角色2",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-3",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 4,
+                    "name": "測試角色3",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-4",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 5,
+                    "name": "測試角色4",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-5",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 6,
+                    "name": "測試角色5",
+                    "portrait": "qa.png"
+                  }
+                ],
+                "location": {
+                  "islandId": "QA-島",
+                  "kind": "island",
+                  "x": 4
+                },
+                "name": "QA船長"
+              }
+            ],
+            "postgameWorld": {
+              "unlocked": true
+            },
+            "round": 12
+          },
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp"
+        },
+        "revision": 7,
+        "roomName": "合成驗證",
+        "saveKind": "manual",
+        "savedAt": "now",
+        "schemaVersion": "02",
+        "sourceRevision": null,
+        "updatedAt": 2
+      },
+      {
+        "backups": [],
+        "basePayload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": true,
+            "players": [
+              {
+                "bounty": 999,
+                "coins": 17,
+                "crew": [
+                  {
+                    "cardId": "qa-0",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 1,
+                    "name": "測試角色0",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-1",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 2,
+                    "name": "測試角色1",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-2",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 3,
+                    "name": "測試角色2",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-3",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 4,
+                    "name": "測試角色3",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-4",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 5,
+                    "name": "測試角色4",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-5",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 6,
+                    "name": "測試角色5",
+                    "portrait": "qa.png"
+                  }
+                ],
+                "location": {
+                  "islandId": "QA-島",
+                  "kind": "island",
+                  "x": 4
+                },
+                "name": "QA船長"
+              }
+            ],
+            "postgameWorld": {
+              "unlocked": false
+            },
+            "round": 8
+          },
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp"
+        },
+        "branchRecords": {
+          "user-920001": {
+            "payload": {
+              "battleState": true,
+              "gameState": {
+                "boardData": true,
+                "players": [],
+                "postgameWorld": {
+                  "unlocked": false
+                },
+                "round": 4
+              },
+              "savedAt": "2026-11-30T00:00:00Z",
+              "serverSavedAt": "server-stamp"
+            },
+            "revision": 3,
+            "saveKind": null,
+            "savedAt": "branch"
+          }
+        },
+        "campaignId": "VQA2",
+        "createdAt": 1,
+        "manualSave": null,
+        "memberRecords": {},
+        "members": [
+          {
+            "avatar": 3,
+            "key": "user-920001",
+            "name": "QA船長",
+            "seatIndex": 0,
+            "title": "QA",
+            "userId": 920001
+          }
+        ],
+        "parentCampaignId": null,
+        "payload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": null,
+            "players": null,
+            "postgameWorld": {
+              "unlocked": null
+            },
+            "round": null
+          },
+          "savedAt": null,
+          "serverSavedAt": null
+        },
+        "revision": 7,
+        "roomName": "合成驗證",
+        "saveKind": "manual",
+        "savedAt": "now",
+        "schemaVersion": 1,
+        "sourceRevision": null,
+        "updatedAt": 2
+      },
+      {
+        "backups": [
+          {
+            "payload": {
+              "battleState": null,
+              "gameState": {
+                "boardData": true,
+                "players": [],
+                "postgameWorld": {
+                  "unlocked": false
+                },
+                "round": 1
+              },
+              "savedAt": "2026-11-30T00:00:00Z",
+              "serverSavedAt": "server-stamp"
+            },
+            "revision": 1,
+            "saveKind": "auto",
+            "savedAt": "auto-1"
+          },
+          {
+            "payload": {
+              "battleState": null,
+              "gameState": {
+                "boardData": true,
+                "players": [],
+                "postgameWorld": {
+                  "unlocked": false
+                },
+                "round": 2
+              },
+              "savedAt": "2026-11-30T00:00:00Z",
+              "serverSavedAt": "server-stamp"
+            },
+            "revision": 2,
+            "saveKind": "auto",
+            "savedAt": "auto-2"
+          },
+          {
+            "payload": {
+              "battleState": null,
+              "gameState": {
+                "boardData": true,
+                "players": [],
+                "postgameWorld": {
+                  "unlocked": false
+                },
+                "round": 3
+              },
+              "savedAt": "2026-11-30T00:00:00Z",
+              "serverSavedAt": "server-stamp"
+            },
+            "revision": 3,
+            "saveKind": "auto",
+            "savedAt": "auto-3"
+          },
+          {
+            "payload": {
+              "battleState": true,
+              "gameState": {
+                "boardData": true,
+                "players": [],
+                "postgameWorld": {
+                  "unlocked": false
+                },
+                "round": 4
+              },
+              "savedAt": "2026-11-30T00:00:00Z",
+              "serverSavedAt": "server-stamp"
+            },
+            "revision": 4,
+            "saveKind": "auto",
+            "savedAt": "auto-4"
+          },
+          {
+            "payload": {
+              "battleState": null,
+              "gameState": {
+                "boardData": true,
+                "players": [],
+                "postgameWorld": {
+                  "unlocked": false
+                },
+                "round": 5
+              },
+              "savedAt": "2026-11-30T00:00:00Z",
+              "serverSavedAt": "server-stamp"
+            },
+            "revision": 5,
+            "saveKind": "auto",
+            "savedAt": "auto-5"
+          }
+        ],
+        "basePayload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": null,
+            "players": null,
+            "postgameWorld": {
+              "unlocked": null
+            },
+            "round": null
+          },
+          "savedAt": null,
+          "serverSavedAt": null
+        },
+        "branchRecords": {},
+        "campaignId": "VQA1",
+        "createdAt": 1,
+        "manualSave": {
+          "payload": {
+            "battleState": null,
+            "gameState": {
+              "boardData": true,
+              "players": [],
+              "postgameWorld": {
+                "unlocked": false
+              },
+              "round": 6
+            },
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp"
+          },
+          "revision": 6,
+          "saveKind": "manual",
+          "savedAt": "before"
+        },
+        "memberRecords": null,
+        "members": [
+          {
+            "avatar": 3,
+            "key": "user-920001",
+            "name": "QA船長",
+            "seatIndex": 0,
+            "title": "QA",
+            "userId": 920001
+          }
+        ],
+        "parentCampaignId": null,
+        "payload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": true,
+            "players": [
+              {
+                "bounty": 999,
+                "coins": 17,
+                "crew": [
+                  {
+                    "cardId": "qa-0",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 1,
+                    "name": "測試角色0",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-1",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 2,
+                    "name": "測試角色1",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-2",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 3,
+                    "name": "測試角色2",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-3",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 4,
+                    "name": "測試角色3",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-4",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 5,
+                    "name": "測試角色4",
+                    "portrait": "qa.png"
+                  },
+                  {
+                    "cardId": "qa-5",
+                    "id": null,
+                    "image": null,
+                    "imagePath": null,
+                    "instanceId": null,
+                    "level": 6,
+                    "name": "測試角色5",
+                    "portrait": "qa.png"
+                  }
+                ],
+                "location": {
+                  "islandId": "QA-島",
+                  "kind": "island",
+                  "x": 4
+                },
+                "name": "QA船長"
+              }
+            ],
+            "postgameWorld": {
+              "unlocked": true
+            },
+            "round": 12
+          },
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp"
+        },
+        "revision": 7,
+        "roomName": "合成驗證",
+        "saveKind": "manual",
+        "savedAt": "now",
+        "schemaVersion": 2,
+        "sourceRevision": null,
+        "updatedAt": 2
+      }
+    ],
+    "opened": {
+      "backups": [
+        {
+          "payload": {
+            "battleState": null,
+            "gameState": {
+              "boardData": true,
+              "players": [],
+              "postgameWorld": {
+                "unlocked": false
+              },
+              "round": 1
+            },
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp"
+          },
+          "revision": 1,
+          "saveKind": "auto",
+          "savedAt": "auto-1"
+        },
+        {
+          "payload": {
+            "battleState": null,
+            "gameState": {
+              "boardData": true,
+              "players": [],
+              "postgameWorld": {
+                "unlocked": false
+              },
+              "round": 2
+            },
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp"
+          },
+          "revision": 2,
+          "saveKind": "auto",
+          "savedAt": "auto-2"
+        },
+        {
+          "payload": {
+            "battleState": null,
+            "gameState": {
+              "boardData": true,
+              "players": [],
+              "postgameWorld": {
+                "unlocked": false
+              },
+              "round": 3
+            },
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp"
+          },
+          "revision": 3,
+          "saveKind": "auto",
+          "savedAt": "auto-3"
+        },
+        {
+          "payload": {
+            "battleState": true,
+            "gameState": {
+              "boardData": true,
+              "players": [],
+              "postgameWorld": {
+                "unlocked": false
+              },
+              "round": 4
+            },
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp"
+          },
+          "revision": 4,
+          "saveKind": "auto",
+          "savedAt": "auto-4"
+        },
+        {
+          "payload": {
+            "battleState": null,
+            "gameState": {
+              "boardData": true,
+              "players": [],
+              "postgameWorld": {
+                "unlocked": false
+              },
+              "round": 5
+            },
+            "savedAt": "2026-11-30T00:00:00Z",
+            "serverSavedAt": "server-stamp"
+          },
+          "revision": 5,
+          "saveKind": "auto",
+          "savedAt": "auto-5"
+        }
+      ],
+      "basePayload": {
+        "battleState": null,
+        "gameState": {
+          "boardData": null,
+          "players": null,
+          "postgameWorld": {
+            "unlocked": null
+          },
+          "round": null
+        },
+        "savedAt": null,
+        "serverSavedAt": null
+      },
+      "branchRecords": {},
+      "campaignId": "VQA1",
+      "createdAt": 1,
+      "manualSave": {
+        "payload": {
+          "battleState": null,
+          "gameState": {
+            "boardData": true,
+            "players": [],
+            "postgameWorld": {
+              "unlocked": false
+            },
+            "round": 6
+          },
+          "savedAt": "2026-11-30T00:00:00Z",
+          "serverSavedAt": "server-stamp"
+        },
+        "revision": 6,
+        "saveKind": "manual",
+        "savedAt": "before"
+      },
+      "memberRecords": null,
+      "members": [
+        {
+          "avatar": 3,
+          "key": "user-920001",
+          "name": "QA船長",
+          "seatIndex": 0,
+          "title": "QA",
+          "userId": 920001
+        }
+      ],
+      "parentCampaignId": null,
+      "payload": {
+        "battleState": null,
+        "gameState": {
+          "boardData": {
+            "notList": "CURRENT-QA-ONLY"
+          },
+          "players": [
+            {
+              "bounty": 999,
+              "coins": 17,
+              "crew": [
+                {
+                  "cardId": "qa-0",
+                  "level": 1,
+                  "name": "測試角色0",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-1",
+                  "level": 2,
+                  "name": "測試角色1",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-2",
+                  "level": 3,
+                  "name": "測試角色2",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-3",
+                  "level": 4,
+                  "name": "測試角色3",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-4",
+                  "level": 5,
+                  "name": "測試角色4",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-5",
+                  "level": 6,
+                  "name": "測試角色5",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-6",
+                  "level": 7,
+                  "name": "測試角色6",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                },
+                {
+                  "cardId": "qa-7",
+                  "level": 8,
+                  "name": "測試角色7",
+                  "portrait": "qa.png",
+                  "privateGameStats": {
+                    "notList": "CURRENT-QA-ONLY"
+                  }
+                }
+              ],
+              "id": 920001,
+              "location": {
+                "islandId": "QA-島",
+                "kind": "island",
+                "x": 4
+              },
+              "name": "QA船長",
+              "userId": 920001
+            }
+          ],
+          "postgameWorld": {
+            "notList": "CURRENT-QA-ONLY",
+            "unlocked": true
+          },
+          "round": 12
+        },
+        "notList": "CURRENT-QA-ONLY",
+        "savedAt": "2026-11-30T00:00:00Z",
+        "schemaVersion": 2,
+        "serverSavedAt": "server-stamp"
+      },
+      "revision": 7,
+      "roomName": "合成驗證",
+      "saveKind": "manual",
+      "savedAt": "now",
+      "schemaVersion": 2,
+      "sourceRevision": null,
+      "updatedAt": 2
+    }
+  },
+  "listQuerySha256": "06020520038be6bbbedeeb81b7907dd565475e5da30aebf55d0fd4a52cbef08e",
+  "metadataQuerySha256": "74dceefe376848ca887ebfaca8da74bc35b7978d7979e496f3cd94a7ada1384c",
+  "openQuerySha256": "dc8d96bb876e74d8f5f8a80e580288fd07180f616be4b3fa24492b1f44dff042"
+}

@@ -2643,3 +2643,8 @@ V6總READY0c11d38d…／HANDOFFfcd05b32…、MOBILE_V6_ROOT_INTAKE_VERIFIED.json
 ### 2026-11-30 發布索引
 
 `public/desktop/catalog-v3.json`指向`desktop/manifests/board-package-a25cc6a89ce646b8.json`（59程式／6596筆）。host72 Android／iOS原RSA sequence3通道沿原29／30有效target與baked base；public/board-fighting owned00e41、server/board-fighting.js與遊戲程式同cohort，config/launcher-announcements-v1.json revision124於通道讀回後公告。原Windows1.2.35/native72安裝指標與R6歷史收據保持。
+
+
+### 2026-11-30 航海紀錄記憶體路徑
+
+server/board-campaign-projection.js：PostgreSQL metadata列表／薄header／固定選中world SQL，及單檔preview摘要。server/index.js：readBoardCampaignForOpen與in-flight同帳號列表去重，原full-read/write路徑保留。server/board-voyage-records.js：逐checkpoint深clone與copy私有owned-payload入口；公開API／JSON格式保持。tests/board-campaign-projection.test.cjs、board-voyage-records-memory.test.cjs及兩synthetic fixtures驗既有摘要、SQL、schema語義、備份與別名隔離。BOARD_CAMPAIGN_MEMORY_20261130.md記錄事故、反證與實測界線。

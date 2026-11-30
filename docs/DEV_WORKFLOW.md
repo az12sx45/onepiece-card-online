@@ -9872,3 +9872,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ## 2026-11-30 啟動器發布：海格30%與手機格鬥操作遊戲更新
 
 已核完整59程式／6596筆 desktop package-a25cc6a89ce646b8，以及host72 Android29／iOS30原RSA sequence3內容通道。Windows啟動器1.2.35與Android／iOS native72、App身分／存檔namespace／下載指標不變；沒有重建或重簽EXE/APK/IPA。owned00e41保留正式4f91同引擎舊賽事相容，未知身分仍拒絕。發布先精確stage62內容物件、部署同cohort後再以強ETag條件更新兩個遊戲JSON；公開通道／原簽章讀回通過才發布revision124公告。驗證包括原consumer真HTTP4檔A8307081B／I8299885B與冷掛載、完整同cohort npmstart20routes、遊戲owner真Socket與自然賽程／舊V6讀檔續回合；未冒稱私人帳號存檔、實機或被拒Windows原作預覽驗收。新發布收據另存v7-publication，原R6 RELEASED及失敗證據保留，無清理。
+
+
+## 2026-11-30 舊航海紀錄服務端記憶體修正
+
+正式84c58f4b在08:41:15Z發生V8 JSON.parse heap limit fatal／exit134，Render自動重啟。僅修server/index.js、server/board-campaign-projection.js、server/board-voyage-records.js：DB列表只投影顯示摘要，選中世界以薄header保持原Number(schemaVersion)語義再讀單world；backup/branch明確複製和所有寫入保持完整來源。相同帳號/includeRemoved只合併in-flight列表、完成或錯誤即清；save/copy保留JSON深隔離與原5份auto規則，減少整包重複clone。新projection及records測試覆蓋真PostgreSQL純synthetic CTE／摘要相等／schema02、2.0、array2／雙call與失敗清理／備份全保留。QA與根因／界線見BOARD_CAMPAIGN_MEMORY_20261130.md。此次server-only＋公告125同批部署，無public程式、manifest、host72seq3、native72、installer、heap參數、compute或正式資料寫改；實體手機／私人帳號舊檔另由用戶驗收。
