@@ -29,7 +29,8 @@ def command(args,timeout=30):
         stdout=done.stdout or b'';stderr=done.stderr or b''
         row.update(status='exit',exitCode=done.returncode)
         if done.returncode:raise subprocess.CalledProcessError(done.returncode,argv,output=stdout,stderr=stderr)
-        return stdout.decode('utf-8',errors='replace')
+        # Existing simctl help probes consume both streams; keep that visibility.
+        return (stdout+stderr).decode('utf-8',errors='replace')
     except subprocess.TimeoutExpired as error:
         stdout=error.stdout or b'';stderr=error.stderr or b'';row.update(status='timeout',exitCode=None)
         raise

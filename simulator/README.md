@@ -137,3 +137,17 @@ still requires fresh ownership verification and exact own-UDID absence.
 No global service restart, erase-all, unrelated device cleanup, fake ready or
 native/policy/observer changes are introduced. Framework metadata differences
 remain observations and do not establish the cause of this timeout.
+
+## V8 preserve stderr help visibility
+
+V7 run46349210788 linked the actual simulator App again, then failed before
+creating a simulator: simctl help launch exited0 with stdout0bytes and its
+1363-byte help text, including --stdout, in stderr. The new logger separated
+both diagnostic streams but had returned only stdout to the existing probe.
+This is a QA helper regression, not a missing installed simctl feature.
+
+The command caller now receives stdout plus stderr, while diagnostics retain
+the streams separately with the same bounds. A replay fixture uses the actual
+captured stderr-only help. Native/observer/Godot caller, install180s single
+attempt, fixed commands, readiness, ownership and cleanup gates are unchanged.
+Neither V7 nor this source fix proves installation or a UIKit lifecycle pass.
