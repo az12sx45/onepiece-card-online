@@ -686,6 +686,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       var started = false;
       var closed = false;
       var closedPosted = false;
+      var readyPosted = false;
       var matchComplete = false;
       var releasingInputs = false;
       var abortController = new AbortController();
@@ -696,6 +697,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       function post(type, data = {}) {
         if (!host || !request) return;
         if (closed && type !== "closed") return;
+        if (type === "ready" && readyPosted) return;
+        if (type === "ready") readyPosted = true;
         if (type === "closed" && closedPosted) return;
         if (type === "closed") closedPosted = true;
         if (type === "match-result") {
@@ -824,7 +827,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "5e5aa2d1dda64e3c5522f4d5a70579e5ee5c722918cc0c454e8fd139016d72b6") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "4f91e9c7a305f2b73bd5836053fed88eafca8e9a38b0df2b8a3e58974d7e05a1") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         if (request.providerVersion && request.providerVersion !== manifest.version) throw new Error("\u683C\u9B25\u7248\u672C\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u6E96\u5099\u3002");
         request = Object.freeze({ ...request, providerVersion: manifest.version });
         const entryResponse = await fetch(manifest.entry, { credentials: "omit", signal: abortController.signal });

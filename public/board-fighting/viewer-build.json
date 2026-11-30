@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "build": "5e5aa2d1dda64e3c5522f4d5a70579e5ee5c722918cc0c454e8fd139016d72b6",
+  "build": "4f91e9c7a305f2b73bd5836053fed88eafca8e9a38b0df2b8a3e58974d7e05a1",
   "inputs": [
     "index.html",
     "bootstrap.js",
@@ -12,5 +12,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "4343fde01527fef9fd7d19324a2f1e8b7055ec6496ba3966e003fb12d0bf7eb0"
+  "bundleSha256": "4e6e1b9235a0d5d357c90dd68db0663e92e9138f1f81a03e8b09e04cc2d44dbe"
 }

@@ -13,6 +13,7 @@ let displayAdapter;
 let started = false;
 let closed = false;
 let closedPosted = false;
+let readyPosted = false;
 let matchComplete = false;
 let releasingInputs = false;
 const abortController = new AbortController();
@@ -26,6 +27,9 @@ const providerEndpoint = new URL('/api/board-fighting/provider', featureBase).hr
 function post(type, data = {}) {
   if (!host || !request) return;
   if (closed && type !== 'closed') return;
+  // Bootstrap and engine initialization share one native opening.
+  if (type === 'ready' && readyPosted) return;
+  if (type === 'ready') readyPosted = true;
   if (type === 'closed' && closedPosted) return;
   if (type === 'closed') closedPosted = true;
   if (type === 'match-result') { matchComplete = true; returnButton.textContent = '返回賽程'; }

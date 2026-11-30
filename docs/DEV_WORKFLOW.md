@@ -9810,3 +9810,6 @@ Publisher從真confirmed A19/I24 state/PCK/source-index起跑，在匹配QJS QA�
 這不是弗克西內容／安裝包正式發布，也不代表原生完整對戰、實體手機或舊存檔驗收通過。所有 native unavailable／provider版本不一致的舊宿主仍無法進入事件池。精確來源、測試與部署讀回證據存 D:/Codex_QA/board-fighting-hosts-20261130/owned-glue-deploy/。Windows被自動審核拒絕的原作預覽不重試。
 
 驗證：隔離 npm start 實啟、6條HTTP驗證通過（owned index／bundle／provider、health、原3c193 Board runtime、普通瀏覽器Board程式403）。相同backend配合已封新client的純Node相容測試74項，67PASS／7retired upstream404 SKIP。原保留舊client不含新函式，初次6個擷取測試失敗；另QA漏baseline卡牌資料的一次失敗均保留，非產品改動。稀疏QA checkout缺少baseline desktop模組／三遊戲manifest／Marineford卡牌JSON的啟動失敗亦保留，補入精確基底後真npmstart通過。未使用私人DB／帳號、未啟Windows原作預覽。
+
+
+2026-11-30：受控owned入口一次READY修正。真Android同APK正式HTTPS收到初次ready後，engine初始化再ready觸發嚴格native safeclose；未開始或產生勝負。僅bootstrap增加每頁/每opening readyPosted guard，保留room/result/error/closed、原引擎及native/schema；bundle與viewer-build同步重建4f91e9c7。Root逐11檔核對（僅3runtime不同）、逆byte exact回2cad來源、31個實際owned函式回歸全PASS，以及精確npmstart6條HTTP驗證（舊57/3c runtime和403保留）通過。新competition開場/圖片/Board/UMD內容WIP未隨此部署。Android相同APK重開原作驗收待正式Live。
