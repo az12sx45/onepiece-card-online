@@ -9887,3 +9887,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ## 2026-11-30 手機原HTTP入口的格鬥metadata相容候選
 
 正式native72內建native-runtime-http.js與GD HTTP入口只允GET /api/board-runtime，Core取獨立provider網址會被拒而排除挑戰卡。後端候選僅在原runtime JSON附fightingProvider，同步accountDatabaseEnabled／ok保持；getProviderSnapshot共用已驗resolver的cache.at60秒／pending，cold立即PENDING500ms、背景失敗5秒cooldown、stale不回availabletrue，register一次prewarm，不加固定interval或account await。新22測試通過（真原站三限定資源、contract/build／953key／53roster、真loopbackHTTP），另實npmstart11HTTP＋刻意永不resolve上游時16同時account request均小於1秒／上游只1flight。原b6資料庫查詢／pool修正保持。此節為候選，正式發布等native-game-runtime單一PUBLIC更新的真原shim/GD回歸與統一cohort收據；不是重建App或新增宿主能力。
+
+
+## 2026-11-30 手機Runtime provider修正正式內容發布
+
+唯一existing PUBLIC native-game-runtime.js由714a4aec…／35544B升為89fb639c27e9842d18cd56837b127574cad739825f333b9a28dd63bb3779b02a／39443B。原317c803e JS及42ce4252 GD／原iOS compiled HTTP不變，改由已允許runtime端點取得snapshot；有界8秒／16attempt、PENDING退避與同GET在途coalesce，原account不等格鬥資料。遊戲端42Node／10原GDC／同V6存檔matching red6-green8／14獨立review及59body retain核驗通過。原consumer真HTTP Android163與iOS84checks，seq2→3→4分階段；真正seq3→4各只Runtime39443B，原Appprofile72/base260f409c/RSA及QA marker／choice保留，非實機App或私人舊檔UI驗收。Backend先Live＋原GDC固定正式HTTPS metadata驗收後，條件IfMatch切兩個既有host72指標至seq4，再公告127；實際發布／公開讀回以此輪新RELEASED逐SHA為準。原c710 backend／b6 DB修正、所有舊正式收據保持；不重建EXE／APK／IPA、不改其他遊戲。

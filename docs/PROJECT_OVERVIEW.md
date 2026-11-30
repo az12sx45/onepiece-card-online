@@ -3380,3 +3380,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ### 2026-11-30 手機格鬥版本資料相容候選
 
 既有匿名 /api/board-runtime 可附非秘密fightingProvider快照供原native72允許的HTTP路徑使用；原登入模式旗標不等待上游格鬥站。新專屬provider route與原完整metadata驗證保持，手機遊戲內Runtime適配另由遊戲端封版；不擴原生HTTP白名單、不增加GDC／ABI／App包。正式生效以統一發布收據為準。
+
+
+### 2026-11-30 手機Update4與舊紀錄挑戰卡相容
+
+Android／iOS既有native72僅更新原遊戲Runtime檔，即可沿已支援HTTP入口取得格鬥資料，修正舊紀錄把挑戰卡判成不可用的問題。host72 full29／30保持，原bakedbase與Core／GDC／App身份及原帳號存檔位置不變；無新APK／IPA。Windows仍launcher1.2.35／board package-a25。Update4啟用／公告與原GDC正式讀回收據分開留證，未把手機原consumer測試冒稱實機續玩。

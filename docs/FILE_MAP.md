@@ -2658,3 +2658,8 @@ server/board-campaign-projection.js：直接LATERAL jsonb_to_record拆17個top-l
 ### 2026-11-30 native runtime metadata接線候選
 
 server/board-fighting-provider.js：新增同步getProviderSnapshot，沿原resolver cache／pending／60秒期限、5秒失敗冷卻與一次啟動prewarm。server/index.js：原 /api/board-runtime JSON附fightingProvider，ok／accountDatabaseEnabled維持同步。tests/board-fighting-provider-snapshot.test.cjs：定向時間、失敗、singleflight、cache期限與真resolver／loopback路由驗證。手機PUBLIC native-game-runtime.js的原HTTP路徑轉接／有界重試／同端點coalesce由遊戲端提供精確封版；後端不改Core、GDC、native包、既有db／projection或正式DB。
+
+
+### 2026-11-30 Update4唯一內容差異
+
+既有PUBLIC target res://native-game-runtime.js：39443B／SHA89fb639c27e9842d18cd56837b127574cad739825f333b9a28dd63bb3779b02a；Android與iOS同body，原native-runtime-http.js317c803e…／native_runtime_http.gd42ce4252…及原GDC不變。host72 Android29／iOS30 full manifests仍用原base260f631b…／409cc7da…，seq3→4只此target；其他28／29body保留。server/index.js與board-fighting-provider.js提供nonblocking snapshot，tests/board-fighting-provider-snapshot.test.cjs保cache／失敗／account契約；新遊戲與發布完整來源／真consumer／正式讀回見本輪交付與RELEASED，原R6/V7/b6事故歷史不覆蓋。
