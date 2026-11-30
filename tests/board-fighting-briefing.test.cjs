@@ -34,7 +34,7 @@ test("briefing confirmation enforces resume ownership and rejects client-selecte
   assert.throws(()=>complete(g,{...context(g),canResume:false}),/fighting_not_resume_driver/);
   for(const extra of [{challengeKind:"puzzle"},{character:fighters[0].id},{briefingVersion:1}])assert.throws(()=>fighting.apply(g,command(g,"complete-briefing",extra),context(g)),/client_selection_forbidden/);
   assert.deepEqual(g,before);
-  for(const briefingVersion of [0,2,null,"1"])assert.throws(()=>start(game(2),context(game(2)),{briefingVersion}),/invalid_briefing/);
+  for(const briefingVersion of [0,3,null,"1"])assert.throws(()=>start(game(2),context(game(2)),{briefingVersion}),/invalid_briefing/);
   const corrupt=structuredClone(g.activeFightingTournament);corrupt.briefingPending="true";assert.throws(()=>fighting.normalize(corrupt,g),/invalid_briefing/);
   const early=structuredClone(g.activeFightingTournament);early.draft.entries[0].character=fighters[0].id;early.draft.entries[0].history=[fighters[0].id];assert.throws(()=>fighting.normalize(early,g),/briefing_already_drafted/);
 });
@@ -116,6 +116,6 @@ test("actual Board listeners reveal locally and bind one stable source command a
 test("actual Board start opts into the briefing and sea card stays a neutral competition",async()=>{
   const sent=[],g=game(2),env={state:{gameState:g},boardLan:{enabled:false},fightingCardAvailable:()=>true,fightingStartPending:false,fightingUiError:"",closeModal(){},fightingModule:()=>({...fighting,capability:()=>({providerVersion:V})}),fightingBridge:()=>null,fightingCommand:async packet=>{sent.push(structuredClone(packet));},scheduleFightingUi(){},console};
   vm.createContext(env);vm.runInContext(extract("startFightingSeaEvent"),env);await env.startFightingSeaEvent(g.players[0],g.boardData.seaTiles[0]);
-  assert.equal(sent.length,1);assert.equal(sent[0].briefingVersion,1);assert.equal(sent[0].type,"start");assert.equal(env.fightingStartPending,false);
+  assert.equal(sent.length,1);assert.equal(sent[0].briefingVersion,2);assert.equal(sent[0].type,"start");assert.equal(env.fightingStartPending,false);
   const teaser=boardSource.match(/fighting: \{ type: "弗克西PK挑戰", teaser: "([^"]+)"/)[1];assert.match(teaser,/海盜競技賽/);assert.doesNotMatch(teaser,/格鬥|抽角/);
 });

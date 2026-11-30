@@ -602,9 +602,11 @@ function strictBootstrapTransport(request) {
   const initialReady = bootstrapSource.match(/post\('ready',\{providerVersion:manifest\.version,locale:'zh-TW'\}\);/)?.[0];
   assert.ok(initialReady, 'exercise the real initialize ready call, not a rewritten equivalent');
   const returnButton = { textContent: '' };
-  const transport = Function('host', 'request', 'returnButton', `${declarations}\n${bootstrapSource.slice(start, end)}
-    return {post, initializeReady() { const manifest = {version:request.providerVersion}; ${initialReady} }};`)(host, request, returnButton);
-  return { ...transport, events, returnButton };
+  const phases = [];
+  const touchControls = { setPhase: phase => phases.push(phase) };
+  const transport = Function('host', 'request', 'returnButton', 'touchControls', `${declarations}\n${bootstrapSource.slice(start, end)}
+    return {post, initializeReady() { const manifest = {version:request.providerVersion}; ${initialReady} }};`)(host, request, returnButton, touchControls);
+  return { ...transport, events, returnButton, phases };
 }
 
 test('bootstrap initial READY plus real CPU engine READY reaches start/result/closed exactly once', () => {
@@ -619,6 +621,7 @@ test('bootstrap initial READY plus real CPU engine READY reaches start/result/cl
   assert.deepEqual(native.events.map(event => event.type), ['ready', 'match-started', 'match-result', 'closed']);
   assert.equal(native.events[2].data.winnerSide, 1);
   assert.equal(native.returnButton.textContent, '返回賽程');
+  assert.deepEqual(native.phases, ['fight', 'result']);
 });
 
 test('local human session and engine-first ordering each deliver a single READY', () => {

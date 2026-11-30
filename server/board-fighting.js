@@ -32,9 +32,18 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         if (meta && cap.available && isRoomHost(room, meta)) providerVersions.add(cap.providerVersion);
       }
     }
+    const available = !!game && (game.players || []).length >= 2 && (game.players || []).length <= 4 && humans.length === availablePlayerIds.length && providerVersions.size === 1;
+    const liveSockets = io?.sockets?.sockets;
+    const operatorSockets = [...room.sockets.entries()].filter(([socketId, meta]) => (!liveSockets || liveSockets.get(socketId)?.connected === true)
+      && ((game?.players || []).some((player) => canDrivePlayer(player, room, meta, meta.clientId)) || humans.length === 0 && isRoomHost(room, meta)));
+    const competitionReady = available && operatorSockets.length > 0 && operatorSockets.every(([socketId]) => {
+      const cap = room.fightingCapabilities?.get(socketId);
+      return cap?.available === true && cap.competitionVersion === 2 && providerVersions.has(cap.providerVersion);
+    });
     return {
       protocol: 1, roomCode: room.roomCode,
-      available: !!game && (game.players || []).length >= 2 && (game.players || []).length <= 4 && humans.length === availablePlayerIds.length && providerVersions.size === 1,
+      available,
+      competitionVersion: available ? competitionReady ? 2 : 1 : 0,
       availablePlayerIds,
       providerVersion: providerVersions.size === 1 ? [...providerVersions][0] : "",
     };
@@ -58,7 +67,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
       canStart: !!source && canDrivePlayer(source, room, meta, meta.clientId),
       canResume: !!source && (canDrivePlayer(source, room, meta, meta.clientId) || host && (!sourceOnline || fighting.isCpu(source))),
       hasBattle: !!room.gamePayload?.battleState,
-      providerAvailable: capabilities(room).available,
+      providerAvailable: capabilities(room).available, competitionVersion: capabilities(room).competitionVersion,
       tournament, randomInt,
     };
   }
@@ -74,7 +83,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         const version = String(message.providerVersion || "");
         if (version.length > 160) return { ok: false, error: "fighting_invalid_provider" };
         room.fightingCapabilities ||= new Map();
-        room.fightingCapabilities.set(socket.id, { socketId: socket.id, available: message.available === true && message.protocol === 1 && version.length > 0, providerVersion: version });
+        room.fightingCapabilities.set(socket.id, { socketId: socket.id, available: message.available === true && message.protocol === 1 && version.length > 0, providerVersion: version, competitionVersion: message.competitionVersion === 2 ? 2 : 1 });
         return { ok: true, capabilities: emitCapabilities(room), version: Number(room.gameVersion || 0) };
       }
       if (!room.gamePayload?.gameState) return { ok: false, error: "fighting_game_not_started" };

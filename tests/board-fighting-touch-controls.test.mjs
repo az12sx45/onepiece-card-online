@@ -1,0 +1,184 @@
+// Real DOM listeners and the owned controller source run here. Engine rendering,
+// physical WebView capture/latency and genuine multitouch are separate browser QA.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { JSDOM } = require('jsdom');
+const [source, html] = await Promise.all([
+  readFile(new URL('../public/board-fighting/bootstrap.js', import.meta.url),'utf8'),
+  readFile(new URL('../public/board-fighting/index.html', import.meta.url),'utf8')
+]);
+function section(start, end) {
+  const from=source.indexOf(start),to=source.indexOf(end,from+start.length);
+  assert.ok(from>=0 && to>from, `actual source boundary ${start}`);
+  return source.slice(from,to);
+}
+function harness(options={}) {
+  const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://owned.example/board-fighting/index.html'});
+  const {window}=dom, {document}=window;
+  const active=new Set(), events=[];
+  window.addEventListener('keydown',e=>{active.add(e.code);events.push(['down',e.code]);});
+  window.addEventListener('keyup',e=>{active.delete(e.code);events.push(['up',e.code]);});
+  window.matchMedia=()=>({matches:options.touch!==false});
+  const visualViewport=new window.EventTarget();
+  Object.assign(visualViewport,{width:640,height:360,offsetLeft:0,offsetTop:0});
+  Object.defineProperty(window,'visualViewport',{value:visualViewport,configurable:true});
+  const captured=new Map();
+  window.HTMLElement.prototype.setPointerCapture=function(id){captured.set(id,this);};
+  window.HTMLElement.prototype.hasPointerCapture=function(id){return captured.get(id)===this;};
+  window.HTMLElement.prototype.releasePointerCapture=function(id){if(captured.get(id)!==this)return;captured.delete(id);this.dispatchEvent(pointer('lostpointercapture',id));};
+  const request={protocol:1,eventId:'test-event',matchId:'test-match',nonce:'0123456789abcdef0123456789abcdef',role:options.role??'host',mode:options.mode??'versusCpu'};
+  window.__qaHost={request};
+  window.__qaRoomUpdates=[];
+  const install=window.eval(`(function(){const host=window.__qaHost;let request=host.request;let pendingRoomCode=null;let touchControls;let releasingInputs=false;let session={releaseInputs(){},updateRoom(code){window.__qaRoomUpdates.push(code);}};
+    ${section('function keyData(', 'function close(')}
+    ${section("window.addEventListener('blur',", "window.addEventListener('po-fighting-room-update',")}
+    ${section("window.addEventListener('po-fighting-room-update',", 'touchControls=createTouchControls(')}
+    return function(root){touchControls=createTouchControls(root);return{controls:touchControls,releaseInputs,fitViewport};};})()`);
+  const handle=install(document.getElementById('touch'));
+  function pointer(type,id,x=0,y=0,extra={}) {
+    const event=new window.MouseEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0});
+    Object.defineProperties(event,{pointerId:{value:id},pointerType:{value:'touch'},...Object.fromEntries(Object.entries(extra).map(([key,value])=>[key,{value}]))});
+    return event;
+  }
+  const sticks=[...document.querySelectorAll('[data-joystick]')];
+  for(let index=0;index<sticks.length;index++)sticks[index].getBoundingClientRect=()=>({left:20+index*400,top:200,width:120,height:120,right:140+index*400,bottom:320});
+  return {window,document,active,events,captured,sticks,handle,pointer,
+    dispatch(element,type,id,x,y,extra){return element.dispatchEvent(pointer(type,id,x,y,extra));},
+    button(code){return document.querySelector(`[data-code="${code}"]`);},
+    dispose(){handle.controls.dispose();window.close();}};
+}
+const sorted = set => [...set].sort();
+
+test('joystick crosses its dead zone, produces true diagonals and releases replaced directions',()=>{
+  const f=harness();try{
+    const stick=f.sticks[0];
+    f.dispatch(stick,'pointerdown',1,80,260);assert.deepEqual(sorted(f.active),[]);
+    f.dispatch(stick,'pointermove',1,83,263);assert.deepEqual(sorted(f.active),[]);
+    f.dispatch(stick,'pointermove',1,120,220);assert.deepEqual(sorted(f.active),['KeyD','KeyW']);
+    f.dispatch(stick,'pointermove',1,40,300);assert.deepEqual(sorted(f.active),['KeyA','KeyS']);
+    f.dispatch(stick,'pointermove',1,80,260);assert.deepEqual(sorted(f.active),[]);
+    f.dispatch(stick,'pointermove',1,160,260);assert.deepEqual(sorted(f.active),['KeyD']);
+    f.dispatch(stick,'pointerup',1,160,260);assert.deepEqual(sorted(f.active),[]);
+    assert.equal(stick.querySelector('.joystick-thumb').style.transform,'translate(0px, 0px)');
+  }finally{f.dispose();}
+});
+
+test('a second finger cannot steal the stick while several attack fingers retain independent keys',()=>{
+  const f=harness();try{
+    const stick=f.sticks[0];
+    f.dispatch(stick,'pointerdown',1,120,260);
+    f.dispatch(stick,'pointerdown',2,40,260);
+    f.dispatch(stick,'pointermove',2,40,260);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.dispatch(f.button('KeyC'),'pointerdown',3);
+    f.dispatch(f.button('KeyB'),'pointerdown',4);
+    assert.deepEqual(sorted(f.active),['KeyB','KeyC','KeyD']);
+    f.dispatch(f.button('KeyC'),'pointerup',3);
+    assert.deepEqual(sorted(f.active),['KeyB','KeyD']);
+    f.dispatch(stick,'pointerup',2);assert.deepEqual(sorted(f.active),['KeyB','KeyD']);
+    f.dispatch(stick,'pointerup',1);assert.deepEqual(sorted(f.active),['KeyB']);
+    f.dispatch(f.button('KeyB'),'pointerup',4);assert.deepEqual(sorted(f.active),[]);
+  }finally{f.dispose();}
+});
+
+test('two fingers sharing one attack release it only after the last pointer leaves',()=>{
+  const f=harness();try{
+    const button=f.button('KeyC');
+    f.dispatch(button,'pointerdown',10);f.dispatch(button,'pointerdown',11);
+    assert.deepEqual(f.events.filter(e=>e[1]==='KeyC'),[['down','KeyC']]);
+    f.dispatch(button,'pointercancel',10);assert.deepEqual(sorted(f.active),['KeyC']);assert.ok(button.classList.contains('pressed'));
+    f.dispatch(button,'lostpointercapture',11);assert.deepEqual(sorted(f.active),[]);assert.ok(!button.classList.contains('pressed'));
+    assert.deepEqual(f.events.filter(e=>e[1]==='KeyC'),[['down','KeyC'],['up','KeyC']]);
+  }finally{f.dispose();}
+});
+
+for(const eventType of ['blur','orientationchange','po-fighting-release-inputs','resize'])test(`${eventType} clears actual held direction/action keys and pointer ownership`,()=>{
+  const f=harness();try{
+    f.dispatch(f.sticks[0],'pointerdown',21,120,220);f.dispatch(f.button('KeyH'),'pointerdown',22);
+    assert.equal(f.active.size,3);
+    f.window.dispatchEvent(new f.window.Event(eventType));
+    assert.deepEqual(sorted(f.active),[]);assert.equal(f.captured.size,0);
+    assert.equal(f.document.querySelectorAll('.pressed').length,0);
+    f.dispatch(f.sticks[0],'pointermove',21,40,260);assert.deepEqual(sorted(f.active),[]);
+  }finally{f.dispose();}
+});
+
+test('hidden document, lost capture, window pointer-up and disposal each release held keys',()=>{
+  const f=harness();try{
+    f.dispatch(f.sticks[0],'pointerdown',30,120,220);
+    Object.defineProperty(f.document,'hidden',{value:true,configurable:true});
+    f.document.dispatchEvent(new f.window.Event('visibilitychange'));assert.equal(f.active.size,0);
+    f.dispatch(f.sticks[0],'pointerdown',31,120,220);f.dispatch(f.sticks[0],'lostpointercapture',31);assert.equal(f.active.size,0);
+    f.dispatch(f.button('KeyV'),'pointerdown',32);f.window.dispatchEvent(f.pointer('pointerup',32));assert.equal(f.active.size,0);
+    f.dispatch(f.button('KeyG'),'pointerdown',33);f.handle.controls.dispose();assert.equal(f.active.size,0);
+    f.dispatch(f.button('KeyG'),'pointerdown',34);assert.equal(f.active.size,0);
+  }finally{f.dispose();}
+});
+
+test('fight hides and disables confirmation; result releases actions and leaves confirmation available',()=>{
+  const f=harness();try{
+    const confirm=f.button('Enter');
+    f.dispatch(f.button('KeyG'),'pointerdown',40);f.handle.controls.setPhase('fight');assert.equal(f.active.size,0);
+    assert.equal(f.window.getComputedStyle(confirm).display,'none');
+    f.dispatch(confirm,'pointerdown',41);assert.equal(f.active.size,0);
+    f.dispatch(f.button('KeyG'),'pointerdown',42);f.handle.controls.setPhase('result');assert.equal(f.active.size,0);
+    assert.equal(f.window.getComputedStyle(f.document.querySelector('.player-controls')).display,'none');
+    f.dispatch(f.button('KeyG'),'pointerdown',43);assert.equal(f.active.size,0);
+    assert.notEqual(f.window.getComputedStyle(confirm).display,'none');f.dispatch(confirm,'pointerdown',44);assert.deepEqual(sorted(f.active),['Enter']);
+  }finally{f.dispose();}
+});
+
+test('local two-player controls preserve both original keyboard maps and neutral release independently',()=>{
+  const f=harness({mode:'local'});try{
+    assert.equal(f.sticks.length,2);
+    f.dispatch(f.sticks[0],'pointerdown',50,120,220);
+    f.dispatch(f.sticks[1],'pointerdown',51,440,300);
+    f.dispatch(f.button('KeyC'),'pointerdown',52);f.dispatch(f.button('KeyO'),'pointerdown',53);
+    assert.deepEqual(sorted(f.active),['ArrowDown','ArrowLeft','KeyC','KeyD','KeyO','KeyW']);
+    f.dispatch(f.sticks[1],'pointerup',51);assert.deepEqual(sorted(f.active),['KeyC','KeyD','KeyO','KeyW']);
+    f.handle.releaseInputs();assert.equal(f.active.size,0);
+  }finally{f.dispose();}
+});
+
+for(const options of [{touch:false},{role:'spectator',mode:'online'},{mode:'cpuVsCpu'}])test(`non-playable touch UI cannot press gameplay keys ${JSON.stringify(options)}`,()=>{
+  const f=harness(options);try{
+    assert.ok(f.document.getElementById('touch').hidden);f.dispatch(f.button('KeyC'),'pointerdown',60);assert.equal(f.active.size,0);
+  }finally{f.dispose();}
+});
+
+test('visual viewport bounds are written without changing original intrinsic arena dimensions',()=>{
+  const f=harness();try{
+    Object.defineProperty(f.window,'visualViewport',{value:{width:852,height:393,offsetLeft:4,offsetTop:7},configurable:true});
+    f.handle.fitViewport();
+    const style=f.document.documentElement.style;
+    assert.equal(style.getPropertyValue('--viewport-width'),'852px');assert.equal(style.getPropertyValue('--viewport-height'),'393px');
+    assert.equal(style.getPropertyValue('--viewport-left'),'4px');assert.equal(style.getPropertyValue('--viewport-top'),'7px');
+    assert.equal(f.document.getElementById('screen').width,640);assert.equal(f.document.getElementById('screen').height,360);
+  }finally{f.dispose();}
+});
+
+test('visual viewport resize clears an active stick and uses the new visible bounds',()=>{
+  const f=harness();try{
+    f.dispatch(f.sticks[0],'pointerdown',70,120,220);
+    Object.assign(f.window.visualViewport,{width:852,height:393});
+    f.window.visualViewport.dispatchEvent(new f.window.Event('resize'));
+    assert.equal(f.active.size,0);assert.equal(f.captured.size,0);
+    assert.equal(f.document.documentElement.style.getPropertyValue('--viewport-width'),'852px');
+  }finally{f.dispose();}
+});
+
+test('only a room update matching protocol/event/match/nonce releases touch input',()=>{
+  const f=harness();try{
+    const exact={...f.window.__qaHost.request,roomCode:'ABC234'};
+    f.dispatch(f.sticks[0],'pointerdown',71,120,220);
+    for(const detail of [{...exact,protocol:2},{...exact,eventId:'other'},{...exact,matchId:'other'},{...exact,nonce:'other'}]){
+      f.window.dispatchEvent(new f.window.CustomEvent('po-fighting-room-update',{detail}));
+      assert.equal(f.active.size,2);assert.equal(f.window.__qaRoomUpdates.length,0);
+    }
+    f.window.dispatchEvent(new f.window.CustomEvent('po-fighting-room-update',{detail:exact}));
+    assert.equal(f.active.size,0);assert.equal(f.captured.size,0);assert.deepEqual([...f.window.__qaRoomUpdates],['ABC234']);
+  }finally{f.dispose();}
+});

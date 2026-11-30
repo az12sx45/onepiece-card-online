@@ -3347,3 +3347,16 @@ FINAL_DESKTOP_GUI_R4_READY.json3836B／ab4754a007aa91efb6e618599297e15f72e9213a9
 desktop另加入images/board/events/foxy_competition_panel_v1.png2640952B／7d549004421f8262be07bb3291ed3abb61d65dd28ac66fdca6eaae878977f320，是installed native mobile-panel-v013.png原bytes的desktop-only共用skin，不是第4張新AI圖。native仍3張PNG／media index531B／0495118b…與A29-I30／260f-409c source bases不動；Windowsasset6596／9CAS／59是publisher候選核算，不是正式catalog變更。
 
 Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json10710B／76c0ef9c736ced6547052381dfdd00a4b94823ca614fe26c7c32374c7237a5e6，same已裝QA842f0509…APK／PID／Activity，唯一ready4f91→cpuVsCpu luffy／zoro rain-dinners→84.123s自然winnerSide1索隆→user-close／binding{}／原Godot恢復、emulator正常關閉，無input／winner注入。這是真native原作一場，不是新V6Board整局／排名結算／私人save／PVP／6595asset驗收；不拿API result借稱完整Board已驗。
+
+
+## 2026-11-30 海格競技與手機格鬥改版（DRAFT）
+
+新候選以已發布v072為底：海格挑戰每張30%、其餘類型平均；選挑戰後由競技開場進入兩張賽事卡，再進原抽角賽程。鬥智尚未驗收，不加入候選池。手機橫向採左虛擬搖桿、右側主攻擊及技能弧形區，盡量利用畫面並保留原作比例、招式與回合恢復。沿host72遊戲更新，不要求再次簽裝IPA；本段是候選規劃，正式發布仍以新RELEASED收據為準。
+
+### 2026-11-30 海格與手機操控內容更新
+
+海格二選一每槽挑戰30%、無普通偏好加成時其餘四類各17.5%，兩槽允許同類。挑戰先競技開場、再兩張可重複賽事卡；目前只開格鬥。開場／雙卡延續原航海錄深海金框素材。新在線賽事以全部控制端的遊戲能力2協調，舊V1存檔由新Core續玩。
+
+手機左8方向搖桿，右大普攻與五技能；完整16:9場景等比盡量填滿，MP／腳部留清楚。已裝v072只做遊戲內容更新，無新IPA／APK、無新native API、無新目標。完整驗收／未測界線與發布收據入口見BOARD_SEA30_CONTROLS_20261130.md；候選不當已發布。
+
+最終補證：owned00e41d25精確支援正式4f91舊未完成賽事，同引擎／資料全等才接受；原V6正常讀檔後自然完賽、開獎及下一位移動已驗。Android/iOS原consumer各三cold實際下載四個遊戲檔，無新App。最終結果／限制／發布交接見BOARD_SEA30_CONTROLS_20261130.md。

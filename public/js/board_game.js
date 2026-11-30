@@ -9991,7 +9991,7 @@
         // independent Board routing roomCode. New callers use matchRoomCode.
         const packet = { ...command, ...(command.type === "room" && command.matchRoomCode === undefined && typeof command.roomCode === "string" ? { matchRoomCode: command.roomCode } : {}), commandId, eventId: command.eventId || t?.eventId, expectedRevision: t?.revision };
         if (!boardLan.enabled) {
-          const outcome = module.apply(state.gameState, packet, { controlledPlayerIds: (state.gameState.players || []).map((p) => String(p.id)), canStart: true, canResume: true, isHost: true, providerAvailable: module.capability(fightingBridge()).available, hasBattle: !!state.battleState, fighters: window.BOARD_FIGHTING_PROVIDER?.fighters, randomInt: fightingRandomInt });
+          const outcome = module.apply(state.gameState, packet, { controlledPlayerIds: (state.gameState.players || []).map((p) => String(p.id)), canStart: true, canResume: true, isHost: true, competitionVersion: 2, providerAvailable: module.capability(fightingBridge()).available, hasBattle: !!state.battleState, fighters: window.BOARD_FIGHTING_PROVIDER?.fighters, randomInt: fightingRandomInt });
           state.gameState = outcome.game; fightingUiError = ""; renderAll(); scheduleFightingUi();
           return outcome;
         }
@@ -10017,6 +10017,24 @@
     fightingUiError = ({ fighting_cannot_reroll: "重抽次數已用完，或貝里不足 200。", fighting_not_draft_player: "請等待目前抽角的玩家確認。", fighting_draft_locked: "角色已鎖定，本次賽事不能更換。", fighting_briefing_pending: "請先揭曉本場賽事，再開始抽角。" })[error?.code || error?.message] || "對戰暫時無法繼續。可以重新對戰，或取消挑戰返回原本航程。";
     fightingUiKey = ""; scheduleFightingUi();
   }
+  function fightingCompetitionChoiceMarkup(tournament, options = {}) {
+    const canChoose = options.canResume === true, offers = tournament.competitionChoice.offers;
+    const entriesHtml = offers.map((offer, index) => {
+      const label = offer.kind === "fighting" ? "格鬥賽事" : "益智賽事";
+      const art = offer.kind === "fighting" ? "images/board/events/foxy_pk_fighting_v1.png" : getSeaCardBackImage("unknown");
+      return seaEventChoiceEntryMarkup({ slotId: offer.slotId, typeId: offer.kind, label, teaser: "原作角色對戰，排名決定獎勵。", cardBack: art }, index, { interactive: canChoose })
+        .replace('class="sea-event-choice-entry ', `data-fighting-offer-slot="${escapeModalText(offer.slotId)}" data-fighting-kind="${escapeModalText(offer.kind)}" class="sea-event-choice-entry fighting-competition-offer `)
+        .replace('<img ', '<img class="fighting-offer-art" ');
+    }).join("");
+    let html = seaEventChoiceUiMarkup({ title: "選擇本場賽事", subtitle: canChoose ? "從兩張賽事卡中選一張。" : "等待召集人選擇本場賽事。", entriesHtml,
+      actions: offers.map((offer, index) => ({ label: index === 0 ? "選左邊" : "選右邊", choiceId: offer.slotId, typeId: offer.kind })) });
+    for (const offer of offers) {
+      html = html.replaceAll(`data-sea-choice="${escapeModalText(offer.slotId)}" data-sea-type="${escapeModalText(offer.kind)}"`,
+        `data-fighting-action="choose-competition" data-fighting-offer-slot="${escapeModalText(offer.slotId)}"${canChoose ? "" : " disabled"}`);
+    }
+    const cancel = canChoose ? `<button type="button" class="sea-event-ui-action fighting-competition-cancel" data-fighting-action="cancel"><img src="${SEA_EVENT_UI_ASSETS.actionButton}" alt="" aria-hidden="true"><span>取消賽事</span></button>` : "";
+    return `<section class="fighting-competition-choice" data-fighting-presentation="offers" data-fighting-event-id="${escapeModalText(tournament.eventId)}">${html}${cancel}${options.error ? `<p class="fighting-competition-error" role="alert">${escapeModalText(options.error)}</p>` : ""}</section>`;
+  }
   function renderFightingUi() {
     const game = state.gameState, module = fightingModule(), t = game?.activeFightingTournament;
     if (game?.fightingRecoveryNotice && fightingCanResume()) {
@@ -10039,7 +10057,10 @@
     const key = `${t.eventId}:${t.revision}:${presentationStep}:${fightingUiError}:${fightingCanResume()}:${fightingLocalControlledIds().join(",")}`;
     if (key === fightingUiKey && refs.modal.classList.contains("fighting-tournament-modal")) return;
     fightingUiKey = key;
-    openModal(module.markup(t, { controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep }), "fighting-tournament-modal" + (t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
+    const competitionOffersVisible = t.briefingPending === true && !!t.competitionChoice && presentationStep === "category";
+    openModal(module.markup(t, { controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep,
+      competitionMarkup: typeof fightingCompetitionChoiceMarkup === "function" ? fightingCompetitionChoiceMarkup : undefined }),
+      "fighting-tournament-modal" + (competitionOffersVisible ? " sea-event-choice-modal fighting-competition-choice-modal" : t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
     refs.modal.querySelectorAll("[data-fighting-action]").forEach((button) => button.addEventListener("click", () => {
       if (button.disabled) return;
       const action = button.dataset.fightingAction, current = state.gameState?.activeFightingTournament, match = current && module.currentMatch(current);
@@ -10047,6 +10068,12 @@
       if (action === "reveal-category") {
         if (current.briefingPending !== true) return;
         button.disabled = true; fightingPresentation = { eventId: current.eventId, step: "category" }; fightingUiKey = ""; scheduleFightingUi(); return;
+      }
+      if (action === "choose-competition") {
+        const offerSlotId = button.dataset.fightingOfferSlot;
+        if (current.briefingPending !== true || !fightingCanResume() || !current.competitionChoice?.offers.some((offer) => offer.slotId === offerSlotId)) return;
+        refs.modal.querySelectorAll("[data-fighting-action]").forEach((candidate) => { if (candidate.dataset.fightingAction === "choose-competition") candidate.disabled = true; });
+        void fightingCommand({ type: action, offerSlotId, playerId: current.source.playerId, commandId: `fighting-competition:${current.eventId}:${offerSlotId}` }).catch(fightingError); return;
       }
       if (action === "complete-briefing") {
         if (current.briefingPending !== true || !fightingCanResume()) return;
@@ -10076,7 +10103,8 @@
         if (boardLan.pendingState || boardLan.inFlightState) throw new Error("fighting_sync_timeout");
       }
       const capability = fightingModule().capability(fightingBridge());
-      await fightingCommand({ type: "start", briefingVersion: 1, eventId: fightingModule().eventIdFor(state.gameState, tile.id), tileId: tile.id, providerVersion: capability.providerVersion, transport: boardLan.enabled ? "online" : "local" });
+      const competitionVersion = !boardLan.enabled || Number(fightingRemoteCapabilities.competitionVersion || 0) >= 2 ? 2 : 1;
+      await fightingCommand({ type: "start", briefingVersion: competitionVersion, eventId: fightingModule().eventIdFor(state.gameState, tile.id), tileId: tile.id, providerVersion: capability.providerVersion, transport: boardLan.enabled ? "online" : "local" });
     } catch (error) {
       console.warn("[board fighting start]", String(error?.message || "failed"));
       if (!state.gameState.activeFightingTournament) {
@@ -10121,10 +10149,10 @@
       fightingTickBusy = true;
       try {
         await refreshFightingCapability();
-        const cap = module.capability(fightingBridge()), capKey = `${boardLan.socket?.id || ""}:${boardLan.connected}:${cap.available}:${cap.providerVersion}`;
+        const cap = module.capability(fightingBridge()), capKey = `${boardLan.socket?.id || ""}:${boardLan.connected}:${cap.available}:${cap.providerVersion}:2`;
         if (boardLan.enabled && boardLan.connected && boardLan.socket && fightingCapabilityKey !== capKey) {
           fightingCapabilityKey = capKey;
-          boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap }, (value = {}) => { if (value.capabilities) fightingRemoteCapabilities = value.capabilities; });
+          boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap, competitionVersion: 2 }, (value = {}) => { if (value.capabilities) fightingRemoteCapabilities = value.capabilities; });
         }
         await fightingRunner.tick();
         finishFightingResume();
@@ -41131,32 +41159,21 @@ function resolveImpelDownEventPrimary(player, context = null) {
   }
 
   function getSeaEventChoicePool(zone, player = null) {
-    const pool = SEA_CARD_TYPE_POOLS[zone || "mid"] || SEA_CARD_TYPE_POOLS.mid;
-    const choices = pool.filter((entry) => entry.id !== "encounter");
-    if (fightingCardAvailable()) choices.push({ id: "fighting", weight: 2 });
+    // The choice cards are separate from zone-based encounter-map generation.
+    let choices = ["money", "weather", "treasure", "medicine"].map((id) => ({ id, weight: 35 }));
     const eventBuff = (player?.activeMapBuffs || []).find((buff) => ["increase_event_pool", "increase_rare_event"].includes(buff?.kind));
     if (eventBuff) {
       const preferredType = eventBuff.kind === "increase_rare_event"
         ? "treasure"
-        : ({
-            medicine: "medicine",
-            treasure: "treasure",
-            weather: "weather",
-            money: "money",
-            heal_supply: "medicine",
-            ocean: "weather",
-            mineral_material: "treasure",
-          }[eventBuff.data?.pool] || "");
+        : ({ medicine: "medicine", treasure: "treasure", weather: "weather", money: "money", heal_supply: "medicine", ocean: "weather", mineral_material: "treasure" }[eventBuff.data?.pool] || "");
       const bonus = Math.max(0, Number(eventBuff.data?.bonus || eventBuff.data?.rareEventBonus || 0.2));
-      if (preferredType) {
-        const boosted = choices.map((entry) => ({
-          ...entry,
-          weight: entry.id === preferredType ? Math.max(1, Math.round(entry.weight * (1 + bonus))) : entry.weight,
-        }));
-        return boosted.length ? boosted : choices;
-      }
+      if (preferredType) choices = choices.map((entry) => ({ ...entry, weight: entry.id === preferredType ? Math.max(1, Math.round(entry.weight * (1 + bonus))) : entry.weight }));
     }
-    return choices.length ? choices : pool;
+    if (fightingCardAvailable()) {
+      const ordinaryTotal = choices.reduce((sum, entry) => sum + entry.weight, 0);
+      choices.push({ id: "fighting", weight: ordinaryTotal * 3 / 7 });
+    }
+    return choices;
   }
 
   function buildSeaEventChoices(tile, player) {
@@ -41164,7 +41181,7 @@ function resolveImpelDownEventPrimary(player, context = null) {
     const pool = getSeaEventChoicePool(tile.zone, player);
     return Array.from({ length: 2 }, (_, index) => {
       const slotId = `${tile.id}-choice-${index}`;
-      const typeId = index === 0 && tile.primaryTypeId && tile.primaryTypeId !== "encounter" ? tile.primaryTypeId : pickWeighted(pool, rand);
+      const typeId = pickWeighted(pool, rand);
       return {
         slotId,
         typeId,

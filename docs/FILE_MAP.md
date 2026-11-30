@@ -2618,3 +2618,23 @@ V6總READY0c11d38d…／HANDOFFfcd05b32…、MOBILE_V6_ROOT_INTAKE_VERIFIED.json
 - desktop-only新asset：images/board/events/foxy_competition_panel_v1.png2640952B／7d549004…，art/DESKTOP_SHARED_NATIVE_PANEL_SOURCE.json原bytecopy證據；不進mobile index，native三圖／A29-I30不變。
 - FINAL_DESKTOP_GUI_R4_READY.json：四source／九evidence，R3實際free／cancel功能＋R4最終CSSfit；COMPETITION_V6_QA_HARNESS_DIFF.json僅修QA ASIDE遮點、無forceclick。Android run10原native完整場收據在hosts/android/full-apk/runtime/ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json，非V6Board整局。
 - MAIN_DOCUMENTS_INTAKE_R6.json：五main target及exact payload；DEV append-only，其他大父文件scope section merge，QA handoff／snapshot是provenance不入main。
+
+
+## 2026-11-30 海格30%與手機操作候選
+
+- public/js/board_game.js、board_fighting_event.js、public/board_game.html：雙槽機率、持久賽事雙卡與原風格呈現。
+- public/board-fighting/：既有owned viewer內的滿版與觸控；不變更原生API或鏡像上游遊戲。scripts/build-board-fighting.cjs繼續封同一viewer build。
+- 手機以sealed V6 Core／既有PUBLIC raw-GDC-remap為底，候選在D:/Codex_QA/board-foxy-sea30-mobilecontrols-20261130/mobile-v7；不增加host72 target或改builtin base。
+- docs/BOARD_SEA30_CONTROLS_20261130.md記錄本輪狀態與驗證界線；正式交接須另列精確來源與結果。
+
+### 2026-11-30 海格30%／手機操作版本
+
+- public/js/board_game.js：兩槽同池抽卡、卡框接線、能力最小版本及選卡事件。
+- public/js/board_fighting_event.js、server/board-fighting.js：V2固定雙卡、權限／冪等／舊狀態與在線能力協調。
+- public/board_game.html：原框雙卡樣式；public/board-fighting/bootstrap.js、index.html及generated bundle/viewer-build.json：搖桿、六攻擊與滿版比例／釋放生命周期。
+- tests/board-sea-challenge-v2.test.cjs、board-fighting-touch-controls.test.mjs、fixtures：比例與真socket情境、觸控釋放及真舊V6客戶端；原briefing／engine-session測試同步契約。
+- docs/BOARD_SEA30_CONTROLS_20261130.md：本輪功能、scope與證據；獨立QA位於D:/Codex_QA/board-foxy-sea30-mobilecontrols-20261130，不從QA當成正式執行來源。
+
+手機完整29/30程式目標與raw/GDC由mobile-v7封版cohort交啟動器簽署發布，native72與原baked base不改。無新圖／音訊／原生程式／安裝包。
+
+補充：scripts/build-board-fighting.cjs加七個非UI來源fullSHA相容guard；tests/board-fighting-provider-compat.test.mjs為13正負測試。最終owned00e41d25取代96候選，engine-session.js原bytes不變。新V2／舊V6完整賽程及29／30程式更新consumer證據均在獨立Q2／native QA；正式交付以FINAL_SOURCE_SEAL和本輪RELEASED核對。

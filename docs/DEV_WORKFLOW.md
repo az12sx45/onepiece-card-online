@@ -9850,3 +9850,20 @@ R1烘焙empty slots／R2切片斷邊／R3在640錨裁切均保留failedvisual，
 Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json10710B／76c0ef9c736ced6547052381dfdd00a4b94823ca614fe26c7c32374c7237a5e6，same已裝QA842f0509…APK／PID／Activity，唯一ready4f91→cpuVsCpu luffy／zoro rain-dinners→84.123s自然winnerSide1索隆→user-close／binding{}／原Godot恢復、emulator正常關閉，無input／winner注入。這是真native原作一場，不是新V6Board整局／排名結算／私人save／PVP／6595asset驗收；不拿API result借稱完整Board已驗。
 
 本R6文檔／來源快照完成，不稱新玩法RELEASED；MAIN_DOCUMENTS_INTAKE_R6.json列五docs精確payload，QA交接／snapshot僅provenance不入main。DEV只用FOXY_DEV_R6_APPEND_ONLY.md合併，保留parent4d169最近backend追加。
+
+
+## 2026-11-30 海格30%／雙賽事卡與手機格鬥操作（DRAFT）
+
+以正式5303ef／公告eda43e、package-7f27204d6a08980e／host72 seq2為基底，於獨立feature/board-foxy-sea30-mobilecontrols-20261130實作。正常海格兩槽各自抽卡：挑戰30%，其餘四類各17.5%；保留既有遭遇與事件加成語意。挑戰開場後翻兩張保存的賽事卡二選一，目前鬥智未驗只開格鬥。手機格鬥改善可用視野、左搖桿及右拇指招式配置，維持原戰鬥／橋接。
+
+本輪只允遊戲內容與owned viewer更新：不改native72、不產新EXE/APK/IPA、不改宿主身分或存檔位置。root先準備隔離QA來源與5294流程入口，未讀取玩家快取。實作與驗證仍進行中，未發布、沒有新通過數；最終檢查與證據待下段完成紀錄，詳見BOARD_SEA30_CONTROLS_20261130.md。
+
+### 2026-11-30 海格30%與手機格鬥操作封版驗收（正式發布另讀收據）
+
+本輪只改Board／Foxy賽事與owned viewer內容，來源隔離在board-foxy-sea30-mobilecontrols-20261130，原正式eda43工作樹及玩家資料不動。public/js/board_game.js兩槽改同池抽樣、board_fighting_event.js保存雙賽事卡及遊戲能力V2、server/board-fighting.js核在線控制端能力；HTML沿原金框卡片。bootstrap/index與重建bundle/build提供搖桿及右側六鍵；engine-session、native API／nonce／onceReady／真closed不變。新增兩測試與V6客戶端fixture，調整原測試只對齊本輪契約。
+
+九測試檔139項=132PASS/7退役入口SKIP/0FAIL；實npm start及8 HTTP通過（DB未開）。稀疏來源的舊catalog身份503留存，發布端須全59程式同cohort重建／讀回，不放寬guard。實際640/320/852/2400瀏覽器原作輸入、雙卡點擊、重抽扣款、兩Socket席抽角／客端重整／取消回原回合已驗。matching Android50+iOS50、projector25、compiled choice GPU16通過。原生72不改包，完整29/30 target各改4檔；原RSA/base260f/409c的合法簽seq3候選HTTP consumer與完整自然賽事補證另列final handoff。這些不等同實體手機／私人帳號舊存檔，Windows被拒原生預覽不重試。詳docs/BOARD_SEA30_CONTROLS_20261130.md及Q2收據。此紀錄本身不宣稱發布。
+
+### 2026-11-30 最終補證與遊戲內容發布交接
+
+追加精確舊4f91 provider相容：只owned bootstrap與建置guard／新provider-compat測試，保留舊request identity，七個非UI檔案fullSHA及原作／資料必須吻合。最終owned00e41d25，取代未發布96；完整十檔152=145PASS/7SKIP/0FAIL，CRLF-aware diffcheck通過。原Node檢查139數是此補丁前歷史，不當最終數。新V2與舊V6 normal manual-loader各完整自然原作賽程、獎勵／下一位回合已驗。原更新consumer A113/I61實際四檔HTTP8,307,081/8,299,885B、三cold各通過；received boot及同V6 JSON再由matching Core／native modal_command續玩，captured舊4f91 request過strict native schema，測試transport非實機。最終20path及完整owned11由FINAL_SOURCE_SEAL交啟動器，維持native72與base260f/409c，僅遊戲／owned內容更新，不重建安裝包。正式發布與攻略同步待新的RELEASED／公開讀回，保留舊收據。

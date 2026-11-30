@@ -27860,6 +27860,16 @@
     #boardModal .fighting-presentation .fighting-actions{position:static;top:auto;right:auto;bottom:auto;left:auto;display:flex;flex-wrap:nowrap;justify-content:center;align-items:stretch;gap:12px;width:100%;height:clamp(44px,7dvh,54px);min-height:44px;margin:0;padding:0;background:transparent!important}
     #boardModal .fighting-presentation .fighting-actions button{flex:1 1 0;max-width:300px;min-width:0;min-height:44px;height:100%;padding:7px 12px}
     @media(max-width:760px){#boardModal .fighting-tournament{padding:34px}#boardModal .fighting-presentation{padding:32px;gap:8px}#boardModal .fighting-presentation-stage{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:12px}#boardModal .fighting-presentation .fighting-actions{gap:8px}#boardModal .fighting-presentation-info .fighting-current{font-size:14px}}
+    #boardModal.fighting-competition-choice-modal{width:min(97vw,122.36dvh);height:min(100dvh,79.2743vw);max-height:100dvh;aspect-ratio:1.2236/1;padding:0;border:0;background:none!important;filter:drop-shadow(0 16px 22px #0008)}
+    #boardModal.fighting-competition-choice-modal::before,#boardModal.fighting-competition-choice-modal::after{display:none!important}
+    #boardModal .fighting-competition-choice{position:relative;width:100%;height:100%;padding:0;overflow:hidden}
+    #boardModal .fighting-competition-choice .sea-event-choice-ui{width:100%;height:100%}
+    #boardModal .fighting-competition-choice .sea-event-choice-actions{min-height:44px}
+    #boardModal .fighting-competition-choice .sea-event-ui-action{min-height:44px}
+    #boardModal .fighting-competition-choice .sea-event-ui-action:disabled{opacity:.5;cursor:default;filter:none}
+    #boardModal .fighting-competition-cancel{position:absolute;z-index:5;top:3%;right:2.5%;width:21%;height:9%;min-height:44px}
+    #boardModal .fighting-competition-cancel span{font-size:clamp(11px,1.25vw,17px)}
+    #boardModal .fighting-competition-error{position:absolute;z-index:6;left:20%;right:20%;bottom:2%;margin:0;color:#ffcca8;text-align:center;font-size:12px;text-shadow:0 2px 2px #000}
   </style>
 </head>
 <body>
