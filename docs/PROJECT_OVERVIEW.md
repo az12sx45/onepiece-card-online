@@ -3375,3 +3375,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ### 2026-11-30 資料庫查詢與背景斷線修復
 
 航海紀錄讀取以直接jsonb_to_record Function Scan拆開大型envelope後投影既有欄位，降低DB反覆配置大型JSONB的負擔；連線池補背景error監聽，避免已失效閒置連線連帶退出全部服務。原存檔、備份、權限與App／game-only通道保持。這次將PostgreSQL端記憶體與Node連線池分開驗證，不沿上一版健康檢查推定玩家可玩，實際證據見DB_QUERY_POOL_20261130.md及新incident RELEASED。
+
+
+### 2026-11-30 手機格鬥版本資料相容候選
+
+既有匿名 /api/board-runtime 可附非秘密fightingProvider快照供原native72允許的HTTP路徑使用；原登入模式旗標不等待上游格鬥站。新專屬provider route與原完整metadata驗證保持，手機遊戲內Runtime適配另由遊戲端封版；不擴原生HTTP白名單、不增加GDC／ABI／App包。正式生效以統一發布收據為準。

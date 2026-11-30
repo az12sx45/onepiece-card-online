@@ -2653,3 +2653,8 @@ server/board-campaign-projection.js：PostgreSQL metadata列表／薄header／�
 ### 2026-11-30 DB查詢與pool-error維護
 
 server/board-campaign-projection.js：直接LATERAL jsonb_to_record拆17個top-level JSONB欄位，原list／metadata／open API及摘要不變。server/db.js：pool背景error監聽與不含Error/client資料的受限code記錄。scripts/check-db-pool-error.cjs：真pg＋本機PostgreSQL wire紅／綠及in-flight失敗檢查（QA僅plaintext transport，不是正式TLS／DB驗收）。tests/fixtures/board-campaign-projection-postgres.json更新為已執行新SQL的synthetic PGlite結果與SQL hash；原projection／records Node測試仍涵蓋摘要、選中世界、權限與備份語義。DB_QUERY_POOL_20261130.md記錄此次新事故及未驗界線。
+
+
+### 2026-11-30 native runtime metadata接線候選
+
+server/board-fighting-provider.js：新增同步getProviderSnapshot，沿原resolver cache／pending／60秒期限、5秒失敗冷卻與一次啟動prewarm。server/index.js：原 /api/board-runtime JSON附fightingProvider，ok／accountDatabaseEnabled維持同步。tests/board-fighting-provider-snapshot.test.cjs：定向時間、失敗、singleflight、cache期限與真resolver／loopback路由驗證。手機PUBLIC native-game-runtime.js的原HTTP路徑轉接／有界重試／同端點coalesce由遊戲端提供精確封版；後端不改Core、GDC、native包、既有db／projection或正式DB。

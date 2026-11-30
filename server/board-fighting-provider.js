@@ -7,6 +7,9 @@ const ORIGIN = 'https://www.one-piexel.gg';
 const FEATURE_ROOT = path.join(__dirname, '..', 'public', 'board-fighting');
 let cache = null;
 let pending = null;
+let retryAt = 0;
+const CACHE_TTL_MS = 60000;
+const FAILURE_COOLDOWN_MS = 5000;
 const checkedRosters = new Map();
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 async function textAt(url) {
@@ -19,7 +22,7 @@ async function textAt(url) {
   return text;
 }
 async function resolveProvider({ force = false } = {}) {
-  if (!force && cache && Date.now() - cache.at < 60000) return cache.value;
+  if (!force && cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.value;
   if (pending) return pending;
   pending = (async () => {
     const html = await textAt(ORIGIN + '/');
@@ -56,9 +59,22 @@ async function resolveProvider({ force = false } = {}) {
     const displayDigest = hash(displayText);
     const value = { protocol: 1, available: true, version: `one-piexel-zh-v1:${digest.slice(0,16)}.${localeDigest.slice(0,8)}.${displayDigest.slice(0,8)}.${viewer.build.slice(0,8)}`, viewerBuild: viewer.build, fighters: roster.fighters.map(({id,name,title})=>({id,name,title})), entry, sha256: digest, bytes: Buffer.byteLength(source), modules, localeKeys: keys.length, displayLabels: Object.keys(display).length, localeSha256: localeDigest, displaySha256: displayDigest, checkedAt: new Date().toISOString() };
     cache = { at: Date.now(), value };
+    retryAt = 0;
     return value;
-  })().finally(() => { pending = null; });
+  })().catch(error => {
+    retryAt = Date.now() + FAILURE_COOLDOWN_MS;
+    throw error;
+  }).finally(() => { pending = null; });
   return pending;
+}
+function getProviderSnapshot() {
+  const now = Date.now();
+  if (cache && now - cache.at < CACHE_TTL_MS) return cache.value;
+  if (!pending && now < retryAt) return { protocol: 1, available: false, code: 'PROVIDER_UNAVAILABLE', retryAfterMs: Math.min(FAILURE_COOLDOWN_MS, Math.max(1, retryAt - now)) };
+  // Reuse the resolver's single flight and cache; never expose expired metadata
+  // or wait for the upstream fetch from the native runtime capability route.
+  if (!pending) void resolveProvider().catch(() => {});
+  return { protocol: 1, available: false, code: 'PROVIDER_PENDING', retryAfterMs: 500 };
 }
 function registerProviderRoutes(app) {
   // Only anonymous viewer resources are shareable. No Voyage API, account,
@@ -71,5 +87,6 @@ function registerProviderRoutes(app) {
     try { response.json(await resolveProvider()); }
     catch (error) { response.status(503).json({ protocol:1, available:false, code:'PROVIDER_UNAVAILABLE', message:String(error.message).slice(0,180) }); }
   });
+  getProviderSnapshot();
 }
-module.exports = { resolveProvider, registerProviderRoutes };
+module.exports = { resolveProvider, getProviderSnapshot, registerProviderRoutes };

@@ -15,7 +15,7 @@ const bcrypt = require("bcryptjs");
 const { Chess } = require("chess.js");
 const { createBoardStateSender } = require("./board-state-wire");
 const { createBoardFightingService } = require("./board-fighting");
-const { registerProviderRoutes, resolveProvider } = require("./board-fighting-provider");
+const { registerProviderRoutes, resolveProvider, getProviderSnapshot } = require("./board-fighting-provider");
 const { createDesktopDistribution } = require("./desktop-distribution");
 const {
   RELEASE_PATH: MARINEFORD_RELEASE_PATH,
@@ -641,7 +641,8 @@ const boardCampaignListReads = new Map();
 // select formal same-origin authentication or the isolated loopback preview.
 app.get("/api/board-runtime", (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, accountDatabaseEnabled: BOARD_DB_PERSISTENCE_ENABLED });
+  res.json({ ok: true, accountDatabaseEnabled: BOARD_DB_PERSISTENCE_ENABLED,
+    fightingProvider: getProviderSnapshot() });
 });
 
 async function ensureBoardPersistenceTables(){

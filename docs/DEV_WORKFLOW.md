@@ -9882,3 +9882,8 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ## 2026-11-30 再次斷線事故：資料庫查詢與連線池修正
 
 49e6正式版在10:28起多次exit1，實stack為pg-pool閒置連線Connection terminated unexpectedly未監聽error。資料庫同時有多次backend signal9／recovery，不能把health200當可玩或僅補pool listener結案。server/board-campaign-projection.js改直接LATERAL jsonb_to_record，17個原top欄位全部jsonb，保留型別、schema Number判斷及原摘要／單world契約，減少反覆提取大型TOAST envelope；server/db.js監聽背景pool error，只記固定文字與受限code，無全域吞錯、SQL／交易自動重送或敏感client dump。驗證包括227個實際PGlite old/new SQL結果對比（43邊界形狀）、22個既有Node回歸、真pg8.17.2 loopback TCP舊版exit1／新版移除deadclient再query新連線／active失敗仍reject／safe logging及無DB分支；npmstart11HTTP。原生PostgreSQL18大合成資料記憶體與實際Socket整合以最後收據為準，不以小SQL測試冒稱正式256MB或私人舊檔驗收。詳見DB_QUERY_POOL_20261130.md；公告126與server-only同一cohort，無App／channel／費用／heap／plan調整。
+
+
+## 2026-11-30 手機原HTTP入口的格鬥metadata相容候選
+
+正式native72內建native-runtime-http.js與GD HTTP入口只允GET /api/board-runtime，Core取獨立provider網址會被拒而排除挑戰卡。後端候選僅在原runtime JSON附fightingProvider，同步accountDatabaseEnabled／ok保持；getProviderSnapshot共用已驗resolver的cache.at60秒／pending，cold立即PENDING500ms、背景失敗5秒cooldown、stale不回availabletrue，register一次prewarm，不加固定interval或account await。新22測試通過（真原站三限定資源、contract/build／953key／53roster、真loopbackHTTP），另實npmstart11HTTP＋刻意永不resolve上游時16同時account request均小於1秒／上游只1flight。原b6資料庫查詢／pool修正保持。此節為候選，正式發布等native-game-runtime單一PUBLIC更新的真原shim/GD回歸與統一cohort收據；不是重建App或新增宿主能力。
