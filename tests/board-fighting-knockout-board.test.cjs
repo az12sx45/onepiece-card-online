@@ -4,7 +4,9 @@ function runBoardFixture(code,context,options){
  const board=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/js/board_game.js'),'utf8');
  const helper=board.match(/^function isFoxyParty\(\) \{[^\r\n]+\}/m);
  if(!helper)throw Error('Missing authored party predicate');
- return require('node:vm').runInContext(helper[0]+'\n'+code,context,options);
+ const nav=board.match(/^function handleFoxyPartyLobbyNavigation[\s\S]*?^}/m);
+ if(!nav)throw Error('Missing authored party navigation');
+ return require('node:vm').runInContext(helper[0]+'\n'+nav[0]+'\n'+code,context,options);
 }
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');

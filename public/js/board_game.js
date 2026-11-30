@@ -10000,8 +10000,18 @@ async function returnFoxyParty() {
 }
 function handleFoxyPartyLobbyNavigation(message) {
   const game=state.gameState;
-  if(!isFoxyParty()||message?.roomCode!==boardLan.roomCode||message.partyRoundId!==game.partyRoundId||message.lobby?.mode!=="foxy-party")return;
-  if(fightingRunner?.state()){fightingError(new Error("fighting_viewer_still_open"));return;}
+  if(!isFoxyParty()||message?.roomCode!==boardLan.roomCode||message.partyRoundId!==game.partyRoundId||message.lobby?.mode!=="foxy-party"){
+    if(handleFoxyPartyLobbyNavigation.pending===message)handleFoxyPartyLobbyNavigation.pending=null;
+    return;
+  }
+  if(fightingRunner?.state()){
+    // The room host may return while another player's native result view is
+    // still tearing down. Preserve that one authoritative navigation, close
+    // locally, then let the original poll loop deliver a genuine closed event.
+    handleFoxyPartyLobbyNavigation.pending=message;
+    void fightingRunner.close().catch(fightingError);return;
+  }
+  handleFoxyPartyLobbyNavigation.pending=null;
   shared.saveLobby(message.lobby);
   window.location.href=`board_start.html?room=${encodeURIComponent(boardLan.roomCode)}&view=lobby&party=1`;
 }
@@ -10314,6 +10324,7 @@ function handleFoxyPartyLobbyNavigation(message) {
           boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap, competitionVersion: 2, tournamentVersion: module.schemaVersion }, (value = {}) => { if (value.capabilities && module.capability(fightingBridge()).providerVersion === cap.providerVersion) fightingRemoteCapabilities = value.capabilities; });
         }
         await fightingRunner.tick();
+        if (handleFoxyPartyLobbyNavigation.pending) handleFoxyPartyLobbyNavigation(handleFoxyPartyLobbyNavigation.pending);
         finishFightingResume();
       } catch (error) { fightingError(error); }
       finally { fightingTickBusy = false; }

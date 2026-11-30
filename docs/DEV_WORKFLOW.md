@@ -9933,3 +9933,9 @@ Metered專用app已選$0／每月500MB、No Overages（超額停止），使用�
 現有測試與候選證據見FOXY_KNOCKOUT_SELFHOST_20261201.md；保留所有紅測／早候選，不以新結果改標舊版。手機使用既有PUBLIC Core、native-turn-control-sync及Runtime三檔更新；sync在host72原product-entry無條件require時安裝lobby adapter，Runtime僅三個party呈現guard，禁止薄world再走航海map／ships／current-player renderer。不新增原生API或lobby/GDC target，fighting projector及GDC保持。完整A29／I30保留26／27，三檔合計8351647B，原RSA／bakedbase不變；發布端再核實下載與冷啟動，未操作私人存檔或真機。遊戲端完成來源交接後，由既有啟動器聊天室統一部署／啟用；不重試先前被拒的RELEASED聚合。原規則、帳號資料及其他遊戲不變。
 
 最新同源Node回歸93項／0skip：原四套57＋knockout21＋Board11（含party前置失敗仍可重試）＋party4。fixtures新增讀取實際isFoxyParty宣告，沒有刪除斷言或用stub false掩蓋新依賴。owned離線patcher9、compat13、strictcontract26、alias9與preload2通過，較舊UI31項只在8個source輸入逐byte保持時保留原build證據。原Core552d matching50項是四場航程協定fixture；最新Core6240ac4e／Runtime d6f099db派對matching9項、0stderr，原認證middleware→JOIN_ROOM／START建立真薄world→抽角／免費3重抽→4場（2個明示fake-native協定結果與2次真servercrypto）→2opening／2typedclosed→排名→server拒存檔→權威NAV_LOBBY回原房。不拿fixture當真原作／手機。主選單另有真Godot原lobby來源14項（640／852按鍵幾何）、Desktop原handler DOM8項，邀請僅打開既有friends介面，未向真好友發送。
+
+### 2026-12-01 派對跨客戶端返回的關閉時序修正
+
+晚期檢查發現，房主先返回而訪客 viewer 尚未拆除時，原 NAV_LOBBY 被忽略。新 Board／Core 保留同房同 round 的單次權威導航，要求本地 close，仍由既有 Runner poll 收到相符 nonce 的真 closed 後，原 tick 才導回等待室；close ACK 不當作真關閉。上一輪晚到導航不關閉／覆蓋新局。pending 僅函式暫存，不寫存檔。產品只有 Board 與由其宣告精確移植的 Core；Runtime、sync、UMD、宿主、服務與素材不變。新 Core 2503f62d1a87c7a168d643eb6605b2868c364270b52c3ec1a5f6e27bfed41b53／8305619B；三個手機檔合計8352228B。原 acc99 部署在 building 取消，未切手機7，後續需 fast-forward 修正版。
+
+實際 Runner＋Board tick 的延遲 closed fixture：原 Board 紅、修正後兩案全綠；額外既有93案同源重新通過，無skip。原匹配 Godot／QuickJS／編譯modal 全派對九檢查在新 Core 重新通過、stderr空，兩次協定 viewer open／真 typed closed、四場、排名與權威返回。原作引擎、雙真人手機及私人存檔未由這些fixture驗證。

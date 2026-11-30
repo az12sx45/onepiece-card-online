@@ -37,3 +37,9 @@ Q = D:/Codex_QA/board-foxy-knockout-mobile-20261201；N = D:/Codex_QA/board-figh
 Q/party/PROGRAM_COHORT_PARTY_SOURCE_ONLY.json完整A29／I30，三個既有PUBLIC JS共8351647B、保留26／27，原RSA／host72 baked bases及GD／GDC／素材保持。Core由Board定向AST移植並保留native loadManualGame／applyBoardLanPayload差異；sync在原product-entry無條件require時安裝lobby adapter；Runtime僅map／ships／renderAll三個party呈現guard，逆還原為89fb。不新增原生API、program target或新APK／IPA；iOS簽章到期仍獨立續簽。
 
 素材→backend／owned／Desktop一致Live→手機遊戲內容啟用。正式HTTPS與真relay／PvP後置範圍分開記錄。沒有私人帳號／舊存檔UI或真機操作，沒有清理。本輪所有早候選、紅測、QA夾具錯誤與0bcca失敗保留；特殊進化攻略規則與其他遊戲保持。不重試先前被拒的RELEASED或同義聚合結案檔。
+
+### 2026-12-01 派對跨客戶端返回的關閉時序修正
+
+晚期檢查發現，房主先返回而訪客 viewer 尚未拆除時，原 NAV_LOBBY 被忽略。新 Board／Core 保留同房同 round 的單次權威導航，要求本地 close，仍由既有 Runner poll 收到相符 nonce 的真 closed 後，原 tick 才導回等待室；close ACK 不當作真關閉。上一輪晚到導航不關閉／覆蓋新局。pending 僅函式暫存，不寫存檔。產品只有 Board 與由其宣告精確移植的 Core；Runtime、sync、UMD、宿主、服務與素材不變。新 Core 2503f62d1a87c7a168d643eb6605b2868c364270b52c3ec1a5f6e27bfed41b53／8305619B；三個手機檔合計8352228B。原 acc99 部署在 building 取消，未切手機7，後續需 fast-forward 修正版。
+
+實際 Runner＋Board tick 的延遲 closed fixture：原 Board 紅、修正後兩案全綠；額外既有93案同源重新通過，無skip。原匹配 Godot／QuickJS／編譯modal 全派對九檢查在新 Core 重新通過、stderr空，兩次協定 viewer open／真 typed closed、四場、排名與權威返回。原作引擎、雙真人手機及私人存檔未由這些fixture驗證。
