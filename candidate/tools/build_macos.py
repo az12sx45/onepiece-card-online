@@ -234,7 +234,7 @@ def main():
     native=out/'native';shutil.copytree(candidate/'native',native)
     if args.fighting_host_v072:
         fighting_plan=json.loads(args.fighting_plan.read_text())
-        fighting_prepared=prepare_fighting_project(project,fighting_plan)
+        fighting_prepared=prepare_fighting_project(project,fighting_plan,retained_root=candidate)
         keep_asset_seeds(project,fighting_plan)
         (out/'fighting-prepared.json').write_text(json.dumps(fighting_prepared,ensure_ascii=False,indent=2)+'\n')
     run(['clang','-fobjc-arc','-framework','Cocoa','-framework','WebKit','-I',native,candidate/'tools/check_launcher_webkit.m','-o',out/'launcher-webkit-check'],out,logs/'launcher-check-compile.log')

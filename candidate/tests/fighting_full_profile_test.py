@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import sys
 import unittest
 
@@ -68,6 +69,27 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(prepared['profile']['manifestUrl'],'https://game-assets.rihdi.tw/ios/board-program/v1/host-72/release.json')
         self.assertIn('application/version="72"',(self.project/'export_presets.cfg').read_text(encoding='utf-8'))
         self.assertEqual((self.project/'project.godot').read_bytes(),original)
+
+    def test_build_copy_uses_verified_source_retained_payloads(self):
+        build=OUTPUT/'isolated-build-copy'/'project'
+        shutil.copytree(self.project,build)
+        original=(self.project/'ios-board-program-v1.json').read_bytes()
+        self.assertFalse((build.parent/'program-baseline-71').exists())
+        with self.assertRaises(FileNotFoundError):prepare_project(build,self.plan)
+        with self.assertRaises(FileNotFoundError):prepare_project(build,self.plan,retained_root=OUTPUT/'wrong-root')
+        before={target:(OUTPUT/row['payloadPath']).read_bytes() for target,row in self.plan['retainedPacked'].items()}
+        prepared=prepare_project(build,self.plan,retained_root=OUTPUT)
+        self.assertEqual(prepared['hostBuild'],72)
+        self.assertEqual((self.project/'ios-board-program-v1.json').read_bytes(),original)
+        self.assertTrue(all((OUTPUT/self.plan['retainedPacked'][target]['payloadPath']).read_bytes()==body for target,body in before.items()))
+        target,row=next(iter(self.plan['retainedPacked'].items()))
+        payload=OUTPUT/row['payloadPath'];body=payload.read_bytes()
+        try:
+            payload.unlink()
+            with self.assertRaises(FileNotFoundError):validate_plan(self.plan,self.project,self.baseline,retained_root=OUTPUT)
+            payload.write_bytes(body+b'corrupt')
+            with self.assertRaises(ValueError):validate_plan(self.plan,self.project,self.baseline,retained_root=OUTPUT)
+        finally:payload.write_bytes(body)
 
     def test_unknown_and_noninteger_identity_rejected(self):
         for key,value in [('schemaVersion',True),('candidateBuild',True),('hostBuild',71),('sequence',1)]:

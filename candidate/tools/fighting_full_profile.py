@@ -50,7 +50,7 @@ def finalize_profile(entries,project,prepared):
     entries['res://ios-board-program-v1.json']=body
     return base
 
-def validate_plan(plan, project, baseline):
+def validate_plan(plan, project, baseline, *, retained_root=None):
     allowed = {"schemaVersion", "platform", "candidateBuild", "hostBuild", "ownerSealSha256",
                "providerVersion", "newTargets", "products", "expectedResourceCount", "baselineAuthoritySha256", "retainedPacked", "bundledAssets"}
     if not isinstance(plan, dict) or set(plan) != allowed:
@@ -115,17 +115,19 @@ def validate_plan(plan, project, baseline):
     for target,row in retained.items():
         if not isinstance(row,dict) or set(row)!={'payloadPath','bytes','sha256'} or row['payloadPath']!='program-baseline-71/'+target:
             raise ValueError('Retained binary payload path is outside the owned baseline folder')
-        path=project.parent/row['payloadPath'];data=path.read_bytes()
+        # The exported project lives in a separate build directory. Retained
+        # signed payloads remain in the verified candidate source, read only.
+        path=(Path(retained_root) if retained_root is not None else project.parent)/row['payloadPath'];data=path.read_bytes()
         if type(row['bytes']) is not int or not 1<=row['bytes']<=limits[target] or not isinstance(row['sha256'],str) or not HEX.fullmatch(row['sha256']) or len(data)!=row['bytes'] or digest(data)!=row['sha256'] or not data.startswith(b'GDSC'):
             raise ValueError('Current signed retained GDC bytes differ: '+target)
     return limits
 
-def prepare_project(project, plan):
+def prepare_project(project, plan, *, retained_root=None):
     project = Path(project)
     config_file = project / "ios-board-program-v1.json"
     baseline_bytes = config_file.read_bytes()
     baseline = json.loads(baseline_bytes)
-    limits = validate_plan(plan, project, baseline)
+    limits = validate_plan(plan, project, baseline,retained_root=retained_root)
     sources = []
     for target in sorted(limits):
         source = target[:-4] + ".gd" if target.endswith(".gdc") else target

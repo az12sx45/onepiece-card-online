@@ -71,7 +71,7 @@ jobs:
         if: always()
         run: |
           python3 -B candidate/tools/ios_simulator_inventory.py --report "$RUNNER_TEMP/po-fighting-diagnostics/simulator-sdk-inventory.json" --godot-template "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable/ios.zip" --godotjs-archive "$RUNNER_TEMP/po-fighting-build/vendor/godotjs.zip" --native-xcframework "$RUNNER_TEMP/po-fighting-build/project/addons/po-ios/po-ios.xcframework"
-          if [ -d "$RUNNER_TEMP/po-fighting-build/logs" ]; then cp "$RUNNER_TEMP/po-fighting-build/logs/"*.log "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
+          if [ -d "$RUNNER_TEMP/po-fighting-build/logs" ]; then find "$RUNNER_TEMP/po-fighting-build/logs" -maxdepth 1 -type f -name '*.log' -exec cp {} "$RUNNER_TEMP/po-fighting-diagnostics/" \;; fi
           if [ -f "$RUNNER_TEMP/po-fighting-build/build-result.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/build-result.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
           if [ -f "$RUNNER_TEMP/po-fighting-build/fighting-prepared.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/fighting-prepared.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi
           if [ -f "$RUNNER_TEMP/po-fighting-build/packed-runtime-probe.json" ]; then cp "$RUNNER_TEMP/po-fighting-build/packed-runtime-probe.json" "$RUNNER_TEMP/po-fighting-diagnostics/"; fi

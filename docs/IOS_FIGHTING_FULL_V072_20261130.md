@@ -305,3 +305,28 @@ witnesses. No retained source, player storage, formal pointer or Apple account
 is changed. The final runtime gate must execute the actual final exported
 PCK with checkpoint=full. Local reconstructed host72 packs are useful separate
 evidence and cannot substitute for the linked IPA or physical iOS acceptance.
+
+
+## V8 explicit retained-payload root after actual Mac failure
+
+Actual full Mac run 46339401173 at commit 3f54ee47 passed the 5,320-input
+preflight, all 15 profile fixtures, and all 155 genuine Godot/RSA/media fixture checks. It
+failed before native compilation because the isolated build project searched
+for retained GDC payloads under its temporary parent instead of the verified
+candidate checkout. No linked IPA, final pack checkpoint or device result was
+produced. The original run log and diagnostic artifact remain preserved.
+
+The source compiler now passes an explicit retained_root=candidate to profile
+preparation. Source and build-copy defaults are unchanged for other callers;
+there is no fallback, skipped hash check or retained-program recompilation.
+Wrong/missing roots and missing/corrupt GDC fail closed. A 16th focused fixture
+exercises a separate build project with an absent sibling payload directory,
+requires exact source payloads, and verifies every retained fixture byte stays
+unchanged. A separate actual V5/30-target build-copy preparation also passes
+using all 12 original signed retained GDC payloads without copying them.
+
+The always-run diagnostic collector now tolerates an existing empty log
+directory, using find on actual log files so an early failure does not hide
+media fixture evidence. Full native compilation/link, actual final PCK root
+and media checkpoints, immutable-script/remap checks and independent IPA
+readback remain mandatory. V7 and its failed CI are historical evidence.
