@@ -1731,6 +1731,29 @@ function upsertBoardPlayer(room, profile, socketId){
   return { ok:true, player: existing };
 }
 
+function rebindBoardWorldClientAfterJoin(room, socket, joinedPlayer){
+  if(room?.status !== "playing" || !Array.isArray(room.gamePayload?.gameState?.players)) return false;
+  const authenticated = authenticatedBoardProfile(socket, socket.data.boardProfile || {});
+  const userId = Number(authenticated?.userId || 0), meta = room.sockets?.get(socket.id);
+  const clientId = String(meta?.clientId || "").trim();
+  const human = (player) => player && !boardPlayerIsCpu(player) && player.controller !== "cpu" && player.isProxyCPU !== true && player.origin !== "tournament";
+  if(!Number.isSafeInteger(userId) || userId <= 0 || !meta || !clientId
+    || String(socket.data.boardRoomCode || "") !== String(room.roomCode)
+    || Number(meta.userId) !== userId || String(authenticated.clientId || "") !== clientId
+    || !(room.players || []).includes(joinedPlayer) || !human(joinedPlayer)
+    || Number(joinedPlayer.userId) !== userId || String(joinedPlayer.clientId || "") !== clientId) return false;
+  const matches = room.gamePayload.gameState.players.filter((player) => human(player) && Number(player.userId || player.id) === userId);
+  if(matches.length !== 1 || String(matches[0].clientId || "").trim() === clientId) return false;
+  // Only the verified human's device/session binding changes. Gameplay and
+  // ownership stay intact, and old pending snapshots must not reseed it.
+  matches[0].clientId = clientId;
+  room.gameVersion = Math.max(0, Number(room.gameVersion) || 0) + 1;
+  room.gameSourceClientId = "board-identity-authority";
+  room.gameUpdatedAt = Date.now(); room.updatedAt = room.gameUpdatedAt;
+  room.fightingCapabilities?.delete(socket.id);
+  return true;
+}
+
 function boardPlayerIsCpu(player){
   return !!player && (
     player.isCPU === true
@@ -4437,6 +4460,7 @@ io.on("connection", (socket) => {
       if(!room) return cb?.({ ok:false, error:"not_found" });
       const profile = normalizeBoardProfile(payload.profile || socket.data.boardProfile || {});
       let joined = null;
+      let discardedFightingCapability = false;
       if(room.campaignId && room.status === "playing"){
         const allowed = (room.campaignStartedHumanUserIds || []).some((userId) => Number(userId) === Number(profile.userId));
         const existing = room.players.find((player) => Number(player.userId) === Number(profile.userId));
@@ -4451,6 +4475,7 @@ io.on("connection", (socket) => {
             && String(activeMeta?.clientId || "") === String(profile.clientId || "");
           if(!canTakeOverCampaignNavigation) return cb?.({ ok:false, error:"campaign_already_connected" });
           room.sockets.delete(activeSocketId);
+          discardedFightingCapability = !!room.fightingCapabilities?.delete(activeSocketId) || discardedFightingCapability;
           const launcherSocket = io.sockets.sockets.get(activeSocketId);
           if(launcherSocket){
             launcherSocket.leave(`board:${room.roomCode}`);
@@ -4467,6 +4492,7 @@ io.on("connection", (socket) => {
           const sameClient = String(activeMeta?.clientId || "") === String(profile.clientId || "");
           if(activeSocketId === socket.id || (!sameUser && !sameClient)) continue;
           room.sockets.delete(activeSocketId);
+          discardedFightingCapability = !!room.fightingCapabilities?.delete(activeSocketId) || discardedFightingCapability;
           const previousSocket = io.sockets.sockets.get(activeSocketId);
           if(previousSocket){
             previousSocket.emit("BOARD_SOCKET_FENCED", { roomCode:room.roomCode, reason:"newer_connection" });
@@ -4481,11 +4507,12 @@ io.on("connection", (socket) => {
       socket.data.boardProfile = profile;
       socket.join(`board:${room.roomCode}`);
       const socketMeta = room.sockets.get(socket.id) || profile;
+      const worldBindingChanged = rebindBoardWorldClientAfterJoin(room, socket, joined.player);
       boardStateSender.reset(socket, payload.stateEncoding);
       const canSeedState = boardSocketIsRoomHost(room, socketMeta);
       const knownVersion = Math.max(0, Number(payload.knownVersion || 0));
       const hasPendingState = payload.hasPendingState === true;
-      const canResumePendingState = !!room.gamePayload && hasPendingState && (
+      const canResumePendingState = !worldBindingChanged && !!room.gamePayload && hasPendingState && (
         Number(room.gameVersion || 0) === knownVersion
         || (
           Number(room.gameVersion || 0) === knownVersion + 1
@@ -4504,6 +4531,19 @@ io.on("connection", (socket) => {
         socket.to(`board:${room.roomCode}`).emit("BOARD_STATE_REQUEST", { roomCode: room.roomCode, requesterClientId: profile.clientId });
       }
       emitBoardLobby(room);
+      if(worldBindingChanged){
+        const packet = { roomCode:room.roomCode, payload:room.gamePayload, version:room.gameVersion, sourceClientId:room.gameSourceClientId, reason:"player-identity-rebound" };
+        const peers = io.sockets.adapter.rooms.get(`board:${room.roomCode}`);
+        let text;
+        for(const peerId of peers || []){
+          if(peerId === socket.id || !room.sockets.has(peerId)) continue;
+          const peer = io.sockets.sockets.get(peerId);
+          if(!peer) continue;
+          text ??= JSON.stringify(room.gamePayload);
+          boardStateSender.send(peer, packet, { full:true, text });
+        }
+      }
+      if(worldBindingChanged || discardedFightingCapability) boardFighting.emitCapabilities(room);
       return cb?.({
         ok:true,
         lobby: serializeBoardLobby(room),

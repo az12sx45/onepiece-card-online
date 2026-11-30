@@ -1,6 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const fighting=require("../public/js/board_fighting_event"),{createBoardFightingService}=require("../server/board-fighting");
+const legacyFighting=require("./fixtures/board-fighting-schema2");
 const fighters=JSON.parse(fs.readFileSync(path.join(__dirname,"../public/board-fighting/roster.json"),"utf8")).fighters;
 const V="briefing-provider-v1";let serial=0;
 // These are explicit state/transport fixtures. No engine winner, physical phone,
@@ -8,6 +9,7 @@ const V="briefing-provider-v1";let serial=0;
 function game(count=4,cpus=[]){return{seed:"briefing-regression",phase:"main",round:2,currentPlayerIndex:0,resolutionLock:true,players:Array.from({length:count},(_,i)=>({id:`p${i+1}`,name:`船長${i+1}`,controller:cpus.includes(i)?"cpu":"human",coins:1200,hp:119,maxHp:119,crew:[],inventory:{items:{}},location:{kind:"route",routeId:"route-a",tileIndex:3}})),boardData:{seaTiles:[{id:"sea-a-3",routeId:"route-a",index:3}]}};}
 function context(g,randomInt=max=>max-1){return{controlledPlayerIds:g.players.map(p=>p.id),canStart:true,canResume:true,isHost:true,providerAvailable:true,fighters,randomInt};}
 function start(g,ctx=context(g),extra={briefingVersion:1}){return fighting.apply(g,{type:"start",commandId:`briefing-start-${++serial}`,eventId:fighting.eventIdFor(g,"sea-a-3"),tileId:"sea-a-3",providerVersion:V,transport:"local",...extra},ctx).game;}
+function startLegacy(g,ctx=context(g),extra={}){return legacyFighting.apply(g,{type:"start",commandId:`briefing-legacy-start-${++serial}`,eventId:legacyFighting.eventIdFor(g,"sea-a-3"),tileId:"sea-a-3",providerVersion:V,transport:"local",...extra},ctx).game;}
 function command(g,type,extra={}){const t=g.activeFightingTournament;return{type,commandId:`briefing-command-${++serial}`,eventId:t.eventId,expectedRevision:t.revision,...extra};}
 function complete(g,ctx=context(g)){return fighting.apply(g,command(g,"complete-briefing",{playerId:g.activeFightingTournament.source.playerId,commandId:`fighting-briefing:${g.activeFightingTournament.eventId}`}),ctx);}
 
@@ -40,10 +42,10 @@ test("briefing confirmation enforces resume ownership and rejects client-selecte
 });
 
 test("legacy clients and saves keep their prior draw path while new all-CPU games wait",()=>{
-  const legacy=start(game(4,[0,2]),context(game(4,[0,2])),{}),t=legacy.activeFightingTournament;
+  const legacy=startLegacy(game(4,[0,2]),context(game(4,[0,2])),{}),t=legacy.activeFightingTournament;
   assert.equal(t.briefingPending,undefined);assert.equal(fighting.draftEntry(t,"p1").locked,true);assert.equal(t.draft.cursor,1);
   assert.deepEqual(fighting.normalize(JSON.parse(JSON.stringify(t)),legacy),t);
-  const oldAllCpu=start(game(2,[0,1]),context(game(2,[0,1])),{});assert.equal(oldAllCpu.activeFightingTournament.status,"preparing");
+  const oldAllCpu=startLegacy(game(2,[0,1]),context(game(2,[0,1])),{});assert.equal(oldAllCpu.activeFightingTournament.status,"preparing");
   const modern=start(game(2,[0,1]));assert.equal(modern.activeFightingTournament.status,"drafting");assert(modern.activeFightingTournament.draft.entries.every(e=>!e.locked));
   const completeGame=complete(modern).game;assert.equal(completeGame.activeFightingTournament.status,"preparing");assert(completeGame.activeFightingTournament.draft.entries.every(e=>e.locked));
 });
@@ -58,7 +60,7 @@ test("early native open is benign and does not poison later CPU auto-open",async
 
 function authorityFixture(){
   const sockets=new Map([["source",{playerId:"p1",clientId:"source-client",isHost:false}],["host",{playerId:"p2",clientId:"host-client",isHost:true}]]),room={roomCode:"BRIEFQA",sockets,gamePayload:{gameState:game(2),battleState:null},gameVersion:0};
-  room.fightingCapabilities=new Map([...sockets.keys()].map(socketId=>[socketId,{socketId,available:true,providerVersion:V}]));
+  room.fightingCapabilities=new Map([...sockets.keys()].map(socketId=>[socketId,{socketId,available:true,providerVersion:V,competitionVersion:2,tournamentVersion:3}]));
   const rooms=new Map([[room.roomCode,room]]),service=createBoardFightingService({rooms,io:{to:()=>({emit(){}})},stateSender:{broadcast(){},send(){}},canDrivePlayer:(p,_r,meta)=>meta.playerId===p.id,isRoomHost:(_r,meta)=>meta.isHost===true,sanitizeRoomCode:v=>String(v).toUpperCase(),resolveProvider:async()=>({available:true,version:V,fighters}),randomInt:max=>max-1});
   const source={id:"source",data:{boardRoomCode:room.roomCode}},host={id:"host",data:{boardRoomCode:room.roomCode}},provider={available:true,version:V,fighters};
   const initial=room.gamePayload.gameState,startMessage={type:"start",briefingVersion:1,commandId:"authority-start",eventId:fighting.eventIdFor(initial,"sea-a-3"),tileId:"sea-a-3",providerVersion:V,transport:"online",roomCode:room.roomCode,baseVersion:0};
@@ -114,8 +116,8 @@ test("actual Board listeners reveal locally and bind one stable source command a
 });
 
 test("actual Board start opts into the briefing and sea card stays a neutral competition",async()=>{
-  const sent=[],g=game(2),env={state:{gameState:g},boardLan:{enabled:false},fightingCardAvailable:()=>true,fightingStartPending:false,fightingUiError:"",closeModal(){},fightingModule:()=>({...fighting,capability:()=>({providerVersion:V})}),fightingBridge:()=>null,fightingCommand:async packet=>{sent.push(structuredClone(packet));},scheduleFightingUi(){},console};
-  vm.createContext(env);vm.runInContext(extract("startFightingSeaEvent"),env);await env.startFightingSeaEvent(g.players[0],g.boardData.seaTiles[0]);
+  const sent=[],g=game(2),env={state:{gameState:g},boardLan:{enabled:false},fightingStartReady:()=>true,fightingStartPending:false,fightingUiError:"",fightingNativeReady:true,openModal(){},closeModal(){},refreshFightingCapability:async()=>{},fightingModule:()=>({...fighting,capability:()=>({available:true,providerVersion:V})}),fightingBridge:()=>null,fightingCommand:async packet=>{sent.push(structuredClone(packet));},scheduleFightingUi(){},console};
+  vm.createContext(env);for(const name of ["fightingStartSource","fightingStartSourceCurrent","startFightingSeaEvent"])vm.runInContext(extract(name),env);await env.startFightingSeaEvent(g.players[0],g.boardData.seaTiles[0]);
   assert.equal(sent.length,1);assert.equal(sent[0].briefingVersion,2);assert.equal(sent[0].type,"start");assert.equal(env.fightingStartPending,false);
   const teaser=boardSource.match(/fighting: \{ type: "弗克西PK挑戰", teaser: "([^"]+)"/)[1];assert.match(teaser,/海盜競技賽/);assert.doesNotMatch(teaser,/格鬥|抽角/);
 });

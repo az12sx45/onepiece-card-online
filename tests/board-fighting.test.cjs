@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fighting = require("../public/js/board_fighting_event");
+const legacyFighting = require("./fixtures/board-fighting-schema2");
 const { createBoardFightingService } = require("../server/board-fighting");
 
 // All outcomes in this file are reducer/transport fixtures. They do not stand
@@ -19,7 +20,10 @@ function command(g, type, fields = {}) {
 }
 function context(g, ids = g.players.map((p) => p.id)) { return { controlledPlayerIds: ids, canStart: true, canResume: true, isHost: true, providerAvailable: true }; }
 function start(g, transport = "local") {
-  return fighting.apply(g, { type: "start", commandId: `start:${++serial}`, eventId: fighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "fixture-provider-v1", transport }, context(g)).game;
+  // These transport/ranking fixtures intentionally retain the original schema1
+  // 2..4-player format. Generate it with the frozen release, then exercise the
+  // current normalize/apply/runner against that real legacy shape.
+  return legacyFighting.apply(g, { type: "start", commandId: `start:${++serial}`, eventId: legacyFighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "fixture-provider-v1", transport }, context(g)).game;
 }
 function advance(g, type, fields, ctx = context(g)) { return fighting.apply(g, command(g, type, fields), ctx).game; }
 function finishMatch(g, winnerSide = 0) {
@@ -33,7 +37,7 @@ function finishMatch(g, winnerSide = 0) {
 }
 function finishAll(g, result = () => 0) { while (fighting.currentMatch(g.activeFightingTournament)) g = finishMatch(g, result(fighting.currentMatch(g.activeFightingTournament))); return g; }
 
-test("round robin gives every pair exactly one bout and balanced side exposure for 2..4", () => {
+test("legacy round robin gives every pair exactly one bout and balanced side exposure for 2..4", () => {
   for (let n = 2; n <= 4; n++) {
     const g = start(game(n)), t = g.activeFightingTournament, matches = t.rounds.flatMap((r) => r.matches);
     assert.equal(matches.length, n * (n - 1) / 2);
@@ -192,7 +196,7 @@ test("server availability requires all real human clients on one provider versio
 
 test("server rejects stale socket, non-actor creation, wrong tile and stale game versions", () => {
   const { room, sockets, service } = serviceFixture();
-  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1" });
+  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1", competitionVersion: 2, tournamentVersion: 3 });
   const cmd = { type: "start", commandId: "start-server", eventId: fighting.eventIdFor(room.gamePayload.gameState, "sea-a-3"), tileId: "sea-a-3", providerVersion: "v1", transport: "online", baseVersion: 4 };
   assert.equal(service.handle(sockets[1], cmd).error, "fighting_not_source_actor");
   assert.equal(service.handle({ id: "stale", data: { boardRoomCode: "TEST" } }, cmd).error, "stale_socket");
@@ -209,7 +213,7 @@ test("server rejects stale socket, non-actor creation, wrong tile and stale game
 
 test("server socket identity prevents reporting as the other human side", () => {
   const { room, sockets, service } = serviceFixture();
-  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1" });
+  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1", competitionVersion: 2, tournamentVersion: 3 });
   service.handle(sockets[0], { type: "start", commandId: "s", eventId: fighting.eventIdFor(room.gamePayload.gameState, "sea-a-3"), tileId: "sea-a-3", providerVersion: "v1", transport: "online", baseVersion: 4 });
   const g = room.gamePayload.gameState;
   const malicious = command(g, "ready", { playerId: "p2", baseVersion: room.gameVersion });
@@ -219,7 +223,8 @@ test("server socket identity prevents reporting as the other human side", () => 
 
 test("socket entry refuses client-declared provider readiness when backend preflight fails", async () => {
   const handlers = {}, fixture = serviceFixture(), socket = { ...fixture.sockets[0], on: (name, callback) => { handlers[name] = callback; } };
-  const service = createBoardFightingService({ rooms: new Map([["TEST", fixture.room]]), io: {}, stateSender: {}, canDrivePlayer: () => true, isRoomHost: () => true, sanitizeRoomCode: String, resolveProvider: async () => ({ available: false }) });
+  const service = createBoardFightingService({ rooms: new Map([["TEST", fixture.room]]), io: { to: () => ({ emit() {} }) }, stateSender: {}, canDrivePlayer: () => true, isRoomHost: () => true, sanitizeRoomCode: String, resolveProvider: async () => ({ available: false }) });
+  for (const peer of fixture.sockets) service.handle(peer, { type: "capability", protocol: 1, available: true, providerVersion: "forged", competitionVersion: 2, tournamentVersion: 3 });
   service.attach(socket);
   let response;
   await handlers.BOARD_FIGHTING_ACTION({ type: "start", providerVersion: "forged" }, (value) => { response = value; });

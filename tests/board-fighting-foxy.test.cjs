@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const fighting = require("../public/js/board_fighting_event"), { createBoardFightingService } = require("../server/board-fighting");
+const legacyFighting = require("./fixtures/board-fighting-schema2");
 const fighters = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/board-fighting/roster.json"), "utf8")).fighters;
 const CHEST = "evolution_material_chest";
 // Explicit deterministic reducer/transport fixtures, never a simulated winner
@@ -16,6 +17,7 @@ function context(g, randomInt = (max) => max - 1) { return { controlledPlayerIds
 function command(g, type, fields = {}) { const t = g.activeFightingTournament, m = t && fighting.currentMatch(t); return { type, commandId: "foxy-command-" + (++serial), eventId: t?.eventId, expectedRevision: t?.revision, matchId: m?.id, attempt: m?.attempt, ...fields }; }
 function advance(g, type, fields = {}, ctx = context(g)) { return fighting.apply(g, command(g, type, fields), ctx).game; }
 function start(g, ctx = context(g), transport = "local") { return fighting.apply(g, { type: "start", commandId: "foxy-start-" + (++serial), eventId: fighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport }, ctx).game; }
+function startLegacy(g, ctx = context(g), transport = "local") { return legacyFighting.apply(g, { type: "start", commandId: "foxy-legacy-start-" + (++serial), eventId: legacyFighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport }, ctx).game; }
 function finishDraft(g, ctx = context(g)) { while (g.activeFightingTournament.status === "drafting") { const entry = fighting.draftCurrent(g.activeFightingTournament); if (!entry.character) g = advance(g, "draw", { playerId: entry.playerId }, ctx); g = advance(g, "lock", { playerId: entry.playerId }, ctx); } return g; }
 function finishMatch(g, side = 0) {
   const t = g.activeFightingTournament, m = fighting.currentMatch(t);
@@ -32,7 +34,7 @@ function finishAll(g, choose = () => 0) { while (fighting.currentMatch(g.activeF
 test("Foxy saves authority-random draft order and tournament seats with all 53 actual fighter ids", () => {
   assert.equal(fighters.length, 53); assert.equal(new Set(fighters.map((p) => p.id)).size, 53);
   const a = start(game(), context(game(), () => 0)), b = start(game());
-  assert.equal(a.activeFightingTournament.schemaVersion, 2); assert.equal(a.activeFightingTournament.challengeKind, "fighting");
+  assert.equal(a.activeFightingTournament.schemaVersion, 3); assert.equal(a.activeFightingTournament.challengeKind, "fighting");
   assert.deepEqual(fighting.challengeKinds.filter((row) => row.enabled).map((row) => row.id), ["fighting"]);
   assert.equal(a.activeFightingTournament.status, "drafting"); assert.equal(fighting.matchReady(a.activeFightingTournament, fighting.currentMatch(a.activeFightingTournament)), false);
   assert.notDeepEqual(a.activeFightingTournament.participants.map((p) => p.id), b.activeFightingTournament.participants.map((p) => p.id));
@@ -104,8 +106,10 @@ test("shared first each gets one chest; non-first ties average their occupied mo
   assert.deepEqual(tied.players.map((p) => p.inventory.items[CHEST]), [1, 1, 1, 1]);
   let g = finishDraft(start(game(3)));
   g = finishAll(g, (m) => m.p1 === "p1" ? 0 : m.p2 === "p1" ? 1 : 2);
-  assert.deepEqual(fighting.standings(g.activeFightingTournament).map((r) => r.rank), [1, 2, 2]);
-  assert.deepEqual(g.players.map((p) => p.coins), [1200, 1250, 1250]);
+  assert.deepEqual(fighting.standings(g.activeFightingTournament).map((r) => r.rank), [1, 2, 2, 2]);
+  assert.deepEqual(g.players.map((p) => p.coins), [1200, 1166, 1166]);
+  const addedCpu = g.activeFightingTournament.rewards.find((reward) => reward.eligible === false);
+  assert.equal(addedCpu.coins, 0); assert.deepEqual(addedCpu.items, []);
 });
 
 test("cancelling a paid draft returns no prize and does not refund deliberate rerolls", () => {
@@ -146,7 +150,9 @@ test("restoring an earlier draft closes the old live opening instead of importin
 });
 
 test("a completed local online report waits for its peer and late play clicks cannot reset the bout", async () => {
-  let g = finishDraft(start(game(2), context(game(2)), "online"));
+  // Preserve the original two-human active-save report agreement case; new
+  // tournaments are always four seats, so generate this old shape explicitly.
+  let g = finishDraft(startLegacy(game(2), context(game(2)), "online"));
   let t = g.activeFightingTournament, m = fighting.currentMatch(t);
   for (const playerId of fighting.readyPlayers(t, m)) g = advance(g, "ready", { playerId });
   t = g.activeFightingTournament; m = fighting.currentMatch(t);
@@ -194,7 +200,7 @@ test("socket authority owns fighter RNG and repeated paid commands charge only o
   const service = createBoardFightingService({ rooms: new Map([["FOXY", room]]), io: { to: () => ({ emit() {} }) }, stateSender: { send() {}, broadcast() {} },
     canDrivePlayer: (p, r, meta) => p.userId === meta.userId && p.clientId === meta.clientId, isRoomHost: (r, meta) => meta.userId === 1, sanitizeRoomCode: String,
     resolveProvider: async () => ({ available: true, version: "foxy-provider-v1", fighters }), randomInt: (max) => { randomCalls++; return max - 1; } });
-  for (const socket of sockets) { service.attach(socket); service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "foxy-provider-v1" }); }
+  for (const socket of sockets) { service.attach(socket); service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "foxy-provider-v1", competitionVersion: 2, tournamentVersion: 3 }); }
   const send = async (socket, fields) => { let value; await handlers.get(socket.id).BOARD_FIGHTING_ACTION({ roomCode: "FOXY", baseVersion: room.gameVersion, ...fields }, (reply) => { value = reply; }); return value; };
   const startCommand = { type: "start", commandId: "foxy-server-start", eventId: fighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport: "online" };
   assert.equal((await send(sockets[0], { ...startCommand, character: "luffy" })).error, "fighting_client_selection_forbidden");

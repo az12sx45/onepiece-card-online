@@ -1,0 +1,620 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.BoardFightingEvent = api;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+  const SCHEMA = 2;
+  const ACTIONS = new Set(["choose-competition", "complete-briefing", "draw", "reroll", "lock", "ready", "opened", "room", "result", "retry", "cancel", "resume"]);
+  const DRAFT_COST = 200, MAX_REROLLS = 3, CHEST_ID = "evolution_material_chest";
+  const CHALLENGE_KINDS = Object.freeze([Object.freeze({ id: "fighting", enabled: true }), Object.freeze({ id: "puzzle", enabled: false })]);
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const id = (value) => typeof value === "string" && /^[a-zA-Z0-9_:.\/-]{1,240}$/.test(value);
+  const cpu = (player) => !!player && (player.controller === "cpu" || player.isCPU === true || player.isCpu === true || player.cpu === true || String(player.clientId || "").startsWith("board-cpu-"));
+  function fail(code) { const error = new Error(code); error.code = code; throw error; }
+  function requireValue(value, code) { if (!value) fail(code); }
+  function currentPlayer(game) { return game?.players?.[Number(game.currentPlayerIndex || 0)] || null; }
+  function eventIdFor(game, tileId) {
+    const player = currentPlayer(game);
+    return `fighting:${String(game.seed || "voyage").replace(/[^a-zA-Z0-9_:.\/-]/g, "").slice(0, 80)}:${Math.max(1, Number(game.round || 1))}:${Number(game.currentPlayerIndex || 0)}:${String(player?.id || "")}:${String(tileId).replace(/[^a-zA-Z0-9_:.\/-]/g, "").slice(0, 60)}:${Math.max(0, Number(game.fightingEventSequence || 0)) + 1}`;
+  }
+  function allMatches(tournament) { return tournament.rounds.flatMap((round) => round.matches); }
+  function currentMatch(tournament) { return allMatches(tournament).find((match) => !match.result) || null; }
+  function active(tournament) { return !!tournament && ["drafting", "preparing", "playing", "ranking", "resuming"].includes(tournament.status); }
+  function roster(game) {
+    requireValue(Array.isArray(game?.players) && game.players.length >= 2 && game.players.length <= 4, "fighting_players_required");
+    const rows = game.players.map((player) => ({ id: String(player.id), name: String(player.name || "玩家").slice(0, 80), controller: cpu(player) ? "cpu" : "human" }));
+    requireValue(rows.every((row) => id(row.id)) && new Set(rows.map((row) => row.id)).size === rows.length, "fighting_invalid_players");
+    return rows;
+  }
+  function catalog(value) {
+    requireValue(Array.isArray(value) && value.length >= 16 && value.length <= 100, "fighting_roster_unavailable");
+    const rows = value.map((row) => ({ id: String(row?.id || ""), name: String(row?.name || ""), title: String(row?.title || ""), ...(row?.portrait ? { portrait: String(row.portrait) } : {}) }));
+    requireValue(rows.every((row) => /^[a-zA-Z0-9_-]{1,80}$/.test(row.id) && row.name.length > 0 && row.name.length <= 100) && new Set(rows.map((row) => row.id)).size === rows.length, "fighting_invalid_roster");
+    return rows;
+  }
+  function pickIndex(context, max) {
+    requireValue(typeof context.randomInt === "function" && Number.isSafeInteger(max) && max > 0, "fighting_rng_unavailable");
+    const value = context.randomInt(max);
+    requireValue(Number.isSafeInteger(value) && value >= 0 && value < max, "fighting_invalid_random");
+    return value;
+  }
+  function shuffle(rows, context) {
+    const result = [...rows];
+    for (let i = result.length - 1; i > 0; i--) { const j = pickIndex(context, i + 1); [result[i], result[j]] = [result[j], result[i]]; }
+    return result;
+  }
+  function draftEntry(t, playerId) { return t.draft?.entries.find((entry) => entry.playerId === String(playerId)) || null; }
+  function draftCurrent(t) { return t?.draft ? draftEntry(t, t.draft.order[t.draft.cursor]) : null; }
+  function drawCharacter(t, entry, context) {
+    const occupied = t.draft.entries.filter((row) => row !== entry).map((row) => row.character);
+    const choices = t.draft.fighters.filter((row) => !entry.history.includes(row.id) && !occupied.includes(row.id));
+    requireValue(choices.length > 0, "fighting_roster_exhausted");
+    entry.character = choices[pickIndex(context, choices.length)].id; entry.history.push(entry.character);
+  }
+  function autoDraft(t, context) {
+    if (t.briefingPending === true) return;
+    while (t.draft.cursor < t.draft.order.length) {
+      const entry = draftCurrent(t);
+      if (playerOf(t, entry.playerId)?.controller !== "cpu") break;
+      drawCharacter(t, entry, context); entry.locked = true; t.draft.cursor++;
+    }
+    if (t.draft.cursor === t.draft.order.length) t.status = "preparing";
+  }
+  function schedule(eventId, participants) {
+    const rotation = participants.map((player) => player.id);
+    if (rotation.length % 2) rotation.push(null);
+    const rounds = [], matches = [];
+    for (let round = 1; round < rotation.length; round++) {
+      const row = { round, bye: [], matches: [] };
+      for (let i = 0; i < rotation.length / 2; i++) {
+        const a = rotation[i], b = rotation[rotation.length - 1 - i];
+        if (a === null || b === null) row.bye.push(a ?? b);
+        else {
+          const match = { id: `${eventId}:r${round}:m${row.matches.length + 1}`, round, p1: a, p2: b, attempt: 1, ready: [], openings: [], reports: [], roomCode: "", result: null };
+          row.matches.push(match); matches.push(match);
+        }
+      }
+      rounds.push(row); rotation.splice(1, 0, rotation.pop());
+    }
+    let best = null, bestMask = 0;
+    for (let mask = 0; mask < 2 ** matches.length; mask++) {
+      const exposure = new Map(participants.map((player) => [player.id, 0]));
+      matches.forEach((match, index) => { const sign = mask & (1 << index) ? -1 : 1; exposure.set(match.p1, exposure.get(match.p1) + sign); exposure.set(match.p2, exposure.get(match.p2) - sign); });
+      const balances = [...exposure.values()];
+      const score = [Math.max(...balances.map(Math.abs)), balances.reduce((sum, n) => sum + n * n, 0)];
+      if (!best || score[0] < best[0] || score[0] === best[0] && score[1] < best[1]) { best = score; bestMask = mask; }
+    }
+    matches.forEach((match, index) => { if (bestMask & (1 << index)) [match.p1, match.p2] = [match.p2, match.p1]; });
+    return rounds;
+  }
+  function playerOf(tournament, playerId) { return tournament.participants.find((player) => player.id === String(playerId)); }
+  function sourceUnchanged(game, tournament) {
+    return game.phase === tournament.source.phase && Number(game.currentPlayerIndex || 0) === tournament.source.playerIndex
+      && Number(game.round || 1) === tournament.source.round && String(currentPlayer(game)?.id) === tournament.source.playerId;
+  }
+  function requiredReporters(tournament, match) {
+    if (tournament.transport === "local") return [tournament.source.playerId];
+    const humans = [match.p1, match.p2].filter((playerId) => playerOf(tournament, playerId)?.controller === "human");
+    return humans.length ? humans : [match.p1];
+  }
+  function readyPlayers(tournament, match) {
+    return [match.p1, match.p2].filter((playerId) => playerOf(tournament, playerId)?.controller === "human");
+  }
+  function matchReady(tournament, match) { return tournament.briefingPending !== true && tournament.status !== "drafting" && readyPlayers(tournament, match).every((playerId) => match.ready.includes(playerId)); }
+  function create(game, options = {}, context = {}) {
+    const isFoxy = Array.isArray(context.fighters), participants = isFoxy ? shuffle(roster(game), context) : roster(game), sourcePlayer = currentPlayer(game);
+    requireValue(game.phase === "main" && sourcePlayer && !game.activeFightingTournament, "fighting_busy");
+    requireValue(id(String(options.tileId || "")) && typeof options.providerVersion === "string" && options.providerVersion.length > 0 && options.providerVersion.length <= 160, "fighting_provider_unavailable");
+    requireValue(options.briefingVersion === undefined || [1, 2].includes(options.briefingVersion) && isFoxy, "fighting_invalid_briefing");
+    const briefingVersion = options.briefingVersion === 2 && context.competitionVersion !== 2 ? 1 : options.briefingVersion;
+    const eventId = eventIdFor(game, options.tileId);
+    const tournament = {
+      schemaVersion: isFoxy ? SCHEMA : 1, eventId, revision: 0, status: isFoxy ? "drafting" : "preparing", transport: options.transport === "online" ? "online" : "local",
+      providerVersion: options.providerVersion, participants,
+      source: { playerId: String(sourcePlayer.id), playerIndex: Number(game.currentPlayerIndex || 0), round: Number(game.round || 1), phase: game.phase, tileId: String(options.tileId), location: clone(sourcePlayer.location || null) },
+      rounds: schedule(eventId, participants), receipts: [], rewards: null, outcome: null, error: "",
+    };
+    if (isFoxy) {
+      tournament.challengeKind = "fighting";
+      tournament.draft = { fighters: catalog(context.fighters), order: shuffle(participants.map((p) => p.id), context), cursor: 0,
+        entries: participants.map((p) => ({ playerId: p.id, character: null, history: [], rerolls: 0, locked: false })) };
+      if ([1, 2].includes(briefingVersion)) tournament.briefingPending = true;
+      else autoDraft(tournament, context);
+      if (briefingVersion === 2) {
+        const enabled = CHALLENGE_KINDS.filter((kind) => kind.enabled).map((kind) => kind.id);
+        requireValue(enabled.length > 0, "fighting_competition_unavailable");
+        tournament.challengeKind = null;
+        tournament.competitionChoice = { version: 1, offers: Array.from({ length: 2 }, (_, index) => ({ slotId: `competition-${index}`, kind: enabled[pickIndex(context, enabled.length)] })), selectedSlotId: null };
+      }
+    }
+    return tournament;
+  }
+  function normalizeCompetitionChoice(t) {
+    const choice = t.competitionChoice;
+    if (choice === undefined) return null;
+    requireValue(t.schemaVersion === SCHEMA && choice && typeof choice === "object" && !Array.isArray(choice)
+      && Object.keys(choice).length === 3 && Object.keys(choice).every((key) => ["version", "offers", "selectedSlotId"].includes(key))
+      && choice.version === 1 && Array.isArray(choice.offers) && choice.offers.length === 2, "fighting_invalid_competition_offers");
+    const enabled = CHALLENGE_KINDS.filter((kind) => kind.enabled).map((kind) => kind.id);
+    requireValue(choice.offers.every((offer, index) => offer && typeof offer === "object" && !Array.isArray(offer)
+      && Object.keys(offer).length === 2 && Object.keys(offer).every((key) => ["slotId", "kind"].includes(key))
+      && offer.slotId === `competition-${index}` && enabled.includes(offer.kind))
+      && new Set(choice.offers.map((offer) => offer.slotId)).size === 2
+      && (choice.selectedSlotId === null || choice.offers.some((offer) => offer.slotId === choice.selectedSlotId)), "fighting_invalid_competition_offers");
+    return choice;
+  }
+  function normalize(value, game = null) {
+    if (value == null) return null;
+    requireValue(value && [1, SCHEMA].includes(value.schemaVersion) && id(value.eventId), "fighting_invalid_save");
+    const tournament = clone(value);
+    requireValue(["drafting", "preparing", "playing", "ranking", "resuming"].includes(tournament.status), "fighting_invalid_status");
+    requireValue(Number.isSafeInteger(tournament.revision) && tournament.revision >= 0, "fighting_invalid_revision");
+    requireValue(["online", "local"].includes(tournament.transport) && typeof tournament.providerVersion === "string" && tournament.providerVersion.length > 0, "fighting_invalid_provider");
+    const participants = tournament.participants;
+    requireValue(Array.isArray(participants) && participants.length >= 2 && participants.length <= 4 && participants.every((p) => id(p.id) && ["human", "cpu"].includes(p.controller)), "fighting_invalid_players");
+    requireValue(new Set(participants.map((p) => p.id)).size === participants.length, "fighting_duplicate_players");
+    if (tournament.schemaVersion === SCHEMA) {
+      const competition = normalizeCompetitionChoice(tournament);
+      requireValue((tournament.challengeKind === "fighting" || competition && tournament.challengeKind === null) && tournament.draft && Array.isArray(tournament.draft.entries), "fighting_invalid_draft");
+      requireValue(tournament.briefingPending === undefined || typeof tournament.briefingPending === "boolean", "fighting_invalid_briefing");
+      const draft = tournament.draft, fighters = catalog(draft.fighters), ids = participants.map((p) => p.id);
+      requireValue(Array.isArray(draft.order) && draft.order.length === ids.length && new Set(draft.order).size === ids.length && draft.order.every((pid) => ids.includes(pid))
+        && Number.isSafeInteger(draft.cursor) && draft.cursor >= 0 && draft.cursor <= ids.length && draft.entries.length === ids.length, "fighting_invalid_draft_order");
+      requireValue(new Set(draft.entries.map((entry) => entry.playerId)).size === ids.length, "fighting_invalid_draft_players");
+      for (const entry of draft.entries) {
+        requireValue(ids.includes(entry.playerId) && Array.isArray(entry.history) && entry.history.length <= MAX_REROLLS + 1 && new Set(entry.history).size === entry.history.length
+          && entry.history.every((cid) => fighters.some((fighter) => fighter.id === cid)) && entry.character === (entry.history.at(-1) || null)
+          && Number.isSafeInteger(entry.rerolls) && entry.rerolls === Math.max(0, entry.history.length - 1) && typeof entry.locked === "boolean", "fighting_invalid_draft_entry");
+        const position = draft.order.indexOf(entry.playerId);
+        requireValue(position < draft.cursor ? entry.locked && !!entry.character : !entry.locked, "fighting_invalid_draft_lock");
+        if (position > draft.cursor) requireValue(entry.history.length === 0, "fighting_premature_draw");
+      }
+      if (tournament.briefingPending === true) requireValue(tournament.status === "drafting" && draft.cursor === 0
+        && draft.entries.every((entry) => entry.history.length === 0 && entry.character === null && !entry.locked), "fighting_briefing_already_drafted");
+      if (competition) {
+        requireValue(typeof tournament.briefingPending === "boolean", "fighting_invalid_competition_choice");
+        if (competition.selectedSlotId === null) {
+          requireValue(tournament.challengeKind === null && draft.cursor === 0 && draft.entries.every((entry) => entry.history.length === 0 && !entry.locked)
+            && (tournament.briefingPending === true && tournament.status === "drafting" || tournament.briefingPending === false && tournament.status === "resuming" && tournament.outcome === "cancelled"), "fighting_invalid_competition_choice");
+        } else {
+          const selected = competition.offers.find((offer) => offer.slotId === competition.selectedSlotId);
+          requireValue(tournament.briefingPending === false && tournament.challengeKind === selected.kind && selected.kind === "fighting", "fighting_invalid_competition_choice");
+        }
+      }
+      const characters = draft.entries.map((entry) => entry.character).filter(Boolean);
+      requireValue(new Set(characters).size === characters.length, "fighting_duplicate_character");
+      if (!["drafting", "resuming"].includes(tournament.status)) requireValue(draft.cursor === ids.length, "fighting_draft_unfinished");
+      if (tournament.status === "drafting") requireValue(draft.cursor < ids.length, "fighting_draft_already_complete");
+    } else requireValue(!tournament.draft && !tournament.competitionChoice && !tournament.briefingPending && tournament.status !== "drafting", "fighting_invalid_legacy_draft");
+    requireValue(tournament.source && id(tournament.source.playerId) && participants.some((p) => p.id === tournament.source.playerId)
+      && Number.isSafeInteger(tournament.source.playerIndex) && Number.isSafeInteger(tournament.source.round) && tournament.source.round >= 1, "fighting_invalid_source");
+    requireValue(Array.isArray(tournament.rounds) && tournament.rounds.every((round) => round && Array.isArray(round.matches)), "fighting_invalid_schedule");
+    const expected = schedule(tournament.eventId, participants), planned = expected.flatMap((r) => r.matches), actual = allMatches(tournament);
+    requireValue(expected.length === tournament.rounds.length && planned.length === actual.length, "fighting_invalid_schedule");
+    let pending = false;
+    actual.forEach((match, index) => {
+      const p = planned[index];
+      requireValue(["id", "round", "p1", "p2"].every((key) => match[key] === p[key]) && Number.isSafeInteger(match.attempt) && match.attempt >= 1, "fighting_changed_match");
+      requireValue(Array.isArray(match.ready) && match.ready.length <= 2 && match.ready.every((pid) => [match.p1, match.p2].includes(pid)) && new Set(match.ready).size === match.ready.length, "fighting_invalid_ready");
+      requireValue(Array.isArray(match.openings) && match.openings.length <= 2 && Array.isArray(match.reports) && match.reports.length <= 2, "fighting_invalid_reports");
+      requireValue(typeof match.roomCode === "string" && match.roomCode.length <= 100, "fighting_invalid_room");
+      if (match.result) {
+        requireValue(!pending && [0, 1, 2].includes(match.result.winnerSide) && match.result.winnerId === (match.result.winnerSide === 2 ? null : match.result.winnerSide === 0 ? match.p1 : match.p2), "fighting_invalid_result");
+        const required = requiredReporters(tournament, match);
+        requireValue(required.every((pid) => match.reports.some((r) => r.playerId === pid)) && match.reports.every((r) => r.winnerSide === match.result.winnerSide), "fighting_unconfirmed_result");
+      } else pending = true;
+      for (const opening of match.openings) requireValue(id(opening.playerId) && id(opening.nonce) && requiredReporters(tournament, match).includes(opening.playerId) && opening.providerVersion === tournament.providerVersion, "fighting_invalid_opening");
+      requireValue(new Set(match.openings.map((r) => r.playerId)).size === match.openings.length, "fighting_duplicate_opening");
+      for (const report of match.reports) requireValue(requiredReporters(tournament, match).includes(report.playerId) && [0, 1, 2].includes(report.winnerSide) && match.openings.some((o) => o.playerId === report.playerId && o.nonce === report.nonce), "fighting_invalid_report");
+      requireValue(new Set(match.reports.map((r) => r.playerId)).size === match.reports.length, "fighting_duplicate_report");
+    });
+    requireValue(Array.isArray(tournament.receipts) && tournament.receipts.length <= 96, "fighting_invalid_receipts");
+    if (["ranking", "resuming"].includes(tournament.status) && tournament.outcome !== "cancelled") requireValue(!pending && Array.isArray(tournament.rewards), "fighting_unfinished_ranking");
+    if (game) {
+      requireValue(sourceUnchanged(game, tournament), "fighting_source_turn_changed");
+      requireValue(participants.length === game.players.length && participants.every((p) => game.players.some((gp) => String(gp.id) === p.id)), "fighting_roster_changed");
+    }
+    return tournament;
+  }
+  function standings(tournament) {
+    const rows = tournament.participants.map((p) => ({ playerId: p.id, name: p.name, points: 0, wins: 0, draws: 0, losses: 0, played: 0, headToHeadPoints: 0 }));
+    const find = (pid) => rows.find((p) => p.playerId === pid), completed = allMatches(tournament).filter((m) => m.result);
+    for (const match of completed) {
+      const a = find(match.p1), b = find(match.p2); a.played++; b.played++;
+      if (match.result.winnerId === null) { a.points++; b.points++; a.draws++; b.draws++; }
+      else { const winner = find(match.result.winnerId), loser = winner === a ? b : a; winner.points += 3; winner.wins++; loser.losses++; }
+    }
+    const ordered = [];
+    for (const points of [...new Set(rows.map((p) => p.points))].sort((a, b) => b - a)) {
+      const group = rows.filter((p) => p.points === points), ids = group.map((p) => p.playerId);
+      for (const match of completed) if (ids.includes(match.p1) && ids.includes(match.p2)) {
+        if (match.result.winnerId === null) { find(match.p1).headToHeadPoints++; find(match.p2).headToHeadPoints++; }
+        else find(match.result.winnerId).headToHeadPoints += 3;
+      }
+      group.sort((a, b) => b.headToHeadPoints - a.headToHeadPoints);
+      for (let index = 0; index < group.length;) {
+        let end = index + 1; while (end < group.length && group[end].headToHeadPoints === group[index].headToHeadPoints) end++;
+        const rank = ordered.length + 1; ordered.push(...group.slice(index, end).map((row) => ({ ...row, rank, tied: end - index > 1 }))); index = end;
+      }
+    }
+    return ordered;
+  }
+  function rewardPlan(tournament) {
+    if (tournament.schemaVersion === SCHEMA) {
+      const rows = standings(tournament), slots = [0, 300, -200, -200];
+      return rows.map((row) => {
+        const tied = rows.filter((r) => r.rank === row.rank).length;
+        return { playerId: row.playerId, rank: row.rank, coins: row.rank === 1 ? 0 : Math.floor(slots.slice(row.rank - 1, row.rank - 1 + tied).reduce((sum, n) => sum + n, 0) / tied),
+          items: row.rank === 1 ? [{ itemId: CHEST_ID, quantity: 1 }] : [] };
+      });
+    }
+    const slots = { 2: [1100, 300], 3: [1100, 600, 0], 4: [1100, 600, 250, 0] }[tournament.participants.length];
+    const rows = standings(tournament);
+    return rows.map((row) => { const count = rows.filter((r) => r.rank === row.rank).length; return { playerId: row.playerId, rank: row.rank, coins: Math.floor(slots.slice(row.rank - 1, row.rank - 1 + count).reduce((sum, n) => sum + n, 0) / count) }; });
+  }
+  function controlled(context, playerId) { return (context.controlledPlayerIds || []).map(String).includes(String(playerId)); }
+  function fingerprint(command) { const copy = { ...command }; delete copy.baseVersion; delete copy.expectedRevision; return JSON.stringify(copy); }
+  function apply(game, command, context = {}) {
+    requireValue(command && id(command.commandId) && typeof command.type === "string", "fighting_invalid_command");
+    if (["start", "choose-competition", "complete-briefing", "draw", "reroll", "lock"].includes(command.type)) {
+      const allowed = ["type", "commandId", "eventId", "expectedRevision", "baseVersion", "roomCode", "playerId", "tileId", "providerVersion", "transport", "matchId", "attempt"];
+      if (command.type === "start") allowed.push("briefingVersion");
+      if (command.type === "choose-competition") allowed.push("offerSlotId");
+      requireValue(Object.keys(command).every((key) => allowed.includes(key)), "fighting_client_selection_forbidden");
+    }
+    const before = game.activeFightingTournament;
+    if (command.type === "start") {
+      if (before) {
+        const existing = normalize(before, game).receipts.find((r) => r.commandId === command.commandId);
+        if (existing && existing.fingerprint === fingerprint(command)) return { game, changed: false, duplicate: true };
+        fail("fighting_busy");
+      }
+      requireValue(context.canStart === true, "fighting_not_source_actor");
+      requireValue(!game.activeTrade && !game.activeSpar && !context.hasBattle && context.providerAvailable === true, "fighting_busy_or_unavailable");
+      const next = clone(game), tournament = create(game, command, context);
+      requireValue(command.eventId === tournament.eventId, "fighting_wrong_event");
+      tournament.receipts.push({ commandId: command.commandId, fingerprint: fingerprint(command) });
+      next.activeFightingTournament = tournament;
+      next.fightingEventSequence = Math.max(0, Number(game.fightingEventSequence || 0)) + 1;
+      next.resolutionLock = true; next.turnStep = tournament.briefingPending === true ? "弗克西PK挑戰・賽事開幕" : tournament.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
+      return { game: next, changed: true };
+    }
+    requireValue(ACTIONS.has(command.type), "fighting_unknown_action");
+    const tournament = normalize(before, game);
+    requireValue(tournament && command.eventId === tournament.eventId, "fighting_wrong_event");
+    const existing = tournament.receipts.find((r) => r.commandId === command.commandId);
+    if (existing) { requireValue(existing.fingerprint === fingerprint(command), "fighting_conflicting_retry"); return { game, changed: false, duplicate: true }; }
+    if (command.type === "choose-competition") {
+      requireValue(context.canResume === true, "fighting_not_resume_driver");
+      const choice = tournament.competitionChoice;
+      requireValue(choice && command.playerId === tournament.source.playerId && choice.offers.some((offer) => offer.slotId === command.offerSlotId), "fighting_invalid_competition_choice");
+      // A second view may have clicked another valid slot before the first ACK.
+      // The saved first selection wins; late valid choices are harmless no-ops.
+      if (choice.selectedSlotId !== null) return { game, changed: false, duplicate: true };
+    }
+    requireValue(command.expectedRevision === tournament.revision, "fighting_stale_revision");
+    const next = clone(game), t = next.activeFightingTournament, match = currentMatch(t);
+    if (["cancel", "resume"].includes(command.type)) {
+      requireValue(context.canResume === true, "fighting_not_resume_driver");
+      if (command.type === "resume") requireValue(t.status === "ranking", "fighting_unfinished");
+      else requireValue(["drafting", "preparing", "playing"].includes(t.status), "fighting_cannot_cancel_finished");
+      t.status = "resuming"; t.outcome = command.type === "cancel" ? "cancelled" : "completed";
+      if (t.briefingPending === true) t.briefingPending = false;
+    } else if (command.type === "choose-competition") {
+      requireValue(t.status === "drafting" && t.briefingPending === true, "fighting_briefing_finished");
+      const selected = t.competitionChoice.offers.find((offer) => offer.slotId === command.offerSlotId);
+      t.competitionChoice.selectedSlotId = selected.slotId; t.challengeKind = selected.kind;
+      t.briefingPending = false; autoDraft(t, context);
+      next.turnStep = t.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
+    } else if (command.type === "complete-briefing") {
+      requireValue(context.canResume === true, "fighting_not_resume_driver");
+      requireValue(!t.competitionChoice, "fighting_competition_choice_required");
+      requireValue(t.schemaVersion === SCHEMA && t.status === "drafting" && t.briefingPending === true, "fighting_briefing_finished");
+      t.briefingPending = false; autoDraft(t, context);
+      next.turnStep = t.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
+    } else if (["draw", "reroll", "lock"].includes(command.type)) {
+      requireValue(t.briefingPending !== true, "fighting_briefing_pending");
+      const entry = draftCurrent(t), actorId = String(command.playerId || "");
+      requireValue(t.schemaVersion === SCHEMA && t.status === "drafting" && entry && entry.playerId === actorId && controlled(context, actorId), "fighting_not_draft_player");
+      requireValue(playerOf(t, actorId)?.controller === "human" && !entry.locked, "fighting_draft_locked");
+      const player = next.players.find((row) => String(row.id) === actorId);
+      if (command.type === "lock") {
+        requireValue(entry.character, "fighting_draw_first"); entry.locked = true; t.draft.cursor++; autoDraft(t, context);
+      } else {
+        if (command.type === "draw") requireValue(entry.history.length === 0, "fighting_already_drawn");
+        else requireValue(entry.history.length > 0 && entry.rerolls < MAX_REROLLS && Number(player.coins || 0) >= DRAFT_COST, "fighting_cannot_reroll");
+        drawCharacter(t, entry, context);
+        if (command.type === "reroll") { player.coins = Math.max(0, Number(player.coins || 0) - DRAFT_COST); entry.rerolls++; }
+      }
+      next.turnStep = t.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
+    } else {
+      requireValue(match && ["preparing", "playing"].includes(t.status) && command.matchId === match.id && command.attempt === match.attempt, "fighting_wrong_match");
+      const actorId = String(command.playerId || "");
+      requireValue(controlled(context, actorId), "fighting_not_participant");
+      if (command.type === "ready") {
+        requireValue(readyPlayers(t, match).includes(actorId), "fighting_not_human_side");
+        if (!match.ready.includes(actorId)) match.ready.push(actorId);
+        if (matchReady(t, match)) t.status = "playing";
+      } else if (command.type === "retry") {
+        requireValue([match.p1, match.p2].includes(actorId) || context.isHost === true || context.canResume === true, "fighting_not_participant");
+        match.attempt++; match.ready = []; match.openings = []; match.reports = []; match.roomCode = "";
+        t.status = "preparing"; t.error = String(command.reason || "對戰已中止，請重新準備。").slice(0, 180);
+      } else {
+        requireValue(matchReady(t, match) && requiredReporters(t, match).includes(actorId), "fighting_not_reporter");
+        if (command.type === "opened") {
+          requireValue(id(command.nonce) && command.providerVersion === t.providerVersion, "fighting_invalid_native_opening");
+          const prior = match.openings.find((o) => o.playerId === actorId);
+          requireValue(!prior || prior.nonce === command.nonce, "fighting_opening_requires_retry");
+          if (!prior) match.openings.push({ playerId: actorId, nonce: command.nonce, providerVersion: command.providerVersion });
+          t.status = "playing";
+        } else {
+          const opening = match.openings.find((o) => o.playerId === actorId && o.nonce === command.nonce);
+          requireValue(opening, "fighting_unbound_result");
+          if (command.type === "room") {
+            requireValue(actorId === requiredReporters(t, match)[0] && typeof command.matchRoomCode === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(command.matchRoomCode), "fighting_invalid_room");
+            requireValue(!match.roomCode || match.roomCode === command.matchRoomCode, "fighting_room_changed"); match.roomCode = command.matchRoomCode;
+          } else {
+            requireValue([0, 1, 2].includes(command.winnerSide) && command.providerVersion === t.providerVersion, "fighting_invalid_result");
+            if (t.draft) requireValue(command.p1Character === draftEntry(t, match.p1)?.character && command.p2Character === draftEntry(t, match.p2)?.character, "fighting_wrong_character");
+            const prior = match.reports.find((r) => r.playerId === actorId);
+            requireValue(!prior || prior.winnerSide === command.winnerSide && prior.nonce === command.nonce, "fighting_conflicting_result");
+            if (!prior) match.reports.push({ playerId: actorId, nonce: command.nonce, winnerSide: command.winnerSide, p1Character: String(command.p1Character || "").slice(0, 60), p2Character: String(command.p2Character || "").slice(0, 60), stage: String(command.stage || "").slice(0, 60) });
+            const required = requiredReporters(t, match), reports = required.map((pid) => match.reports.find((r) => r.playerId === pid));
+            if (reports.every(Boolean)) {
+              if (!reports.every((r) => r.winnerSide === reports[0].winnerSide)) t.error = "兩端勝負回報不同，請重新對戰或取消賽事。";
+              else {
+                const winnerSide = reports[0].winnerSide;
+                match.result = { winnerSide, winnerId: winnerSide === 2 ? null : winnerSide === 0 ? match.p1 : match.p2 };
+                t.error = "";
+                if (!currentMatch(t)) {
+                  t.status = "ranking"; t.outcome = "completed"; t.rewards = rewardPlan(t);
+                  for (const reward of t.rewards) {
+                    const player = next.players.find((p) => String(p.id) === reward.playerId);
+                    player.coins = Math.max(0, Number(player.coins || 0) + reward.coins);
+                    for (const item of reward.items || []) {
+                      player.inventory = player.inventory && typeof player.inventory === "object" ? player.inventory : {};
+                      player.inventory.items = player.inventory.items && typeof player.inventory.items === "object" ? player.inventory.items : {};
+                      player.inventory.items[item.itemId] = Math.max(0, Math.round(Number(player.inventory.items[item.itemId] || 0))) + item.quantity;
+                    }
+                  }
+                  next.turnStep = "弗克西PK挑戰・排名結算";
+                } else t.status = "preparing";
+              }
+            }
+          }
+        }
+      }
+    }
+    t.revision++;
+    t.receipts.push({ commandId: command.commandId, fingerprint: fingerprint(command) });
+    if (t.receipts.length > 96) t.receipts.splice(0, t.receipts.length - 96);
+    next.resolutionLock = true;
+    normalize(t, next);
+    return { game: next, changed: true };
+  }
+  function completeResume(game) {
+    const t = normalize(game.activeFightingTournament, game);
+    requireValue(t?.status === "resuming", "fighting_not_resuming");
+    const next = clone(game);
+    next.fightingEventReceipts = [...(Array.isArray(next.fightingEventReceipts) ? next.fightingEventReceipts : []).filter((r) => r?.eventId !== t.eventId), { eventId: t.eventId, source: clone(t.source), outcome: t.outcome, rewards: clone(t.rewards), turnAdvanced: true }].slice(-16);
+    next.activeFightingTournament = null; next.resolutionLock = false;
+    return { game: next, eventId: t.eventId, source: clone(t.source) };
+  }
+  function permitsSnapshot(previous, next, reason) {
+    const before = previous?.activeFightingTournament, after = next?.activeFightingTournament;
+    if (!before && !after) return true;
+    if (reason === "load-save") { if (after) normalize(after, next); return true; }
+    if (!before) return false;
+    normalize(before, previous);
+    if (before.status === "resuming" && !after && reason === "fighting-resume") {
+      const expectedIndex = (before.source.playerIndex + 1) % previous.players.length;
+      const expectedRound = before.source.round + (expectedIndex === 0 ? 1 : 0);
+      const receipt = (next.fightingEventReceipts || []).find((r) => r.eventId === before.eventId);
+      return Number(next.currentPlayerIndex) === expectedIndex && Number(next.round) === expectedRound && receipt?.turnAdvanced === true
+        && receipt.outcome === before.outcome && JSON.stringify(receipt.source) === JSON.stringify(before.source) && JSON.stringify(receipt.rewards) === JSON.stringify(before.rewards)
+        && next.players.length === previous.players.length
+        && previous.players.every((p) => next.players.some((n) => String(n.id) === String(p.id) && Number(n.coins || 0) === Number(p.coins || 0) && JSON.stringify(n.location) === JSON.stringify(p.location)
+          && JSON.stringify(n.inventory?.items || {}) === JSON.stringify(p.inventory?.items || {})));
+    }
+    // Dedicated fighting commands own tournament/reward changes. A normal full
+    // snapshot may refresh unrelated presentation but cannot overwrite them.
+    return JSON.stringify(before) === JSON.stringify(after) && sourceUnchanged(next, before)
+      && previous.players.every((p) => {
+        const n = next.players.find((row) => String(row.id) === String(p.id));
+        return n && ["coins", "hp", "maxHp"].every((field) => Number(n[field] || 0) === Number(p[field] || 0))
+          && ["location", "crew", "items", "inventory"].every((field) => JSON.stringify(n[field]) === JSON.stringify(p[field]));
+      });
+  }
+  function capability(bridge) {
+    try {
+      const providerVersion = String(bridge?.providerVersion || bridge?.capabilities?.providerVersion || "");
+      return { available: !!bridge && bridge.protocol === 1 && typeof bridge.available === "function" && bridge.available() === true && ["open", "poll", "close"].every((name) => typeof bridge[name] === "function") && providerVersion.length > 0 && providerVersion.length <= 160, providerVersion };
+    } catch (_) { return { available: false, providerVersion: "" }; }
+  }
+  function escape(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function markup(tournament, options = {}) {
+    const t = normalize(tournament), match = currentMatch(t), canResume = options.canResume === true;
+    const playerCoins = options.playerCoins || {};
+    if (t.briefingPending === true) {
+      const step = options.presentationStep === "category" ? "category" : "intro", revealed = step === "category";
+      if (revealed && t.competitionChoice) {
+        requireValue(typeof options.competitionMarkup === "function", "fighting_choice_ui_unavailable");
+        return options.competitionMarkup(t, options);
+      }
+      const seats = t.draft.order.map((pid, index) => {
+        const player = playerOf(t, pid);
+        return `<article class="fighting-player-card fighting-entrant" data-fighting-draft-player="${escape(pid)}"><span class="fighting-draft-order">抽角第 ${index + 1} 位</span><h3 class="fighting-captain-name">${escape(player.name)}${player.controller === "cpu" ? "・CPU" : ""}</h3></article>`;
+      }).join("");
+      const art = revealed ? "images/board/events/foxy_pk_fighting_v1.png" : "images/board/events/foxy_pk_card_v1.png";
+      const title = revealed ? "本場賽事：格鬥" : "海盜競技賽";
+      const current = revealed ? "接著依序抽角，對戰排名決定獎勵。" : "全員到齊，揭曉本場賽事。";
+      const buttons = !revealed ? `<button class="board-action-btn" data-fighting-action="reveal-category">${t.competitionChoice ? "翻開兩張賽事卡" : "抽取賽事"}</button>`
+        : canResume ? '<button class="board-action-btn" data-fighting-action="complete-briefing">開始抽角</button>' : '<p class="fighting-briefing-wait">等待召集人開始抽角。</p>';
+      return `<section class="fighting-tournament fighting-presentation" data-fighting-presentation="${step}" data-fighting-event-id="${escape(t.eventId)}"><img class="fighting-presentation-frame sea-event-ui-panel-frame" src="images/board/sea_event_ui/sea_event_result_panel_frame.webp" alt="" aria-hidden="true"><header><h2>${title}</h2></header><div class="fighting-presentation-stage"><img class="fighting-presentation-art${revealed ? " fighting-category-reveal" : ""}" src="${art}" alt="${revealed ? "格鬥賽事" : "海盜競技賽"}"><div class="fighting-presentation-info"><p class="fighting-current">${current}</p><div class="fighting-presentation-roster">${seats}</div>${revealed ? '<p class="fighting-category-disabled fighting-presentation-unavailable">益智賽事尚未開放。</p>' : ""}</div></div>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-actions">${buttons}${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>' : ""}</div></section>`;
+    }
+    if (t.status === "drafting") {
+      const current = draftCurrent(t), controlled = (options.controlledPlayerIds || []).includes(current.playerId), owner = playerOf(t, current.playerId);
+      const seats = t.draft.order.map((pid, index) => {
+        const entry = draftEntry(t, pid), player = playerOf(t, pid), character = t.draft.fighters.find((row) => row.id === entry.character);
+        return `<article class="fighting-player-card" data-fighting-draft-player="${escape(pid)}" data-locked="${entry.locked}"><span class="fighting-draft-order">第 ${index + 1} 位${index === t.draft.cursor ? "・輪到你抽角" : entry.locked ? "・已鎖定" : "・等待"}</span><h3 class="fighting-captain-name">${escape(player.name)}${player.controller === "cpu" ? "・CPU" : ""}</h3>${character?.portrait ? `<img class="fighting-character-portrait" src="${escape(character.portrait)}" alt="${escape(character.name)}">` : ""}<strong class="fighting-character-name">${escape(character?.name || "尚未抽角")}</strong><p>${escape(character?.title || "")}</p><p class="fighting-purse">持有 ${Math.max(0, Number(playerCoins[pid] || 0))} 貝里</p><p class="fighting-reroll-count">重抽 ${entry.rerolls}／${MAX_REROLLS} 次</p></article>`;
+      }).join("");
+      const buttons = !controlled ? `<p>等待 ${escape(owner.name)} 抽選並確認角色。</p>` : !current.character
+        ? `<button class="board-action-btn" data-fighting-action="draw" data-player-id="${escape(current.playerId)}">免費抽取角色</button>`
+        : `<button class="board-action-btn" data-fighting-action="reroll" data-player-id="${escape(current.playerId)}"${current.rerolls >= MAX_REROLLS || Number(playerCoins[current.playerId] || 0) < DRAFT_COST ? " disabled" : ""}>花 ${DRAFT_COST} 貝里重抽（剩 ${MAX_REROLLS - current.rerolls} 次）</button><button class="board-action-btn" data-fighting-action="lock" data-player-id="${escape(current.playerId)}">確認鎖定，全賽事使用此角色</button>`;
+      return `<section class="fighting-tournament"><header class="fighting-foxy-hero"><img src="images/board/events/foxy_pk_card_v1.png" alt="海盜競技賽" class="fighting-foxy-host"><div><p>格鬥挑戰</p><h2>弗克西PK挑戰</h2></div></header><p class="fighting-current">輪到 ${escape(owner.name)}・${current.character ? "可重抽或確認鎖定" : "免費抽取角色"}</p><details class="fighting-rules"><summary>完整規則</summary><p>依隨機順序每人免費抽 1 名原作格鬥角色；可花 200 貝里重抽，最多 3 次。重抽不會重複自己曾抽過的角色，也不會搶走其他人目前持有的角色。確認後整場賽事固定使用該角色。CPU 自動抽選並確認，不花錢重抽。</p><p>每兩位玩家交手一次；勝 3 分、和 1 分、負 0 分。同分先比彼此交手積分，再相同則並列。</p><p>第一名獲進化素材寶箱 1 個；第二名 +300 貝里，其餘 -200 貝里，最低 0。重抽費不退還。並列第一各得 1 箱；其他並列名次均分所占名次的金錢。益智挑戰尚未開放，本次為格鬥。</p></details>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-draft fighting-order">${seats}</div><div class="fighting-actions">${buttons}${canResume ? `<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>` : ""}</div></section>`;
+    }
+    const ranking = standings(t), names = (pid) => escape(playerOf(t, pid)?.name || "玩家");
+    const rows = ranking.map((row) => { const reward = t.rewards?.find((r) => r.playerId === row.playerId), character = t.draft?.fighters.find((fighter) => fighter.id === draftEntry(t, row.playerId)?.character); return `<tr><td>${row.tied ? "並列" : ""}${row.rank}</td><td>${escape(row.name)}${character ? `<small>・${escape(character.name)}</small>` : ""}</td><td>${row.wins}／${row.draws}／${row.losses}</td><td>${row.points}</td>${t.rewards ? `<td>${reward?.items?.length ? "進化素材寶箱 ×1" : `${Number(reward?.coins || 0) > 0 ? "+" : ""}${Number(reward?.coins || 0)} 貝里`}</td>` : ""}</tr>`; }).join("");
+    const scheduleHtml = t.rounds.map((round) => `<div class="fighting-round"><strong>第 ${round.round} 輪</strong>${round.matches.map((m) => `<p>${names(m.p1)} <b>VS</b> ${names(m.p2)} <span>${m.result ? (m.result.winnerId === null ? "平手" : `${names(m.result.winnerId)} 勝`) : m.id === match?.id ? "目前對戰" : "等待"}</span></p>`).join("")}</div>`).join("");
+    const controlledIds = options.controlledPlayerIds || [], required = match ? readyPlayers(t, match).filter((pid) => controlledIds.includes(pid)) : [];
+    const ready = required.filter((pid) => !match.ready.includes(pid)).map((pid) => `<button class="board-action-btn" data-fighting-action="ready" data-player-id="${escape(pid)}">${names(pid)}・準備上場</button>`).join("");
+    const reporters = match ? requiredReporters(t, match) : [], reporter = reporters.find((pid) => controlledIds.includes(pid));
+    const waitingForRoom = match && t.transport === "online" && reporters.length === 2 && reporter && reporter !== reporters[0] && !match.roomCode;
+    const reporterFinished = !!reporter && match.reports.some((report) => report.playerId === reporter);
+    const playable = match && matchReady(t, match) && reporter && !waitingForRoom && !reporterFinished;
+    const title = t.status === "ranking" ? "弗克西PK挑戰・排名" : t.status === "resuming" ? "正在返回航程" : "弗克西PK挑戰";
+    const rewardRules = t.draft ? "第一名獲進化素材寶箱 1 個（背包自願打開）；第二名 +300 貝里，其餘 -200 貝里，最低 0。並列第一各得 1 箱，其他並列平均所占名次金錢。" : "二人獎勵 1100／300；三人 1100／600／0；四人 1100／600／250／0 貝里。並列者均分對應名次獎勵。";
+    return `<section class="fighting-tournament"><header><p>全員對戰賽</p><h2>${title}</h2></header><details class="fighting-rules"><summary>完整規則與獎勵</summary><p>每兩位玩家交手一次；勝 3 分、平手 1 分。同分先比彼此對戰，再相同則並列。鎖定角色全賽事不變；格鬥不帶入航海等級、裝備與血量。</p><p>${rewardRules}</p></details>${t.error || options.error ? `<p role="alert">${escape(options.error || t.error)}</p>` : ""}${match ? `<h3>${names(match.p1)} VS ${names(match.p2)}</h3><p>${reporterFinished ? "已完成本場，等待對手確認勝負。" : waitingForRoom ? "等待對手開啟格鬥房間。" : matchReady(t, match) ? "選手已準備，可進入真正格鬥。" : "等待本場選手準備。"}</p>` : ""}<div class="fighting-actions">${ready}${playable ? `<button class="board-action-btn" data-fighting-action="play">進入格鬥</button>` : ""}${match?.roomCode && !playable && !reporterFinished ? `<button class="board-action-btn" data-fighting-action="spectate">觀看本場</button>` : ""}${match && (t.error || options.error) && (canResume || playable) ? `<button class="board-action-btn" data-fighting-action="retry">重新對戰</button>` : ""}${canResume && t.status === "ranking" ? `<button class="board-action-btn" data-fighting-action="resume">繼續航程</button>` : ""}${canResume && ["preparing", "playing"].includes(t.status) ? `<button class="board-action-btn" data-fighting-action="cancel">取消賽事並返回航程</button>` : ""}</div><table class="fighting-rewards"><thead><tr><th>名次</th><th>船長</th><th>勝／和／敗</th><th>積分</th>${t.rewards ? "<th>獎勵</th>" : ""}</tr></thead><tbody>${rows}</tbody></table><div class="fighting-schedule">${scheduleHtml}</div>${!canResume && ["ranking", "resuming"].includes(t.status) ? "<p>等待原回合玩家返回航程。</p>" : ""}</section>`;
+  }
+  function createRunner(options) {
+    let opening = null, busy = false, failedKey = "", closing = null;
+    const current = () => options.getTournament();
+    const key = (t, m) => `${t.eventId}:${m.id}:${m.attempt}`;
+    const controlledIds = () => options.controlledPlayerIds();
+    function localReporter(t, m) { return requiredReporters(t, m).find((pid) => controlledIds().includes(pid)); }
+    function scoped(o, message) { return !!o && !!message && message.protocol === 1 && message.eventId === o.eventId && message.matchId === o.matchId && message.nonce === o.nonce; }
+    function realClosed(o, message) { return scoped(o, message) && message.type === "closed" && !!message.data && typeof message.data === "object" && !Array.isArray(message.data); }
+    function messagesIn(value) { return Array.isArray(value) ? value.slice(0, 128) : Array.isArray(value?.messages) ? value.messages.slice(0, 128) : []; }
+    const closePolls = Math.max(1, Math.min(60, Math.floor(Number(options.closePolls) || 24)));
+    const waitForClose = options.waitForClose || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    async function close() {
+      const old = opening;
+      if (!old) return { closed: true };
+      old.closing = true;
+      if (old.nativeClosed) { if (opening === old) opening = null; return { closed: true }; }
+      if (closing) return closing;
+      const binding = { eventId: old.eventId, matchId: old.matchId, nonce: old.nonce };
+      const pending = (async () => {
+        const bridge = options.getBridge();
+        try { await bridge?.close(binding); } catch (_) { /* Poll the real terminal queue even if the close acknowledgement failed. */ }
+        for (let index = 0; index < closePolls; index++) {
+          try {
+            const messages = messagesIn(await bridge?.poll(binding));
+            if (old.nativeClosed || messages.some((message) => realClosed(old, message))) {
+              old.nativeClosed = true;
+              if (opening === old) opening = null;
+              return { closed: true };
+            }
+          } catch (_) { /* Keep the binding and retry; an error is not a closed event. */ }
+          if (index + 1 < closePolls) await waitForClose(40);
+        }
+        // The native adapter retains its binding until a real closed message
+        // is polled. Preserve ours too; a later tick/click can resume draining.
+        return { closed: false, error: "fighting_close_pending" };
+      })();
+      closing = pending;
+      try { return await pending; } finally { if (closing === pending) closing = null; }
+    }
+    async function handle(message) {
+      const o = opening;
+      if (!scoped(o, message)) return;
+      if (realClosed(o, message)) o.nativeClosed = true;
+      if (o.closing) { if (o.nativeClosed) await close(); return; }
+      const t = current(), m = t && currentMatch(t);
+      if (!m || key(t, m) !== o.key) { if (o.nativeClosed) await close(); return; }
+      const data = message.data || {};
+      if (message.type === "ready") {
+        if (data.providerVersion === t.providerVersion && m.roomCode && typeof options.getBridge()?.updateRoom === "function") {
+          await options.getBridge().updateRoom({ eventId: o.eventId, matchId: o.matchId, nonce: o.nonce, roomCode: m.roomCode }); o.roomCode = m.roomCode;
+        }
+        return;
+      }
+      if (o.spectator) { if (o.nativeClosed) await close(); return; }
+      const common = { playerId: o.playerId, matchId: o.matchId, attempt: o.attempt, nonce: o.nonce };
+      if (message.type === "room-created" && !o.roomSent) {
+        await options.send({ ...common, type: "room", matchRoomCode: data.roomCode }); o.roomSent = true;
+      } else if (message.type === "match-result" && !o.terminal) {
+        if (data.providerVersion !== t.providerVersion || ![0, 1, 2].includes(data.winnerSide)) return;
+        await options.send({ ...common, type: "result", winnerSide: data.winnerSide, providerVersion: data.providerVersion, p1Character: data.p1Character, p2Character: data.p2Character, stage: data.stage });
+        o.terminal = true; requireValue((await close()).closed, "fighting_close_pending");
+      } else if (["closed", "error"].includes(message.type) && !o.terminal) {
+        o.terminal = true;
+        failedKey = o.key;
+        try { await options.send({ ...common, type: "retry", reason: "對戰已中止，沒有計入勝負。請重新準備，或取消賽事返回航程。" }); }
+        finally { await close(); }
+      }
+    }
+    async function poll() {
+      if (!opening) return;
+      const t = current(), m = t && currentMatch(t), o = opening;
+      if (o.closing || o.nativeClosed) { await close(); return; }
+      if (!t || !m || key(t, m) !== o.key || ["drafting", "resuming"].includes(t.status)) { await close(); return; }
+      if (m.roomCode && m.roomCode !== o.roomCode && typeof options.getBridge()?.updateRoom === "function") {
+        await options.getBridge().updateRoom({ eventId: o.eventId, matchId: o.matchId, nonce: o.nonce, roomCode: m.roomCode }); o.roomCode = m.roomCode;
+      }
+      const value = await options.getBridge().poll({ eventId: o.eventId, matchId: o.matchId, nonce: o.nonce });
+      const messages = messagesIn(value);
+      // Godot consumes its native binding when poll returns closed. Remember
+      // that genuine terminal event before handling a preceding result in the
+      // same batch; a second poll cannot retrieve an already-consumed event.
+      if (messages.some((message) => realClosed(o, message))) o.nativeClosed = true;
+      for (const message of messages) await handle(message);
+    }
+    async function open(spectator = false) {
+      if (busy) return;
+      busy = true;
+      try {
+        const t = current(), m = t && currentMatch(t), bridge = options.getBridge();
+        if (t?.briefingPending === true) { await close(); return; }
+        requireValue(t && t.briefingPending !== true && m && matchReady(t, m) && capability(bridge).available, "fighting_provider_unavailable");
+        const playerId = localReporter(t, m);
+        // A completed local report can precede the peer's report. Reopening
+        // here would create a new native nonce and erase the pending result
+        // through the interrupted-opening retry path. Only an explicit retry
+        // may reset the bout; late play clicks simply keep waiting.
+        if (!spectator && playerId && m.reports.some((report) => report.playerId === playerId)) { await close(); return; }
+        if (opening?.key === key(t, m) && !opening.closing) { await poll(); return; }
+        requireValue((await close()).closed, "fighting_close_pending");
+        requireValue(spectator || playerId, "fighting_not_reporter");
+        if (spectator) requireValue(m.roomCode, "fighting_room_not_ready");
+        const p1 = playerOf(t, m.p1), p2 = playerOf(t, m.p2);
+        const role = spectator ? "spectator" : playerId === requiredReporters(t, m)[0] ? "host" : "guest";
+        const mode = p1.controller === "cpu" && p2.controller === "cpu" ? "cpuVsCpu" : p1.controller === "cpu" || p2.controller === "cpu" ? "versusCpu" : t.transport === "online" ? "online" : "local";
+        requireValue(mode !== "online" || role !== "guest" || m.roomCode, "fighting_room_not_ready");
+        const prior = m.openings.find((entry) => entry.playerId === playerId);
+        if (prior) {
+          opening = { eventId: t.eventId, matchId: m.id, attempt: m.attempt, key: key(t, m), playerId, nonce: prior.nonce, spectator, roomCode: m.roomCode, terminal: false };
+          await poll();
+          const recovered = current();
+          if (!opening || !recovered || currentMatch(recovered)?.id !== m.id) return;
+        }
+        const result = await bridge.open({ protocol: 1, eventId: t.eventId, matchId: m.id, role, mode, roomCode: m.roomCode || null, providerVersion: t.providerVersion, p1: { playerId: p1.id, name: p1.name, controller: p1.controller, ...(t.draft ? { character: draftEntry(t, p1.id).character } : {}) }, p2: { playerId: p2.id, name: p2.name, controller: p2.controller, ...(t.draft ? { character: draftEntry(t, p2.id).character } : {}) } });
+        requireValue(result?.opened === true && id(result.nonce), "fighting_native_open_failed");
+        if (prior && result.nonce !== prior.nonce) {
+          opening = { eventId: t.eventId, matchId: m.id, attempt: m.attempt, key: key(t, m), playerId, nonce: result.nonce, spectator, roomCode: m.roomCode, terminal: true };
+          await close();
+          await options.send({ type: "retry", playerId, matchId: m.id, attempt: m.attempt, reason: "這場對戰已中斷，請重新準備後再次進入格鬥。" }); return;
+        }
+        opening = { eventId: t.eventId, matchId: m.id, attempt: m.attempt, key: key(t, m), playerId, nonce: result.nonce, spectator, roomCode: m.roomCode, terminal: false };
+        if (!spectator) await options.send({ type: "opened", playerId, matchId: m.id, attempt: m.attempt, nonce: result.nonce, providerVersion: t.providerVersion });
+        failedKey = "";
+      } catch (error) {
+        const t = current(), m = t && currentMatch(t); if (m) failedKey = key(t, m);
+        options.onError?.(error);
+      } finally { busy = false; }
+    }
+    async function tick() {
+      if (busy) return;
+      busy = true;
+      try {
+        if (opening) await poll();
+      } catch (error) { options.onError?.(error); }
+      finally { busy = false; }
+      const t = current(), m = t && currentMatch(t);
+      if (!opening && m && matchReady(t, m) && failedKey !== key(t, m) && [m.p1, m.p2].every((pid) => playerOf(t, pid)?.controller === "cpu") && localReporter(t, m)) await open();
+    }
+    return { open, close, tick, handle, state: () => opening ? { ...opening } : null };
+  }
+  return { schemaVersion: SCHEMA, challengeKinds: CHALLENGE_KINDS, create, normalize, apply, active, currentMatch, requiredReporters, readyPlayers, matchReady, standings, rewardPlan, eventIdFor, completeResume, permitsSnapshot, capability, markup, createRunner, draftCurrent, draftEntry, catalog, isCpu: cpu };
+});

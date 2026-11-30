@@ -2671,3 +2671,15 @@ server/board-fighting-provider.js：新增同步getProviderSnapshot，沿原reso
 - tests/board-fighting-start-recovery.test.cjs：可攜Node regression，真Board函式／reducer／service.attach與合成資料，無本機絕對路徑或外網依賴。
 - 手機既有PUBLIC res://original-core.js與native-fighting-markup.js：由同Board函式定向同步，並映射精確fighting-start-status與重新開始／放棄按鈕；既有runtime89fb／原GDC／原生接頭及其他27／28body保留；不是新增App或target。
 - docs/FOXY_START_RECOVERY_20261130.md：原因、驗證範圍與發布交接索引。
+
+
+## 2026-11-30 弗克西固定四席與認證重連
+
+- public/js/board_fighting_event.js：schema3固定四席、world／tournament來源標記、CPU補位、舊schema1／2相容、世界來源回報CPU場、競技CPU排名但不寫世界獎勵。
+- public/js/board_game.js：獨立tournamentVersion3能力握手、同版本檢查、失敗保留卡片與安全F6診斷；原competitionVersion2保持。
+- server/board-fighting.js：一至四名世界玩家可用、connected operator最小schema協商、start等待provider前後兩次schema gate；真人控制權仍沿世界物件。
+- server/index.js：已認證JOIN後唯一真人世界席clientId重綁、舊能力失效與完整世界推送；既有權限helper、DB查詢及pool不改。
+- tests/board-fighting-four-entrant.test.cjs、board-fighting-four-entrant-handshake.test.cjs：四席／獎勵／舊賽事與握手／診斷；tests/fixtures/board-fighting-schema2.js為正式舊8889模組，用於舊存檔相容對照。
+- tests/board-join-identity-rebind.test.cjs、board-join-auth-command-boundary.test.cjs、shared-tournament-handshake.test.cjs：原認證JOIN／stateSender、profile邊界、schema早拒／等待後重驗；tests/board-fighting-join-capability.test.cjs檢查同socket重綁後自然重新宣告能力。既有base／foxy／briefing／start-recovery及Socket測試按新四席契約更新，保留原nonce／重連／晚到回覆目的。
+- 手機既有PUBLIC original-core.js內嵌同UMD及Board定向移植；原Runtime89fb、原HTTP／fighting GDC／native ABI及target集合保持，精確手機差異以本輪MOBILE_READY為準。
+- docs/FOXY_FOUR_PLAYER_RECONNECT_20261130.md：重現、修正、相容規則、證據位置與真機限制。

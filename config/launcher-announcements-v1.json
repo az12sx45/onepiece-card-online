@@ -1,7 +1,32 @@
 {
   "schemaVersion": 1,
-  "revision": 128,
+  "revision": 129,
   "announcements": [
+    {
+      "id": "board-20261130-four-seat-reconnect-update6",
+      "status": "published",
+      "publishedAt": "2026-11-30T15:44:22.410Z",
+      "scope": "board",
+      "category": "update",
+      "version": "航海錄四席賽事修正／手機v072 Update6",
+      "title": "新世界航海錄｜修正挑戰開賽，賽事補足四席",
+      "summary": "修正認證指令與重連身分造成的開賽失敗；新賽事不足四席時補上CPU。",
+      "body": [
+        "修正登入驗證附加的帳號欄位被賽事指令誤判為非法資料，以及同帳號重新連線後世界身分未同步，導致「挑戰尚未開始」的問題。",
+        "新開的挑戰賽固定四席，不足時補上CPU，以六場一對一循環賽排名；原航程玩家人數與既有進行中的舊制賽事保持。補位CPU不取得航程金錢或道具。",
+        "保留挑戰卡後的比賽開場、第二組兩張賽事卡與抽角色流程；目前兩張均為格鬥。既有挑戰配重、重抽費用與世界玩家排名獎勵保持。",
+        "Windows請更新新世界航海錄遊戲內容。手機需更新至App v072適用的航海錄Update6，請以下載管理顯示的可用更新為準；本次手機只替換一個遊戲檔，約8.3MB。",
+        "下載完成後完整關閉App再重新開啟，再讀取舊紀錄；多人房真人都需更新。原Windows啟動器1.2.35與App v072沿用，不需重裝EXE、APK或IPA。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-92e4be01a7022772"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261130-foxy-start-recovery-update5",
       "status": "published",
@@ -2290,30 +2315,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.15"
-      }
-    },
-    {
-      "id": "launcher-1.2.16-fishing-play-and-unlimited-challenges",
-      "status": "published",
-      "publishedAt": "2026-10-01T13:39:22.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.16",
-      "title": "看浮標、抽竿、捲線｜啟動器 1.2.16",
-      "summary": "千陽號海釣換成放大的四階段操作，工作與訓練小遊戲可不限次數挑戰，金幣仍以 500 枚為上限。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-play-1.2.16.webp",
-        "alt": "船舷上的魚竿彎向海面，紅白浮標沉入水花，海中可見魚影的更新主圖"
-      },
-      "body": [
-        "海釣改為拋竿、觀察浮標、浮標沉下時抽竿、交替捲線與放線四個步驟。海面、浮標與操作區放大，新繪魚竿、浮標和水花會跟著魚況動起來。",
-        "魚輕啄時先等，真正沉入才抽竿；上鉤後看距離與張力，張力過高就放線。三個釣點完成兩次即可得到一尾漁獲，仍可放進水族箱展示。",
-        "工作與訓練小遊戲不再設每日次數或訓練冷卻。已持有 500 枚金幣也能遊玩；完成時只發到錢包上限，成績、親密度與漁獲另外結算。",
-        "收藏滿 64 尾時仍能海釣，但新魚無法加入收藏；想留下新魚，先到收藏放生一尾。三款桌遊的規則與既有存檔沒有變更。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.16"
       }
     }
   ]

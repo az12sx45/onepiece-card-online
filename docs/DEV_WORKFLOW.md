@@ -9904,3 +9904,14 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 ## 2026-11-30 Update5開賽修正統一內容發布
 
 遊戲來源採ROOT_READY 4ad98dce94f5c7cb256d4f7b1c34725b37692f37413201ce0a83c1535b676e6c；桌面只更新Board主程式49f971f8…／4029872B，full6596／59program的新package-9a08a8413d1056e1與catalog／manifest同cohort。手機原host72／base260f與409c／RSA3072不變，seq4→5只替換original-core.js b3895175…／8276604B及native-fighting-markup.js e6a3f332…／6753B；27／28項保留，包含Runtime89fb／GDC／媒體索引。兩平台原consumer以seq2→4→5各四coldprocess驗證，phase2各兩個真正HTTP blob GET合8283357B、final59body逐hash、QA sentinel保持，247checks passed。後置摘要V1曾誤比當時seq2 choice而失敗，保留原失敗與R2修正，未重跑或修改成功raw。此為本機原生更新器來源／loopbackHTTP驗證，非實機App或私人存檔UI驗收。先條件IfMatch啟用兩mobile5指標並公開逐byte核對，再一次main帶新桌面cohort／公告128／文件部署；正式Live與公開最終收據以本次獨立RELEASED為準。未重建安裝包，未改server／owned／native／存檔資料及其他遊戲。
+
+
+## 2026-11-30 弗克西重連開賽與固定四席候選
+
+本次以正式 af2c40117b68dad40887c65360e2c4633409cb24 為基底。已用原手機 Core 重現同帳號以新 clientId 接回既有對局時，本地從大廳同步身分而伺服器世界仍留舊 clientId：地圖仍可操作，格鬥能力卻不含該真人。此為可重現程式缺口，並非已擷取玩家私人手機的失敗命令。server/index.js 在已認證 JOIN／接管成功後，以相同 userId、唯一真人世界席與已解析大廳列核對，只同步其 clientId；變動時增加世界版本、清過期能力、先送大廳再送完整狀態及能力，保留原 actorMatches／控制權規則。舊裝置與偽造身分仍拒絕。完整認證middleware→JOIN→capability→start另抓到登入層注入的verified profile被原樣交到嚴格命令白名單而遭拒；命令邊界須處理該內部資料，不能放寬未知欄位或跳過認證。
+
+新弗克西賽事使用獨立 tournamentVersion:3 握手；competitionVersion:2 仍代表原比賽開場／兩張賽事卡。所有已連線操作者均明確支援3且provider同版才可建立新賽事，attach 在等待上游前與等待後各驗一次，舊客戶端回 fighting_update_required 而不產生未知格式的賽事。既有 schema1／2 的開場、結果、回航不強制升版。成功JOIN後前端清除能力宣告key，確保伺服器使舊能力失效後，即使同socket／native／provider也會由正常tick重新宣告，不永久停在不可用。
+
+新 schema3 固定四席，不足由僅存在賽事內的競技CPU補足，三輪共六場兩兩交手。世界原有玩家、背包、貝里與座位不補假玩家。競技CPU參與抽角、積分和排名，但不領世界獎勵或扣款；CPU對CPU由原來源世界玩家回報，絕不授權合成CPU為登入行動者。手機移植同一Board及嵌入UMD，沿原host72更新，不增加原生能力或安裝包。
+
+已完成的定向驗證：新UMD21項、Board握手與安全診斷15項、四份既有Node回歸57項、shared握手12項、原auth/JOIN/stateSender重連12項；新auth邊界15項包含該原12項，不當成獨立27項。三份shared測試另以repo相對匯入39次執行證明可攜，原真Socket13項含認證／四席六場／nonce與重連均通過。原Core身份紅綠20檢查；新Core兩冷程式在640／852寬完成38檢查，含刻意原生不可用診斷後Retry、開場／兩卡／抽角／四席／六場結果fixture／exact closed／排名寶箱／權威回航。六場勝負與viewer由受限fake native提供，不稱原作引擎或實機。實載原compiled fighting GDC254f、source_code長度0，六個畫面量測確認footer按鈕及原因文字可見；不先auto-scroll。手機只改Core16c／8283775B，A29／I30其他28／29實體body及原base保持。原版紅測與QA失敗均保留。公開上線仍由發布端後續執行，不在此候選文件宣稱完成。QA來源見 docs/FOXY_FOUR_PLAYER_RECONNECT_20261130.md。舊Update5文件內預期RELEASED的字樣不代表該檔曾產生；其聚合寫檔先前遭自動審核拒絕，本輪不以更名或其他工具重做。正式狀態依精確來源、簽署通道與Render公開讀回判定。
