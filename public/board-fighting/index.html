@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://onepiece-card-online.onrender.com/board-fighting/ blob: 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://onepiece-card-online.onrender.com/board-fighting/ data: blob:; media-src 'self' https://onepiece-card-online.onrender.com/board-fighting/ blob:; connect-src 'self' https://onepiece-card-online.onrender.com/board-fighting/ https://onepiece-card-online.onrender.com/api/board-fighting/provider https://0.peerjs.com wss://0.peerjs.com; worker-src 'self' https://onepiece-card-online.onrender.com/board-fighting/; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self' https://onepiece-card-online.onrender.com/board-fighting/; form-action 'none'">
   <title>海賊格鬥祭</title>
   <style>
     *{box-sizing:border-box}
@@ -11,6 +12,13 @@
     html,body{margin:0;overflow:hidden;background:#07040c;color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;overscroll-behavior:none}
     html{width:100%;height:100%}
     body{position:fixed;left:var(--viewport-left);top:var(--viewport-top);width:var(--viewport-width);height:var(--viewport-height);display:flex;align-items:center;justify-content:center;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    /* Game surfaces never open iOS callouts; room/chat editors remain editable. */
+    body,body *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    body :read-write,input,textarea,select{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
+    #scene-backdrop{position:absolute;inset:0;pointer-events:none;z-index:0;background-size:cover;background-position:center;opacity:0;filter:brightness(.5) saturate(.85)}
+    #scene-backdrop[data-ready]{opacity:1}
+    /* Only the stage scenery extends. The arena, HUD and sprites stay intact. */
+    #screen{position:relative;z-index:1}
     /* Keep the complete original 640x360 arena, with controls over its corners. */
     #screen{display:block;image-rendering:pixelated;aspect-ratio:16/9;width:min(calc(var(--viewport-width) - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((var(--viewport-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))!important;height:auto!important;max-width:100%;max-height:100%}
     #status{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:radial-gradient(ellipse at center,#153e55,#07040c 75%);text-align:center;padding:24px}
@@ -53,6 +61,7 @@
   </style>
 </head>
 <body>
+  <div id="scene-backdrop" aria-hidden="true"></div>
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
   <div id="identity"></div>
   <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>

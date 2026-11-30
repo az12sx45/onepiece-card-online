@@ -92,7 +92,9 @@ test('bootstrap freezes the resolved identity before starting the unchanged engi
   const startAt=source.indexOf('session=await startEngineSession',freezeAt);
   assert.ok(resolveAt>=0&&freezeAt>resolveAt&&startAt>freezeAt);
   assert.ok(source.includes("if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__)"));
-  assert.ok(source.includes('if(await sha256(source)!==manifest.sha256)'));
+  assert.match(source,/await verifySelfHostCode\(resources,/);
+  assert.ok(source.includes('const source=verifiedCode.get(resources.entry)'));
+  assert(source.indexOf('await verifySelfHostCode(resources,')<source.indexOf('const source=verifiedCode.get(resources.entry)'));
 });
 
 const buildScript=fs.readFileSync(path.join(root,'scripts/build-board-fighting.cjs'),'utf8');

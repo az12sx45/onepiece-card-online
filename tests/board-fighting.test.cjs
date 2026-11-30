@@ -1,3 +1,11 @@
+// The selected Board functions now share the authored party predicate. Load
+// that exact declaration into each narrow VM fixture, retaining all assertions.
+function runBoardFixture(code,context,options){
+ const board=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/js/board_game.js'),'utf8');
+ const helper=board.match(/^function isFoxyParty\(\) \{[^\r\n]+\}/m);
+ if(!helper)throw Error('Missing authored party predicate');
+ return require('node:vm').runInContext(helper[0]+'\n'+code,context,options);
+}
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -196,7 +204,7 @@ test("server availability requires all real human clients on one provider versio
 
 test("server rejects stale socket, non-actor creation, wrong tile and stale game versions", () => {
   const { room, sockets, service } = serviceFixture();
-  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1", competitionVersion: 2, tournamentVersion: 3 });
+  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1", competitionVersion: 2, tournamentVersion: 4 });
   const cmd = { type: "start", commandId: "start-server", eventId: fighting.eventIdFor(room.gamePayload.gameState, "sea-a-3"), tileId: "sea-a-3", providerVersion: "v1", transport: "online", baseVersion: 4 };
   assert.equal(service.handle(sockets[1], cmd).error, "fighting_not_source_actor");
   assert.equal(service.handle({ id: "stale", data: { boardRoomCode: "TEST" } }, cmd).error, "stale_socket");
@@ -213,7 +221,7 @@ test("server rejects stale socket, non-actor creation, wrong tile and stale game
 
 test("server socket identity prevents reporting as the other human side", () => {
   const { room, sockets, service } = serviceFixture();
-  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1", competitionVersion: 2, tournamentVersion: 3 });
+  for (const socket of sockets) service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "v1", competitionVersion: 2, tournamentVersion: 4 });
   service.handle(sockets[0], { type: "start", commandId: "s", eventId: fighting.eventIdFor(room.gamePayload.gameState, "sea-a-3"), tileId: "sea-a-3", providerVersion: "v1", transport: "online", baseVersion: 4 });
   const g = room.gamePayload.gameState;
   const malicious = command(g, "ready", { playerId: "p2", baseVersion: room.gameVersion });
@@ -224,7 +232,7 @@ test("server socket identity prevents reporting as the other human side", () => 
 test("socket entry refuses client-declared provider readiness when backend preflight fails", async () => {
   const handlers = {}, fixture = serviceFixture(), socket = { ...fixture.sockets[0], on: (name, callback) => { handlers[name] = callback; } };
   const service = createBoardFightingService({ rooms: new Map([["TEST", fixture.room]]), io: { to: () => ({ emit() {} }) }, stateSender: {}, canDrivePlayer: () => true, isRoomHost: () => true, sanitizeRoomCode: String, resolveProvider: async () => ({ available: false }) });
-  for (const peer of fixture.sockets) service.handle(peer, { type: "capability", protocol: 1, available: true, providerVersion: "forged", competitionVersion: 2, tournamentVersion: 3 });
+  for (const peer of fixture.sockets) service.handle(peer, { type: "capability", protocol: 1, available: true, providerVersion: "forged", competitionVersion: 2, tournamentVersion: 4 });
   service.attach(socket);
   let response;
   await handlers.BOARD_FIGHTING_ACTION({ type: "start", providerVersion: "forged" }, (value) => { response = value; });
@@ -419,7 +427,7 @@ test("actual Board resumption retains the original actor and receipt until a tim
     scheduleActiveSparUiForLocalPlayer() {}, schedulePendingPostgameBossVoyageForCurrentPlayer() {},
     scheduleAutoResumeBattleForCurrentPlayer() {}, scheduleTurnStartIslandServiceChoiceForCurrentPlayer() {},
     pushBoardLanStateUnchecked() { pushes++; } };
-  vm.createContext(context); vm.runInContext(extract("endTurn"), context); vm.runInContext(extract("finishFightingResume"), context);
+  vm.createContext(context); runBoardFixture(extract("endTurn"), context); runBoardFixture(extract("finishFightingResume"), context);
   await runner.tick();
   assert.equal(runner.state().closing, true);
   context.finishFightingResume(); context.finishFightingResume();
@@ -458,7 +466,7 @@ test("actual recovery return button waits for a real native close and concurrent
     tickPlayerMapBuffTurns() {}, processEnemyRegen() {}, maybeRefreshSeaEncounterTiles() {}, processTemporaryEnemyIslandServices() {}, applyTurnStartPassives() {},
     runAfterTurnHandoffBanner(player, done) { handoffs++; done(); }, renderAll() {}, scheduleBoardLanStatePush() {},
     scheduleActiveSparUiForLocalPlayer() {}, schedulePendingPostgameBossVoyageForCurrentPlayer() {}, scheduleAutoResumeBattleForCurrentPlayer() {}, scheduleTurnStartIslandServiceChoiceForCurrentPlayer() {} };
-  vm.createContext(context); vm.runInContext(extract("endTurn"), context); vm.runInContext(extract("renderFightingUi"), context);
+  vm.createContext(context); runBoardFixture(extract("endTurn"), context); runBoardFixture(extract("renderFightingUi"), context);
   context.renderFightingUi(); assert.equal(typeof listener, "function");
   await Promise.all([listener(), listener()]);
   assert.equal(nativeCloses, 1); assert.equal(g.fightingRecoveryNotice, true); assert.equal(g.resolutionLock, true);
@@ -483,7 +491,7 @@ test("actual Board wrapper waits for delayed native Promise true or false before
     const raw = { protocol: 1, available: () => { calls++; return new Promise((resolve) => { completeNative = resolve; }); }, open: async () => ({}), poll: async () => [], close: async () => ({}), updateRoom: async () => ({}) };
     const context = { window: { POFightingBridge: raw }, fightingNativeReady: false, fightingRawBridge: null, fightingNormalizedBridge: null, fightingProviderProbeAt: 0, fightingNativeProbeAt: 0,
       fetch: async () => ({ ok: true, json: async () => ({ protocol: 1, available: true, version: "actual-provider" }) }) };
-    vm.createContext(context); vm.runInContext(extract("fightingBridge"), context); vm.runInContext(extract("refreshFightingCapability"), context);
+    vm.createContext(context); runBoardFixture(extract("fightingBridge"), context); runBoardFixture(extract("refreshFightingCapability"), context);
     const normalized = context.fightingBridge(), probe = context.refreshFightingCapability();
     await new Promise(setImmediate);
     assert.equal(calls, 1); assert.equal(typeof completeNative, "function");
@@ -510,7 +518,7 @@ test("actual Board functions stop CPU/movement/reflip and keep delayed resumptio
   const sandbox = { fightingIsActive: () => gate, scheduleFightingUi: () => uiCalls++, state: { gameState: { phase: "main" }, battleState: null }, boardLan: { applying: false }, devObserver: { running: false }, cpuAuto: { busy: false }, draftWheelAnimationBusy: false, turnHandoffVisualLock: false, cpuAutomationTargetPlayer: () => ({ id: "cpu" }), canLocalDriveCpuPlayer: () => { cpuDrives++; return true; } };
   vm.createContext(sandbox);
   for (const name of ["rollDice", "continueMove", "resolveSeaTile", "openSeaEventChoice", "triggerSeaEvent", "shouldRunCpuAutoStep"]) {
-    vm.runInContext(extract(name), sandbox);
+    runBoardFixture(extract(name), sandbox);
     if (name === "shouldRunCpuAutoStep") assert.equal(sandbox[name](), false);
     else await sandbox[name]();
   }
@@ -524,13 +532,13 @@ test("actual Board functions stop CPU/movement/reflip and keep delayed resumptio
     boardLan: { enabled: true, roomCode: "TEST" }, clearBoardLanQueuedState() {},
     applyBoardLanPayload(packet) { capability.thisPacket = packet; }, thisPacket: null };
   vm.createContext(capability);
-  vm.runInContext(extract("fightingIsActive"), capability);
+  runBoardFixture(extract("fightingIsActive"), capability);
   assert.equal(capability.fightingIsActive(), true);
-  vm.runInContext(extract("refreshFightingCapability"), capability);
+  runBoardFixture(extract("refreshFightingCapability"), capability);
   await capability.refreshFightingCapability();
   assert.equal(capability.fightingNativeReady, false, "a Promise resolving false must not make the card available");
   assert.equal(capability.window.BOARD_FIGHTING_PROVIDER.version, "verified-provider");
-  vm.runInContext(extract("applyFightingAuthority"), capability);
+  runBoardFixture(extract("applyFightingAuthority"), capability);
   capability.applyFightingAuthority({ payload: { gameState: {} }, version: 8 });
   assert.equal(capability.thisPacket.version, 8, "dedicated command ack applies immediately before a following command");
 
@@ -542,7 +550,7 @@ test("actual Board functions stop CPU/movement/reflip and keep delayed resumptio
     state: { gameState: {} }, document: {},
     window: { setInterval: (fn) => intervals.push(fn), addEventListener() {} },
     boardLan: { enabled: true, connected: true, roomCode: "TEST", socket: { id: "socket-before", emit: (name, packet, ack) => { announcements.push({ name, packet }); ack({ capabilities: { available: true } }); } } } };
-  vm.createContext(flow); vm.runInContext(extract("setupFightingEventFlow").split(/\r?\n  const remotePlayback/)[0], flow);
+  vm.createContext(flow); runBoardFixture(extract("setupFightingEventFlow").split(/\r?\n  const remotePlayback/)[0], flow);
   flow.setupFightingEventFlow();
   await new Promise(setImmediate);
   assert.equal(announcements.length, 1);
@@ -554,7 +562,7 @@ test("actual Board functions stop CPU/movement/reflip and keep delayed resumptio
   let g = finishAll(start(game(2))); g = advance(g, "resume", {});
   const deferred = [], pushed = [];
   const resume = { state: { gameState: g }, fightingRunner: null, fightingCanResume: () => true, fightingResumeScheduled: null, fightingModule: () => fighting, closeModal() {}, fightingUiKey: "", fightingUiError: "", addLog() {}, endTurn: (options) => deferred.push(options), pushBoardLanStateUnchecked: (...args) => pushed.push(args) };
-  vm.createContext(resume); vm.runInContext(extract("finishFightingResume"), resume);
+  vm.createContext(resume); runBoardFixture(extract("finishFightingResume"), resume);
   resume.finishFightingResume(); resume.finishFightingResume();
   assert.equal(deferred.length, 1);
   assert.equal(resume.state.gameState.activeFightingTournament.status, "resuming");

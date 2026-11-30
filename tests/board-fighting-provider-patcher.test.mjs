@@ -1,5 +1,5 @@
-// Public compiled entries are fetched into memory and parsed, never booted or
-// mirrored. Only isolated URL/text helpers run against explicit fixture inputs.
+// The authorized fixed selfhost848 entry/data fixtures are parsed, not booted.
+// URL, exports, text, labels and metadata helpers run offline; no original site.
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -11,8 +11,9 @@ import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const { build } = require('esbuild');
-const { inspectProviderContract } = require('../public/board-fighting/provider-contract');
-const builds = ['audited-old', 'current-public'];
+const providerTools = require('../public/board-fighting/provider-contract');
+const { inspectProviderContract } = providerTools;
+const builds = ['pinned-selfhost-848'];
 const snapshots = new Map();
 let patchProviderEntry;
 let createDisplayAdapter;
@@ -55,33 +56,16 @@ function textAdapter(locale, operation, display = {}) {
 before(async () => {
   ({ patchProviderEntry } = await loadOwnedModule('../public/board-fighting/patcher.js', true));
   ({ createDisplayAdapter } = await loadOwnedModule('../public/board-fighting/adapter.js'));
-  const response = await fetch('https://www.one-piexel.gg/', { signal: AbortSignal.timeout(15000) });
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  const latestPath = html.match(/src=["']([^"']*\/assets\/index-[^"']+\.js)["']/)?.[1];
-  assert.ok(latestPath, 'actual public HTML identifies its current entry');
-  const entries = ['https://www.one-piexel.gg/assets/index-DUwGEvvs.js', new URL(latestPath, 'https://www.one-piexel.gg').href];
-  for (let index = 0; index < builds.length; index++) {
-    const entry = entries[index];
-    const response = await fetch(entry, { signal: AbortSignal.timeout(15000) });
-    if (builds[index] === 'audited-old' && response.status === 404) {
-      snapshots.set(builds[index], { unavailable: true, entry, status: response.status });
-      continue;
-    }
-    assert.equal(response.status, 200);
-    const source = await response.text();
-    snapshots.set(builds[index], { entry, source, names: inspectProviderContract(source), patched: patchProviderEntry(source, { entry }) });
-  }
+  const rawManifest = await readFile(new URL('../config/board-fighting-vendor-manifest.json',import.meta.url));
+  const index=JSON.parse(rawManifest),prefix='https://onepiece-card-online.onrender.com/board-fighting/vendor/'+index.pack+'/',engine=providerTools.SELFHOST_ENGINE;
+  const entry=prefix+engine.entry.path,manifest={protocol:1,available:true,entry,bytes:engine.entry.bytes,sha256:engine.entry.sha256,modules:Object.fromEntries(Object.entries(engine.modules).map(([k,v])=>[k,prefix+v.path])),selfHost:{schema:1,pack:index.pack,manifest:prefix+'manifest.json',manifestSha256:createHash('sha256').update(rawManifest).digest('hex')}};
+  const source=await readFile(new URL('./fixtures/selfhost-entry-848.js',import.meta.url),'utf8');
+  assert.equal(createHash('sha256').update(source).digest('hex'),engine.entry.sha256);
+  const resources=providerTools.validateSelfHostPack(index,manifest,'https://onepiece-card-online.onrender.com/board-fighting/');
+  snapshots.set(builds[0],{entry,source,manifest,resources,names:inspectProviderContract(source),patched:patchProviderEntry(source,manifest,resources)});
 });
 
-function availableSnapshot(name, context) {
-  const snapshot = snapshots.get(name);
-  if (snapshot?.unavailable) {
-    context.skip(`Provider retired audited entry: HTTP ${snapshot.status} at ${snapshot.entry}; no source mirror is kept`);
-    return null;
-  }
-  return snapshot;
-}
+function availableSnapshot(name) { return snapshots.get(name); }
 
 for (const buildName of builds) {
   test(`${buildName}: patched JavaScript preserves original exports and absolute dependencies`, t => {
@@ -105,12 +89,13 @@ for (const buildName of builds) {
     assert.ok(source.includes('import.meta.resolve'), 'source exercises the actual regression');
     assert.equal(patched.includes('import.meta.resolve'), false);
     assert.equal(patched.includes('import.meta.url'), false);
-    const at = patched.indexOf('(specifier=>new URL(');
+    const at = patched.indexOf('(specifier=>{let url=');
     assert.ok(at >= 0);
     const helper = functionAt(patched, patched.lastIndexOf('function ', at));
     const resolve = Function('URL', `return (${helper});`)(URL);
-    assert.equal(resolve('/assets/app-regression.js'), 'https://www.one-piexel.gg/assets/app-regression.js');
-    assert.equal(resolve('./app-regression.js'), 'https://www.one-piexel.gg/assets/app-regression.js');
+    assert.equal(resolve('/assets/app-lbiGHvqq.js'), new URL('./app-lbiGHvqq.js',entry).href);
+    assert.equal(resolve('./app-lbiGHvqq.js'), new URL('./app-lbiGHvqq.js',entry).href);
+    assert.throws(()=>resolve('/assets/unknown.js'),/Unknown fighting module/);
     assert.equal(resolve(entry), entry);
   });
 
@@ -187,12 +172,12 @@ for (const buildName of builds) {
 
   test(`${buildName}: changed semantic shapes and ambiguous bootstrap fail closed`, t => {
     const snapshot = availableSnapshot(buildName, t); if (!snapshot) return;
-    const { source, entry, names } = snapshot;
-    assert.throws(() => patchProviderEntry(source.replace('??n?.en??n?.fr??e', '??n?.de??n?.fr??e'), { entry }), /翻譯接點/);
-    assert.throws(() => patchProviderEntry(source + '\nlet ambiguous=new OriginalApp(context);', { entry }), /啟動接點/);
-    assert.throws(() => patchProviderEntry(source.replace(names.bootError.text, 'missingBootErrorHook(()=>{'), { entry }), /開機錯誤接點/);
+    const { source, entry, names, manifest, resources } = snapshot;
+    assert.throws(() => patchProviderEntry(source.replace('??n?.en??n?.fr??e', '??n?.de??n?.fr??e'), manifest, resources), /翻譯接點/);
+    assert.throws(() => patchProviderEntry(source + '\nlet ambiguous=new OriginalApp(context);', manifest, resources), /啟動接點/);
+    assert.throws(() => patchProviderEntry(source.replace(names.bootError.text, 'missingBootErrorHook(()=>{'), manifest, resources), /開機錯誤接點/);
     const wrapCode = functionAt(source, source.indexOf(`function ${names.wrap}(e,t,n){`));
-    assert.throws(() => patchProviderEntry(source.replace(wrapCode, wrapCode.replace('e.split(` `)', 'e.split(`,`)')), { entry }), /換行接點/);
+    assert.throws(() => patchProviderEntry(source.replace(wrapCode, wrapCode.replace('e.split(` `)', 'e.split(`,`)')), manifest, resources), /換行接點/);
   });
 }
 
@@ -212,9 +197,7 @@ test('all 53 audited fighter labels align while the scoped Caribou title leaves 
   const roster = JSON.parse(await readFile(new URL('../public/board-fighting/roster.json', import.meta.url), 'utf8'));
   const display = JSON.parse(await readFile(new URL('../public/board-fighting/display.json', import.meta.url), 'utf8'));
   assert.equal(roster.source.sha256, '1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c');
-  const response = await fetch(roster.source.url, { credentials: 'omit', signal: AbortSignal.timeout(15000) });
-  assert.equal(response.status, 200);
-  const remote = await response.text();
+  const remote=await readFile(new URL('./fixtures/selfhost-characters-848.js',import.meta.url),'utf8');
   assert.equal(createHash('sha256').update(remote).digest('hex'), roster.source.sha256, 'unknown provider data requires a fresh audit');
   // Only the current character data module runs in a memory-only metadata VM.
   // No original source, image, simulation, or compiled mirror is written.

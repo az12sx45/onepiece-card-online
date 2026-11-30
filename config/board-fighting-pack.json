@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "pack": "one-piexel-848d-7cc20484d6f219cc",
+  "manifestSha256": "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731",
+  "entryPath": "assets/index-DjZZLM9Z.js",
+  "modules": {
+    "app": "assets/app-lbiGHvqq.js",
+    "scenes": "assets/scenes-BzodGL_y.js",
+    "online": "assets/online-BrwAUqPZ.js",
+    "characters": "assets/characters-C7Id31YV.js",
+    "stage": "assets/stage--hTMkePZ.js"
+  },
+  "engineEntrySha256": "848da602217fcf3637b7ee72ee34b17626348e85a9f362a50145cb605b5609fa",
+  "storagePrefix": "board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/",
+  "assetSetSha256": "7cc20484d6f219cc7059c90fb0478fece59c2f768cc9c2dba88860e9cc4128f9",
+  "originalEngineProviderVersion": "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25"
+}

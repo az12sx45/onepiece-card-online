@@ -1,3 +1,11 @@
+// The selected Board functions now share the authored party predicate. Load
+// that exact declaration into each narrow VM fixture, retaining all assertions.
+function runBoardFixture(code,context,options){
+ const board=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/js/board_game.js'),'utf8');
+ const helper=board.match(/^function isFoxyParty\(\) \{[^\r\n]+\}/m);
+ if(!helper)throw Error('Missing authored party predicate');
+ return require('node:vm').runInContext(helper[0]+'\n'+code,context,options);
+}
 "use strict";
 // QA-only execution of extracted Board listeners and the actual shared reducer.
 // Injected browser UI/capability/renderer are explicit fixtures; no phone, native
@@ -20,7 +28,7 @@ function fixture(){
  const module={...fighting,apply(...args){stats.apply++;if(fault.reject){if(fault.beforeRejectMutation)fault.beforeRejectMutation(env.state.gameState);throw Error("qa_start_transient_failure");}return fighting.apply(...args);}};
  const env={console:{warn:(...args)=>stats.logs.push(args.join(" "))},window:{BOARD_FIGHTING_PROVIDER:provider,crypto:crypto.webcrypto,setTimeout,clearTimeout},Uint32Array,Date,
  state:{gameState:g,battleState:null},profile:{clientId:"qa-recovery-listener"},boardLan:{enabled:false},refs:{modal},document:{getElementById:id=>buttons.get(id)||null},
- fightingRemoteCapabilities:{available:true,providerVersion:provider.version,competitionVersion:2,tournamentVersion:3,availablePlayerIds:["p1"]},fightingProviderProbeAt:Date.now(),fightingNativeProbeAt:Date.now(),fightingNativeReady:true,fightingRawBridge:{protocol:1,available:async()=>{stats.nativeProbes++;return fault.available;}},fetch:async(url,options)=>{stats.refresh++;stats.fetchOptions.push({url,options});await Promise.resolve();if(fault.refreshMutation)fault.refreshMutation(env.state.gameState);return {ok:true,json:async()=>structuredClone(provider)};},fightingCommandSequence:0,fightingCommandTail:Promise.resolve(),fightingStartPending:false,fightingUiError:"",fightingUiKey:"",fightingPresentation:null,
+ fightingRemoteCapabilities:{available:true,providerVersion:provider.version,competitionVersion:2,tournamentVersion:4,availablePlayerIds:["p1"]},fightingProviderProbeAt:Date.now(),fightingNativeProbeAt:Date.now(),fightingNativeReady:true,fightingRawBridge:{protocol:1,available:async()=>{stats.nativeProbes++;return fault.available;}},fetch:async(url,options)=>{stats.refresh++;stats.fetchOptions.push({url,options});await Promise.resolve();if(fault.refreshMutation)fault.refreshMutation(env.state.gameState);return {ok:true,json:async()=>structuredClone(provider)};},fightingCommandSequence:0,fightingCommandTail:Promise.resolve(),fightingStartPending:false,fightingUiError:"",fightingUiKey:"",fightingPresentation:null,
  fightingModule:()=>module,fightingBridge:()=>bridge,fightingCardAvailable:()=>fault.available,fightingCanResume:()=>true,currentPlayer:()=>env.state.gameState?.players[env.state.gameState.currentPlayerIndex],
  openModal,closeModal(){modal.innerHTML="";},applyPostResolution(player){stats.post++;stats.postPlayers.push(player?.id);},
  renderAll(){if(fault.renderAfterCommit)throw Error("qa_renderer_after_authority_commit");},scheduleFightingUi(){const t=env.state.gameState.activeFightingTournament;if(t)stats.ui.push(fighting.markup(t,{canResume:true}));},
@@ -29,7 +37,7 @@ function fixture(){
  // Recovery-only helpers remain actual source. Any new dependency is intentionally
  // explicit: unresolved symbols fail these tests rather than silently mocking it.
  const helpers=[...source.matchAll(/^  (?:async )?function (fightingStart[A-Za-z0-9_$]*|showFightingStartFailure)\(/gm)].map(m=>m[1]);
- for(const name of [...new Set(["fightingRandomInt","fightingCommand","refreshFightingCapability",...helpers,"startFightingSeaEvent"])])vm.runInContext(extract(name),env,{filename:"actual-Board-"+name+".js"});
+ for(const name of [...new Set(["fightingRandomInt","fightingCommand","refreshFightingCapability",...helpers,"startFightingSeaEvent"])])runBoardFixture(extract(name),env,{filename:"actual-Board-"+name+".js"});
  const tile=g.boardData.seaTiles[0];
  return {g,tile,env,stats,fault,optionalButton:kind=>[...buttons.values()].find(b=>new RegExp(kind,"i").test(b.id||"")),button:kind=>{const b=[...buttons.values()].find(b=>new RegExp(kind,"i").test(b.id||""));assert(b,"missing "+kind+" button in actual failure markup");return b;},start:()=>env.startFightingSeaEvent(g.players[0],tile)};
 }
@@ -49,7 +57,7 @@ function extractFrom(text,name,indent=""){const m=new RegExp("^"+indent+"(?:asyn
 async function lanVersionFixture(text,cachedOnly=false){
  const {createBoardFightingService}=require(path.join(ROOT,"server/board-fighting.js"));
  const index=fs.readFileSync(path.join(ROOT,"server/index.js"),"utf8"),auth={};vm.createContext(auth);
- for(const n of ["boardPlayerIsCpu","boardSocketIsRoomHost","boardActorMatchesSocket","boardSocketCanDriveActor"])vm.runInContext(extractFrom(index,n),auth);
+ for(const n of ["boardPlayerIsCpu","boardSocketIsRoomHost","boardActorMatchesSocket","boardSocketCanDriveActor"])runBoardFixture(extractFrom(index,n),auth);
  const g=game();Object.assign(g.players[0],{userId:101,clientId:"qa-lan-source"});Object.assign(g.players[1],{userId:-1001,clientId:"board-cpu-qa-1"});
  // Explicit version-transition fixture: synthetic valid 53-row roster, with only
  // a newer provider identity substituted. No upstream or network fetch is used.
@@ -58,7 +66,7 @@ async function lanVersionFixture(text,cachedOnly=false){
  const socket={id:"qa-recovery-socket",connected:true,data:{boardRoomCode:"QAFAIL"},on(name,cb){handlers[name]=cb;}};
  const room={roomCode:"QAFAIL",hostUserId:101,players:g.players,sockets:new Map([[socket.id,{userId:101,clientId:"qa-lan-source"}]]),gamePayload:{gameState:g,battleState:null},gameVersion:0};
  const service=createBoardFightingService({rooms:new Map([[room.roomCode,room]]),io:{sockets:{sockets:new Map([[socket.id,socket]])},to:()=>({emit(){}})},stateSender:{broadcast(){},send(){}},canDrivePlayer:auth.boardSocketCanDriveActor,isRoomHost:auth.boardSocketIsRoomHost,sanitizeRoomCode:x=>String(x),resolveProvider:async()=>newer});service.attach(socket);
- const oldCap={type:"capability",roomCode:room.roomCode,protocol:1,available:true,providerVersion:provider.version,competitionVersion:2,tournamentVersion:3};
+ const oldCap={type:"capability",roomCode:room.roomCode,protocol:1,available:true,providerVersion:provider.version,competitionVersion:2,tournamentVersion:4};
  await handlers.BOARD_FIGHTING_ACTION(oldCap,()=>{});const remote=service.capabilities(room);assert.equal(remote.available,true);
  const bridge={protocol:1,get providerVersion(){return env.window.BOARD_FIGHTING_PROVIDER.available?env.window.BOARD_FIGHTING_PROVIDER.version:"";},available:()=>env.fightingNativeReady,open:async()=>({opened:false}),poll:async()=>[],close:async()=>({closed:true})};
  const raw={protocol:1,available:async()=>true};let buttonMap=new Map();
@@ -74,7 +82,7 @@ async function lanVersionFixture(text,cachedOnly=false){
  fightingError:error=>stats.logs.push(error?.code||error?.message),shared:{showToast(){}}};
  vm.createContext(env);
  const names=["fightingRandomInt","fightingCommand","fightingIsActive","fightingCardAvailable","refreshFightingCapability","fightingStartReady","fightingStartSource","fightingStartSourceCurrent","showFightingStartFailure","startFightingSeaEvent"];
- for(const n of names)if(new RegExp("^  (?:async )?function "+n+"\\(","m").test(text))vm.runInContext(extractFrom(text,n,"  "),env,{filename:"actual-version-case-"+n+".js"});
+ for(const n of names)if(new RegExp("^  (?:async )?function "+n+"\\(","m").test(text))runBoardFixture(extractFrom(text,n,"  "),env,{filename:"actual-version-case-"+n+".js"});
  assert.equal(env.fightingCardAvailable(),true,"the cached capability legitimately includes the card before its provider changes");
  if(cachedOnly){try{await env.fightingCommand({type:"start",briefingVersion:2,eventId:fighting.eventIdFor(g,g.boardData.seaTiles[0].id),tileId:g.boardData.seaTiles[0].id,providerVersion:provider.version,transport:"online"});}catch(error){stats.logs.push(error?.code||error?.message);}}else await env.startFightingSeaEvent(g.players[0],g.boardData.seaTiles[0]);await env.fightingCommandTail;
  return {env,room,stats,newer};

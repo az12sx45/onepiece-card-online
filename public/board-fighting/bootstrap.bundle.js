@@ -37,9 +37,9 @@
     mod
   ));
 
-  // public/board-fighting/provider-contract.js
+  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/provider-contract.js
   var require_provider_contract = __commonJS({
-    "public/board-fighting/provider-contract.js"(exports, module) {
+    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/provider-contract.js"(exports, module) {
       "use strict";
       function inspectProviderContract(source) {
         const one = (pattern, label) => {
@@ -67,12 +67,102 @@
           bootError: { text: errors[0][0], call: errors[0][1], parameter: errors[0][2] }
         };
       }
-      module.exports = { inspectProviderContract };
+      var SELFHOST_ENGINE = Object.freeze({
+        entry: { path: "assets/index-DjZZLM9Z.js", bytes: 133031, sha256: "848da602217fcf3637b7ee72ee34b17626348e85a9f362a50145cb605b5609fa" },
+        modules: {
+          app: { path: "assets/app-lbiGHvqq.js", sha256: "697a90aceb35fcdefe7e2c41e62dc12efd240afca1ca148ce4028e776ceff47c" },
+          scenes: { path: "assets/scenes-BzodGL_y.js", sha256: "f550fb4d37df8ddc9058b1c82fd58e3ae0727ac3edd6107c78b1734220026d5d" },
+          online: { path: "assets/online-BrwAUqPZ.js", sha256: "277124632cc05fdd9a2cc23bc2dc6461569f5d88cc15e92c0dcaeebb49d710c5" },
+          characters: { path: "assets/characters-C7Id31YV.js", sha256: "1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c" },
+          stage: { path: "assets/stage--hTMkePZ.js", sha256: "14750ef68454854815f66ec850fdb6dc887874e3230984e21e956f67551d5abc" }
+        }
+      });
+      Object.freeze(SELFHOST_ENGINE.entry);
+      for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
+      Object.freeze(SELFHOST_ENGINE.modules);
+      var HASH = /^[a-f0-9]{64}$/;
+      var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
+      function selfHostError() {
+        throw new Error("\u683C\u9B25\u81EA\u67B6\u8CC7\u6E90\u6E05\u55AE\u4E0D\u4E00\u81F4\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u3002");
+      }
+      function validateSelfHostProvider(metadata, featureBase) {
+        const base = new URL(featureBase);
+        if (base.protocol !== "https:") selfHostError();
+        const self = metadata == null ? void 0 : metadata.selfHost;
+        if (!ownKeys(self, ["schema", "pack", "manifest", "manifestSha256"]) || self.schema !== 1 || typeof self.pack !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(self.pack) || !HASH.test(self.manifestSha256)) selfHostError();
+        const prefix = `${base.origin}/board-fighting/vendor/${self.pack}/`;
+        function local(raw, expected, absolute = false) {
+          if (typeof raw !== "string" || /[\\%?#\x00-\x20]/.test(raw)) selfHostError();
+          if (absolute && !raw.startsWith(base.origin + "/")) selfHostError();
+          let url;
+          try {
+            url = new URL(raw, base);
+          } catch {
+            selfHostError();
+          }
+          if (url.origin !== base.origin || url.username || url.password || url.href !== prefix + expected) selfHostError();
+          return url.href;
+        }
+        const manifestUrl = local(self.manifest, "manifest.json");
+        if (metadata.protocol !== 1 || metadata.available !== true || metadata.sha256 !== SELFHOST_ENGINE.entry.sha256 || metadata.bytes !== SELFHOST_ENGINE.entry.bytes) selfHostError();
+        const entry = local(metadata.entry, SELFHOST_ENGINE.entry.path, true);
+        if (!metadata.modules || Object.keys(metadata.modules).length !== 5) selfHostError();
+        for (const [name, expected] of Object.entries(SELFHOST_ENGINE.modules)) local(metadata.modules[name], expected.path, true);
+        return Object.freeze({ prefix, pack: self.pack, manifestUrl, manifestSha256: self.manifestSha256, entry, origin: base.origin });
+      }
+      function validateSelfHostPack(pack, metadata, featureBase) {
+        const config = validateSelfHostProvider(metadata, featureBase);
+        if (!ownKeys(pack, ["schema", "pack", "files"]) || pack.schema !== 1 || pack.pack !== config.pack || !Array.isArray(pack.files) || pack.files.length < 6 || pack.files.length > 4096) selfHostError();
+        const files = /* @__PURE__ */ new Map(), folded = /* @__PURE__ */ new Set();
+        let previous = "";
+        for (const file of pack.files) {
+          if (!ownKeys(file, ["path", "bytes", "sha256", "contentType", "version"]) || typeof file.path !== "string" || !/^((assets\/[A-Za-z0-9_.-]+\.(js|png))|((sprites|stages)(\/[A-Za-z0-9_-]+)+\.png)|(audio(\/[A-Za-z0-9_-]+)+\.(ogg|m4a)))$/.test(file.path) || file.path.includes("..") || !Number.isSafeInteger(file.bytes) || file.bytes < 1 || file.bytes > 64 * 1024 * 1024 || !HASH.test(file.sha256) || typeof file.contentType !== "string" || /[\r\n]/.test(file.contentType) || file.contentType.length > 100) selfHostError();
+          if (file.version !== void 0 && (typeof file.version !== "string" || !/^[A-Za-z0-9_-]{1,32}$/.test(file.version))) selfHostError();
+          if (file.path <= previous) selfHostError();
+          previous = file.path;
+          if (folded.has(file.path.toLowerCase())) selfHostError();
+          folded.add(file.path.toLowerCase());
+          files.set(file.path, Object.freeze({ ...file }));
+        }
+        for (const expected of [SELFHOST_ENGINE.entry, ...Object.values(SELFHOST_ENGINE.modules)]) {
+          const actual = files.get(expected.path);
+          if (!actual || actual.sha256 !== expected.sha256 || expected.bytes !== void 0 && actual.bytes !== expected.bytes) selfHostError();
+        }
+        function resolve(input) {
+          const raw = typeof input === "string" ? input : (input == null ? void 0 : input.url) ?? (input == null ? void 0 : input.href);
+          if (typeof raw !== "string" || /[\\\x00-\x20]/.test(raw) || /%/.test(raw) || /(^|\/)\.\.(\/|[?#]|$)/.test(raw)) selfHostError();
+          let path, search = "";
+          const url = new URL(raw, config.entry);
+          if (url.username || url.password || url.hash) selfHostError();
+          if (url.href.startsWith(config.prefix)) {
+            path = url.pathname.slice(new URL(config.prefix).pathname.length);
+            search = url.search;
+            if (search) selfHostError();
+          } else {
+            if (![config.origin, "https://po-fighting.invalid", "https://www.one-piexel.gg"].includes(url.origin)) selfHostError();
+            if (/^(sprites|stages|audio|assets)\//.test(raw)) {
+              const query = raw.indexOf("?");
+              path = query < 0 ? raw : raw.slice(0, query);
+              search = query < 0 ? "" : raw.slice(query);
+            } else {
+              path = url.pathname.slice(1);
+              search = url.search;
+            }
+          }
+          const file = files.get(path);
+          if (!file) selfHostError();
+          if (search && search !== `?v=${file.version}`) selfHostError();
+          return Object.freeze({ url: config.prefix + path, file });
+        }
+        return Object.freeze({ ...config, resolve, files });
+      }
+      module.exports = { inspectProviderContract, validateSelfHostProvider, validateSelfHostPack, SELFHOST_ENGINE };
     }
   });
 
-  // public/board-fighting/patcher.js
-  function patchProviderEntry(source, manifest) {
+  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/patcher.js
+  function patchProviderEntry(source, manifest, resources) {
+    if (!resources || resources.entry !== manifest.entry || typeof resources.resolve !== "function") throw new Error("\u683C\u9B25\u81EA\u67B6\u6A21\u7D44\u6E05\u55AE\u5C1A\u672A\u6838\u5C0D\u3002");
     const names = import_provider_contract.default.inspectProviderContract(source);
     let result = source;
     result = result.replace(names.localeBoot.text, `${names.locale}(\`fr\`),${names.localeBoot.next}()`);
@@ -91,9 +181,14 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
 `;
     result += `function ${names.wrap}(e,t,n){return globalThis.__PO_ONE_PIEXEL__.wrap(__poOriginalWrap,e,t,n)}
 `;
-    result = result.replace(/(["'`])(\.\/[^"'`\n]+\.js)\1/g, (_, quote, specifier) => quote + new URL(specifier, manifest.entry).href + quote);
+    result = result.replace(/(["'`])(\.\/[^"'`\n]+\.js)\1/g, (_, quote, specifier) => {
+      const resolved = resources.resolve(new URL(specifier, manifest.entry).href);
+      if (!resolved.file.path.endsWith(".js")) throw new Error("\u683C\u9B25\u6A21\u7D44\u8DEF\u5F91\u4E0D\u6B63\u78BA\u3002");
+      return quote + resolved.url + quote;
+    });
     result = result.replace(/import\.meta\.url/g, JSON.stringify(manifest.entry));
-    result = result.replace(/import\.meta\.resolve/g, `(specifier=>new URL(specifier,${JSON.stringify(manifest.entry)}).href)`);
+    const modules = [...resources.files.values()].filter((file) => file.path.endsWith(".js")).map((file) => resources.prefix + file.path);
+    result = result.replace(/import\.meta\.resolve/g, `(specifier=>{let url=new URL(specifier,${JSON.stringify(manifest.entry)}).href;if(!${JSON.stringify(modules)}.includes(url)&&typeof specifier==='string'&&specifier.startsWith('/assets/'))url=${JSON.stringify(resources.prefix)}+specifier.slice(1);if(!${JSON.stringify(modules)}.includes(url))throw Error('Unknown fighting module');return url})`);
     return result;
   }
   async function sha256(text) {
@@ -102,12 +197,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var import_provider_contract;
   var init_patcher = __esm({
-    "public/board-fighting/patcher.js"() {
+    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/patcher.js"() {
       import_provider_contract = __toESM(require_provider_contract());
     }
   });
 
-  // public/board-fighting/adapter.js
+  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/adapter.js
   function createDisplayAdapter({ locale, display = {}, expectedKeys, onMissing = () => {
   } }) {
     if (Object.keys(locale).length !== expectedKeys) throw new Error("\u7E41\u9AD4\u4E2D\u6587\u8CC7\u6599\u4E0D\u5B8C\u6574");
@@ -218,13 +313,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var CJK, FONT;
   var init_adapter = __esm({
-    "public/board-fighting/adapter.js"() {
+    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/adapter.js"() {
       CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
       FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
     }
   });
 
-  // public/board-fighting/engine-session.js
+  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/engine-session.js
   function applyCharacterPresentationTitles(roster) {
     const character = roster.find((entry) => entry.id === "caribou");
     if (!character) return () => {
@@ -660,7 +755,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var MODES, ROLES, PRIVATE_ROOM, REQUIRED_SCENES, presentationTitles;
   var init_engine_session = __esm({
-    "public/board-fighting/engine-session.js"() {
+    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/engine-session.js"() {
       MODES = /* @__PURE__ */ new Set(["local", "versusCpu", "cpuVsCpu", "online"]);
       ROLES = /* @__PURE__ */ new Set(["host", "guest", "spectator"]);
       PRIVATE_ROOM = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -669,12 +764,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
-  // public/board-fighting/bootstrap.js
+  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
-    "public/board-fighting/bootstrap.js"() {
+    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/bootstrap.js"() {
       init_patcher();
       init_adapter();
       init_engine_session();
+      var import_provider_contract2 = __toESM(require_provider_contract());
       var LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
         version: "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.4f91e9c7",
         entry: "https://www.one-piexel.gg/assets/index-BZY8ZNc4.js",
@@ -691,12 +787,26 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           stage: "https://www.one-piexel.gg/assets/stage-vfMnfHIf.js"
         })
       });
+      var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25",
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff"
+      ]);
       async function resolveProviderIdentity(requested, manifest, data) {
+        var _a3;
         const hashFields = ["sha256", "localeSha256", "displaySha256", "viewerBuild"];
         if (!manifest || hashFields.some((field) => typeof manifest[field] !== "string" || !/^[a-f0-9]{64}$/.test(manifest[field]))) throw new Error("\u683C\u9B25\u7248\u672C\u8CC7\u6599\u4E0D\u5B8C\u6574\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u8A66\u3002");
         const current = `one-piexel-zh-v1:${manifest.sha256.slice(0, 16)}.${manifest.localeSha256.slice(0, 8)}.${manifest.displaySha256.slice(0, 8)}.${manifest.viewerBuild.slice(0, 8)}`;
         if (manifest.version !== current) throw new Error("\u683C\u9B25\u7248\u672C\u8CC7\u6599\u4E0D\u4E00\u81F4\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u8A66\u3002");
         if (requested === void 0 || requested === current) return current;
+        if (SELFHOST_PROVIDER_ALIASES.includes(requested) && ((_a3 = manifest.selfHost) == null ? void 0 : _a3.schema) === 1 && manifest.sha256 === import_provider_contract2.default.SELFHOST_ENGINE.entry.sha256 && manifest.localeSha256 === LEGACY_PROVIDER_COMPATIBILITY.localeSha256 && manifest.displaySha256 === LEGACY_PROVIDER_COMPATIBILITY.displaySha256) {
+          const [localeHash2, displayHash2, fightersHash2] = await Promise.all([
+            sha256(JSON.stringify(data.locale)),
+            sha256(JSON.stringify(data.display)),
+            sha256(JSON.stringify(manifest.fighters))
+          ]);
+          if (localeHash2 === LEGACY_PROVIDER_COMPATIBILITY.localeSha256 && displayHash2 === LEGACY_PROVIDER_COMPATIBILITY.displayCanonicalSha256 && fightersHash2 === LEGACY_PROVIDER_COMPATIBILITY.fightersSha256) return requested;
+          throw new Error("\u820A\u8CFD\u4E8B\u7684\u683C\u9B25\u8CC7\u6599\u5DF2\u8B8A\u66F4\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u3002");
+        }
         const legacy = LEGACY_PROVIDER_COMPATIBILITY;
         const sameSource = requested === legacy.version && manifest.protocol === 1 && manifest.available === true && manifest.entry === legacy.entry && manifest.sha256 === legacy.sha256 && manifest.localeSha256 === legacy.localeSha256 && manifest.displaySha256 === legacy.displaySha256 && manifest.modules && Object.keys(manifest.modules).length === Object.keys(legacy.modules).length && Object.entries(legacy.modules).every(([name, url]) => manifest.modules[name] === url) && Array.isArray(manifest.fighters) && manifest.fighters.length === 53;
         if (!sameSource) throw new Error("\u9019\u4EFD\u820A\u8CFD\u4E8B\u7684\u683C\u9B25\u7248\u672C\u4E0D\u76F8\u5BB9\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u3002");
@@ -725,8 +835,25 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       var abortController = new AbortController();
       var touchControls;
       var pendingRoomCode = null;
+      var stageBackdrop;
       var featureBase = new URL(".", document.currentScript.src);
       var providerEndpoint = new URL("/api/board-fighting/provider", featureBase).href;
+      async function verifySelfHostCode(resources, rawFetch, signal) {
+        const files = [...resources.files.values()].filter((file) => file.path.endsWith(".js"));
+        const code = /* @__PURE__ */ new Map();
+        let next = 0;
+        await Promise.all(Array.from({ length: Math.min(4, files.length) }, async () => {
+          while (next < files.length) {
+            const file = files[next++], url = resources.prefix + file.path;
+            const response = await rawFetch(url, { credentials: "omit", redirect: "error", cache: "force-cache", signal });
+            if (!response.ok) throw new Error("\u683C\u9B25\u6A21\u7D44\u7121\u6CD5\u8F09\u5165\u3002");
+            const text = await response.text();
+            if (new TextEncoder().encode(text).length !== file.bytes || await sha256(text) !== file.sha256) throw new Error("\u683C\u9B25\u6A21\u7D44\u9A57\u8B49\u5931\u6557\u3002");
+            code.set(url, text);
+          }
+        }));
+        return code;
+      }
       function post(type, data = {}) {
         if (!host || !request) return;
         if (closed && type !== "closed") return;
@@ -749,6 +876,220 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           allowed.locale = "zh-TW";
         }
         host.postMessage({ protocol: 1, eventId: request.eventId, matchId: request.matchId, nonce: request.nonce, type, data: allowed });
+      }
+      function installSelfHostResourceMapping(resources, signal, rawFetch) {
+        var _a3, _b, _c, _d, _e, _f, _g;
+        let disposed = Boolean(signal == null ? void 0 : signal.aborted);
+        const sourceOrigins = [resources.origin, "https://po-fighting.invalid", "https://www.one-piexel.gg"];
+        const fail2 = () => {
+          throw new TypeError("\u533F\u540D\u683C\u9B25\u7121\u6CD5\u4F7F\u7528\u9019\u9805\u7DB2\u8DEF\u8CC7\u6E90\u3002");
+        };
+        const parse = (raw) => {
+          const text = typeof raw === "string" ? raw : (raw == null ? void 0 : raw.url) ?? (raw == null ? void 0 : raw.href);
+          if (typeof text !== "string" || /[\\\x00-\x20]/.test(text)) return fail2();
+          const url = new URL(text, resources.entry);
+          if (url.username || url.password || url.hash) return fail2();
+          return url;
+        };
+        const broker = (url, websocket = false) => {
+          if (url.origin !== (websocket ? "wss://0.peerjs.com" : "https://0.peerjs.com")) return false;
+          if (websocket ? url.pathname !== "/peerjs" : !/^\/peerjs\/(?:id|peers)$/.test(url.pathname)) return false;
+          const allowed = websocket ? ["key", "id", "token", "version"] : ["ts", "version"];
+          const entries = [...url.searchParams];
+          return new Set(entries.map(([key]) => key)).size === entries.length && entries.every(([key, value]) => allowed.includes(key) && /^[A-Za-z0-9_.:-]{1,256}$/.test(value));
+        };
+        const integrity = (file) => "sha256-" + btoa(String.fromCharCode(...file.sha256.match(/../g).map((x) => parseInt(x, 16))));
+        const anonymous = (status2, code, extra = {}) => new Response(JSON.stringify({ ok: false, authenticated: false, user: null, code, ...extra }), { status: status2, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+        window.fetch = (input, options = {}) => {
+          if (disposed) return Promise.reject(new TypeError("\u683C\u9B25\u9801\u9762\u5DF2\u95DC\u9589\u3002"));
+          let url, method;
+          try {
+            url = parse(input);
+            method = String(options.method ?? (input == null ? void 0 : input.method) ?? "GET").toUpperCase();
+          } catch (error) {
+            return Promise.reject(error);
+          }
+          if (!["GET", "HEAD"].includes(method)) return Promise.resolve(anonymous(403, "ANONYMOUS_FIGHTING_ONLY"));
+          const clean = { ...options, method, headers: void 0, body: void 0, credentials: "omit", redirect: "error", mode: "cors", referrerPolicy: "no-referrer", signal: options.signal ?? (input == null ? void 0 : input.signal) ?? signal };
+          if (broker(url)) return rawFetch(url.href, clean);
+          if (sourceOrigins.includes(url.origin) && url.pathname.startsWith("/api/")) {
+            if (url.search) return Promise.resolve(anonymous(403, "ANONYMOUS_FIGHTING_ONLY"));
+            if (url.pathname === "/api/ice") return rawFetch(resources.origin + "/board-fighting/ice", clean);
+            if (url.pathname === "/api/country") return Promise.resolve(new Response(JSON.stringify({ country: "FR", countryCode: "FR" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+            return Promise.resolve(anonymous(401, "ANONYMOUS_FIGHTING_ONLY"));
+          }
+          try {
+            const target = resources.resolve(input);
+            return rawFetch(target.url, { ...clean, integrity: integrity(target.file) });
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        };
+        function mappedProperty(Prototype, name, extension) {
+          if (!Prototype) return;
+          const descriptor = Object.getOwnPropertyDescriptor(Prototype, name);
+          if (!(descriptor == null ? void 0 : descriptor.set) || !descriptor.configurable) return;
+          Object.defineProperty(Prototype, name, { ...descriptor, set(value) {
+            if (!value) {
+              this.removeAttribute(name);
+              return;
+            }
+            try {
+              if (disposed) return fail2();
+              const target = resources.resolve(String(value));
+              if (!extension.test(target.file.path)) return fail2();
+              if ("crossOrigin" in this) this.crossOrigin = "anonymous";
+              descriptor.set.call(this, target.url);
+            } catch {
+              queueMicrotask(() => this.dispatchEvent(new Event("error")));
+            }
+          } });
+        }
+        mappedProperty((_a3 = globalThis.HTMLImageElement) == null ? void 0 : _a3.prototype, "src", /\.png$/);
+        mappedProperty((_b = globalThis.HTMLMediaElement) == null ? void 0 : _b.prototype, "src", /\.(ogg|m4a)$/);
+        mappedProperty((_c = globalThis.HTMLSourceElement) == null ? void 0 : _c.prototype, "src", /\.(ogg|m4a)$/);
+        mappedProperty((_d = globalThis.HTMLLinkElement) == null ? void 0 : _d.prototype, "href", /\.js$/);
+        mappedProperty((_e = globalThis.HTMLScriptElement) == null ? void 0 : _e.prototype, "src", /\.js$/);
+        const setAttribute = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function(name, value) {
+          const key = String(name).toLowerCase();
+          if (key === "src" && (this instanceof HTMLImageElement || this instanceof HTMLMediaElement || this instanceof HTMLScriptElement) || key === "href" && this instanceof HTMLLinkElement) {
+            this[key] = value;
+            return;
+          }
+          if (key === "srcset" && (this instanceof HTMLImageElement || this.tagName === "SOURCE")) {
+            if (value) queueMicrotask(() => this.dispatchEvent(new Event("error")));
+            return;
+          }
+          return setAttribute.call(this, name, value);
+        };
+        for (const Prototype of [(_f = globalThis.HTMLImageElement) == null ? void 0 : _f.prototype, (_g = globalThis.HTMLSourceElement) == null ? void 0 : _g.prototype]) if (Prototype) {
+          const srcset = Object.getOwnPropertyDescriptor(Prototype, "srcset");
+          if ((srcset == null ? void 0 : srcset.set) && srcset.configurable) Object.defineProperty(Prototype, "srcset", { ...srcset, set(value) {
+            if (value) queueMicrotask(() => this.dispatchEvent(new Event("error")));
+            else srcset.set.call(this, "");
+          } });
+        }
+        if (typeof window.Audio === "function") {
+          const OriginalAudio = window.Audio;
+          const OwnedAudio = function(src) {
+            const audio = new OriginalAudio();
+            if (src !== void 0) audio.src = src;
+            return audio;
+          };
+          OwnedAudio.prototype = OriginalAudio.prototype;
+          Object.setPrototypeOf(OwnedAudio, OriginalAudio);
+          window.Audio = OwnedAudio;
+        }
+        if (typeof XMLHttpRequest === "function") {
+          const open = XMLHttpRequest.prototype.open;
+          XMLHttpRequest.prototype.open = function(method, url, ...args) {
+            const target = parse(url);
+            if (disposed || String(method).toUpperCase() !== "GET" || !broker(target)) return fail2();
+            return open.call(this, method, target.href, ...args);
+          };
+        }
+        if (typeof WebSocket === "function") {
+          const OriginalWebSocket = WebSocket;
+          window.WebSocket = class extends OriginalWebSocket {
+            constructor(url, ...args) {
+              const target = parse(url);
+              if (disposed || !broker(target, true)) fail2();
+              super(target.href, ...args);
+            }
+          };
+        }
+        for (const name of ["Worker", "SharedWorker"]) if (typeof window[name] === "function") {
+          const Original = window[name];
+          window[name] = class extends Original {
+            constructor(url, ...args) {
+              const target = resources.resolve(String(url));
+              if (disposed || !target.file.path.endsWith(".js")) fail2();
+              super(target.url, ...args);
+            }
+          };
+        }
+        if (typeof navigator.sendBeacon === "function") navigator.sendBeacon = () => false;
+        const dispose = () => {
+          disposed = true;
+        };
+        signal == null ? void 0 : signal.addEventListener("abort", dispose, { once: true });
+        return { dispose };
+      }
+      function installGameplayInteractionGuard(root, signal) {
+        const guard = (event) => {
+          var _a3, _b;
+          const element = ((_a3 = event.target) == null ? void 0 : _a3.nodeType) === 1 ? event.target : (_b = event.target) == null ? void 0 : _b.parentElement;
+          if (!element || !root.contains(element)) return;
+          if (element.closest("input,textarea,select") || element.isContentEditable) return;
+          event.preventDefault();
+        };
+        for (const type of ["contextmenu", "selectstart", "dragstart"]) {
+          root.addEventListener(type, guard, { capture: true, passive: false, signal });
+        }
+      }
+      function createStageBackdrop(element, stageModule, moduleUrl, signal) {
+        let generation = 0;
+        let retryTimer;
+        let pendingImage;
+        let pendingLoad;
+        let disposed = false;
+        const moduleAddress = new URL(moduleUrl, location.href);
+        const allowedOrigin = moduleAddress.origin;
+        const knownScenery = /(?:^|\/)stage--hTMkePZ\.js$/.test(moduleAddress.pathname);
+        function clear() {
+          generation++;
+          clearTimeout(retryTimer);
+          if (pendingImage && pendingLoad) pendingImage.removeEventListener("load", pendingLoad);
+          pendingImage = pendingLoad = null;
+          element.style.backgroundImage = "";
+          delete element.dataset.ready;
+        }
+        function setStage(stageId) {
+          clear();
+          if (disposed || !knownScenery || typeof stageId !== "string" || !/^[a-z0-9-]{1,80}$/.test(stageId) || typeof (stageModule == null ? void 0 : stageModule.o) !== "function") return;
+          const current = generation;
+          const read = (attempt) => {
+            if (disposed || current !== generation) return;
+            let image;
+            try {
+              image = stageModule.o(stageId);
+            } catch {
+              return;
+            }
+            if (!image) {
+              if (attempt < 50) retryTimer = setTimeout(() => read(attempt + 1), 100);
+              return;
+            }
+            const paint = () => {
+              if (disposed || current !== generation || !image.complete || !image.naturalWidth) return;
+              let url;
+              try {
+                url = new URL(image.currentSrc || image.src, location.href);
+              } catch {
+                return;
+              }
+              if (!["http:", "https:"].includes(url.protocol) || ![allowedOrigin, location.origin].includes(url.origin)) return;
+              element.style.backgroundImage = `url(${JSON.stringify(url.href)})`;
+              element.dataset.ready = "";
+            };
+            if (image.complete) paint();
+            else {
+              pendingImage = image;
+              pendingLoad = paint;
+              image.addEventListener("load", paint, { once: true });
+            }
+          };
+          read(0);
+        }
+        function dispose() {
+          if (disposed) return;
+          clear();
+          disposed = true;
+        }
+        if (signal == null ? void 0 : signal.aborted) dispose();
+        else signal == null ? void 0 : signal.addEventListener("abort", dispose, { once: true });
+        return { setStage, clear, dispose };
       }
       function keyData(code) {
         return code.startsWith("Key") ? { key: code.slice(3).toLowerCase(), code } : { key: code, code };
@@ -901,12 +1242,14 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         releaseInputs();
         (_a3 = session == null ? void 0 : session.dispose) == null ? void 0 : _a3.call(session, reason);
         touchControls == null ? void 0 : touchControls.dispose();
+        stageBackdrop == null ? void 0 : stageBackdrop.dispose();
         abortController.abort();
         displayAdapter == null ? void 0 : displayAdapter.clear();
         post("closed", { reason });
       }
       function fail(error) {
         releaseInputs();
+        stageBackdrop == null ? void 0 : stageBackdrop.clear();
         if (touchControls) touchControls.setPhase("error");
         status.hidden = false;
         begin.hidden = true;
@@ -943,6 +1286,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         (_a3 = session == null ? void 0 : session.updateRoom) == null ? void 0 : _a3.call(session, detail.roomCode);
       });
       touchControls = createTouchControls(document.getElementById("touch"));
+      installGameplayInteractionGuard(document.body, abortController.signal);
       fitViewport();
       if (typeof ResizeObserver === "function") {
         const viewportObserver = new ResizeObserver(fitViewport);
@@ -956,16 +1300,16 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         if (!request || request.protocol !== 1 || !request.eventId || !request.matchId || !request.nonce) throw new Error("\u5C0D\u6230\u5834\u6B21\u8CC7\u8A0A\u4E0D\u5B8C\u6574\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u8A66\u3002");
         document.getElementById("identity").textContent = `${((_a3 = request.p1) == null ? void 0 : _a3.name) ?? "\u73A9\u5BB6\u4E00"}\u3000\u5C0D\u3000${((_b = request.p2) == null ? void 0 : _b.name) ?? "\u73A9\u5BB6\u4E8C"}`;
         const responses = await Promise.allSettled([
-          fetch(providerEndpoint, { credentials: "omit", signal: abortController.signal }).then(async (response) => {
+          fetch(providerEndpoint, { credentials: "omit", redirect: "error", signal: abortController.signal }).then(async (response) => {
             const value = await response.json();
             if (!response.ok || !value.available) throw new Error(value.message ?? "\u683C\u9B25\u7248\u672C\u66AB\u6642\u7121\u6CD5\u8F09\u5165");
             return value;
           }),
-          fetch(new URL("./zh-TW.json", featureBase), { credentials: "omit", signal: abortController.signal }).then((response) => {
+          fetch(new URL("./zh-TW.json", featureBase), { credentials: "omit", redirect: "error", signal: abortController.signal }).then((response) => {
             if (!response.ok) throw new Error("\u7E41\u4E2D\u8CC7\u6599\u7121\u6CD5\u8F09\u5165");
             return response.json();
           }),
-          fetch(new URL("./display.json", featureBase), { credentials: "omit", signal: abortController.signal }).then((response) => {
+          fetch(new URL("./display.json", featureBase), { credentials: "omit", redirect: "error", signal: abortController.signal }).then((response) => {
             if (!response.ok) throw new Error("\u89D2\u8272\u8207\u62DB\u5F0F\u8CC7\u6599\u7121\u6CD5\u8F09\u5165");
             return response.json();
           })
@@ -975,53 +1319,21 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "00e41d25e5e907cbc3c41b798442b886300624be4fd880baeeeacb3253c172c1") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "ca95da80b9b9b379f704a7bdefcd7a21f7c6cf9576e077b530b227ec099b6939") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
+        const nativeFetch = window.fetch.bind(window);
+        const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
+        if (!indexResponse.ok) throw new Error("\u683C\u9B25\u81EA\u67B6\u8CC7\u6E90\u6E05\u55AE\u7121\u6CD5\u8F09\u5165\u3002");
+        const indexText = await indexResponse.text();
+        if (indexText.length > 2 * 1024 * 1024 || await sha256(indexText) !== ownSource.manifestSha256) throw new Error("\u683C\u9B25\u81EA\u67B6\u6E05\u55AE\u9A57\u8B49\u5931\u6557\u3002");
+        const resources = import_provider_contract2.default.validateSelfHostPack(JSON.parse(indexText), manifest, featureBase);
         const providerIdentity = await resolveProviderIdentity(request.providerVersion, manifest, { locale, display });
         request = Object.freeze({ ...request, providerVersion: providerIdentity });
-        const entryResponse = await fetch(manifest.entry, { credentials: "omit", signal: abortController.signal });
-        if (!entryResponse.ok) throw new Error("\u539F\u4F5C\u683C\u9B25\u7A0B\u5F0F\u66AB\u6642\u7121\u6CD5\u8F09\u5165");
-        const source = await entryResponse.text();
-        if (await sha256(source) !== manifest.sha256) throw new Error("\u539F\u4F5C\u683C\u9B25\u7248\u672C\u5DF2\u8B8A\u66F4\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u8A66\u3002");
+        const verifiedCode = await verifySelfHostCode(resources, nativeFetch, abortController.signal);
+        const source = verifiedCode.get(resources.entry);
+        if (typeof source !== "string") throw new Error("\u683C\u9B25\u5165\u53E3\u5C1A\u672A\u9A57\u8B49\u3002");
         displayAdapter = createDisplayAdapter({ locale, display, expectedKeys: manifest.localeKeys, onMissing: (key) => console.warn("Missing fighting label", key) });
-        const nativeFetch = window.fetch.bind(window);
-        const ownOrigin = location.origin;
-        window.fetch = (input, options = {}) => {
-          let value = input;
-          if (typeof input === "string" && /^\/(?:api|characters|stages|audio|assets|sprites)\//.test(input)) value = new URL(input, "https://www.one-piexel.gg").href;
-          const target = typeof value === "string" ? new URL(value, location.href) : new URL(value.url);
-          return nativeFetch(value, target.origin !== ownOrigin ? { ...options, credentials: "omit" } : options);
-        };
-        const imageSource = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
-        const providerImage = (raw) => {
-          const text = String(raw);
-          if (/^\/?(?:sprites|stages|characters|assets)\//.test(text)) return new URL("/" + text.replace(/^\//, ""), "https://www.one-piexel.gg").href;
-          return text;
-        };
-        Object.defineProperty(HTMLImageElement.prototype, "src", {
-          configurable: true,
-          enumerable: imageSource.enumerable,
-          get() {
-            return imageSource.get.call(this);
-          },
-          set(value) {
-            const target = providerImage(value);
-            if (target.startsWith("https://www.one-piexel.gg/")) this.crossOrigin = "anonymous";
-            imageSource.set.call(this, target);
-          }
-        });
-        const linkHref = Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype, "href");
-        Object.defineProperty(HTMLLinkElement.prototype, "href", {
-          configurable: true,
-          enumerable: linkHref.enumerable,
-          get() {
-            return linkHref.get.call(this);
-          },
-          set(value) {
-            const target = providerImage(value);
-            if (target.startsWith("https://www.one-piexel.gg/")) this.crossOrigin = "anonymous";
-            linkHref.set.call(this, target);
-          }
-        });
+        installSelfHostResourceMapping(resources, abortController.signal, nativeFetch);
         let capturedApp;
         let modulePromise;
         const onApp = async (app) => {
@@ -1038,7 +1350,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               modules[names[index]] = result.value;
             });
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
-            session = await startEngineSession({ app, modules, request: startRequest, post, signal: abortController.signal });
+            stageBackdrop = createStageBackdrop(document.getElementById("scene-backdrop"), modules.stage, manifest.modules.stage, abortController.signal);
+            session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
+              if (type === "match-started") stageBackdrop.setStage(data.stage);
+              post(type, data);
+            }, signal: abortController.signal });
             if (pendingRoomCode) (_a4 = session.updateRoom) == null ? void 0 : _a4.call(session, pendingRoomCode);
           } catch (error) {
             fail(error);
@@ -1047,7 +1363,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         globalThis.__PO_ONE_PIEXEL__ = { ...displayAdapter, captureApp: (app) => {
           queueMicrotask(() => onApp(app));
         }, bootFailed: fail };
-        const patched = patchProviderEntry(source, manifest);
+        const patched = patchProviderEntry(source, manifest, resources);
         const blobUrl = URL.createObjectURL(new Blob([patched], { type: "application/javascript" }));
         const map = document.createElement("script");
         map.type = "importmap";

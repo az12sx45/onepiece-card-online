@@ -1,0 +1,187 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const http = require('node:http');
+const https = require('node:https');
+const { Readable, Transform, pipeline } = require('node:stream');
+const { promisify } = require('node:util');
+const pump = promisify(pipeline);
+const PACK = 'one-piexel-848d-7cc20484d6f219cc';
+const MANIFEST_SHA = '2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731';
+const CONFIG_SHA = 'd715b36a333f58b4bbc3561910afa85e5b738bbacdd14a8f011fe498d8a32de9';
+const ENTRY_SHA = '848da602217fcf3637b7ee72ee34b17626348e85a9f362a50145cb605b5609fa';
+const ASSET_SET = '7cc20484d6f219cc7059c90fb0478fece59c2f768cc9c2dba88860e9cc4128f9';
+const OWN_ORIGIN = 'https://onepiece-card-online.onrender.com';
+const PREFIX = '/board-fighting/vendor/' + PACK + '/';
+const STORAGE_BASE = 'https://game-assets.rihdi.tw' + PREFIX;
+const MIME = { '.js': 'text/javascript', '.png': 'image/png', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
+const HASH = /^[a-f0-9]{64}$/;
+const IMMUTABLE = 'public, max-age=31536000, immutable, no-transform';
+const hash = b => crypto.createHash('sha256').update(b).digest('hex');
+const exact = (o, required, optional = []) => o && typeof o === 'object' && !Array.isArray(o) && required.every(k => Object.hasOwn(o, k)) && Object.keys(o).every(k => required.includes(k) || optional.includes(k));
+function check(v, code) { if (!v) throw Object.assign(new Error(code), { code }); }
+function noLinks(file, seen = new Set()) {
+  for (let p = path.resolve(file); ; p = path.dirname(p)) {
+    if (seen.has(p)) break;
+    const stat = fs.lstatSync(p,{throwIfNoEntry:false});
+    if (stat) check(!stat.isSymbolicLink(), 'SOURCE_SYMLINK');
+    seen.add(p);
+    if (p === path.dirname(p)) break;
+  }
+}
+function bounded(file, max) { noLinks(file); const stat = fs.statSync(file); check(stat.isFile() && stat.size > 0 && stat.size <= max, 'LOCAL_SIZE'); return fs.readFileSync(file); }
+function fingerprint(files) { const seen = new Set(); return files.map(file => { noLinks(file,seen); const s = fs.statSync(file,{bigint:true}); check(s.isFile(),'LOCAL_FILE'); return [file,s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].join(':'); }).join('|'); }
+function safePath(p) { return typeof p === 'string' && /^[A-Za-z0-9_./-]+$/.test(p) && !p.startsWith('/') && p.split('/').every(s => s && s !== '.' && s !== '..'); }
+function loadPack(options = {}) {
+  const configPath = options.configPath || path.join(__dirname, '../config/board-fighting-pack.json');
+  const manifestPath = options.manifestPath || path.join(__dirname, '../config/board-fighting-vendor-manifest.json');
+  const configRaw = bounded(configPath, 65536), manifestRaw = bounded(manifestPath, 1024 * 1024);
+  check(hash(configRaw) === CONFIG_SHA && hash(manifestRaw) === MANIFEST_SHA, 'PACK_PIN');
+  const config = JSON.parse(configRaw), manifest = JSON.parse(manifestRaw);
+  check(exact(config, ['schema','pack','manifestSha256','entryPath','modules','engineEntrySha256','storagePrefix','assetSetSha256','originalEngineProviderVersion']), 'CONFIG_FIELDS');
+  check(config.schema === 1 && config.pack === PACK && config.manifestSha256 === MANIFEST_SHA && config.engineEntrySha256 === ENTRY_SHA && config.assetSetSha256 === ASSET_SET && config.storagePrefix === PREFIX.slice(1), 'CONFIG_IDENTITY');
+  check(exact(config.modules, ['app','scenes','online','characters','stage']), 'MODULES');
+  check(exact(manifest, ['schema','pack','files']) && manifest.schema === 1 && manifest.pack === PACK && Array.isArray(manifest.files) && manifest.files.length === 1161, 'MANIFEST_FIELDS');
+  const rows = new Map(); let bytes = 0;
+  for (const row of manifest.files) {
+    check(exact(row, ['path','bytes','sha256','contentType'], ['version']) && safePath(row.path) && !rows.has(row.path), 'MANIFEST_ROW');
+    check(Number.isSafeInteger(row.bytes) && row.bytes > 0 && row.bytes <= 256 * 1024 * 1024 && HASH.test(row.sha256) && MIME[path.posix.extname(row.path)] === row.contentType, 'MANIFEST_BOUNDS');
+    check(row.version === undefined || /^[A-Za-z0-9_-]{1,64}$/.test(row.version), 'MANIFEST_VERSION');
+    rows.set(row.path, Object.freeze(row)); bytes += row.bytes;
+  }
+  check(bytes === 54281708 && rows.get(config.entryPath)?.sha256 === ENTRY_SHA && Object.values(config.modules).every(p => rows.has(p) && p.endsWith('.js')), 'PACK_COHORT');
+  return { config, manifest, manifestRaw, rows, configPath, manifestPath, signature: hash(configRaw) + ':' + hash(manifestRaw) };
+}
+function loopback(address) { return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'; }
+function rangeFor(header, size, audio) {
+  if (header === undefined) return null;
+  check(audio && typeof header === 'string' && !header.includes(','), 'RANGE');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header); check(m && (m[1] || m[2]), 'RANGE');
+  let start, end;
+  if (!m[1]) { const suffix = Number(m[2]); check(Number.isSafeInteger(suffix) && suffix > 0, 'RANGE'); start = Math.max(0, size - suffix); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] ? Number(m[2]) : size - 1; check(Number.isSafeInteger(start) && Number.isSafeInteger(end) && start < size && end >= start, 'RANGE'); end = Math.min(end, size - 1); }
+  return { start, end, bytes: end - start + 1, contentRange: `bytes ${start}-${end}/${size}` };
+}
+function headers(res) { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Access-Control-Expose-Headers', 'ETag, Content-Length, Content-Range, Accept-Ranges'); }
+function jsonError(res, status, code) { if (res.headersSent) return res.destroy(); headers(res); res.statusCode = status; res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ available: false, code })); }
+function createSelfHost(options = {}) {
+  const localRoot = options.localFilesRoot ? path.resolve(options.localFilesRoot) : null;
+  check(!localRoot || options.allowLocalTest === true, 'LOCAL_TEST_ONLY');
+  let storageBase = STORAGE_BASE;
+  if (options.storageBase !== undefined) {
+    check(options.allowLocalTest === true, 'STORAGE_OVERRIDE_TEST_ONLY');
+    const u = new URL(options.storageBase); check(u.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(u.hostname) && !u.username && !u.password && !u.search && !u.hash && u.pathname === PREFIX, 'STORAGE_OVERRIDE_LOOPBACK');
+    storageBase = u.href;
+  }
+  const sourceTimeoutMs = options.sourceTimeoutMs || 15000;
+  check(Number.isSafeInteger(sourceTimeoutMs) && sourceTimeoutMs >= 50 && sourceTimeoutMs <= 30000, 'TIMEOUT_BOUND');
+  const onSourceError = options.onSourceError || (() => console.warn('[board-fighting-self-host] SOURCE_UNAVAILABLE'));
+  let inflight = 0, packCache = null;
+  function currentPack() {
+    const signature = fingerprint([options.configPath || path.join(__dirname,'../config/board-fighting-pack.json'), options.manifestPath || path.join(__dirname,'../config/board-fighting-vendor-manifest.json')]);
+    if (packCache?.signature === signature) return packCache.value;
+    const value = loadPack(options); packCache = { signature, value }; return value;
+  }
+  function localFile(row) { const file = path.join(localRoot, ...row.path.split('/')); noLinks(file); check(file.startsWith(localRoot + path.sep), 'LOCAL_SCOPE'); return file; }
+  async function source(row, method, range, signal) {
+    if (localRoot) {
+      const file = localFile(row), stat = fs.statSync(file); check(stat.isFile() && stat.size === row.bytes, 'SOURCE_SIZE');
+      return { statusCode: range ? 206 : 200, headers: { 'content-length': String(range?.bytes ?? row.bytes), ...(range ? { 'content-range': range.contentRange } : {}) }, body: method === 'HEAD' ? Readable.from([]) : fs.createReadStream(file, range ? { start: range.start, end: range.end, signal } : { signal }) };
+    }
+    const u = new URL(row.path, storageBase);
+    check(u.href === storageBase + row.path && !u.search && !u.username && !u.password, 'SOURCE_FIXED_URL');
+    return new Promise((resolve, reject) => {
+      const request = (u.protocol === 'https:' ? https : http).request(u, { method, signal, headers: { 'Accept-Encoding': 'identity', ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}) } }, response => resolve({ statusCode: response.statusCode, headers: response.headers, body: response }));
+      request.setTimeout(sourceTimeoutMs, () => request.destroy(new Error('SOURCE_TIMEOUT')));
+      request.once('error', reject); request.end();
+    });
+  }
+  function validateSource(s, row, range) {
+    const size = range?.bytes ?? row.bytes;
+    check(s.statusCode === (range ? 206 : 200), 'SOURCE_STATUS');
+    check(s.headers['content-length'] === String(size), 'SOURCE_LENGTH');
+    check(!s.headers['content-encoding'] || s.headers['content-encoding'] === 'identity', 'SOURCE_ENCODING');
+    if (range) check(s.headers['content-range'] === range.contentRange, 'SOURCE_RANGE');
+    else check(s.headers['content-range'] === undefined, 'SOURCE_UNEXPECTED_RANGE');
+  }
+  function integrity(row, range) {
+    let count = 0, tail = null; const digest = crypto.createHash('sha256'), expected = range?.bytes ?? row.bytes;
+    return new Transform({ transform(chunk, _encoding, done) {
+      count += chunk.length;
+      if (count > expected) return done(new Error('SOURCE_SIZE'));
+      if (range) return done(null, chunk); // Partial bytes rely on previously verified immutable storage + TLS, not a full-file hash.
+      digest.update(chunk); if (tail) this.push(tail); tail = chunk; done();
+    }, flush(done) {
+      if (count !== expected || (!range && digest.digest('hex') !== row.sha256)) return done(new Error('SOURCE_INTEGRITY'));
+      if (tail) this.push(tail); done();
+    } });
+  }
+  async function readText(row) {
+    check(row && row.path.endsWith('.js') && row.bytes <= 2 * 1024 * 1024, 'TEXT_BOUND');
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), sourceTimeoutMs);
+    let s;
+    try {
+      s = await source(row, 'GET', null, controller.signal); validateSource(s, row, null);
+      const chunks = []; let size = 0;
+      for await (const chunk of s.body) { size += chunk.length; check(size <= row.bytes, 'TEXT_SIZE'); chunks.push(chunk); }
+      const raw = Buffer.concat(chunks, size); check(size === row.bytes && hash(raw) === row.sha256, 'TEXT_INTEGRITY');
+      return new TextDecoder('utf-8', { fatal: true }).decode(raw);
+    } finally { clearTimeout(timer); s?.body.destroy(); }
+  }
+  async function gateway(req, res) {
+    headers(res);
+    if (!['GET','HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD'); return jsonError(res, 405, 'METHOD_NOT_ALLOWED'); }
+    if ((localRoot || storageBase !== STORAGE_BASE) && !loopback(req.socket.remoteAddress)) return jsonError(res, 403, 'LOCAL_TEST_ONLY');
+    const raw = req.originalUrl || req.url;
+    if (typeof raw !== 'string' || !raw.startsWith('/') || raw.includes('%') || raw.includes('\\') || raw.includes('#') || raw.includes('@')) return jsonError(res, 400, 'PATH_REJECTED');
+    const [pathname, query, extra] = raw.split('?');
+    if (extra !== undefined || !pathname.startsWith(PREFIX)) return jsonError(res, 404, 'NOT_FOUND');
+    const relative = pathname.slice(PREFIX.length);
+    if (!safePath(relative)) return jsonError(res, 400, 'PATH_REJECTED');
+    let pack;
+    try { pack = currentPack(); } catch { return jsonError(res, 503, 'PACK_UNAVAILABLE'); }
+    const isManifest = relative === 'manifest.json', row = isManifest ? { path: relative, bytes: pack.manifestRaw.length, sha256: MANIFEST_SHA, contentType: 'application/json' } : pack.rows.get(relative);
+    if (!row) return jsonError(res, 404, 'NOT_FOUND');
+    if (query !== undefined && (!row.version || query !== 'v=' + row.version)) return jsonError(res, 400, 'QUERY_REJECTED');
+    let range;
+    try { range = rangeFor(req.headers.range, row.bytes, row.contentType.startsWith('audio/')); }
+    catch { res.setHeader('Content-Range', `bytes */${row.bytes}`); return jsonError(res, 416, 'RANGE_NOT_SATISFIABLE'); }
+    const setEntity = () => {
+      res.statusCode = range ? 206 : 200; res.setHeader('Content-Type', row.contentType); res.setHeader('ETag', '"' + row.sha256 + '"'); res.setHeader('Cache-Control', IMMUTABLE);
+      res.setHeader('Content-Length', range?.bytes ?? row.bytes); if (row.contentType.startsWith('audio/')) res.setHeader('Accept-Ranges', 'bytes');
+      if (range) res.setHeader('Content-Range', range.contentRange);
+    };
+    if (isManifest) { setEntity(); return res.end(req.method === 'HEAD' ? undefined : pack.manifestRaw); }
+    if (inflight >= 64) return jsonError(res, 503, 'SOURCE_BUSY');
+    inflight++;
+    const controller = new AbortController(), abort = () => controller.abort(); res.once('close', abort);
+    const timer = setTimeout(abort, 120000); let s;
+    try {
+      s = await source(row, req.method, range, controller.signal); validateSource(s, row, range); setEntity();
+      if (req.method === 'HEAD') { s.body.destroy(); res.end(); }
+      else await pump(s.body, integrity(row, range), res);
+    } catch {
+      s?.body.destroy(); onSourceError('SOURCE_UNAVAILABLE');
+      if (res.destroyed) return;
+      if (!res.headersSent) { res.removeHeader('Content-Length'); res.removeHeader('Content-Range'); res.removeHeader('ETag'); jsonError(res, 502, 'SOURCE_UNAVAILABLE'); }
+      else res.destroy();
+    } finally { inflight--; clearTimeout(timer); res.removeListener('close', abort); controller.abort(); }
+  }
+  async function ice(req, res) {
+    headers(res); res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json');
+    if (req.method !== 'GET') { res.statusCode = 405; res.setHeader('Allow','GET'); return res.end(JSON.stringify({ available:false, code:'METHOD_NOT_ALLOWED', iceServers:[], relayConfigured:false })); }
+    let timer;
+    try {
+      check(options.iceServers !== undefined || typeof options.getIceServersFn === 'function', 'ICE_UNAVAILABLE');
+      const value = await Promise.race([Promise.resolve(typeof options.getIceServersFn === 'function' ? options.getIceServersFn() : options.iceServers), new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('ICE_TIMEOUT')), 2000); })]);
+      check(Array.isArray(value) && value.length > 0 && value.length <= 16, 'ICE_UNAVAILABLE');
+      const servers = value.map(v => { check(exact(v, ['urls'], ['username','credential']) && ['username','credential'].every(k=>!Object.hasOwn(v,k)||(typeof v[k]==='string'&&v[k].length<=2048&&!/[\x00-\x1f\x7f]/.test(v[k]))), 'ICE_SCHEMA'); const urls = Array.isArray(v.urls) ? v.urls : [v.urls]; check(urls.length > 0 && urls.length <= 8 && urls.every(u => typeof u === 'string' && u.length <= 512 && /^(?:stun|stuns|turn|turns):[^\s@]+$/.test(u)), 'ICE_URL'); return { ...v, urls: Array.isArray(v.urls) ? [...urls] : v.urls }; });
+      const relayConfigured = servers.some(s => (Array.isArray(s.urls) ? s.urls : [s.urls]).some(u => /^turns?:/.test(u)));
+      res.end(JSON.stringify({ iceServers: servers, available: true, relayConfigured }));
+    } catch { res.statusCode = 503; res.end(JSON.stringify({ iceServers: [], available: false, code:'ICE_UNAVAILABLE', relayConfigured: false })); }
+    finally { clearTimeout(timer); }
+  }
+  return { gateway, ice, readText, load: currentPack };
+}
+module.exports = { createSelfHost, loadPack, rangeFor, bounded, noLinks, fingerprint, hash, PACK, MANIFEST_SHA, CONFIG_SHA, ENTRY_SHA, OWN_ORIGIN, PREFIX, STORAGE_BASE, IMMUTABLE };

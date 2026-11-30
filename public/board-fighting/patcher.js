@@ -1,7 +1,8 @@
 // Owned display/boot adapter. Original game scripts are fetched into memory;
 // this file contains no original game code or artwork.
 import contractTools from './provider-contract.js';
-export function patchProviderEntry(source, manifest) {
+export function patchProviderEntry(source, manifest, resources) {
+  if(!resources||resources.entry!==manifest.entry||typeof resources.resolve!=='function')throw new Error('格鬥自架模組清單尚未核對。');
   const names = contractTools.inspectProviderContract(source);
   let result = source;
   result = result.replace(names.localeBoot.text, `${names.locale}(\`fr\`),${names.localeBoot.next}()`);
@@ -15,11 +16,16 @@ export function patchProviderEntry(source, manifest) {
   result += `function ${names.render}(e,t,n,r,i={}){return globalThis.__PO_ONE_PIEXEL__.render(__poOriginalRender,e,t,n,r,i)}\n`;
   result += `function ${names.width}(e,t=1,n=!1){return globalThis.__PO_ONE_PIEXEL__.width(__poOriginalWidth,e,t,n)}\n`;
   result += `function ${names.wrap}(e,t,n){return globalThis.__PO_ONE_PIEXEL__.wrap(__poOriginalWrap,e,t,n)}\n`;
-  // A blob module has no hierarchical relative URL. Keep every dependency at
-  // its real HTTPS location; importmap redirects only the original main entry.
-  result = result.replace(/(["'`])(\.\/[^"'`\n]+\.js)\1/g, (_, quote, specifier) => quote + new URL(specifier, manifest.entry).href + quote);
+  // A blob module has no hierarchical relative URL. Only known files in this
+  // fixed same-origin pack may become module imports; never retain upstream.
+  result = result.replace(/(["'`])(\.\/[^"'`\n]+\.js)\1/g, (_, quote, specifier) => {
+    const resolved=resources.resolve(new URL(specifier,manifest.entry).href);
+    if(!resolved.file.path.endsWith('.js'))throw new Error('格鬥模組路徑不正確。');
+    return quote+resolved.url+quote;
+  });
   result = result.replace(/import\.meta\.url/g, JSON.stringify(manifest.entry));
-  result = result.replace(/import\.meta\.resolve/g, `(specifier=>new URL(specifier,${JSON.stringify(manifest.entry)}).href)`);
+  const modules=[...resources.files.values()].filter(file=>file.path.endsWith('.js')).map(file=>resources.prefix+file.path);
+  result = result.replace(/import\.meta\.resolve/g, `(specifier=>{let url=new URL(specifier,${JSON.stringify(manifest.entry)}).href;if(!${JSON.stringify(modules)}.includes(url)&&typeof specifier==='string'&&specifier.startsWith('/assets/'))url=${JSON.stringify(resources.prefix)}+specifier.slice(1);if(!${JSON.stringify(modules)}.includes(url))throw Error('Unknown fighting module');return url})`);
   return result;
 }
 

@@ -9915,3 +9915,21 @@ Android native run10已完整：ANDROID_RUNTIME_RUN10_ORIGINAL_CPU_PASS.json1071
 新 schema3 固定四席，不足由僅存在賽事內的競技CPU補足，三輪共六場兩兩交手。世界原有玩家、背包、貝里與座位不補假玩家。競技CPU參與抽角、積分和排名，但不領世界獎勵或扣款；CPU對CPU由原來源世界玩家回報，絕不授權合成CPU為登入行動者。手機移植同一Board及嵌入UMD，沿原host72更新，不增加原生能力或安裝包。
 
 已完成的定向驗證：新UMD21項、Board握手與安全診斷15項、四份既有Node回歸57項、shared握手12項、原auth/JOIN/stateSender重連12項；新auth邊界15項包含該原12項，不當成獨立27項。三份shared測試另以repo相對匯入39次執行證明可攜，原真Socket13項含認證／四席六場／nonce與重連均通過。原Core身份紅綠20檢查；新Core兩冷程式在640／852寬完成38檢查，含刻意原生不可用診斷後Retry、開場／兩卡／抽角／四席／六場結果fixture／exact closed／排名寶箱／權威回航。六場勝負與viewer由受限fake native提供，不稱原作引擎或實機。實載原compiled fighting GDC254f、source_code長度0，六個畫面量測確認footer按鈕及原因文字可見；不先auto-scroll。手機只改Core16c／8283775B，A29／I30其他28／29實體body及原base保持。原版紅測與QA失敗均保留。公開上線仍由發布端後續執行，不在此候選文件宣稱完成。QA來源見 docs/FOXY_FOUR_PLAYER_RECONNECT_20261130.md。舊Update5文件內預期RELEASED的字樣不代表該檔曾產生；其聚合寫檔先前遭自動審核拒絕，本輪不以更名或其他工具重做。正式狀態依精確來源、簽署通道與Render公開讀回判定。
+
+## 2026-12-01 弗克西派對、四場排名賽與自架遊戲檔
+
+基底為正式3160af1421235b9fad66daa6ba8f1b5252ea6119／host72 Update6。新賽事協商tournamentVersion4，固定四席、不足補競技CPU；兩場準決賽、季軍戰、冠軍戰共四場，真人和局保留角色重賽。尚未打開viewer的純CPU場可明示公平抽籤快速結算，線上由server一次crypto亂數決定；重送不重抽、錯base在亂數前拒絕。觀看鎖在native.open前建立、跨EVENT先ACK重畫保持，真closed之前不恢復操作。舊schema1／2／3依原賽程續玩。
+
+最初主選單新增「弗克西派對」：目前開放格鬥，鬥智顯示準備中。沿既有認證房號、好友邀請與準備功能，派對獨立於航海紀錄。只以新房mode=foxy-party進入；partyProtocol1握手阻止舊內容端讀取薄world。server建立每場partyRoundId及真實席位，沒有偽造海格、沒有把舊存檔改為派對。派對抽角最多三次免費重抽、只排名，沒有航程貝里或道具獎勵；完成及取消在viewer真正關閉後返回原等待室，可再次開局。普通state不能覆寫派對world，全部持久化入口拒絕派對；原航海海格挑戰仍有原獎勵及原回合續玩。
+
+手機遊戲表面取消長按選取／複製選單，保留輸入控制例外；完整16:9競技場不裁HUD、不拉伸角色，兩側用同關卡景物填滿。這是延伸景物，沒有聲稱擴大實際戰鬥視野。搖桿與技能按鈕依橫向尺寸配置。
+
+使用者已確認自架授權。固定848 raw包1161檔／54281708B（26JS、357PNG、389M4A、389OGG），pack one-piexel-848d-7cc20484d6f219cc；manifest206599B／2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731。只從自己的manifest固定路徑串流，無任意網址proxy／原站fallback。CPU/local不需外站；真人保留公用PeerJS與獨立Metered TURN，不複製原站TURN憑證、不宣稱零延遲或完全自架通訊。
+
+Metered專用app已選$0／每月500MB、No Overages（超額停止），使用者明確批准建立專用憑證。兩個Render環境變數BOARD_FIGHTING_TURN_API_URL／BOARD_FIGHTING_TURN_API_KEY已用Save only儲存；秘密未出聊天或檔案、未開付費、未手動觸發第二次部署。真正正式ICE／真人relay結果須以本次上線後實際觀測補充，不能以mock或CPU場代替。
+
+自架正式owned build為ca95da80b9b9b379f704a7bdefcd7a21f7c6cf9576e077b530b227ec099b6939。舊0bcca普通web場曾因raw848的/assets/預載路徑被正確白名單拒絕；新版只將原生root預載對應回同pack，仍限26個JS。build script釘968afabb patcher／523a7020 contract；不能沿原3160 buildscript誤驗。普通IAB loopback場（唯一精確127網址例外、可逆回正式source）自然CPU結果132787ms，3個開場／真closed、640×360及852×393控件均在邊界、觀測原站資源0；有兩筆未歸因MutationObserver警告，沒有捏稱零console錯誤。此不是正式HTTPS、原生App或實體手機驗收。
+
+現有測試與候選證據見FOXY_KNOCKOUT_SELFHOST_20261201.md；保留所有紅測／早候選，不以新結果改標舊版。手機使用既有PUBLIC Core、native-turn-control-sync及Runtime三檔更新；sync在host72原product-entry無條件require時安裝lobby adapter，Runtime僅三個party呈現guard，禁止薄world再走航海map／ships／current-player renderer。不新增原生API或lobby/GDC target，fighting projector及GDC保持。完整A29／I30保留26／27，三檔合計8351647B，原RSA／bakedbase不變；發布端再核實下載與冷啟動，未操作私人存檔或真機。遊戲端完成來源交接後，由既有啟動器聊天室統一部署／啟用；不重試先前被拒的RELEASED聚合。原規則、帳號資料及其他遊戲不變。
+
+最新同源Node回歸93項／0skip：原四套57＋knockout21＋Board11（含party前置失敗仍可重試）＋party4。fixtures新增讀取實際isFoxyParty宣告，沒有刪除斷言或用stub false掩蓋新依賴。owned離線patcher9、compat13、strictcontract26、alias9與preload2通過，較舊UI31項只在8個source輸入逐byte保持時保留原build證據。原Core552d matching50項是四場航程協定fixture；最新Core6240ac4e／Runtime d6f099db派對matching9項、0stderr，原認證middleware→JOIN_ROOM／START建立真薄world→抽角／免費3重抽→4場（2個明示fake-native協定結果與2次真servercrypto）→2opening／2typedclosed→排名→server拒存檔→權威NAV_LOBBY回原房。不拿fixture當真原作／手機。主選單另有真Godot原lobby來源14項（640／852按鍵幾何）、Desktop原handler DOM8項，邀請僅打開既有friends介面，未向真好友發送。

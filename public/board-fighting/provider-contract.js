@@ -23,4 +23,76 @@ function inspectProviderContract(source) {
     bootError: { text:errors[0][0], call:errors[0][1], parameter:errors[0][2] },
   };
 }
-module.exports = { inspectProviderContract };
+const SELFHOST_ENGINE = Object.freeze({
+  entry:{path:'assets/index-DjZZLM9Z.js',bytes:133031,sha256:'848da602217fcf3637b7ee72ee34b17626348e85a9f362a50145cb605b5609fa'},
+  modules:{
+    app:{path:'assets/app-lbiGHvqq.js',sha256:'697a90aceb35fcdefe7e2c41e62dc12efd240afca1ca148ce4028e776ceff47c'},
+    scenes:{path:'assets/scenes-BzodGL_y.js',sha256:'f550fb4d37df8ddc9058b1c82fd58e3ae0727ac3edd6107c78b1734220026d5d'},
+    online:{path:'assets/online-BrwAUqPZ.js',sha256:'277124632cc05fdd9a2cc23bc2dc6461569f5d88cc15e92c0dcaeebb49d710c5'},
+    characters:{path:'assets/characters-C7Id31YV.js',sha256:'1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c'},
+    stage:{path:'assets/stage--hTMkePZ.js',sha256:'14750ef68454854815f66ec850fdb6dc887874e3230984e21e956f67551d5abc'},
+  },
+});
+Object.freeze(SELFHOST_ENGINE.entry);
+for(const module of Object.values(SELFHOST_ENGINE.modules))Object.freeze(module);
+Object.freeze(SELFHOST_ENGINE.modules);
+const HASH=/^[a-f0-9]{64}$/;
+const ownKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>keys.includes(key));
+function selfHostError(){throw new Error('格鬥自架資源清單不一致，請返回航程。');}
+function validateSelfHostProvider(metadata,featureBase) {
+  const base=new URL(featureBase);
+  if(base.protocol!=='https:')selfHostError();
+  const self=metadata?.selfHost;
+  if(!ownKeys(self,['schema','pack','manifest','manifestSha256'])||self.schema!==1||typeof self.pack!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(self.pack)||!HASH.test(self.manifestSha256))selfHostError();
+  const prefix=`${base.origin}/board-fighting/vendor/${self.pack}/`;
+  function local(raw,expected,absolute=false){
+    if(typeof raw!=='string'||/[\\%?#\x00-\x20]/.test(raw))selfHostError();
+    if(absolute&&!raw.startsWith(base.origin+'/'))selfHostError();
+    let url;try{url=new URL(raw,base);}catch{selfHostError();}
+    if(url.origin!==base.origin||url.username||url.password||url.href!==prefix+expected)selfHostError();
+    return url.href;
+  }
+  const manifestUrl=local(self.manifest,'manifest.json');
+  if(metadata.protocol!==1||metadata.available!==true||metadata.sha256!==SELFHOST_ENGINE.entry.sha256||metadata.bytes!==SELFHOST_ENGINE.entry.bytes)selfHostError();
+  const entry=local(metadata.entry,SELFHOST_ENGINE.entry.path,true);
+  if(!metadata.modules||Object.keys(metadata.modules).length!==5)selfHostError();
+  for(const [name,expected] of Object.entries(SELFHOST_ENGINE.modules))local(metadata.modules[name],expected.path,true);
+  return Object.freeze({prefix,pack:self.pack,manifestUrl,manifestSha256:self.manifestSha256,entry,origin:base.origin});
+}
+function validateSelfHostPack(pack,metadata,featureBase) {
+  const config=validateSelfHostProvider(metadata,featureBase);
+  if(!ownKeys(pack,['schema','pack','files'])||pack.schema!==1||pack.pack!==config.pack||!Array.isArray(pack.files)||pack.files.length<6||pack.files.length>4096)selfHostError();
+  const files=new Map(),folded=new Set();
+  let previous='';
+  for(const file of pack.files){
+    if(!ownKeys(file,['path','bytes','sha256','contentType','version'])||typeof file.path!=='string'||!/^((assets\/[A-Za-z0-9_.-]+\.(js|png))|((sprites|stages)(\/[A-Za-z0-9_-]+)+\.png)|(audio(\/[A-Za-z0-9_-]+)+\.(ogg|m4a)))$/.test(file.path)||file.path.includes('..')||!Number.isSafeInteger(file.bytes)||file.bytes<1||file.bytes>64*1024*1024||!HASH.test(file.sha256)||typeof file.contentType!=='string'||/[\r\n]/.test(file.contentType)||file.contentType.length>100)selfHostError();
+    if(file.version!==undefined&&(typeof file.version!=='string'||!/^[A-Za-z0-9_-]{1,32}$/.test(file.version)))selfHostError();
+    if(file.path<=previous)selfHostError();
+    previous=file.path;
+    if(folded.has(file.path.toLowerCase()))selfHostError();
+    folded.add(file.path.toLowerCase());files.set(file.path,Object.freeze({...file}));
+  }
+  for(const expected of [SELFHOST_ENGINE.entry,...Object.values(SELFHOST_ENGINE.modules)]){
+    const actual=files.get(expected.path);
+    if(!actual||actual.sha256!==expected.sha256||(expected.bytes!==undefined&&actual.bytes!==expected.bytes))selfHostError();
+  }
+  function resolve(input){
+    const raw=typeof input==='string'?input:input?.url??input?.href;
+    if(typeof raw!=='string'||/[\\\x00-\x20]/.test(raw)||/%/.test(raw)||/(^|\/)\.\.(\/|[?#]|$)/.test(raw))selfHostError();
+    let path,search='';
+    const url=new URL(raw,config.entry);
+    if(url.username||url.password||url.hash)selfHostError();
+    if(url.href.startsWith(config.prefix)){path=url.pathname.slice(new URL(config.prefix).pathname.length);search=url.search;if(search)selfHostError();}
+    else {
+      if(![config.origin,'https://po-fighting.invalid','https://www.one-piexel.gg'].includes(url.origin))selfHostError();
+      if(/^(sprites|stages|audio|assets)\//.test(raw)){const query=raw.indexOf('?');path=query<0?raw:raw.slice(0,query);search=query<0?'':raw.slice(query);}
+      else {path=url.pathname.slice(1);search=url.search;}
+    }
+    const file=files.get(path);
+    if(!file)selfHostError();
+    if(search&&search!==`?v=${file.version}`)selfHostError();
+    return Object.freeze({url:config.prefix+path,file});
+  }
+  return Object.freeze({...config,resolve,files});
+}
+module.exports = { inspectProviderContract, validateSelfHostProvider, validateSelfHostPack, SELFHOST_ENGINE };

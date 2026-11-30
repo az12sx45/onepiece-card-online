@@ -3397,3 +3397,21 @@ Android／iOS既有native72僅更新原遊戲Runtime檔，即可沿已支援HTTP
 新賽事固定四位選手：保留所有一至四名世界玩家，再以賽事專用CPU補滿。三輪共六場，每兩位交手一次；CPU席不新增至航海世界或取得背包。多人開賽另協商tournamentVersion3，原competitionVersion2開場與兩張賽事卡保持。舊schema1／2賽事依原規則續玩，不就地改名次或角色。
 
 已認證玩家接回既有房間時，伺服器同步其唯一真人世界席的連線身分，再完整推送世界及重新確認格鬥能力。服務端命令邊界驗證登入層附上的profile與認證者／房間一致後，才移除這項傳輸資料，避免被遊戲指令白名單誤拒；其他未知欄位仍拒。開賽失敗保留挑戰與來源回合，畫面提供安全的F6診斷碼、重新開始與明確放棄；不以公開provider可用推定私人手機已開賽。桌機與手機沿現有程式更新通道，原native72／帳號／存檔位置保持。
+
+## 2026-12-01 弗克西派對、四場排名賽與自架遊戲檔
+
+基底為正式3160af1421235b9fad66daa6ba8f1b5252ea6119／host72 Update6。新賽事協商tournamentVersion4，固定四席、不足補競技CPU；兩場準決賽、季軍戰、冠軍戰共四場，真人和局保留角色重賽。尚未打開viewer的純CPU場可明示公平抽籤快速結算，線上由server一次crypto亂數決定；重送不重抽、錯base在亂數前拒絕。觀看鎖在native.open前建立、跨EVENT先ACK重畫保持，真closed之前不恢復操作。舊schema1／2／3依原賽程續玩。
+
+最初主選單新增「弗克西派對」：目前開放格鬥，鬥智顯示準備中。沿既有認證房號、好友邀請與準備功能，派對獨立於航海紀錄。只以新房mode=foxy-party進入；partyProtocol1握手阻止舊內容端讀取薄world。server建立每場partyRoundId及真實席位，沒有偽造海格、沒有把舊存檔改為派對。派對抽角最多三次免費重抽、只排名，沒有航程貝里或道具獎勵；完成及取消在viewer真正關閉後返回原等待室，可再次開局。普通state不能覆寫派對world，全部持久化入口拒絕派對；原航海海格挑戰仍有原獎勵及原回合續玩。
+
+手機遊戲表面取消長按選取／複製選單，保留輸入控制例外；完整16:9競技場不裁HUD、不拉伸角色，兩側用同關卡景物填滿。這是延伸景物，沒有聲稱擴大實際戰鬥視野。搖桿與技能按鈕依橫向尺寸配置。
+
+使用者已確認自架授權。固定848 raw包1161檔／54281708B（26JS、357PNG、389M4A、389OGG），pack one-piexel-848d-7cc20484d6f219cc；manifest206599B／2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731。只從自己的manifest固定路徑串流，無任意網址proxy／原站fallback。CPU/local不需外站；真人保留公用PeerJS與獨立Metered TURN，不複製原站TURN憑證、不宣稱零延遲或完全自架通訊。
+
+Metered專用app已選$0／每月500MB、No Overages（超額停止），使用者明確批准建立專用憑證。兩個Render環境變數BOARD_FIGHTING_TURN_API_URL／BOARD_FIGHTING_TURN_API_KEY已用Save only儲存；秘密未出聊天或檔案、未開付費、未手動觸發第二次部署。真正正式ICE／真人relay結果須以本次上線後實際觀測補充，不能以mock或CPU場代替。
+
+自架正式owned build為ca95da80b9b9b379f704a7bdefcd7a21f7c6cf9576e077b530b227ec099b6939。舊0bcca普通web場曾因raw848的/assets/預載路徑被正確白名單拒絕；新版只將原生root預載對應回同pack，仍限26個JS。build script釘968afabb patcher／523a7020 contract；不能沿原3160 buildscript誤驗。普通IAB loopback場（唯一精確127網址例外、可逆回正式source）自然CPU結果132787ms，3個開場／真closed、640×360及852×393控件均在邊界、觀測原站資源0；有兩筆未歸因MutationObserver警告，沒有捏稱零console錯誤。此不是正式HTTPS、原生App或實體手機驗收。
+
+現有測試與候選證據見FOXY_KNOCKOUT_SELFHOST_20261201.md；保留所有紅測／早候選，不以新結果改標舊版。手機使用既有PUBLIC Core、native-turn-control-sync及Runtime三檔更新；sync在host72原product-entry無條件require時安裝lobby adapter，Runtime僅三個party呈現guard，禁止薄world再走航海map／ships／current-player renderer。不新增原生API或lobby/GDC target，fighting projector及GDC保持。完整A29／I30保留26／27，三檔合計8351647B，原RSA／bakedbase不變；發布端再核實下載與冷啟動，未操作私人存檔或真機。遊戲端完成來源交接後，由既有啟動器聊天室統一部署／啟用；不重試先前被拒的RELEASED聚合。原規則、帳號資料及其他遊戲不變。
+
+入口與房間仍沿原大廳風格。模式只由server建立房間時決定；單純開啟選單／加入房號不會改寫既有航程房。朋友透過原邀請加入相同派對，回等待室再開每場使用新的roundId。

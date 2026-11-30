@@ -1,0 +1,288 @@
+{
+  "protocol": 1,
+  "available": true,
+  "version": "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25",
+  "viewerBuild": "00e41d25e5e907cbc3c41b798442b886300624be4fd880baeeeacb3253c172c1",
+  "fighters": [
+    {
+      "id": "ace",
+      "name": "艾斯",
+      "title": "火拳"
+    },
+    {
+      "id": "akainu",
+      "name": "赤犬",
+      "title": "海軍上將"
+    },
+    {
+      "id": "aokiji",
+      "name": "青雉",
+      "title": "冰之上將"
+    },
+    {
+      "id": "arlong",
+      "name": "惡龍",
+      "title": "惡龍樂園之主"
+    },
+    {
+      "id": "blackbeard",
+      "name": "黑鬍子",
+      "title": "黑暗果實"
+    },
+    {
+      "id": "brook",
+      "name": "布魯克",
+      "title": "靈魂之王"
+    },
+    {
+      "id": "buggy",
+      "name": "巴奇",
+      "title": "小丑"
+    },
+    {
+      "id": "caribou",
+      "name": "卡里布",
+      "title": "濕髮"
+    },
+    {
+      "id": "chopper",
+      "name": "喬巴",
+      "title": "船醫"
+    },
+    {
+      "id": "coby",
+      "name": "克比",
+      "title": "海軍新秀"
+    },
+    {
+      "id": "crocodile",
+      "name": "克洛克達爾",
+      "title": "前王下七武海"
+    },
+    {
+      "id": "doflamingo",
+      "name": "多佛朗明哥",
+      "title": "天夜叉"
+    },
+    {
+      "id": "drake",
+      "name": "X・多雷古",
+      "title": "赤旗"
+    },
+    {
+      "id": "enel",
+      "name": "艾尼路",
+      "title": "空島之神"
+    },
+    {
+      "id": "foxy",
+      "name": "銀狐弗克西",
+      "title": "銀狐"
+    },
+    {
+      "id": "franky",
+      "name": "佛朗基",
+      "title": "桑尼號改造人"
+    },
+    {
+      "id": "garp",
+      "name": "卡普",
+      "title": "海軍英雄"
+    },
+    {
+      "id": "hancock",
+      "name": "漢考克",
+      "title": "海賊女帝"
+    },
+    {
+      "id": "hody",
+      "name": "霍迪・瓊斯",
+      "title": "嗑藥魚人"
+    },
+    {
+      "id": "ivankov",
+      "name": "伊娃科夫",
+      "title": "卡馬帕卡女王"
+    },
+    {
+      "id": "jinbei",
+      "name": "吉貝爾",
+      "title": "海俠"
+    },
+    {
+      "id": "kaido",
+      "name": "凱多",
+      "title": "百獸四皇"
+    },
+    {
+      "id": "kaku",
+      "name": "卡古",
+      "title": "CP9長頸鹿"
+    },
+    {
+      "id": "katakuri",
+      "name": "卡塔庫栗",
+      "title": "大媽之子"
+    },
+    {
+      "id": "kid",
+      "name": "基德",
+      "title": "磁力船長"
+    },
+    {
+      "id": "killer",
+      "name": "基拉",
+      "title": "殺戮武人"
+    },
+    {
+      "id": "kizaru",
+      "name": "黃猿",
+      "title": "光之上將"
+    },
+    {
+      "id": "kuma",
+      "name": "熊",
+      "title": "暴君"
+    },
+    {
+      "id": "kuro",
+      "name": "克洛",
+      "title": "百計克洛"
+    },
+    {
+      "id": "law",
+      "name": "羅",
+      "title": "死亡外科醫生"
+    },
+    {
+      "id": "lucci",
+      "name": "路基",
+      "title": "CP9暗殺者"
+    },
+    {
+      "id": "luffy",
+      "name": "魯夫",
+      "title": "草帽"
+    },
+    {
+      "id": "magellan",
+      "name": "麥哲倫",
+      "title": "推進城署長"
+    },
+    {
+      "id": "marco",
+      "name": "馬可",
+      "title": "不死鳥"
+    },
+    {
+      "id": "mihawk",
+      "name": "鷹眼",
+      "title": "世界最強劍士"
+    },
+    {
+      "id": "morgan",
+      "name": "蒙卡",
+      "title": "斧手上校"
+    },
+    {
+      "id": "mr1",
+      "name": "Mr.1",
+      "title": "達茲·波涅士"
+    },
+    {
+      "id": "mr2",
+      "name": "Mr.2",
+      "title": "馮克雷"
+    },
+    {
+      "id": "nami",
+      "name": "娜美",
+      "title": "小賊貓"
+    },
+    {
+      "id": "perona",
+      "name": "佩羅娜",
+      "title": "幽靈公主"
+    },
+    {
+      "id": "robin",
+      "name": "羅賓",
+      "title": "惡魔之子"
+    },
+    {
+      "id": "roger",
+      "name": "哥爾·D·羅傑",
+      "title": "海賊王"
+    },
+    {
+      "id": "sanji",
+      "name": "香吉士",
+      "title": "黑腳"
+    },
+    {
+      "id": "shanks",
+      "name": "香克斯",
+      "title": "紅髮"
+    },
+    {
+      "id": "shiki",
+      "name": "史基",
+      "title": "金獅子"
+    },
+    {
+      "id": "smoker",
+      "name": "斯摩格",
+      "title": "白獵人"
+    },
+    {
+      "id": "tashigi",
+      "name": "達絲琪",
+      "title": "海軍女劍士"
+    },
+    {
+      "id": "usopp",
+      "name": "騙人布",
+      "title": "狙擊之王"
+    },
+    {
+      "id": "vanderdecken",
+      "name": "班塔·戴肯",
+      "title": "飛翔的荷蘭人"
+    },
+    {
+      "id": "vivi",
+      "name": "薇薇",
+      "title": "阿拉巴斯坦公主"
+    },
+    {
+      "id": "wapol",
+      "name": "瓦波爾",
+      "title": "磁鼓王國的失位國王"
+    },
+    {
+      "id": "whitebeard",
+      "name": "白鬍子",
+      "title": "世界最強的男人"
+    },
+    {
+      "id": "zoro",
+      "name": "索隆",
+      "title": "海賊獵人"
+    }
+  ],
+  "entry": "https://www.one-piexel.gg/assets/index-DjZZLM9Z.js",
+  "sha256": "848da602217fcf3637b7ee72ee34b17626348e85a9f362a50145cb605b5609fa",
+  "bytes": 133031,
+  "modules": {
+    "app": "https://www.one-piexel.gg/assets/app-lbiGHvqq.js",
+    "scenes": "https://www.one-piexel.gg/assets/scenes-BzodGL_y.js",
+    "online": "https://www.one-piexel.gg/assets/online-BrwAUqPZ.js",
+    "characters": "https://www.one-piexel.gg/assets/characters-C7Id31YV.js",
+    "stage": "https://www.one-piexel.gg/assets/stage--hTMkePZ.js"
+  },
+  "localeKeys": 953,
+  "displayLabels": 1120,
+  "localeSha256": "74442613cc4353af1f2f16d9ceb3f908b62eebb1da0a2e83e9d1710be15ab624",
+  "displaySha256": "2b07a7a1cff4527512e20f9bdf10147d272fb7bb5922cbe7fceb4b5176cea8f9",
+  "checkedAt": "2026-11-30T16:01:28.916Z"
+}

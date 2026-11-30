@@ -1,6 +1,7 @@
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
+import contractTools from './provider-contract.js';
 
 // The released V6 UI used a different viewer hash with the exact same game,
 // roster and translations. Keep only that audited saved-session identity; an
@@ -21,12 +22,28 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
     stage:'https://www.one-piexel.gg/assets/stage-vfMnfHIf.js',
   }),
 });
+const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25',
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff',
+]);
 async function resolveProviderIdentity(requested, manifest, data) {
   const hashFields=['sha256','localeSha256','displaySha256','viewerBuild'];
   if (!manifest || hashFields.some(field=>typeof manifest[field]!=='string'||!/^[a-f0-9]{64}$/.test(manifest[field]))) throw new Error('格鬥版本資料不完整，請返回航程重試。');
   const current=`one-piexel-zh-v1:${manifest.sha256.slice(0,16)}.${manifest.localeSha256.slice(0,8)}.${manifest.displaySha256.slice(0,8)}.${manifest.viewerBuild.slice(0,8)}`;
   if (manifest.version!==current) throw new Error('格鬥版本資料不一致，請返回航程重試。');
   if (requested===undefined || requested===current) return current;
+  // The fixed self-hosted 848 pack contains the exact former public engine.
+  // Only this audited old UI identity may continue an already saved match.
+  if (SELFHOST_PROVIDER_ALIASES.includes(requested) && manifest.selfHost?.schema===1
+      && manifest.sha256===contractTools.SELFHOST_ENGINE.entry.sha256
+      && manifest.localeSha256===LEGACY_PROVIDER_COMPATIBILITY.localeSha256
+      && manifest.displaySha256===LEGACY_PROVIDER_COMPATIBILITY.displaySha256) {
+    const [localeHash,displayHash,fightersHash]=await Promise.all([
+      sha256(JSON.stringify(data.locale)),sha256(JSON.stringify(data.display)),sha256(JSON.stringify(manifest.fighters)),
+    ]);
+    if(localeHash===LEGACY_PROVIDER_COMPATIBILITY.localeSha256&&displayHash===LEGACY_PROVIDER_COMPATIBILITY.displayCanonicalSha256&&fightersHash===LEGACY_PROVIDER_COMPATIBILITY.fightersSha256)return requested;
+    throw new Error('舊賽事的格鬥資料已變更，請返回航程。');
+  }
   const legacy=LEGACY_PROVIDER_COMPATIBILITY;
   const sameSource=requested===legacy.version && manifest.protocol===1 && manifest.available===true
     && manifest.entry===legacy.entry && manifest.sha256===legacy.sha256
@@ -59,10 +76,28 @@ let releasingInputs = false;
 const abortController = new AbortController();
 let touchControls;
 let pendingRoomCode = null;
+let stageBackdrop;
 // Bundled as a classic script so the provider importmap is installed before
 // the first ES module, including on WebKit versions with one importmap only.
 const featureBase = new URL('.', document.currentScript.src);
 const providerEndpoint = new URL('/api/board-fighting/provider', featureBase).href;
+
+async function verifySelfHostCode(resources, rawFetch, signal) {
+  const files=[...resources.files.values()].filter(file=>file.path.endsWith('.js'));
+  const code=new Map();
+  let next=0;
+  await Promise.all(Array.from({length:Math.min(4,files.length)},async()=>{
+    while(next<files.length){
+      const file=files[next++],url=resources.prefix+file.path;
+      const response=await rawFetch(url,{credentials:'omit',redirect:'error',cache:'force-cache',signal});
+      if(!response.ok)throw new Error('格鬥模組無法載入。');
+      const text=await response.text();
+      if(new TextEncoder().encode(text).length!==file.bytes||await sha256(text)!==file.sha256)throw new Error('格鬥模組驗證失敗。');
+      code.set(url,text);
+    }
+  }));
+  return code;
+}
 
 function post(type, data = {}) {
   if (!host || !request) return;
@@ -81,6 +116,169 @@ function post(type, data = {}) {
   if(type==='ready'){allowed.providerVersion=request.providerVersion;allowed.locale='zh-TW';}
   host.postMessage({ protocol:1, eventId:request.eventId, matchId:request.matchId, nonce:request.nonce, type, data:allowed });
 }
+// Prevent browser selection/callout only on this game's non-editable surface.
+// Do not swallow pointer events: joystick and simultaneous actions own them.
+// All runtime resources are fixed pack files; anonymous game APIs stay isolated.
+function installSelfHostResourceMapping(resources, signal, rawFetch) {
+  let disposed=Boolean(signal?.aborted);
+  const sourceOrigins=[resources.origin,'https://po-fighting.invalid','https://www.one-piexel.gg'];
+  const fail=()=>{throw new TypeError('匿名格鬥無法使用這項網路資源。');};
+  const parse=raw=>{
+    const text=typeof raw==='string'?raw:raw?.url??raw?.href;
+    if(typeof text!=='string'||/[\\\x00-\x20]/.test(text))return fail();
+    const url=new URL(text,resources.entry);
+    if(url.username||url.password||url.hash)return fail();
+    return url;
+  };
+  const broker=(url,websocket=false)=>{
+    if(url.origin!==(websocket?'wss://0.peerjs.com':'https://0.peerjs.com'))return false;
+    if(websocket?url.pathname!=='/peerjs':!/^\/peerjs\/(?:id|peers)$/.test(url.pathname))return false;
+    const allowed=websocket?['key','id','token','version']:['ts','version'];
+    const entries=[...url.searchParams];
+    return new Set(entries.map(([key])=>key)).size===entries.length&&entries.every(([key,value])=>allowed.includes(key)&&/^[A-Za-z0-9_.:-]{1,256}$/.test(value));
+  };
+  const integrity=file=>'sha256-'+btoa(String.fromCharCode(...file.sha256.match(/../g).map(x=>parseInt(x,16))));
+  const anonymous=(status,code,extra={})=>new Response(JSON.stringify({ok:false,authenticated:false,user:null,code,...extra}),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+  window.fetch=(input,options={})=>{
+    if(disposed)return Promise.reject(new TypeError('格鬥頁面已關閉。'));
+    let url,method;
+    try{url=parse(input);method=String(options.method??input?.method??'GET').toUpperCase();}catch(error){return Promise.reject(error);}
+    if(!['GET','HEAD'].includes(method))return Promise.resolve(anonymous(403,'ANONYMOUS_FIGHTING_ONLY'));
+    const clean={...options,method,headers:undefined,body:undefined,credentials:'omit',redirect:'error',mode:'cors',referrerPolicy:'no-referrer',signal:options.signal??input?.signal??signal};
+    if(broker(url))return rawFetch(url.href,clean);
+    if(sourceOrigins.includes(url.origin)&&url.pathname.startsWith('/api/')){
+      if(url.search)return Promise.resolve(anonymous(403,'ANONYMOUS_FIGHTING_ONLY'));
+      if(url.pathname==='/api/ice')return rawFetch(resources.origin+'/board-fighting/ice',clean);
+      if(url.pathname==='/api/country')return Promise.resolve(new Response(JSON.stringify({country:'FR',countryCode:'FR'}),{status:200,headers:{'Content-Type':'application/json'}}));
+      return Promise.resolve(anonymous(401,'ANONYMOUS_FIGHTING_ONLY'));
+    }
+    try{const target=resources.resolve(input);return rawFetch(target.url,{...clean,integrity:integrity(target.file)});}catch(error){return Promise.reject(error);}
+  };
+  function mappedProperty(Prototype,name,extension){
+    if(!Prototype)return;
+    const descriptor=Object.getOwnPropertyDescriptor(Prototype,name);
+    if(!descriptor?.set||!descriptor.configurable)return;
+    Object.defineProperty(Prototype,name,{...descriptor,set(value){
+      if(!value){this.removeAttribute(name);return;}
+      try{
+        if(disposed)return fail();
+        const target=resources.resolve(String(value));
+        if(!extension.test(target.file.path))return fail();
+        if('crossOrigin' in this)this.crossOrigin='anonymous';
+        descriptor.set.call(this,target.url);
+      }catch{queueMicrotask(()=>this.dispatchEvent(new Event('error')));}
+    }});
+  }
+  mappedProperty(globalThis.HTMLImageElement?.prototype,'src',/\.png$/);
+  mappedProperty(globalThis.HTMLMediaElement?.prototype,'src',/\.(ogg|m4a)$/);
+  mappedProperty(globalThis.HTMLSourceElement?.prototype,'src',/\.(ogg|m4a)$/);
+  mappedProperty(globalThis.HTMLLinkElement?.prototype,'href',/\.js$/);
+  mappedProperty(globalThis.HTMLScriptElement?.prototype,'src',/\.js$/);
+  const setAttribute=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(name,value){
+    const key=String(name).toLowerCase();
+    if((key==='src'&&(this instanceof HTMLImageElement||this instanceof HTMLMediaElement||this instanceof HTMLScriptElement))||(key==='href'&&this instanceof HTMLLinkElement)){this[key]=value;return;}
+    if(key==='srcset'&&(this instanceof HTMLImageElement||this.tagName==='SOURCE')){if(value)queueMicrotask(()=>this.dispatchEvent(new Event('error')));return;}
+    return setAttribute.call(this,name,value);
+  };
+  for(const Prototype of [globalThis.HTMLImageElement?.prototype,globalThis.HTMLSourceElement?.prototype])if(Prototype){
+    const srcset=Object.getOwnPropertyDescriptor(Prototype,'srcset');
+    if(srcset?.set&&srcset.configurable)Object.defineProperty(Prototype,'srcset',{...srcset,set(value){if(value)queueMicrotask(()=>this.dispatchEvent(new Event('error')));else srcset.set.call(this,'');}});
+  }
+  if(typeof window.Audio==='function'){
+    const OriginalAudio=window.Audio;
+    const OwnedAudio=function(src){const audio=new OriginalAudio();if(src!==undefined)audio.src=src;return audio;};
+    OwnedAudio.prototype=OriginalAudio.prototype;
+    Object.setPrototypeOf(OwnedAudio,OriginalAudio);
+    window.Audio=OwnedAudio;
+  }
+  if(typeof XMLHttpRequest==='function'){
+    const open=XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open=function(method,url,...args){const target=parse(url);if(disposed||String(method).toUpperCase()!=='GET'||!broker(target))return fail();return open.call(this,method,target.href,...args);};
+  }
+  if(typeof WebSocket==='function'){
+    const OriginalWebSocket=WebSocket;
+    window.WebSocket=class extends OriginalWebSocket{constructor(url,...args){const target=parse(url);if(disposed||!broker(target,true))fail();super(target.href,...args);}};
+  }
+  for(const name of ['Worker','SharedWorker'])if(typeof window[name]==='function'){
+    const Original=window[name];
+    window[name]=class extends Original{constructor(url,...args){const target=resources.resolve(String(url));if(disposed||!target.file.path.endsWith('.js'))fail();super(target.url,...args);}};
+  }
+  if(typeof navigator.sendBeacon==='function')navigator.sendBeacon=()=>false;
+  const dispose=()=>{disposed=true;};
+  signal?.addEventListener('abort',dispose,{once:true});
+  return {dispose};
+}
+
+
+function installGameplayInteractionGuard(root, signal) {
+  const guard = event => {
+    const element = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+    if (!element || !root.contains(element)) return;
+    if (element.closest('input,textarea,select') || element.isContentEditable) return;
+    event.preventDefault();
+  };
+  for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
+    root.addEventListener(type, guard, { capture:true, passive:false, signal });
+  }
+}
+
+// Reuse the original engine's already requested stage Image for decorative
+// gutters. Never enlarge the combat canvas or copy its fighters / HUD.
+function createStageBackdrop(element, stageModule, moduleUrl, signal) {
+  let generation = 0;
+  let retryTimer;
+  let pendingImage;
+  let pendingLoad;
+  let disposed = false;
+  const moduleAddress = new URL(moduleUrl, location.href);
+  const allowedOrigin = moduleAddress.origin;
+  // Only this audited stage export family is used for scenery. Future engines
+  // keep the original dark gutter until their background getter is checked.
+  const knownScenery = /(?:^|\/)stage--hTMkePZ\.js$/.test(moduleAddress.pathname);
+  function clear() {
+    generation++;
+    clearTimeout(retryTimer);
+    if (pendingImage && pendingLoad) pendingImage.removeEventListener('load', pendingLoad);
+    pendingImage = pendingLoad = null;
+    element.style.backgroundImage = '';
+    delete element.dataset.ready;
+  }
+  function setStage(stageId) {
+    clear();
+    if (disposed || !knownScenery || typeof stageId !== 'string' || !/^[a-z0-9-]{1,80}$/.test(stageId) || typeof stageModule?.o !== 'function') return;
+    const current = generation;
+    const read = attempt => {
+      if (disposed || current !== generation) return;
+      let image;
+      try { image = stageModule.o(stageId); } catch { return; }
+      if (!image) {
+        if (attempt < 50) retryTimer = setTimeout(() => read(attempt + 1), 100);
+        return;
+      }
+      const paint = () => {
+        if (disposed || current !== generation || !image.complete || !image.naturalWidth) return;
+        let url;
+        try { url = new URL(image.currentSrc || image.src, location.href); } catch { return; }
+        if (!['http:', 'https:'].includes(url.protocol) || ![allowedOrigin, location.origin].includes(url.origin)) return;
+        element.style.backgroundImage = `url(${JSON.stringify(url.href)})`;
+        element.dataset.ready = '';
+      };
+      if (image.complete) paint();
+      else {
+        pendingImage = image;
+        pendingLoad = paint;
+        image.addEventListener('load', paint, { once:true });
+      }
+    };
+    read(0);
+  }
+  function dispose() { if (disposed) return; clear(); disposed = true; }
+  if (signal?.aborted) dispose();
+  else signal?.addEventListener('abort', dispose, { once:true });
+  return { setStage, clear, dispose };
+}
+
 function keyData(code) {
   return code.startsWith('Key') ? { key:code.slice(3).toLowerCase(), code } : { key:code, code };
 }
@@ -209,12 +407,14 @@ function close(reason = 'user') {
   releaseInputs();
   session?.dispose?.(reason);
   touchControls?.dispose();
+  stageBackdrop?.dispose();
   abortController.abort();
   displayAdapter?.clear();
   post('closed', { reason });
 }
 function fail(error) {
   releaseInputs();
+  stageBackdrop?.clear();
   if (touchControls) touchControls.setPhase('error');
   status.hidden = false;
   begin.hidden = true;
@@ -242,6 +442,7 @@ window.addEventListener('po-fighting-room-update', event => {
   session?.updateRoom?.(detail.roomCode);
 });
 touchControls=createTouchControls(document.getElementById('touch'));
+installGameplayInteractionGuard(document.body, abortController.signal);
 fitViewport();
 if (typeof ResizeObserver === 'function') {
   const viewportObserver = new ResizeObserver(fitViewport);
@@ -255,51 +456,31 @@ async function initialize() {
   if (!request || request.protocol !== 1 || !request.eventId || !request.matchId || !request.nonce) throw new Error('對戰場次資訊不完整，請返回航程重試。');
   document.getElementById('identity').textContent = `${request.p1?.name ?? '玩家一'}　對　${request.p2?.name ?? '玩家二'}`;
   const responses = await Promise.allSettled([
-    fetch(providerEndpoint, {credentials:'omit', signal:abortController.signal}).then(async response => {const value=await response.json();if(!response.ok||!value.available)throw new Error(value.message??'格鬥版本暫時無法載入');return value;}),
-    fetch(new URL('./zh-TW.json',featureBase), {credentials:'omit', signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('繁中資料無法載入');return response.json();}),
-    fetch(new URL('./display.json',featureBase), {credentials:'omit', signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('角色與招式資料無法載入');return response.json();}),
+    fetch(providerEndpoint, {credentials:'omit',redirect:'error',signal:abortController.signal}).then(async response => {const value=await response.json();if(!response.ok||!value.available)throw new Error(value.message??'格鬥版本暫時無法載入');return value;}),
+    fetch(new URL('./zh-TW.json',featureBase), {credentials:'omit',redirect:'error',signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('繁中資料無法載入');return response.json();}),
+    fetch(new URL('./display.json',featureBase), {credentials:'omit',redirect:'error',signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('角色與招式資料無法載入');return response.json();}),
   ]);
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [manifest, locale, display] = values;
   if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__) throw new Error('格鬥接入剛更新，請返回航程重新進入。');
+  const ownSource=contractTools.validateSelfHostProvider(manifest,featureBase);
+  const nativeFetch=window.fetch.bind(window);
+  const indexResponse=await nativeFetch(ownSource.manifestUrl,{credentials:'omit',redirect:'error',signal:abortController.signal});
+  if(!indexResponse.ok)throw new Error('格鬥自架資源清單無法載入。');
+  const indexText=await indexResponse.text();
+  if(indexText.length>2*1024*1024||await sha256(indexText)!==ownSource.manifestSha256)throw new Error('格鬥自架清單驗證失敗。');
+  const resources=contractTools.validateSelfHostPack(JSON.parse(indexText),manifest,featureBase);
   const providerIdentity=await resolveProviderIdentity(request.providerVersion,manifest,{locale,display});
   // Native ready/results and the saved tournament must retain one identity.
   // The current manifest still pins the code/source actually loaded below.
   request = Object.freeze({...request,providerVersion:providerIdentity});
-  const entryResponse=await fetch(manifest.entry,{credentials:'omit',signal:abortController.signal});
-  if(!entryResponse.ok)throw new Error('原作格鬥程式暫時無法載入');
-  const source=await entryResponse.text();
-  if(await sha256(source)!==manifest.sha256)throw new Error('原作格鬥版本已變更，請返回航程重試。');
+  const verifiedCode=await verifySelfHostCode(resources,nativeFetch,abortController.signal);
+  const source=verifiedCode.get(resources.entry);
+  if(typeof source!=='string')throw new Error('格鬥入口尚未驗證。');
   displayAdapter=createDisplayAdapter({locale,display,expectedKeys:manifest.localeKeys,onMissing:key=>console.warn('Missing fighting label',key)});
-  // Keep all game-relative resources/API on the original provider. Anonymous
-  // private-room play does not receive Voyage account cookies or bootstrap.
-  const nativeFetch=window.fetch.bind(window);
-  const ownOrigin=location.origin;
-  window.fetch=(input, options={})=>{
-    let value=input;
-    if(typeof input==='string' && /^\/(?:api|characters|stages|audio|assets|sprites)\//.test(input))value=new URL(input,'https://www.one-piexel.gg').href;
-    const target=typeof value==='string'?new URL(value,location.href):new URL(value.url);
-    return nativeFetch(value,target.origin!==ownOrigin?{...options,credentials:'omit'}:options);
-  };
-  // Provider sprites perform getImageData for palettes/chroma. Every provider
-  // image must be anonymous-CORS before src is assigned, not merely redirected.
-  const imageSource=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
-  const providerImage=raw=>{
-    const text=String(raw);
-    if(/^\/?(?:sprites|stages|characters|assets)\//.test(text))return new URL('/'+text.replace(/^\//,''),'https://www.one-piexel.gg').href;
-    return text;
-  };
-  Object.defineProperty(HTMLImageElement.prototype,'src',{
-    configurable:true,enumerable:imageSource.enumerable,
-    get(){return imageSource.get.call(this);},
-    set(value){const target=providerImage(value);if(target.startsWith('https://www.one-piexel.gg/'))this.crossOrigin='anonymous';imageSource.set.call(this,target);},
-  });
-  const linkHref=Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype,'href');
-  Object.defineProperty(HTMLLinkElement.prototype,'href',{
-    configurable:true,enumerable:linkHref.enumerable,
-    get(){return linkHref.get.call(this);},
-    set(value){const target=providerImage(value);if(target.startsWith('https://www.one-piexel.gg/'))this.crossOrigin='anonymous';linkHref.set.call(this,target);},
-  });
+  // Static game files stay in this fixed own-origin pack. Broker traffic is
+  // the existing public PeerJS service; account/ranked/ads are anonymous-only.
+  installSelfHostResourceMapping(resources,abortController.signal,nativeFetch);
   let capturedApp;
   let modulePromise;
   const onApp = async app => {
@@ -311,12 +492,16 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
-      session=await startEngineSession({app,modules,request:startRequest,post,signal:abortController.signal});
+      stageBackdrop=createStageBackdrop(document.getElementById('scene-backdrop'),modules.stage,manifest.modules.stage,abortController.signal);
+      session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
+        if(type==='match-started')stageBackdrop.setStage(data.stage);
+        post(type,data);
+      },signal:abortController.signal});
       if(pendingRoomCode)session.updateRoom?.(pendingRoomCode);
     } catch(error){fail(error);}
   };
   globalThis.__PO_ONE_PIEXEL__={...displayAdapter,captureApp:app=>{queueMicrotask(()=>onApp(app));},bootFailed:fail};
-  const patched=patchProviderEntry(source,manifest);
+  const patched=patchProviderEntry(source,manifest,resources);
   const blobUrl=URL.createObjectURL(new Blob([patched],{type:'application/javascript'}));
   const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports:{[manifest.entry]:blobUrl}});document.head.append(map);
   // This owned control layer replaces the original no-touch gate, not its

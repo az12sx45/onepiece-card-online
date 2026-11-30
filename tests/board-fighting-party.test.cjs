@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../public/js/board_fighting_event');
+const fighters=require('../public/board-fighting/roster.json').fighters;
+let serial=0;
+const clone=v=>JSON.parse(JSON.stringify(v));
+const world=()=>({mode:'foxy-party',partyRoundId:'party-fixture-1',seed:'party-fixture-1',phase:'main',round:1,currentPlayerIndex:0,players:[{id:'1',userId:1,clientId:'fixture-host',name:'船長',coins:0,inventory:{items:{}},location:null}]});
+const ctx=g=>({partyAuthority:true,canStart:true,canResume:true,isHost:true,providerAvailable:true,controlledPlayerIds:g.players.map(p=>p.id),fighters,randomInt:max=>(++serial)%max,quickCpuAuthority:'server'});
+const start=(g,extra={},c=ctx(g))=>F.apply(g,{type:'start',commandId:'party-start-'+(++serial),eventId:F.eventIdFor(g),partyRoundId:g.partyRoundId,providerVersion:'fixture-version',transport:'online',...extra},c).game;
+function act(g,type,extra={}){const t=g.activeFightingTournament;return F.apply(g,{type,commandId:'party-cmd-'+(++serial),eventId:t.eventId,expectedRevision:t.revision,...extra},ctx(g)).game;}
+function draft(g){while(g.activeFightingTournament.status==='drafting'){const p=F.draftCurrent(g.activeFightingTournament).playerId;g=act(g,'draw',{playerId:p});g=act(g,'lock',{playerId:p});}return g;}
+function complete(g){const m=F.currentMatch(g.activeFightingTournament);for(const p of F.readyPlayers(g.activeFightingTournament,m))g=act(g,'ready',{playerId:p,matchId:m.id,attempt:m.attempt});for(const p of F.requiredReporters(g.activeFightingTournament,m)){const nonce='fixture-native-'+(++serial);g=act(g,'opened',{playerId:p,matchId:m.id,attempt:m.attempt,nonce,providerVersion:'fixture-version'});g=act(g,'result',{playerId:p,matchId:m.id,attempt:m.attempt,nonce,providerVersion:'fixture-version',winnerSide:0,p1Character:F.draftEntry(g.activeFightingTournament,m.p1).character,p2Character:F.draftEntry(g.activeFightingTournament,m.p2).character,stage:'fixture-stage'});}return g;}
+test('party start requires server authority and its exact current round, never a sea tile',()=>{
+ const g=world(),before=clone(g),t=start(g).activeFightingTournament;
+ assert.equal(t.source.kind,'party');assert.equal(t.eventId,'fighting-party:party-fixture-1');assert.equal(t.participants.length,4);assert.equal(t.briefingPending,undefined);assert.equal(t.competitionChoice,undefined);
+ assert.throws(()=>start(g,{}, {...ctx(g),partyAuthority:false}),/fighting_invalid_party/);
+ for(const bad of [{partyRoundId:'stale-round'},{tileId:'fake-sea'},{briefingVersion:2}])assert.throws(()=>start(g,bad),/fighting_invalid_party/);
+ assert.deepEqual(g,before);assert.deepEqual(F.normalize(t,start(g)),t);
+});
+test('party grants at most three free rerolls and never touches the voyage wallet or inventory',()=>{
+ let g=start(world());const pid=F.draftCurrent(g.activeFightingTournament).playerId;
+ g=act(g,'draw',{playerId:pid});for(let i=0;i<3;i++)g=act(g,'reroll',{playerId:pid});
+ assert.throws(()=>act(g,'reroll',{playerId:pid}),/fighting_cannot_reroll/);
+ assert.equal(g.players[0].coins,0);assert.deepEqual(g.players[0].inventory,{items:{}});
+ const html=F.markup(g.activeFightingTournament,{controlledPlayerIds:['1'],playerCoins:{'1':0},canResume:true});
+ assert.match(html,/免費重抽/);assert.doesNotMatch(html,/花 200|進化素材寶箱|持有 0 貝里/);
+});
+test('four actual reducer bouts rank all seats with no rewards and no turn advance',()=>{
+ const before=world();let g=draft(start(before));for(let i=0;i<4;i++)g=complete(g);
+ const t=g.activeFightingTournament;assert.equal(t.status,'ranking');assert.deepEqual(F.standings(t).map(p=>p.rank),[1,2,3,4]);assert.deepEqual(t.rewards,[]);assert.deepEqual(g.players,before.players);assert.equal(g.round,1);
+ const html=F.markup(t,{controlledPlayerIds:['1'],canResume:true});assert.match(html,/返回派對等待室/);assert.doesNotMatch(html,/進化素材寶箱|<th>獎勵/);
+ g=act(g,'resume',{playerId:t.source.playerId});assert.equal(g.activeFightingTournament.status,'resuming');assert.deepEqual(g.players,before.players);
+});
+test('party marker cannot be introduced into a voyage or reused across new rounds',()=>{
+ const g=start(world()),t=clone(g.activeFightingTournament);
+ assert.throws(()=>F.normalize(t,{...g,mode:'voyage'}),/fighting_invalid_party/);
+ assert.throws(()=>F.normalize(t,{...g,partyRoundId:'party-fixture-2'}),/fighting_invalid_party/);
+ delete t.source.kind;assert.throws(()=>F.normalize(t,g),/fighting_invalid_party/);
+});

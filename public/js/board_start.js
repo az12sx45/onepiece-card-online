@@ -842,8 +842,10 @@
     if (!onlineReady()) return false;
     const roomId = sanitizeRoomCode(roomIdInput || refs.roomCodeInput.value);
     boardSocket.socket.emit("BOARD_JOIN_ROOM", {
+      partyProtocol: 1,
       roomCode: roomId,
       create,
+      ...(create && foxyPartyIntent ? { mode: "foxy-party" } : {}),
       profile: boardProfilePayload(),
     }, (result = {}) => {
       if (handleSocketError(result, create ? "建立連線房間失敗" : "加入連線房間失敗")) return;
@@ -885,6 +887,7 @@
 
   function setView(viewName) {
     state.currentView = viewName;
+    const menu = document.getElementById("foxyPartyMenu"); if (menu) menu.hidden = viewName !== "foxyParty";
     refs.views.forEach((node) => {
       node.classList.toggle("active", node.dataset.view === viewName);
     });
@@ -988,6 +991,7 @@
   function syncOnlineLobbyProfile() {
     if (!onlineReady() || !state.lobby?.roomCode) return;
     boardSocket.socket.emit("BOARD_JOIN_ROOM", {
+      partyProtocol: 1,
       roomCode: state.lobby.roomCode,
       create: false,
       profile: boardProfilePayload(),
@@ -1349,6 +1353,7 @@
     refs.toggleBoardRoomsBtn.textContent = state.roomListOpen ? "收起房間" : "查看更多房間";
   }
 
+  let foxyPartyIntent = false;
   function createRoom() {
     commitPlayerName({ render: false });
     if (joinOnlineRoom(`B${Math.floor(1000 + Math.random() * 9000)}`, { create: true })) return;
@@ -1737,6 +1742,7 @@
       const targetRoomCode = visitingRecords ? "" : state.lobby?.roomCode || (query.get("room") ? sanitizeRoomCode(query.get("room")) : "");
       if (targetRoomCode) {
         boardSocket.socket.emit("BOARD_JOIN_ROOM", {
+      partyProtocol: 1,
           roomCode: targetRoomCode,
           create: false,
           profile: boardProfilePayload(),
@@ -1783,13 +1789,35 @@
         const campaignQuery = lobby.campaignId
           ? `&campaign=${encodeURIComponent(lobby.campaignId)}&campaignMode=${encodeURIComponent(lobby.campaignMode || "gather")}`
           : "";
-        void navigateToBoardGameWhenReady(`board_game.html?room=${encodeURIComponent(lobby.roomCode)}&online=1${campaignQuery}`);
+        void navigateToBoardGameWhenReady(`board_game.html?room=${encodeURIComponent(lobby.roomCode)}&online=1${campaignQuery}${lobby.mode === "foxy-party" ? "&party=1" : ""}`);
       }
     });
     if (boardSocket.socket.connected) handleConnect();
   }
 
   function wireEvents() {
+    const home=document.querySelector('.home-menu-grid');
+    const button=document.createElement('button');button.type='button';button.id='openFoxyPartyBtn';button.className='home-menu-btn';
+    button.innerHTML='<span class="home-menu-icon" aria-hidden="true">⚔</span><span class="home-menu-copy"><strong>弗克西派對</strong><small>格鬥、好友邀請與派對遊戲</small></span>';
+    home.appendChild(button);
+    const menu=document.createElement('section');menu.id='foxyPartyMenu';menu.hidden=true;
+    menu.innerHTML='<div class="top-row"><button type="button" class="back-link" id="foxyPartyBackBtn">返回首頁</button><div class="top-mark">弗克西派對</div></div><nav class="home-menu-grid" aria-label="弗克西派對遊戲"><button type="button" class="home-menu-btn primary" id="foxyPartyFightBtn"><span class="home-menu-icon" aria-hidden="true">⚔</span><span class="home-menu-copy"><strong>格鬥派對</strong><small>四人排名賽・可邀朋友・空位補 CPU</small></span></button><button type="button" class="home-menu-btn" disabled><span class="home-menu-icon" aria-hidden="true">♟</span><span class="home-menu-copy"><strong>鬥智遊戲</strong><small>準備中</small></span></button></nav><p class="campaign-record-note">獨立派對只排名，不影響原本航海紀錄。</p>';
+    document.querySelector('[data-view="home"]').parentNode.appendChild(menu);
+    button.addEventListener('click',()=>setView('foxyParty'));
+    document.getElementById('foxyPartyBackBtn').addEventListener('click',()=>{foxyPartyIntent=false;setView('home');});
+    document.getElementById('foxyPartyFightBtn').addEventListener('click',()=>{foxyPartyIntent=true;setView('modeSelect');});
+    const invite=document.createElement('button');invite.type='button';invite.id='foxyPartyInviteBtn';invite.className='campaign-action secondary';invite.textContent='邀請朋友';invite.hidden=true;
+    invite.addEventListener('click',()=>shared.openFriends?.());
+    refs.boardLobbyRoomCode.parentNode.parentNode.appendChild(invite);
+    const updatePartyLabels=()=>{
+      const party=state.lobby?.mode==='foxy-party';invite.hidden=!party||state.currentView!=='lobby';
+      refs.createBoardRoomBtn.textContent=foxyPartyIntent?'建立格鬥派對':'建立房間';
+      if(party&&state.currentView==='lobby')refs.boardStartBtn.textContent='開始格鬥派對';
+    };
+    const observer=new MutationObserver(updatePartyLabels);observer.observe(refs.boardLobbyRoomName,{childList:true});
+    window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+    button.addEventListener('click',updatePartyLabels);document.getElementById('foxyPartyFightBtn').addEventListener('click',updatePartyLabels);
+
     window.addEventListener('board:avatar-updated', (event) => {
       if (Number(event.detail?.userId) !== Number(profile.userId)) return;
       profile.avatar = event.detail.avatar;
@@ -1808,6 +1836,7 @@
       if (state.currentView === 'campaigns') requestCampaignList();
     });
     refs.openBoardFlowBtn.addEventListener("click", () => {
+      foxyPartyIntent = false;
       commitPlayerName();
       setView("modeSelect");
       requestCampaignList();

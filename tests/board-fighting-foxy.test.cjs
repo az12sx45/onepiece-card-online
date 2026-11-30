@@ -1,7 +1,16 @@
+// The selected Board functions now share the authored party predicate. Load
+// that exact declaration into each narrow VM fixture, retaining all assertions.
+function runBoardFixture(code,context,options){
+ const board=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/js/board_game.js'),'utf8');
+ const helper=board.match(/^function isFoxyParty\(\) \{[^\r\n]+\}/m);
+ if(!helper)throw Error('Missing authored party predicate');
+ return require('node:vm').runInContext(helper[0]+'\n'+code,context,options);
+}
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const fighting = require("../public/js/board_fighting_event"), { createBoardFightingService } = require("../server/board-fighting");
 const legacyFighting = require("./fixtures/board-fighting-schema2");
+const schema3Fighting = require("./fixtures/board-fighting-schema3");
 const fighters = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/board-fighting/roster.json"), "utf8")).fighters;
 const CHEST = "evolution_material_chest";
 // Explicit deterministic reducer/transport fixtures, never a simulated winner
@@ -18,6 +27,7 @@ function command(g, type, fields = {}) { const t = g.activeFightingTournament, m
 function advance(g, type, fields = {}, ctx = context(g)) { return fighting.apply(g, command(g, type, fields), ctx).game; }
 function start(g, ctx = context(g), transport = "local") { return fighting.apply(g, { type: "start", commandId: "foxy-start-" + (++serial), eventId: fighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport }, ctx).game; }
 function startLegacy(g, ctx = context(g), transport = "local") { return legacyFighting.apply(g, { type: "start", commandId: "foxy-legacy-start-" + (++serial), eventId: legacyFighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport }, ctx).game; }
+function startSchema3(g, ctx = context(g)) { return schema3Fighting.apply(g, { type:"start", commandId:"foxy-schema3-"+(++serial), eventId:schema3Fighting.eventIdFor(g,"sea-a-3"),tileId:"sea-a-3",providerVersion:"foxy-provider-v1",transport:"local" },ctx).game; }
 function finishDraft(g, ctx = context(g)) { while (g.activeFightingTournament.status === "drafting") { const entry = fighting.draftCurrent(g.activeFightingTournament); if (!entry.character) g = advance(g, "draw", { playerId: entry.playerId }, ctx); g = advance(g, "lock", { playerId: entry.playerId }, ctx); } return g; }
 function finishMatch(g, side = 0) {
   const t = g.activeFightingTournament, m = fighting.currentMatch(t);
@@ -34,7 +44,7 @@ function finishAll(g, choose = () => 0) { while (fighting.currentMatch(g.activeF
 test("Foxy saves authority-random draft order and tournament seats with all 53 actual fighter ids", () => {
   assert.equal(fighters.length, 53); assert.equal(new Set(fighters.map((p) => p.id)).size, 53);
   const a = start(game(), context(game(), () => 0)), b = start(game());
-  assert.equal(a.activeFightingTournament.schemaVersion, 3); assert.equal(a.activeFightingTournament.challengeKind, "fighting");
+  assert.equal(a.activeFightingTournament.schemaVersion, 4); assert.equal(a.activeFightingTournament.challengeKind, "fighting");
   assert.deepEqual(fighting.challengeKinds.filter((row) => row.enabled).map((row) => row.id), ["fighting"]);
   assert.equal(a.activeFightingTournament.status, "drafting"); assert.equal(fighting.matchReady(a.activeFightingTournament, fighting.currentMatch(a.activeFightingTournament)), false);
   assert.notDeepEqual(a.activeFightingTournament.participants.map((p) => p.id), b.activeFightingTournament.participants.map((p) => p.id));
@@ -91,20 +101,22 @@ test("Foxy rank rewards issue one stackable chest, +300 second and -200 others c
   const stats = initial.players.map((p) => [p.crew, p.location]);
   let g = finishDraft(start(initial));
   g = finishAll(g, (m) => m.p1 < m.p2 ? 0 : 1);
-  assert.deepEqual(fighting.standings(g.activeFightingTournament).map((p) => p.playerId), ["p1", "p2", "p3", "p4"]);
-  assert.deepEqual(g.players.map((p) => p.coins), [1200, 1500, 1000, 0]);
-  assert.equal(g.players[0].inventory.items[CHEST], 3); assert.equal(g.players[1].inventory.items[CHEST], undefined);
+  // p1 beats p2 and p3 beats p4 in the semifinals; p1 wins the final,
+  // while p2 wins bronze. Rewards follow that bracket, not old round-robin IDs.
+  assert.deepEqual(fighting.standings(g.activeFightingTournament).map((p) => p.playerId), ["p1", "p3", "p2", "p4"]);
+  assert.deepEqual(g.players.map((p) => p.coins), [1200, 1000, 1500, 0]);
+  assert.equal(g.players[0].inventory.items[CHEST], 3); assert.equal(g.players[2].inventory.items[CHEST], undefined);
   assert.deepEqual(g.players.map((p) => [p.crew, p.location]), stats);
   const final = structuredClone(g), lastReceipt = g.activeFightingTournament.receipts.at(-1), retry = JSON.parse(lastReceipt.fingerprint);
   assert.equal(fighting.apply(g, retry, context(g)).duplicate, true); assert.deepEqual(g, final);
   assert.equal(g.activeFightingTournament.rewards[0].coins, 0, "first place gets no separate 1000 or 1100 coins");
 });
 
-test("shared first each gets one chest; non-first ties average their occupied money slots", () => {
-  let tied = finishAll(finishDraft(start(game(4))), () => 2);
+test("legacy schema3 shared first each gets one chest; non-first ties average their occupied money slots", () => {
+  let tied = finishAll(finishDraft(startSchema3(game(4))), () => 2);
   assert(tied.activeFightingTournament.rewards.every((reward) => reward.rank === 1 && reward.coins === 0 && reward.items[0].quantity === 1));
   assert.deepEqual(tied.players.map((p) => p.inventory.items[CHEST]), [1, 1, 1, 1]);
-  let g = finishDraft(start(game(3)));
+  let g = finishDraft(startSchema3(game(3)));
   g = finishAll(g, (m) => m.p1 === "p1" ? 0 : m.p2 === "p1" ? 1 : 2);
   assert.deepEqual(fighting.standings(g.activeFightingTournament).map((r) => r.rank), [1, 2, 2, 2]);
   assert.deepEqual(g.players.map((p) => p.coins), [1200, 1166, 1166]);
@@ -200,7 +212,7 @@ test("socket authority owns fighter RNG and repeated paid commands charge only o
   const service = createBoardFightingService({ rooms: new Map([["FOXY", room]]), io: { to: () => ({ emit() {} }) }, stateSender: { send() {}, broadcast() {} },
     canDrivePlayer: (p, r, meta) => p.userId === meta.userId && p.clientId === meta.clientId, isRoomHost: (r, meta) => meta.userId === 1, sanitizeRoomCode: String,
     resolveProvider: async () => ({ available: true, version: "foxy-provider-v1", fighters }), randomInt: (max) => { randomCalls++; return max - 1; } });
-  for (const socket of sockets) { service.attach(socket); service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "foxy-provider-v1", competitionVersion: 2, tournamentVersion: 3 }); }
+  for (const socket of sockets) { service.attach(socket); service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "foxy-provider-v1", competitionVersion: 2, tournamentVersion: 4 }); }
   const send = async (socket, fields) => { let value; await handlers.get(socket.id).BOARD_FIGHTING_ACTION({ roomCode: "FOXY", baseVersion: room.gameVersion, ...fields }, (reply) => { value = reply; }); return value; };
   const startCommand = { type: "start", commandId: "foxy-server-start", eventId: fighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport: "online" };
   assert.equal((await send(sockets[0], { ...startCommand, character: "luffy" })).error, "fighting_client_selection_forbidden");
@@ -220,7 +232,7 @@ test("actual draft button prevents rapid duplicate fee clicks and reuses its com
   let listener, button; const sent = [];
   const env = { state: { gameState: g }, fightingModule: () => fighting, fightingCanResume: () => true, fightingLocalControlledIds: () => g.players.map((p) => p.id), fightingUiKey: "", fightingUiError: "", fightingResumeScheduled: null,
     refs: { modal: { classList: { contains: () => false }, querySelectorAll: () => [button] } }, openModal() {}, fightingCommand: (value) => { sent.push(value); return Promise.resolve(); }, fightingError: (error) => { throw error; } };
-  vm.createContext(env); vm.runInContext(source.slice(startAt, next.index), env);
+  vm.createContext(env); runBoardFixture(source.slice(startAt, next.index), env);
   const renderButton = () => { button = { disabled: false, dataset: { fightingAction: "reroll", playerId: pid }, addEventListener: (name, callback) => { assert.equal(name, "click"); listener = callback; } }; env.renderFightingUi(); };
   renderButton(); listener(); listener(); assert.equal(sent.length, 1); assert.equal(button.disabled, true);
   const firstId = sent[0].commandId; renderButton(); listener(); assert.equal(sent.length, 2); assert.equal(sent[1].commandId, firstId, "a retry after redraw uses the same charge receipt identity");
@@ -230,7 +242,7 @@ test("actual draft button prevents rapid duplicate fee clicks and reuses its com
 });
 
 test("real formal item definition and Board chest function consume once, reveal safely, then restore the backpack", () => {
-  const data = { window: {} }; vm.createContext(data); vm.runInContext(fs.readFileSync(path.join(__dirname, "../public/js/board_items.js"), "utf8"), data);
+  const data = { window: {} }; vm.createContext(data); runBoardFixture(fs.readFileSync(path.join(__dirname, "../public/js/board_items.js"), "utf8"), data);
   const items = data.window.GAME_ITEMS, chest = items[CHEST];
   assert(chest && chest.stackable && chest.important && chest.consumeOnUse); assert.equal(chest.image, "images/board/items/evolution_material_chest.png");
   assert.deepEqual(Array.from(chest.effect.pool), ["pierced_flag", "new_world_newspaper_3d2y", "prime_vivre_card"]);
@@ -247,7 +259,7 @@ test("real formal item definition and Board chest function consume once, reveal 
     pushBoardLanState() { pushes++; }, waitForItemRevealIdle: (fn) => { idle = fn; }, currentPlayer: () => player,
     openBackpackModal: (options) => { assert.equal(options.pocketId, "key"); backpack++; } };
   vm.createContext(env);
-  for (const name of ["addInventoryItem", "removeInventoryItem", "removeFormalItemFromPlayer", "grantFormalItemToPlayer", "openEvolutionMaterialChest", "keyBackpackAction"]) vm.runInContext(extract(name), env);
+  for (const name of ["addInventoryItem", "removeInventoryItem", "removeFormalItemFromPlayer", "grantFormalItemToPlayer", "openEvolutionMaterialChest", "keyBackpackAction"]) runBoardFixture(extract(name), env);
   assert.equal(env.keyBackpackAction(chest), "open_evolution_material_chest:" + CHEST);
   assert.equal(env.openEvolutionMaterialChest(player), true); assert.equal(player.inventory.items[CHEST], 1); assert.equal(player.inventory.items.pierced_flag, 1);
   assert.equal(reveals, 1); assert.equal(backpack, 0); assert.equal(env.openEvolutionMaterialChest(player), false); assert.equal(player.inventory.items[CHEST], 1);

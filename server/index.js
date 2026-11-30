@@ -2137,6 +2137,7 @@ async function saveBoardCampaignProgress(room, identity, message = {}){
 function serializeBoardLobby(room){
   let cpuOrdinal = 0;
   return {
+    ...(room.mode === "foxy-party" ? { mode: room.mode, partyRoundId: room.partyRoundId || null } : {}),
     roomId: room.roomCode,
     roomCode: room.roomCode,
     roomName: room.roomName,
@@ -4207,6 +4208,12 @@ io.on("connection", (socket) => {
     try{
       const profile = authenticatedBoardProfile(socket, message.profile);
       if(!profile) return cb?.({ ok:false, error:"auth_required" });
+      const requestedRoom = boardRooms.get(sanitizeBoardRoomCode(message.roomCode || ""));
+      const joinedRoom = boardRooms.get(sanitizeBoardRoomCode(socket.data.boardRoomCode || ""));
+      if(requestedRoom?.mode === "foxy-party" || joinedRoom?.mode === "foxy-party" ||
+        message.payload?.gameState?.mode === "foxy-party"){
+        return cb?.({ ok:false, error:"party_not_persisted" });
+      }
       if(message.action === "import" || message.action === "importLegacyRoom"){
         let payload = message.payload;
         if(message.action === "importLegacyRoom"){
@@ -4256,18 +4263,28 @@ io.on("connection", (socket) => {
 
   socket.on("BOARD_JOIN_ROOM", (payload = {}, cb) => {
     try{
-      const profile = normalizeBoardProfile(payload.profile || {});
+      let profile = normalizeBoardProfile(payload.profile || {});
       const wantsCreate = !!payload.create;
       let roomCode = sanitizeBoardRoomCode(payload.roomCode || payload.roomId || "");
       let room = roomCode ? boardRooms.get(roomCode) : null;
+      const createsParty = !room && wantsCreate && payload.mode === "foxy-party";
+      if(createsParty || room?.mode === "foxy-party"){
+        if(payload.partyProtocol !== 1) return cb?.({ ok:false, error:"party_update_required" });
+        profile = authenticatedBoardProfile(socket, payload.profile);
+        if(!profile) return cb?.({ ok:false, error:"auth_required" });
+      }
       if(!room && wantsCreate){
         room = createBoardRoom(roomCode || makeBoardRoomCode(), profile);
+        if(createsParty){
+          room.mode = "foxy-party";
+          room.roomName = `弗克西派對・${profile.name}`;
+        }
         roomCode = room.roomCode;
       }
       if(!room){
         return cb?.({ ok:false, error:"not_found" });
       }
-      if(room.status === "playing" && !payload.allowPlayingJoin){
+      if(room.status === "playing" && (room.mode === "foxy-party" || !payload.allowPlayingJoin)){
         return cb?.({ ok:false, error:"playing" });
       }
       if(room.campaignId && room.status === "playing"){
@@ -4277,6 +4294,7 @@ io.on("connection", (socket) => {
         ? joinBoardCampaignRoom(room, profile, socket.id)
         : upsertBoardPlayer(room, profile, socket.id);
       if(!joined.ok) return cb?.({ ok:false, error:joined.error || "join_failed" });
+      if(room.mode === "foxy-party") room.sockets.get(socket.id).partyProtocol = 1;
       socket.data.boardRoomCode = room.roomCode;
       socket.data.boardProfile = profile;
       socket.join(`board:${room.roomCode}`);
@@ -4428,6 +4446,38 @@ io.on("connection", (socket) => {
       if(Number(room.hostUserId) !== Number(profile.userId)){
         return cb?.({ ok:false, error:"host_only" });
       }
+      if(room.mode === "foxy-party"){
+        const member = room.sockets.get(socket.id);
+        const verified = authenticatedBoardProfile(socket, payload.profile);
+        if(!verified || Number(verified.userId) !== Number(member?.userId) ||
+          Number(member.userId) !== Number(room.hostUserId) || member.clientId !== verified.clientId){
+          return cb?.({ ok:false, error:"host_only" });
+        }
+        if(room.status !== "waiting") return cb?.({ ok:false, error:"playing" });
+        const humans = room.players.filter((player) => !boardPlayerIsCpu(player));
+        const currentSockets = [...room.sockets.values()];
+        if(humans.some(player => !currentSockets.some(meta =>
+          meta.partyProtocol === 1 && Number(meta.userId) === Number(player.userId) &&
+          meta.clientId === player.clientId))){
+          return cb?.({ ok:false, error:"party_update_required" });
+        }
+        const host = humans.find((player) => Number(player.userId) === Number(room.hostUserId));
+        if(!host || humans.some(player => !player.online || (player !== host && !player.ready))){
+          return cb?.({ ok:false, error:"not_all_ready" });
+        }
+        const partyRoundId = crypto.randomUUID();
+        room.partyRoundId = partyRoundId;
+        const players = [host, ...humans.filter(player => player !== host)].map(player => ({
+          id: String(player.userId), userId: player.userId, clientId: player.clientId,
+          name: player.name, isCPU: false, coins: 0, inventory: { items: {} }, location: { kind: "party" },
+        }));
+        room.gamePayload = { schemaVersion: 2, roomCode, battleState: null, gameState: {
+          mode: room.mode, partyRoundId, seed: partyRoundId, phase: "main", round: 1,
+          currentPlayerIndex: 0, players, fightingEventSequence: 0,
+        } };
+        room.gameVersion = Number(room.gameVersion || 0) + 1;
+        room.gameUpdatedAt = Date.now();
+      }
       if(room.campaignId){
         if(!boardCampaignMembersPresent(room)) return cb?.({ ok:false, error:"campaign_members_missing" });
         const joinedHumans = room.players.filter((player) => !boardPlayerIsCpu(player));
@@ -4453,12 +4503,56 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("BOARD_PARTY_RETURN", (message = {}, cb) => {
+    const roomCode = sanitizeBoardRoomCode(message?.roomCode || "");
+    const room = boardRooms.get(roomCode);
+    const meta = room?.sockets.get(socket.id);
+    const profile = authenticatedBoardProfile(socket);
+    if(!profile || !meta || Number(meta.userId) !== Number(profile.userId) ||
+      meta.clientId !== profile.clientId || Number(room.hostUserId) !== Number(meta.userId)){
+      return cb?.({ ok:false, error:"host_only" });
+    }
+    const t = room.gamePayload?.gameState?.activeFightingTournament;
+    if(room.mode !== "foxy-party" || room.status !== "playing" || !room.partyRoundId ||
+      message.partyRoundId !== room.partyRoundId){
+      return cb?.({ ok:false, error:"party_round_not_finished" });
+    }
+    const canReturn = t
+      ? t.status === "resuming" && t.source?.kind === "party" &&
+        t.source.partyRoundId === room.partyRoundId && t.eventId === message.eventId
+      : message.eventId === undefined;
+    if(!canReturn){
+      return cb?.({ ok:false, error:"party_round_not_finished" });
+    }
+    const partyRoundId = room.partyRoundId;
+    room.gamePayload = null;
+    room.partyRoundId = null;
+    room.gameVersion = Number(room.gameVersion || 0) + 1;
+    room.status = "waiting";
+    room.updatedAt = Date.now();
+    room.players.forEach(player => { player.ready = false; });
+    emitBoardLobby(room);
+    io.to(`board:${roomCode}`).emit("BOARD_NAV_LOBBY", { roomCode, partyRoundId, lobby: serializeBoardLobby(room) });
+    return cb?.({ ok:true });
+  });
+
   socket.on("BOARD_JOIN_GAME", (payload = {}, cb) => {
     try{
       const roomCode = sanitizeBoardRoomCode(payload.roomCode || socket.data.boardRoomCode || "");
       const room = boardRooms.get(roomCode);
       if(!room) return cb?.({ ok:false, error:"not_found" });
-      const profile = normalizeBoardProfile(payload.profile || socket.data.boardProfile || {});
+      let profile = normalizeBoardProfile(payload.profile || socket.data.boardProfile || {});
+      if(room.mode === "foxy-party"){
+        if(payload.partyProtocol !== 1 && room.sockets.get(socket.id)?.partyProtocol !== 1){
+          return cb?.({ ok:false, error:"party_update_required" });
+        }
+        profile = authenticatedBoardProfile(socket, payload.profile);
+        if(!profile) return cb?.({ ok:false, error:"auth_required" });
+        if(room.status !== "playing" || !room.gamePayload?.gameState?.players.some(player =>
+          Number(player.userId) === Number(profile.userId))){
+          return cb?.({ ok:false, error:"party_not_member" });
+        }
+      }
       let joined = null;
       let discardedFightingCapability = false;
       if(room.campaignId && room.status === "playing"){
@@ -4507,6 +4601,7 @@ io.on("connection", (socket) => {
       socket.data.boardProfile = profile;
       socket.join(`board:${room.roomCode}`);
       const socketMeta = room.sockets.get(socket.id) || profile;
+      if(room.mode === "foxy-party") socketMeta.partyProtocol = 1;
       const worldBindingChanged = rebindBoardWorldClientAfterJoin(room, socket, joined.player);
       boardStateSender.reset(socket, payload.stateEncoding);
       const canSeedState = boardSocketIsRoomHost(room, socketMeta);
@@ -4563,6 +4658,9 @@ io.on("connection", (socket) => {
       const roomCode = sanitizeBoardRoomCode(message.roomCode || socket.data.boardRoomCode || "");
       const room = boardRooms.get(roomCode);
       if(!room) return cb?.({ ok:false, error:"not_found" });
+      if(room.mode === "foxy-party" || message.payload?.gameState?.mode === "foxy-party"){
+        return cb?.({ ok:false, error:"party_authority_only" });
+      }
       const socketMeta = room.sockets.get(socket.id);
       if(!socketMeta) return cb?.({ ok:false, error:"stale_socket", version:Number(room.gameVersion || 0) });
       let payload = message.payload;

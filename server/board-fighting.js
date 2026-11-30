@@ -16,7 +16,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
     return room;
   }
   function supportedTournamentVersion(value, competitionVersion) {
-    return Number.isInteger(value) && value >= 1 && value <= 3 ? value : competitionVersion === 2 ? 2 : 1;
+    return Number.isInteger(value) && value >= 1 && value <= 4 ? value : competitionVersion === 2 ? 2 : 1;
   }
   function commandPayload(socket, room, message) {
     if (!Object.prototype.hasOwnProperty.call(message, "profile")) return message;
@@ -93,7 +93,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
       canResume: !!source && (canDrivePlayer(source, room, meta, meta.clientId) || host && (!sourceOnline || fighting.isCpu(source))),
       hasBattle: !!room.gamePayload?.battleState,
       providerAvailable: capabilities(room).available, competitionVersion: capabilities(room).competitionVersion,
-      tournament, randomInt,
+      tournament, randomInt, quickCpuAuthority: "server",
     };
   }
   function envelope(room) {
@@ -115,15 +115,38 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
       if (!room.gamePayload?.gameState) return { ok: false, error: "fighting_game_not_started" };
       if (message.type === "room" && typeof message.matchRoomCode !== "string") return { ok: false, error: "fighting_invalid_room", ...envelope(room) };
       const ctx = context(room, socket), game = room.gamePayload.gameState;
+      if (room.mode === "foxy-party") {
+        if (game.mode !== "foxy-party" || !room.partyRoundId || game.partyRoundId !== room.partyRoundId) {
+          return { ok: false, error: "fighting_invalid_party_round", ...envelope(room) };
+        }
+        ctx.partyAuthority = true;
+      } else if (game.mode === "foxy-party") {
+        return { ok: false, error: "fighting_invalid_party_round", ...envelope(room) };
+      }
       if (provider) ctx.fighters = fighting.catalog(provider.fighters);
       if (message.type === "start") {
         const currentCapabilities = capabilities(room);
-        if (currentCapabilities.tournamentVersion !== 3) return { ok: false, error: "fighting_update_required" };
+        if (currentCapabilities.tournamentVersion !== 4) return { ok: false, error: "fighting_update_required" };
         if (message.providerVersion !== currentCapabilities.providerVersion) return { ok: false, error: "fighting_provider_mismatch" };
         const actor = game.players[Number(game.currentPlayerIndex || 0)];
-        const tile = (game.boardData?.seaTiles || []).find((t) => t.id === message.tileId);
-        if (!tile || actor?.location?.kind !== "route" || String(actor.location.routeId) !== String(tile.routeId) || Number(actor.location.tileIndex) !== Number(tile.index)) return { ok: false, error: "fighting_not_on_event_tile" };
+        if (ctx.partyAuthority === true) {
+          if (message.partyRoundId !== room.partyRoundId || !ctx.canStart ||
+              Number(actor?.userId) !== Number(room.hostUserId) || Object.hasOwn(message, "tileId") ||
+              Object.hasOwn(message, "briefingVersion")) {
+            return { ok: false, error: "fighting_invalid_party_round", ...envelope(room) };
+          }
+        } else {
+          const tile = (game.boardData?.seaTiles || []).find((t) => t.id === message.tileId);
+          if (!tile || actor?.location?.kind !== "route" || String(actor.location.routeId) !== String(tile.routeId) || Number(actor.location.tileIndex) !== Number(tile.index)) return { ok: false, error: "fighting_not_on_event_tile" };
+        }
         if (message.transport !== "online") return { ok: false, error: "fighting_invalid_transport" };
+      }
+      if (message.type === "quick-cpu") {
+        const authorityRandomInt = ctx.randomInt;
+        ctx.randomInt = (maximum) => {
+          if (message.baseVersion !== Number(room.gameVersion || 0)) throw Object.assign(new Error("stale_version"), { code: "stale_version" });
+          return authorityRandomInt(maximum);
+        };
       }
       const outcome = fighting.apply(game, message, ctx);
       const currentVersion = Number(room.gameVersion || 0);
@@ -151,7 +174,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
           const room = roomFor(socket, message);
           commandPayload(socket, room, message);
           if (!room.gamePayload?.gameState) return callback?.({ ok: false, error: "fighting_game_not_started" });
-          if (capabilities(room).tournamentVersion !== 3) return callback?.({ ok: false, error: "fighting_update_required" });
+          if (capabilities(room).tournamentVersion !== 4) return callback?.({ ok: false, error: "fighting_update_required" });
         } catch (error) { return callback?.({ ok: false, error: String(error.code || error.message || "fighting_failed") }); }
         try {
           provider = await resolveProvider();

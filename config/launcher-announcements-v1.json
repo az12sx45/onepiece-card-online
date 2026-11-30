@@ -1,7 +1,31 @@
 {
   "schemaVersion": 1,
-  "revision": 129,
+  "revision": 130,
   "announcements": [
+    {
+      "id": "board-20261201-foxy-party-update7",
+      "status": "published",
+      "publishedAt": "2026-11-30T19:08:53.274Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／手機 v072 Update 7",
+      "title": "新世界航海錄｜弗克西派對",
+      "summary": "從主選單開啟派對，邀好友參加四席格鬥賽。",
+      "body": [
+        "主選單新增弗克西派對，先開放格鬥，鬥智準備中。派對結果獨立於航程存檔與資產。",
+        "新賽制包含兩場準決賽、季軍戰與冠軍戰。CPU 對 CPU 可觀看或用公平抽籤快速結算。",
+        "格鬥素材改由本站提供，手機橫向畫面及觸控調整。",
+        "電腦請在啟動器更新航海錄。手機請以下載管理顯示的 Update 7 為準，下載約 8.35 MB 後完全關閉 App 再開啟，沿用 v072。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-e11c1c8e011e8ca5"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261130-four-seat-reconnect-update6",
       "status": "published",
@@ -2071,28 +2095,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.6-announcements",
-      "status": "published",
-      "publishedAt": "2026-09-27T13:20:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.6",
-      "title": "更新公告中心上線｜啟動器 1.2.6",
-      "summary": "在啟動器查看更新內容、新夥伴登場與三款遊戲的後續更新公告。",
-      "body": [
-        "新增更新公告中心，分別查看啟動器、商城、偉大航道爭霸戰、新世界航海錄與霸海戰棋的消息。",
-        "公告提供版本、發布日期、更新內容與未讀提示；已讀紀錄跟隨登入帳號保存。",
-        "套用個人頁 BGM 後，自己進入個人頁或好友前來參觀時，會自動播放該頁設定的音樂；聽者可調整音量、靜音或暫停，離開個人頁時停止。",
-        "若裝置限制自動播放，點一次播放即可開始聆聽。",
-        "本次同步上架 Q版艾斯，可從艾斯登場公告前往商城查看。",
-        "三款遊戲的公告會隨實際遊戲更新發布；本次沒有調整三款遊戲的規則或存檔。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.6"
       }
     },
     {
