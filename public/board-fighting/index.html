@@ -16,6 +16,7 @@
     body,body *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
     body :read-write,input,textarea,select{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
     /* Only the stage scenery extends. The arena, HUD and sprites stay intact. */
+    #stage-surround{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background-color:#101d2b;background-position:center;background-repeat:no-repeat;background-size:cover;image-rendering:pixelated}
     #screen{position:relative;z-index:1}
     /* Keep the complete original 640x360 arena, with controls over its corners. */
     #screen{display:block;image-rendering:pixelated;aspect-ratio:16/9;width:min(calc(var(--viewport-width) - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((var(--viewport-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))!important;height:auto!important;max-width:100%;max-height:100%}
@@ -104,6 +105,7 @@
   </style>
 </head>
 <body>
+  <div id="stage-surround" aria-hidden="true"></div>
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
   <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
   <button type="button" hidden id="practice-guide-button">招式表</button>
@@ -119,8 +121,7 @@
         <button class="touch-button heavy" data-code="KeyV" aria-label="重攻擊">重擊</button>
         <button class="touch-button special" data-code="KeyB" aria-label="特殊招式">招式</button>
         <button class="touch-button throw" data-code="KeyF" aria-label="投技">投技</button>
-        <button class="touch-button ultimate" data-code="KeyG" aria-label="必殺技">必殺</button>
-        <button class="touch-button super" data-code="KeyH" aria-label="超必殺技">超必</button>
+        <button class="touch-button ultimate" data-code="KeyG" data-super-code="KeyH" aria-label="必殺；推住方向再按為超必">必殺</button>
       </div>
     </div>
     <button id="touch-confirm" class="touch-button" data-code="Enter">確認</button>

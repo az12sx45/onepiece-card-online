@@ -10544,6 +10544,21 @@ function handleFoxyPartyLobbyNavigation(message) {
 #boardModal .party-face img{width:100%;height:clamp(32px,6.3vh,74px);object-fit:contain}#boardModal .party-face span{background:#121e30;color:white;font:600 clamp(10px,1vw,14px)/1.4 system-ui}#boardModal .party-face[aria-pressed=true]{outline:2px solid #ffd460;outline-offset:-2px;background:linear-gradient(120deg,#a75634,#67372e)}#boardModal .party-face[aria-pressed=true] span{background:#ffcf72;color:#19202e}
 #boardModal .party-select footer{grid-row:2;display:flex;justify-content:flex-end;gap:8px;padding:5px max(12px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom));margin:0;background:#0c1422}#boardModal .party-select footer .party-lock{background:#ffc563;color:#202638}
 #boardModal .party-select>p[role=alert]{position:absolute;top:0;z-index:4;background:#652126;right:0}
+
+/* A painted harbor for player choices and a floodlit amphitheater for the draw. */
+#boardModal .party-modes{isolation:isolate;background:linear-gradient(180deg,#08213866,transparent 36%,#041a2d5c),url("images/board/foxy-party/harbor-entry.webp") center/cover;grid-template-rows:auto minmax(0,1fr) auto;column-gap:clamp(10px,2vw,32px);padding:clamp(10px,2vh,24px) clamp(14px,5vw,96px)}
+#boardModal .party-modes header{align-self:start;justify-self:start;padding:4px 14px 8px;text-shadow:0 2px 5px #102837;background:linear-gradient(90deg,#153046bc,transparent);border-left:3px solid #eccc79}
+#boardModal .party-modes header h2{color:#fff6d5;letter-spacing:.06em}
+#boardModal .party-modes button[data-fighting-action],#boardModal .party-modes #fightingStartRetryBtn{position:relative;isolation:isolate;overflow:hidden;align-self:end;height:clamp(130px,47vh,380px);padding:clamp(12px,2.4vw,36px);color:#fff8e5;background:linear-gradient(115deg,#102e45e8,#15425250);border:1px solid #e7d08dba;border-bottom:4px solid #e2ad5d;border-radius:9px 24px 9px 9px;box-shadow:0 8px 22px #03152770;text-shadow:0 2px 3px #102331}
+#boardModal .party-modes #fightingStartRetryBtn{border-bottom-color:#91e2dd;background:linear-gradient(115deg,#102d40de,#14364b52)}
+#boardModal .party-modes button[data-fighting-action]:before,#boardModal .party-modes #fightingStartRetryBtn:before{background:linear-gradient(0deg,#0b2031d9,transparent 60%),var(--fighter-art) right bottom/auto 96% no-repeat}
+#boardModal .party-modes button strong{font-size:clamp(22px,4vw,62px)}#boardModal .party-modes #fightingStartCancelBtn{margin:8px 0 0;color:#fff2d4;background:#102536df;border:1px solid #b5a175}
+.arena-tree.arena-sixteen-draw{background:linear-gradient(90deg,#04152b35,#0b203219 50%,#04152b35),url("images/board/foxy-party/champion-arena.webp") center/cover}
+.arena-sixteen-draw .draw-seat{background:linear-gradient(135deg,#102d43f2,#071826eb);border-color:#96a9a9;box-shadow:0 2px 6px #03132396}
+.arena-sixteen-draw .draw-seat[data-stage=champion]{background:linear-gradient(145deg,#784d19,#392c1c);border-color:#ffe29b;box-shadow:0 0 0 3px #b48c4547,0 0 22px #ffcc6659}
+.arena-sixteen-draw .draw-seat[data-live=true]{border-color:#85f5e6}
+.arena-sixteen-draw .arena-links path{stroke:#a8bec7;filter:drop-shadow(0 1px 1px #071829)}.arena-sixteen-draw .arena-links path.won{stroke:#ffe29c}
+.arena-sixteen-draw .draw-bronze{color:#ffebd7;background:#38241ce8;border-color:#d79062}
 `;
       document.head.appendChild(style);
     }

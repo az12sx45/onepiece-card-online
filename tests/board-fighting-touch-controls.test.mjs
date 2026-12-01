@@ -97,7 +97,7 @@ test('two fingers sharing one attack release it only after the last pointer leav
 
 for(const eventType of ['blur','orientationchange','po-fighting-release-inputs','resize'])test(`${eventType} clears actual held direction/action keys and pointer ownership`,()=>{
   const f=harness();try{
-    f.dispatch(f.sticks[0],'pointerdown',21,120,220);f.dispatch(f.button('KeyH'),'pointerdown',22);
+    f.dispatch(f.sticks[0],'pointerdown',21,120,220);f.dispatch(f.button('KeyG'),'pointerdown',22);
     assert.equal(f.active.size,3);
     f.window.dispatchEvent(new f.window.Event(eventType));
     assert.deepEqual(sorted(f.active),[]);assert.equal(f.captured.size,0);
@@ -136,7 +136,7 @@ test('local two-player controls preserve both original keyboard maps and neutral
     assert.equal(f.sticks.length,2);
     f.dispatch(f.sticks[0],'pointerdown',50,120,220);
     f.dispatch(f.sticks[1],'pointerdown',51,440,300);
-    f.dispatch(f.button('KeyC'),'pointerdown',52);f.dispatch(f.button('KeyO'),'pointerdown',53);
+    f.dispatch(f.button('KeyC'),'pointerdown',52);f.dispatch(f.button('KeyI'),'pointerdown',53);
     assert.deepEqual(sorted(f.active),['ArrowDown','ArrowLeft','KeyC','KeyD','KeyO','KeyW']);
     f.dispatch(f.sticks[1],'pointerup',51);assert.deepEqual(sorted(f.active),['KeyC','KeyD','KeyO','KeyW']);
     f.handle.releaseInputs();assert.equal(f.active.size,0);
@@ -181,4 +181,17 @@ test('only a room update matching protocol/event/match/nonce releases touch inpu
     f.window.dispatchEvent(new f.window.CustomEvent('po-fighting-room-update',{detail:exact}));
     assert.equal(f.active.size,0);assert.equal(f.captured.size,0);assert.deepEqual([...f.window.__qaRoomUpdates],['ABC234']);
   }finally{f.dispose();}
+});
+
+test('one finisher latches neutral or directional action at touch-down',()=>{
+ const f=harness();try{
+ const b=f.button('KeyG'),s=f.sticks[0];
+ assert.equal(f.document.querySelectorAll('[data-super-code]').length,1);
+ f.dispatch(b,'pointerdown',60);assert.deepEqual(sorted(f.active),['KeyG']);
+ f.dispatch(s,'pointerdown',61,120,260);assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+ f.dispatch(b,'pointerup',60);f.dispatch(b,'pointerdown',62);assert.deepEqual(sorted(f.active),['KeyD','KeyH']);
+ f.dispatch(s,'pointermove',61,40,260);assert.deepEqual(sorted(f.active),['KeyA','KeyH']);
+ f.dispatch(s,'pointerup',61);assert.deepEqual(sorted(f.active),['KeyH']);assert.equal(b.textContent,'必殺');
+ f.dispatch(b,'pointerup',62);f.dispatch(b,'pointerdown',63);assert.deepEqual(sorted(f.active),['KeyG']);
+ }finally{f.dispose();}
 });

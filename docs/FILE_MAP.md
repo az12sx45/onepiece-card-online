@@ -2748,3 +2748,15 @@ board_fighting_event.js 提供對戰牌輪次與選手資料；board_game.js 負
 ### 2026-12-02 弗克西派對十六強
 
 board_fighting_event.js 建立與驗證十六席，board_game.js 呈現個別選手格與晉級動線，board_start.js 協商派對房版本。board-fighting/index.html 內嵌透明 WebP 按鍵圖。
+
+
+### 2026-12-02 合併必殺鍵
+
+格鬥觸控共用鍵的方向判定與雙人分區在 public/board-fighting/bootstrap.js，標籤在 index.html。
+
+格鬥會場背景鋪滿整個視窗，中央碰撞區、人物與 HUD 維持 16:9。更換比賽時依實際舞台切圖。
+
+
+### 2026-12-02 派對會場美術
+
+public/images/board/foxy-party/harbor-entry.webp 與 champion-arena.webp 是派對入口及十六強的原創生成美術，按鈕及籤表資訊由 board_game.js 疊繪。

@@ -808,6 +808,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a9f09749",
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.3a61b5aa",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.6a95dc6b",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.0db81853",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a80ddcfc",
@@ -1076,6 +1078,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (!pointer) return;
           const previous = pointer.codes;
           pointer.codes = new Set(codes);
+          const stick = sticks.find((entry) => entry.element === pointer.element);
+          if (stick) stick.finisher.textContent = codes.length ? "\u8D85\u5FC5" : "\u5FC5\u6BBA";
           for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) press(code, false);
           for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) press(code, true);
         }
@@ -1119,12 +1123,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const stick = second.querySelector("[data-joystick]");
           Object.assign(stick.dataset, { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" });
           stick.setAttribute("aria-label", "\u73A9\u5BB6\u4E8C\u65B9\u5411\u6416\u687F");
-          const attacks = ["KeyJ", "KeyK", "KeyL", "KeyU", "KeyI", "KeyO"];
+          const attacks = ["KeyJ", "KeyK", "KeyL", "KeyU", "KeyI"];
           second.querySelectorAll("[data-code]").forEach((button, index) => button.dataset.code = attacks[index]);
+          second.querySelector("[data-super-code]").dataset.superCode = "KeyO";
           root.append(second);
         }
         root.querySelectorAll("[data-joystick]").forEach((element) => {
-          const stick = { element, thumb: element.querySelector(".joystick-thumb"), pointerId: null };
+          const stick = { element, thumb: element.querySelector(".joystick-thumb"), finisher: element.closest("[data-control-side]").querySelector("[data-super-code]"), pointerId: null };
           sticks.push(stick);
           function move(event) {
             if (stick.pointerId !== event.pointerId) return;
@@ -1158,7 +1163,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         });
         root.querySelectorAll("[data-code]").forEach((button) => {
           on(button, "pointerdown", (event) => {
-            if (capture(button, event)) setCodes(event.pointerId, [button.dataset.code]);
+            var _a4;
+            if (!capture(button, event)) return;
+            const stick = button.dataset.superCode && sticks.find((entry) => entry.finisher === button);
+            const directional = stick && ((_a4 = pointers.get(stick.pointerId)) == null ? void 0 : _a4.codes.size) > 0;
+            setCodes(event.pointerId, [directional ? button.dataset.superCode : button.dataset.code]);
           });
           for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) on(button, type, (event) => releasePointer(event.pointerId));
         });
@@ -1280,7 +1289,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "3a61b5aa4c6dfd9f249019565810816f3ac7a95e2cc5bba19f81f16f9da96905") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "c4bdfba661989d83aafb02b36697fa826ec7579930de3b2dd20cb6212a1013ee") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1288,6 +1297,14 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         const indexText = await indexResponse.text();
         if (indexText.length > 2 * 1024 * 1024 || await sha256(indexText) !== ownSource.manifestSha256) throw new Error("\u683C\u9B25\u81EA\u67B6\u6E05\u55AE\u9A57\u8B49\u5931\u6557\u3002");
         const resources = import_provider_contract2.default.validateSelfHostPack(JSON.parse(indexText), manifest, featureBase);
+        function showStageSurround(stage) {
+          if (typeof stage !== "string" || !/^[a-z0-9-]+$/.test(stage)) return;
+          const path = "stages/" + stage + ".png";
+          if (!resources.files.has(path)) return;
+          const url = resources.resolve("/" + path).url;
+          document.getElementById("stage-surround").style.backgroundImage = 'url("' + url + '")';
+        }
+        showStageSurround("water-seven");
         const providerIdentity = await resolveProviderIdentity(request.providerVersion, manifest, { locale, display });
         request = Object.freeze({ ...request, providerVersion: providerIdentity });
         const verifiedCode = await verifySelfHostCode(resources, nativeFetch, abortController.signal);
@@ -1502,6 +1519,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
+              if (type === "match-started") showStageSurround(data == null ? void 0 : data.stage);
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
               if (type === "match-result" || type === "error" || type === "closed") {
                 closeGuide();

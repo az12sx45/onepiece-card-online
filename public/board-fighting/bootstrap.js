@@ -40,6 +40,8 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a9f09749',
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.3a61b5aa',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.6a95dc6b',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.0db81853',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a80ddcfc',
@@ -272,6 +274,8 @@ function createTouchControls(root) {
     if (!pointer) return;
     const previous = pointer.codes;
     pointer.codes = new Set(codes);
+    const stick = sticks.find(entry => entry.element === pointer.element);
+    if (stick) stick.finisher.textContent = codes.length ? '超必' : '必殺';
     for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) press(code, false);
     for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) press(code, true);
   }
@@ -306,12 +310,13 @@ function createTouchControls(root) {
     const stick = second.querySelector('[data-joystick]');
     Object.assign(stick.dataset, { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight' });
     stick.setAttribute('aria-label', '玩家二方向搖桿');
-    const attacks = ['KeyJ','KeyK','KeyL','KeyU','KeyI','KeyO'];
+    const attacks = ['KeyJ','KeyK','KeyL','KeyU','KeyI'];
     second.querySelectorAll('[data-code]').forEach((button,index) => button.dataset.code = attacks[index]);
+    second.querySelector('[data-super-code]').dataset.superCode = 'KeyO';
     root.append(second);
   }
   root.querySelectorAll('[data-joystick]').forEach(element => {
-    const stick = { element, thumb:element.querySelector('.joystick-thumb'), pointerId:null };
+    const stick = { element, thumb:element.querySelector('.joystick-thumb'), finisher:element.closest('[data-control-side]').querySelector('[data-super-code]'), pointerId:null };
     sticks.push(stick);
     function move(event) {
       if (stick.pointerId !== event.pointerId) return;
@@ -339,7 +344,13 @@ function createTouchControls(root) {
     for (const type of ['pointerup','pointercancel','lostpointercapture']) on(element,type,event => releasePointer(event.pointerId));
   });
   root.querySelectorAll('[data-code]').forEach(button => {
-    on(button,'pointerdown',event => { if (capture(button,event)) setCodes(event.pointerId,[button.dataset.code]); });
+    on(button,'pointerdown',event => {
+      if (!capture(button,event)) return;
+      const stick = button.dataset.superCode && sticks.find(entry => entry.finisher === button);
+      const directional = stick && pointers.get(stick.pointerId)?.codes.size > 0;
+      // Latch the action until this finger lifts, even when the stick returns to neutral.
+      setCodes(event.pointerId,[directional ? button.dataset.superCode : button.dataset.code]);
+    });
     for (const type of ['pointerup','pointercancel','lostpointercapture']) on(button,type,event => releasePointer(event.pointerId));
   });
   // Captured pointer events normally arrive at their owner; the window fallback
@@ -437,6 +448,15 @@ async function initialize() {
   const indexText=await indexResponse.text();
   if(indexText.length>2*1024*1024||await sha256(indexText)!==ownSource.manifestSha256)throw new Error('格鬥自架清單驗證失敗。');
   const resources=contractTools.validateSelfHostPack(JSON.parse(indexText),manifest,featureBase);
+  // Static scenery fills the viewport independently of the original combat canvas.
+  function showStageSurround(stage) {
+    if (typeof stage !== 'string' || !/^[a-z0-9-]+$/.test(stage)) return;
+    const path = 'stages/' + stage + '.png';
+    if (!resources.files.has(path)) return;
+    const url = resources.resolve('/' + path).url;
+    document.getElementById('stage-surround').style.backgroundImage = 'url("' + url + '")';
+  }
+  showStageSurround('water-seven');
   const providerIdentity=await resolveProviderIdentity(request.providerVersion,manifest,{locale,display});
   // Native ready/results and the saved tournament must retain one identity.
   // The current manifest still pins the code/source actually loaded below.
@@ -624,6 +644,7 @@ async function initialize() {
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
+        if (type === 'match-started') showStageSurround(data?.stage);
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
         if (type === 'match-result' || type === 'error' || type === 'closed') { closeGuide(); guideButton.hidden = true; }
         post(type,data);
