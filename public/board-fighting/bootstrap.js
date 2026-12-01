@@ -454,6 +454,26 @@ async function initialize() {
       selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731'}};
   }
   if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__) throw new Error('格鬥接入剛更新，請返回航程重新進入。');
+  const prior56='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cb787515';
+  if(request.providerVersion===prior56){
+    const pack='one-piexel-848d-c401417ca10919ff',prefix=new URL('./vendor/'+pack+'/',featureBase);
+    const engine=contractTools.SELFHOST_ENGINE;
+    const fighters=currentManifest.fighters.slice(0,56);
+    if(await sha256(JSON.stringify(fighters))!=='836a5e8dcd585fb1c014163b0279cd26288114d9e7c0d9d0e59d4d1fabdebf47')throw new Error('舊賽事名冊驗證失敗。');
+    manifest={...currentManifest,fighters,version:prior56,viewerBuild:'cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622',entry:new URL(engine.entry.path,prefix).href,
+      modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
+      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa'}};
+  }
+  const prior58='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.e5ff21a3';
+  if(request.providerVersion===prior58){
+    const pack='one-piexel-848d-d36b38638733da5a',prefix=new URL('./vendor/'+pack+'/',featureBase);
+    const engine=contractTools.SELFHOST_ENGINE;
+    const fighters=currentManifest.fighters.slice(0,58);
+    if(await sha256(JSON.stringify(fighters))!=='6a2d2ce85f419218eb401b67d729ceb6313b39b0f94fceb78b8400e1e10e2ea6')throw new Error('舊賽事名冊驗證失敗。');
+    manifest={...currentManifest,fighters,version:prior58,viewerBuild:'e5ff21a3949f2954a04f60654303999b4685138e096c891ce3944fd6d5c9e59d',entry:new URL(engine.entry.path,prefix).href,
+      modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
+      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b'}};
+  }
   const ownSource=contractTools.validateSelfHostProvider(manifest,featureBase);
   const nativeFetch=window.fetch.bind(window);
   const indexResponse=await nativeFetch(ownSource.manifestUrl,{credentials:'omit',redirect:'error',signal:abortController.signal});

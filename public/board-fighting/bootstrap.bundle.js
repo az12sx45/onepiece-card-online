@@ -37,9 +37,9 @@
     mod
   ));
 
-  // ../board-foxy-fighter-expansion/public/board-fighting/provider-contract.js
+  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/provider-contract.js
   var require_provider_contract = __commonJS({
-    "../board-foxy-fighter-expansion/public/board-fighting/provider-contract.js"(exports, module) {
+    "../board-foxy-fighter-expansion-wt100/public/board-fighting/provider-contract.js"(exports, module) {
       "use strict";
       function inspectProviderContract(source) {
         const one = (pattern, label) => {
@@ -80,7 +80,7 @@
       Object.freeze(SELFHOST_ENGINE.entry);
       for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
       Object.freeze(SELFHOST_ENGINE.modules);
-      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" } });
+      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" } });
       var HASH = /^[a-f0-9]{64}$/;
       var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
       function selfHostError() {
@@ -164,7 +164,7 @@
     }
   });
 
-  // ../board-foxy-fighter-expansion/public/board-fighting/patcher.js
+  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/patcher.js
   function patchProviderEntry(source, manifest, resources) {
     if (!resources || resources.entry !== manifest.entry || typeof resources.resolve !== "function") throw new Error("\u683C\u9B25\u81EA\u67B6\u6A21\u7D44\u6E05\u55AE\u5C1A\u672A\u6838\u5C0D\u3002");
     const names = import_provider_contract.default.inspectProviderContract(source);
@@ -201,12 +201,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var import_provider_contract;
   var init_patcher = __esm({
-    "../board-foxy-fighter-expansion/public/board-fighting/patcher.js"() {
+    "../board-foxy-fighter-expansion-wt100/public/board-fighting/patcher.js"() {
       import_provider_contract = __toESM(require_provider_contract());
     }
   });
 
-  // ../board-foxy-fighter-expansion/public/board-fighting/adapter.js
+  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/adapter.js
   function createDisplayAdapter({ locale, display = {}, expectedKeys, onMissing = () => {
   } }) {
     if (Object.keys(locale).length !== expectedKeys) throw new Error("\u7E41\u9AD4\u4E2D\u6587\u8CC7\u6599\u4E0D\u5B8C\u6574");
@@ -317,13 +317,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var CJK, FONT;
   var init_adapter = __esm({
-    "../board-foxy-fighter-expansion/public/board-fighting/adapter.js"() {
+    "../board-foxy-fighter-expansion-wt100/public/board-fighting/adapter.js"() {
       CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
       FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
     }
   });
 
-  // ../board-foxy-fighter-expansion/public/board-fighting/engine-session.js
+  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/engine-session.js
   function applyCharacterPresentationTitles(roster) {
     const character = roster.find((entry) => entry.id === "caribou");
     if (!character) return () => {
@@ -760,7 +760,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var MODES, ROLES, PRIVATE_ROOM, REQUIRED_SCENES, presentationTitles;
   var init_engine_session = __esm({
-    "../board-foxy-fighter-expansion/public/board-fighting/engine-session.js"() {
+    "../board-foxy-fighter-expansion-wt100/public/board-fighting/engine-session.js"() {
       MODES = /* @__PURE__ */ new Set(["local", "versusCpu", "cpuVsCpu", "online"]);
       ROLES = /* @__PURE__ */ new Set(["host", "guest", "spectator"]);
       PRIVATE_ROOM = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -769,9 +769,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
-  // ../board-foxy-fighter-expansion/public/board-fighting/bootstrap.js
+  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
-    "../board-foxy-fighter-expansion/public/board-fighting/bootstrap.js"() {
+    "../board-foxy-fighter-expansion-wt100/public/board-fighting/bootstrap.js"() {
       init_patcher();
       init_adapter();
       init_engine_session();
@@ -1310,7 +1310,39 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731" }
           };
         }
-        if (manifest.viewerBuild !== "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        const prior56 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cb787515";
+        if (request.providerVersion === prior56) {
+          const pack = "one-piexel-848d-c401417ca10919ff", prefix = new URL("./vendor/" + pack + "/", featureBase);
+          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
+          const fighters = currentManifest.fighters.slice(0, 56);
+          if (await sha256(JSON.stringify(fighters)) !== "836a5e8dcd585fb1c014163b0279cd26288114d9e7c0d9d0e59d4d1fabdebf47") throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
+          manifest = {
+            ...currentManifest,
+            fighters,
+            version: prior56,
+            viewerBuild: "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
+            entry: new URL(engine.entry.path, prefix).href,
+            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
+            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa" }
+          };
+        }
+        const prior58 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.e5ff21a3";
+        if (request.providerVersion === prior58) {
+          const pack = "one-piexel-848d-d36b38638733da5a", prefix = new URL("./vendor/" + pack + "/", featureBase);
+          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
+          const fighters = currentManifest.fighters.slice(0, 58);
+          if (await sha256(JSON.stringify(fighters)) !== "6a2d2ce85f419218eb401b67d729ceb6313b39b0f94fceb78b8400e1e10e2ea6") throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
+          manifest = {
+            ...currentManifest,
+            fighters,
+            version: prior58,
+            viewerBuild: "e5ff21a3949f2954a04f60654303999b4685138e096c891ce3944fd6d5c9e59d",
+            entry: new URL(engine.entry.path, prefix).href,
+            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
+            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b" }
+          };
+        }
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });

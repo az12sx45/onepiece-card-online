@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { uta } from '../public/board-fighting/fighters/uta/fighter.mjs';
+import { carrot } from '../public/board-fighting/fighters/carrot/fighter.mjs';
+import { rocks } from '../public/board-fighting/fighters/rocks/fighter.mjs';
+import { yamato } from '../public/board-fighting/fighters/yamato/fighter.mjs';
+const [input,output] = process.argv.slice(2);
+if(!input || !output || fs.existsSync(output)) throw Error('Specify the original character module and a new output file');
+const source=fs.readFileSync(input);
+if(createHash('sha256').update(source).digest('hex')!=='130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7') throw Error('Unknown engine revision');
+const hook='for(let e of Q)e.neck??=$(e),ln(e);';
+const body=source.toString('utf8');
+if(body.split(hook).length!==2)throw Error('Character registration hook mismatch');
+const characters=[uta,carrot,rocks,yamato];
+if(new Set(characters.map(f=>f.id)).size!==characters.length)throw Error('Duplicate expansion fighter');
+const definitions=characters.map(f=>JSON.stringify(f)).join(',');
+fs.writeFileSync(output,body.replace(hook,()=>`for(const fighter of [${definitions}]){if(Q.some(row=>row.id===fighter.id))throw Error("Duplicate expansion fighter");X.push(fighter.id);Q.push(fighter)}${hook}`),{flag:'wx'});

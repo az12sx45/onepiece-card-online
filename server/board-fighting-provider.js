@@ -9,7 +9,8 @@ function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
   const featureRoot = options.featureRoot || path.join(__dirname, '../public/board-fighting');
   const host = createSelfHost(options);
-  const legacy = options.expansion ? createSelfHost(options.legacyOptions) : null;
+  const legacy = (options.expansion||options.batch3) ? createSelfHost(options.legacyOptions) : null
+  const previous = options.batch3 ? createSelfHost({...options.batch1Options,expansion:true}) : null;
   const ice = options.iceService || createBoardFightingIceService(options.iceOptions);
   check(typeof ice.httpHandler === 'function', 'ICE_HANDLER');
   let cache = null, pending = null, retryAt = 0, mainPromise = null, featureCache = null;
@@ -25,6 +26,7 @@ function createProvider(options = {}) {
     check(viewer.schema === 1 && /^[a-f0-9]{64}$/.test(viewer.build) && own.digest('hex') === viewer.build && hash(bundle) === viewer.bundleSha256, 'OWNED_BUILD');
     const locale = JSON.parse(files['zh-TW.json']), displayText = files['display.json'].toString('utf8'), display = JSON.parse(displayText), roster = JSON.parse(files['roster.json']);
     check(roster.schema === 1 && roster.fighters?.length === pack.fighterCount && new Set(roster.fighters.map(f=>f.id)).size === pack.fighterCount && roster.fighters.every(f=>/^[A-Za-z0-9._:-]{1,128}$/.test(f.id) && typeof f.name === 'string' && f.name.length > 0 && f.name.length <= 80 && typeof f.title === 'string'), 'ROSTER');
+    if(options.batch3)check(hash(files['roster.json'])==='37a3e837eeb924260ba5966154a935b0548e9cef33641f0012707fb1e92d3e38','ROSTER_PIN');
     if(options.expansion)check(hash(files['roster.json'])==='ca1e5792d4f299ce694bec7af7c48f150a7d0f2f155154fda8f8335f1295250b','ROSTER_PIN');
     // Original source URL remains provenance. The self-hosted URL is different;
     // the independently pinned character body SHA must remain identical.
@@ -88,6 +90,7 @@ function createProvider(options = {}) {
     app.use('/board-fighting/vendor',(req,res)=>{
       const request=req.originalUrl||req.url;
       if(legacy&&typeof request==='string'&&request.startsWith(PREFIX))return legacy.gateway(req,res);
+      if(previous&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-c401417ca10919ff/'))return previous.gateway(req,res);
       return host.gateway(req,res);
     });
     app.all('/board-fighting/ice',ice.httpHandler);
@@ -103,5 +106,5 @@ function createProvider(options = {}) {
   }
   return { resolveProvider, getProviderSnapshot, registerProviderRoutes };
 }
-const defaultProvider = createProvider({ expansion:true });
+const defaultProvider = createProvider({ batch3:true });
 module.exports = { ...defaultProvider, createProvider };

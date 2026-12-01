@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 140,
+  "revision": 141,
   "announcements": [
+    {
+      "id": "board-20261202-foxy-62-fighters-update19",
+      "status": "published",
+      "publishedAt": "2026-12-01T18:47:27.850Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 19",
+      "title": "新世界航海錄｜弗克西派對擴充至 62 位",
+      "summary": "CP0 路基、新世界魯夫、美音、凱洛特、洛克斯與大和參戰。",
+      "body": [
+        "六位角色各有立繪、六軸能力及招式表，可在練習場使用。",
+        "已開始的 53 人及 56 人賽事仍使用各自的舊資源。",
+        "Windows 在啟動器更新。手機在 v072 App 的下載管理更新至 Update 19，完全關閉並重開。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-2c99fa9aeeaca85c"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261202-foxy-three-fighters-update18",
       "status": "published",
@@ -2298,29 +2321,6 @@
         "部分衝刺會先出現魚點警示，再出現短暫的左、右或上甩竿圖示。不同魚的警示速度與反擊壓力不同；成功反擊能替魚線減壓，但魚仍可能繼續衝刺。原有的線輪耐壓錶、收線、鬆手自動放線與魚距讀數保留。",
         "原有 26 種魚保留，新增大嘴鱸魚、暖口太陽魚、剛果多鰭魚、匙吻鱘、鱷雀鱔、鯕鰍、獅子魚、褐石斑魚、巨型石斑魚及白馬林魚，共 36 種。新增普通、優良、稀有、傳說四級標記；魚餌、釣點與落點會影響相遇機會，魚的游動與拉線習性也各有差別。",
         "釣魚操作新增蓄力、落水、咬餌、抽竿、收放線、耐壓警示與分級上岸音效。此版使用簽署的內容差分更新，重新開啟啟動器即可取得介面和魚圖；收藏、釣竿改裝與商城金幣規則不變。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r7-fishing-flick-and-sea",
-      "status": "published",
-      "publishedAt": "2026-10-03T10:47:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r7",
-      "title": "海釣甩竿與動態海面｜內容修訂 7",
-      "summary": "搏魚時看準方向向左、右或上甩竿；海面與釣竿會隨魚勢回應。原有線輪錶保留。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "千陽號上釣魚的航海王主題插圖"
-      },
-      "body": [
-        "部分魚衝刺時會短暫提示左、右或上甩竿。在海面朝提示方向拖甩，或按方向鍵；判對可護住魚線並把魚拉近，方向錯誤或錯過時機則會讓魚取得優勢。",
-        "遠近水面與天光增加動態，竿身會跟著魚的拉力與甩竿方向動作。原本的線輪耐壓、魚勢與剩餘魚距讀數保持原樣。",
-        "只有更新後開始的新海釣場次使用甩竿提示；釣到一半的舊場次可繼續。魚種、釣點、魚餌、漁獲收藏與商城金幣規則不變。此為差分內容更新，重新開啟啟動器後即可取得。"
       ],
       "requiredRelease": {
         "kind": "launcher",

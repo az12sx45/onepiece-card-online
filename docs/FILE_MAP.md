@@ -2770,3 +2770,12 @@ board_start.html 與 board_start.js 負責等待室和公開房間分頁；board
 ### 弗克西派對擴充角色第一批
 
 public/board-fighting/fighters/ 收錄新角色原創圖與招式來源；scripts/build-foxy-character-module.mjs 只接受已核對的原始角色模組。
+
+
+### 弗克西派對角色版本第二批
+
+build-cp0-character-module.mjs 接受第一批的定版 registry；輸出新增兩名對戰角色的模組。
+
+### 弗克西派對世界人氣角色第三批
+
+scripts/build-wt100-character-module.mjs 組裝名冊。public/board-fighting/fighters 下的四份 fighter.mjs 定義武打動作，normal-techniques.mjs 製作普通技資料。
