@@ -789,6 +789,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.b7773e33",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25",
@@ -1257,7 +1258,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "b7773e3385d875444eeb9fa412bcf129013d4357d1b6e99e83f0094e701efd0b") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "a80ddcfcd1f5795814b6805bd1eac20fffbb6e5b49e484c37ecbaadda69f1b5f") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });

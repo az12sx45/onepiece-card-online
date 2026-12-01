@@ -691,6 +691,13 @@
   async function navigateToBoardGameWhenReady(url) {
     if (portableAssetWarmup.navigationPending) return;
     portableAssetWarmup.navigationPending = true;
+    if (state.lobby?.mode === "foxy-party") {
+      // The voyage warmup opens the map loading screen. Party assets load in their own scene.
+      const partyUrl = new URL(url,location.href);
+      partyUrl.searchParams.set("party","1");
+      location.href = partyUrl.href;
+      return;
+    }
     const warmup = ensurePortableAssetsReadyForNavigation();
     if (isPortableTouchDevice() && !["complete", "skipped"].includes(portableAssetWarmup.status)) {
       document.documentElement.dataset.portableAssetGate = "waiting";
@@ -887,7 +894,10 @@
 
   function setView(viewName) {
     state.currentView = viewName;
-    document.body.classList.toggle("party-lobby-stage",viewName === "foxyParty" || (["modeSelect","lobby"].includes(viewName) && (foxyPartyIntent || state.lobby?.mode === "foxy-party")));
+    if (viewName === "home") foxyPartyIntent = false;
+    const inParty = viewName === "foxyParty" || (["modeSelect","lobby"].includes(viewName) && (foxyPartyIntent || state.lobby?.mode === "foxy-party"));
+    document.documentElement.classList.toggle("party-lobby-route",inParty);
+    document.body.classList.toggle("party-lobby-stage",inParty);
     const menu = document.getElementById("foxyPartyMenu"); if (menu) menu.hidden = viewName !== "foxyParty";
     refs.views.forEach((node) => {
       node.classList.toggle("active", node.dataset.view === viewName);
@@ -1354,7 +1364,7 @@
     refs.toggleBoardRoomsBtn.textContent = state.roomListOpen ? "收起房間" : "查看更多房間";
   }
 
-  let foxyPartyIntent = false;
+  let foxyPartyIntent = query.get("party") === "1";
   function createRoom() {
     commitPlayerName({ render: false });
     if (joinOnlineRoom(`B${Math.floor(1000 + Math.random() * 9000)}`, { create: true })) return;
@@ -1714,6 +1724,10 @@
       }, (result = {}) => {
         if (handleSocketError(result, "開始連線遊戲失敗")) return;
       });
+      return;
+    }
+    if (state.lobby.mode === "foxy-party") {
+      shared.showToast("派對需要房間連線，請稍後再開始。");
       return;
     }
     if (!waitForOnlineRoomClient("開始遊戲")) return;

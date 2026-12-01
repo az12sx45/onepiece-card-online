@@ -23,6 +23,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.b7773e33',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25',

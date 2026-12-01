@@ -2199,6 +2199,14 @@
   </style>
   <link rel="stylesheet" href="css/board_audio_ui.css?v=20260921-board-audio-v1">
   <link rel="stylesheet" href="css/board_adventure_art.css?v=20260922-adventure-art-v1">
+  <style>
+    html.party-lobby-route,html.party-lobby-route body{background:#081222!important;min-height:100vh;margin:0}
+    html.party-lobby-route .page{box-sizing:border-box;width:100%;max-width:none;min-height:100vh;padding:clamp(12px,3vw,40px);background:linear-gradient(110deg,#090e1ef2,#201b34ce),url("https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/stages/dressrosa.png") center/cover}
+    html.party-lobby-route body::before,html.party-lobby-route body::after,html.party-lobby-route .seagull{display:none!important}
+    html.party-lobby-route #foxyPartyMenu nav{min-height:48vh;align-items:stretch}
+    html.party-lobby-route #foxyPartyFightBtn{min-height:42vh}
+  </style>
+  <script>if(new URLSearchParams(location.search).get("party")==="1")document.documentElement.classList.add("party-lobby-route");</script>
 </head>
 <body data-entry-stage="press">
   <section class="board-entry" id="boardEntry" aria-label="新世界航海錄登入入口">

@@ -781,17 +781,13 @@
       if (t.source.kind === "party" && options.freePartySelection === true) {
         const taken = new Set(t.draft.entries.filter((entry) => entry !== current).map((entry) => entry.character));
         const available = t.draft.fighters.filter((fighter) => !taken.has(fighter.id));
-        const pages = Math.ceil(available.length / 6);
-        const page = Math.min(Math.max(0, options.selectionPage || 0), pages - 1);
-        const navigation = controlled && pages > 1 ? `<button class="board-action-btn" data-fighting-action="previous-page" ${page === 0 ? "disabled" : ""}>上一頁</button><button class="board-action-btn" data-fighting-action="next-page" ${page === pages - 1 ? "disabled" : ""}>下一頁（${page + 1}/${pages}）</button>` : "";
-        const pageFighters = available.slice(page * 6, page * 6 + 6);
-        const selected = pageFighters.find(fighter => fighter.id === options.previewCharacter) || pageFighters[0];
-        if (controlled && options.showGuide && selected) return fighterGuide(selected);
+        const selected = available.find(fighter => fighter.id === options.previewCharacter) || available[0];
+        if (options.showGuide && selected) return fighterGuide(selected);
         const header = `<header><p>${escape(owner.name)}・第 ${t.draft.cursor + 1} 順位</p><h2>自由選角</h2></header>`;
-        if (!controlled || !selected) return `<section class="fighting-tournament">${header}<p>等待船長選角</p>${seats}</section>`;
-        const choices = pageFighters.map(fighter =>
+        if (!selected) return `<section class="fighting-tournament">${header}<p>等待船長選角</p>${seats}</section>`;
+        const choices = available.map(fighter =>
           `<button class="party-face" aria-pressed="${selected.id === fighter.id}" data-fighting-action="preview-character" data-fighting-character="${escape(fighter.id)}"><img src="${partyPortrait(fighter.id, "face")}" alt=""><span>${escape(fighter.name)}</span></button>`).join("");
-        return `<section class="fighting-tournament party-select">${header}${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="party-draft-layout"><figure><img src="${partyPortrait(selected.id, "art")}" alt=""><figcaption><small>${escape(selected.title || "")}</small><strong>${escape(selected.name)}</strong></figcaption></figure><div><div class="party-faces">${choices}</div><nav>${navigation}</nav></div></div><footer><button class="board-action-btn" data-fighting-action="move-guide">招式表</button><button class="board-action-btn party-lock" data-fighting-action="pick-character" data-player-id="${escape(current.playerId)}" data-fighting-character="${escape(selected.id)}">確定使用${escape(selected.name)}</button>${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">返回等待室</button>' : ""}</footer></section>`;
+        return `<section class="fighting-tournament party-select">${header}${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="party-draft-layout"><figure><img src="${partyPortrait(selected.id, "art")}" alt=""><figcaption><small>${escape(selected.title || "")}</small><strong>${escape(selected.name)}</strong></figcaption></figure><div class="party-roster"><h3>選擇出戰角色 <small>${available.length} 人可選</small></h3><div class="party-faces" role="group" aria-label="可選角色">${choices}</div></div></div><footer><button class="board-action-btn" data-fighting-action="move-guide">招式表</button>${controlled ? `<button class="board-action-btn party-lock" data-fighting-action="pick-character" data-player-id="${escape(current.playerId)}" data-fighting-character="${escape(selected.id)}">確定使用${escape(selected.name)}</button>` : `<span>等待 ${escape(owner.name)} 選定角色</span>`}${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">返回等待室</button>' : ""}</footer></section>`;
       }
       const buttons = !controlled ? `<p>等待 ${escape(owner.name)} 抽選並確認角色。</p>` : !current.character
         ? `<button class="board-action-btn" data-fighting-action="draw" data-player-id="${escape(current.playerId)}">免費抽取角色</button>`

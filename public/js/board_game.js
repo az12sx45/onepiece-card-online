@@ -10149,6 +10149,7 @@ function handleFoxyPartyLobbyNavigation(message) {
     return `<section class="fighting-competition-choice" data-fighting-presentation="offers" data-fighting-event-id="${escapeModalText(tournament.eventId)}">${html}${cancel}${options.error ? `<p class="fighting-competition-error" role="alert">${escapeModalText(options.error)}</p>` : ""}</section>`;
   }
   function renderFightingUi() {
+    if (isFoxyParty()) document.documentElement?.classList?.add("party-board-entry");
     if (isFoxyParty() && !state.gameState.activeFightingTournament) { renderFoxyPartyEntry(); return; }
     const game = state.gameState, module = fightingModule(), t = game?.activeFightingTournament;
     if (game?.fightingRecoveryNotice && fightingCanResume()) {
@@ -10172,26 +10173,26 @@ function handleFoxyPartyLobbyNavigation(message) {
     if (key === fightingUiKey && refs.modal.classList.contains("fighting-tournament-modal")) return;
     fightingUiKey = key;
     const pageKey = t.eventId + ":" + t.draft?.cursor;
-    if (renderFightingUi.pageKey !== pageKey) { renderFightingUi.pageKey = pageKey; renderFightingUi.selectionPage = 0; renderFightingUi.previewCharacter = ""; renderFightingUi.showGuide = false; }
+    if (renderFightingUi.pageKey !== pageKey) { renderFightingUi.pageKey = pageKey; renderFightingUi.rosterScroll = 0; renderFightingUi.previewCharacter = ""; renderFightingUi.showGuide = false; }
     const competitionOffersVisible = t.briefingPending === true && !!t.competitionChoice && presentationStep === "category";
     const bout = t.schemaVersion === 4 && t.status !== "drafting" ? module.currentMatch(t) : null;
     const entranceKey = bout ? JSON.stringify([t.eventId,bout.id,bout.attempt]) : "";
     const animateEntrance = !!entranceKey && renderFightingUi.lastEntrance !== entranceKey;
     if (entranceKey) renderFightingUi.lastEntrance = entranceKey;
-    openModal(module.markup(t, { animateEntrance, freePartySelection: isFoxyParty(), selectionPage: renderFightingUi.selectionPage, previewCharacter: renderFightingUi.previewCharacter, showGuide: renderFightingUi.showGuide, controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
+    openModal(module.markup(t, { animateEntrance, freePartySelection: isFoxyParty(), previewCharacter: renderFightingUi.previewCharacter, showGuide: renderFightingUi.showGuide, controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
       competitionMarkup: typeof fightingCompetitionChoiceMarkup === "function" ? fightingCompetitionChoiceMarkup : undefined }),
       "fighting-tournament-modal" + (isFoxyParty() || bout || (t.schemaVersion === 4 && t.status === "ranking") ? " party-arena-shell" : "") + (competitionOffersVisible ? " sea-event-choice-modal fighting-competition-choice-modal" : t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
+    const wall = refs.modal.querySelector?.(".party-faces");
+    if (wall && renderFightingUi.rosterScroll) wall.scrollTop = renderFightingUi.rosterScroll;
     refs.modal.querySelectorAll("[data-fighting-action]").forEach((button) => button.addEventListener("click", () => {
       if (button.disabled) return;
       const action = button.dataset.fightingAction, current = state.gameState?.activeFightingTournament, match = current && module.currentMatch(current);
       if (!current || current.eventId !== t.eventId || renderFightingUi.viewerLaunchKey) return;
       if (action === "preview-character" || action === "move-guide" || action === "close-guide") {
+        const wall = refs.modal.querySelector?.(".party-faces");
+        if (wall) renderFightingUi.rosterScroll = wall.scrollTop || 0;
         if (action === "preview-character") renderFightingUi.previewCharacter = button.dataset.fightingCharacter;
         renderFightingUi.showGuide = action === "move-guide";
-        fightingUiKey = ""; renderFightingUi(); return;
-      }
-      if (action === "previous-page" || action === "next-page") {
-        renderFightingUi.selectionPage += action === "next-page" ? 1 : -1;
         fightingUiKey = ""; renderFightingUi(); return;
       }
       if (action === "reveal-category") {
@@ -10406,6 +10407,29 @@ function handleFoxyPartyLobbyNavigation(message) {
 @media(prefers-reduced-motion:no-preference){.arena-enter [data-side="1"]{animation:arena-left .45s ease-out}.arena-enter [data-side="2"]{animation:arena-right .45s ease-out}.arena-enter .arena-versus b{animation:arena-vs .34s .12s both ease-out}}
 .arena-podium{position:relative;display:flex;align-items:center;gap:1em;min-height:84px;background:linear-gradient(115deg,#694921,#312734 75%);border-bottom:3px solid #f5c365}.arena-podium img{width:33%;height:clamp(90px,20vh,196px);object-fit:contain}.arena-podium h3{font:italic 900 clamp(24px,4vw,48px)/1 system-ui;margin:.12em 0}.arena-podium small{color:#ffcf71}.arena-tournament .fighting-actions{position:static;background:transparent;gap:6px}.arena-tree{display:flex;align-items:stretch;overflow-x:auto;padding:6px 2px 14px}.arena-column{min-width:110px;flex:1}.arena-column h4{color:#e6b775;letter-spacing:.1em;margin:0;height:25px}.arena-nodes{display:grid;grid-auto-rows:1fr;align-items:center;height:calc(100% - 25px);gap:5px}.arena-nodes article{background:#16273cef;border-left:3px solid #658198;overflow:hidden}.arena-nodes article[data-status=live]{border-color:#ffba49}.arena-nodes article header{display:flex;justify-content:space-between;align-items:center;font-size:.84em;color:#bfccda;padding:2px 6px;background:#0d192a}.arena-nodes header small{color:#ffda89}.arena-slot,.arena-bye{display:flex;align-items:center;gap:5px;padding:2px 6px}.arena-slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arena-slot img{width:22px;height:22px;object-fit:contain}.arena-slot b{margin-left:auto}.arena-slot[data-winner=true]{color:#ffda89;background:#514530}.arena-bye{font-size:.84em;color:#bbd0dd}
 .arena-links{flex:0 0 clamp(15px,4vw,50px);width:clamp(15px,4vw,50px);align-self:stretch;height:auto;min-height:0;margin-top:25px;overflow:visible}.arena-links path{fill:none;stroke:#d8b065;stroke-width:2}.arena-links .placement{stroke:#82b5d5;stroke-dasharray:4 2}
+`;
+      style.textContent += `
+#boardModal.party-arena-shell:has(.party-modes,.party-select){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;overflow:hidden;border:0;transform:none!important;border-radius:0}
+#boardModal.party-arena-shell>.party-modes,#boardModal.party-arena-shell>.party-select{width:100%;height:100%;max-width:none;max-height:none;min-height:0;margin:0;box-sizing:border-box;color:#fff8e9}
+#boardModal .party-modes{display:grid;grid-template: auto minmax(0,1fr) auto / 1fr 1fr;gap:0;align-content:stretch;padding:0;background:#101523}
+#boardModal .party-modes header{padding:max(10px,env(safe-area-inset-top)) 4vw 8px;border:0}#boardModal .party-modes header h2{margin:0}
+#boardModal .party-modes button[data-fighting-action],#boardModal .party-modes #fightingStartRetryBtn{margin:0;align-self:stretch;min-height:0;clip-path:none;padding:3vw;border:0;border-bottom:5px solid #e77d50;border-radius:0}
+#boardModal .party-modes #fightingStartRetryBtn{border-color:#64c6eb}#boardModal .party-modes button[data-fighting-action]:before,#boardModal .party-modes #fightingStartRetryBtn:before{background:linear-gradient(0deg,#0a1022db 0%,transparent 56%),var(--fighter-art) center 10%/auto 105% no-repeat}
+#boardModal .party-modes strong{font-size:clamp(24px,5.3vw,76px)}#boardModal .party-modes #fightingStartCancelBtn{margin-left:4vw;min-height:44px}#boardModal .party-modes p[role=alert]{position:absolute;z-index:3;top:0;right:2vw;background:#541d23}
+#boardModal .party-select{display:grid;grid-template: minmax(0,1fr) auto / 1fr;position:relative;padding:0;background:#0c1322;overflow:hidden}
+#boardModal .party-select>header{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(16px,3vw);z-index:2;border:none;padding:0;text-shadow:0 2px 5px #121622}
+#boardModal .party-select header h2{font-size:clamp(21px,3vw,48px);color:white}#boardModal .party-select header p{margin:0;color:#ffd586}
+#boardModal .party-draft-layout{grid-row:1;display:grid;grid-template-columns:43% 57%;min-height:0;gap:0}
+#boardModal .party-select figure{height:auto;display:block;position:relative;padding:0;clip-path:none;overflow:hidden;background:repeating-linear-gradient(125deg,#fff1 0 2px,transparent 2px 46px),linear-gradient(145deg,#862739,#e86c43 70%,#3b1b2d)}
+#boardModal .party-select figure img{position:absolute;inset:11% 0 0;width:100%;height:89%;object-fit:contain;object-position:center bottom;filter:drop-shadow(8px 4px 0 #36192488)}
+#boardModal .party-select figcaption{position:absolute;inset:auto 0 0;min-height:18%;padding:16px 3vw 8px;text-align:left;background:linear-gradient(0deg,#170d24 0%,#271526bc 54%,transparent)}#boardModal .party-select figcaption strong{font:italic 950 clamp(26px,4.7vw,82px)/1 system-ui;color:#fff5df}
+#boardModal .party-roster{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 0 10px;background:linear-gradient(150deg,#22324a,#111a2c)}
+#boardModal .party-roster h3{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;color:#fff3d6;font:800 clamp(15px,2.3vw,28px)/1.2 system-ui}#boardModal .party-roster h3 small{font:500 .62em system-ui;color:#bdd0dd}
+#boardModal .party-faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(49px,5.9vw,96px),1fr));grid-auto-rows:min-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#bb945a #161f2d;gap:3px;padding:2px 2px 8px;touch-action:pan-y}
+#boardModal .party-face{min-width:0;min-height:44px;display:grid;grid-template-rows:1fr auto;justify-items:stretch;padding:0;border:0;background:linear-gradient(150deg,#647a8b,#27374e);border-bottom:2px solid #596a80;cursor:pointer}
+#boardModal .party-face img{width:100%;height:clamp(32px,6.3vh,74px);object-fit:contain}#boardModal .party-face span{background:#121e30;color:white;font:600 clamp(10px,1vw,14px)/1.4 system-ui}#boardModal .party-face[aria-pressed=true]{outline:2px solid #ffd460;outline-offset:-2px;background:linear-gradient(120deg,#a75634,#67372e)}#boardModal .party-face[aria-pressed=true] span{background:#ffcf72;color:#19202e}
+#boardModal .party-select footer{grid-row:2;display:flex;justify-content:flex-end;gap:8px;padding:5px max(12px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom));margin:0;background:#0c1422}#boardModal .party-select footer .party-lock{background:#ffc563;color:#202638}
+#boardModal .party-select>p[role=alert]{position:absolute;top:0;z-index:4;background:#652126;right:0}
 `;
       document.head.appendChild(style);
     }
@@ -13527,6 +13551,7 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
     clearSeaTrainGoldenTicketAnimation();
     resetShipSailingMotions();
     state.gameState = restoredGameState;
+    document.documentElement?.classList?.toggle("party-board-entry", restoredGameState.mode === "foxy-party");
     if (payload.campaignContext?.campaignId) {
       applyBoardCampaignContext(payload.campaignContext);
     } else if (state.lobby?.campaignId) {

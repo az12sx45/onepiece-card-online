@@ -2723,3 +2723,11 @@ Metered專用app已選$0／每月500MB、No Overages（超額停止），使用�
 
 
 手機 Update 10 在既有 original-core.js、native-fighting-markup.js、native-turn-control-sync.js 內同步派對競技場、籤表與等待室背景。
+
+
+### 弗克西派對全螢幕介面
+
+board_start.js 分流派對與航程進場，board_game.html 在首幀依房號辨認派對；board_game.js 與 board_fighting_event.js 繪製模式及錦標賽選角，board-fighting 管理練習雙方選角。
+
+
+手機 Update 11 覆蓋既有 original-core.js、native-fighting-markup.js、native-game-runtime.js。角色照片繼續讀取已嵌入的正式素材，頭像與立繪在遊戲執行期間重用貼圖。

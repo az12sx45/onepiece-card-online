@@ -73,6 +73,23 @@
     #practice-picker[data-step="1"] .picker-hero{grid-column:2;background:linear-gradient(120deg,#2b78b388,#132c56d9);border-color:#79d0ff}#practice-picker[data-step="1"] .picker-rival{grid-column:1;background:linear-gradient(120deg,#842425bc,#c9472d5c);border-color:#ff9566;align-items:start}
     .picker-vs{pointer-events:none;grid-column:1/3;grid-row:1;place-self:center;z-index:1;font:italic 1000 clamp(32px,10vmin,86px)/1 system-ui;color:#ffda80;text-shadow:4px 4px #192235}
     .practice-roster{grid-column:1/3;grid-row:2;margin:0;grid-template-columns:repeat(auto-fill,minmax(clamp(48px,8vw,95px),1fr));gap:3px;background:#0c1424db}.practice-roster button{border-radius:0;border:0;border-bottom:2px solid #566886;padding:0;background:linear-gradient(130deg,#31435b,#131e31)}.practice-roster img{height:clamp(28px,8vmin,70px)}.practice-roster button[aria-pressed=true]{background:#863c26;border-color:#ffc357}.picker-commands{grid-column:1/3;grid-row:3}
+    #practice-picker{position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;grid-template-columns:27% 46% 27%;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0;background:#101929}
+    #practice-picker .picker-hero,#practice-picker .picker-rival{grid-row:1/3;height:auto;border:0;border-radius:0;padding:8px;justify-content:flex-end}
+    #practice-picker .picker-hero{grid-column:1;background:repeating-linear-gradient(115deg,#fff1 0 2px,transparent 2px 30px),linear-gradient(150deg,#5a2136,#b84738)}
+    #practice-picker .picker-rival{grid-column:3;align-items:end;background:linear-gradient(155deg,#244578,#29769d)}
+    #practice-picker[data-step="1"] .picker-hero{grid-column:3;background:linear-gradient(155deg,#244578,#29769d)}#practice-picker[data-step="1"] .picker-rival{grid-column:1;align-items:start;background:linear-gradient(150deg,#5a2136,#b84738)}
+    #practice-picker .picker-hero img,#practice-picker .picker-rival img{inset:10% -8% auto;width:116%;height:82%;object-position:50% 85%;object-fit:contain}
+    #practice-picker .picker-hero h2,#practice-picker .picker-rival small{top:max(7px,env(safe-area-inset-top));left:6px;background:#111827d9;color:#ffdf9d;font:italic 800 clamp(12px,2.6vmin,25px)/1.2 system-ui}
+    #practice-picker .picker-title,#practice-picker .picker-name,#practice-picker .picker-rival strong{max-width:100%;overflow-wrap:anywhere;background:#111828c7;padding:2px 6px}
+    #practice-picker .picker-name,#practice-picker .picker-rival strong{margin-bottom:max(5px,env(safe-area-inset-bottom));font:italic 900 clamp(21px,5.3vmin,56px)/1.08 system-ui}
+    #practice-picker .picker-vs{display:none}
+    #practice-picker .practice-roster{grid-column:2;grid-row:1;min-height:0;align-self:stretch;margin:0;padding:max(8px,env(safe-area-inset-top)) 5px 4px;grid-template-columns:repeat(auto-fill,minmax(clamp(43px,5.8vw,96px),1fr));background:linear-gradient(150deg,#293952,#111b2c);border-left:3px solid #ecab72;border-right:3px solid #8fc9e1}
+    #practice-picker .practice-roster button{min-height:44px;min-width:0}#practice-picker .practice-roster button span{background:#111c2d;width:100%}#practice-picker .practice-roster button[aria-pressed=true] span{background:#ffce6f;color:#182637}
+    #practice-picker .practice-roster img{height:clamp(30px,7vmin,75px)}
+    #practice-picker .picker-commands{grid-column:2;grid-row:2;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px 2px max(4px,env(safe-area-inset-bottom));background:#111b2c}
+    #practice-picker .picker-commands button{font-size:clamp(12px,2.6vmin,18px);padding:4px 8px}
+    body:has(#practice-picker:not([hidden])) #return{top:auto;bottom:max(4px,env(safe-area-inset-bottom));right:max(4px,env(safe-area-inset-right));border-radius:2px;opacity:.91}
+    #practice-picker .picker-rival strong,#practice-picker[data-step="1"] .picker-hero .picker-name{margin-bottom:clamp(48px,8vmin,66px)}
   </style>
 </head>
 <body>

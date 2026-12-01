@@ -27873,9 +27873,23 @@
   </style>
   <style>
     html.party-board-entry body{background:linear-gradient(115deg,#0e1829ef,#18263bcc),url("https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/stages/dressrosa.png") center/cover fixed,#101827}
-    html.party-board-entry body::before,html.party-board-entry body::after,html.party-board-entry main.page,html.party-board-entry .dice-hud{visibility:hidden}
+    html.party-board-entry body::before,html.party-board-entry body::after,html.party-board-entry main.page,html.party-board-entry .dice-hud,html.party-board-entry #turnTransitionBanner,html.party-board-entry #missionCompleteToast,html.party-board-entry #crewLevelUpToast,html.party-board-entry #evolutionHud,html.party-board-entry #itemRevealHud{display:none!important}
+    html.party-board-entry #boardModalBack{position:fixed;inset:0;transform:none;background:#080e1a}
+    html.party-board-entry body{min-height:100vh;margin:0}
   </style>
-  <script>if(new URLSearchParams(location.search).get("party")==="1")document.documentElement.classList.add("party-board-entry");</script>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      let party = params.get("party") === "1";
+      if (!party && params.get("room") && !params.has("campaign")) {
+        try {
+          const lobby = JSON.parse(sessionStorage.getItem("op_board_preview_lobby") || "null");
+          party = lobby?.mode === "foxy-party" && lobby.roomCode === params.get("room");
+        } catch (_) {}
+      }
+      if (party) document.documentElement.classList.add("party-board-entry");
+    })();
+  </script>
 </head>
 <body>
   <main class="page">
