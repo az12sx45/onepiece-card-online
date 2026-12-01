@@ -2731,3 +2731,8 @@ board_start.js 分流派對與航程進場，board_game.html 在首幀依房號�
 
 
 手機 Update 11 覆蓋既有 original-core.js、native-fighting-markup.js、native-game-runtime.js。角色照片繼續讀取已嵌入的正式素材，頭像與立繪在遊戲執行期間重用貼圖。
+
+
+### 2026-12-01 弗克西派對選手資料與晉級圖
+
+board_fighting_event.js 提供賽程節點、依結果分流的連線及引擎能力值；board_game.js 管理勝者移動和遮底生命週期；board-fighting/bootstrap.js 在練習選角顯示當前引擎角色資料。

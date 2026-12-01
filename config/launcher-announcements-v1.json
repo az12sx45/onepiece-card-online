@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 134,
+  "revision": 135,
   "announcements": [
+    {
+      "id": "board-20261201-foxy-fighter-profile-update12",
+      "status": "published",
+      "publishedAt": "2026-12-01T14:22:33.655Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 12",
+      "title": "新世界航海錄｜弗克西格鬥介面更新",
+      "summary": "格鬥畫面遮住航海地圖，選角新增能力數值，淘汰賽新增勝敗與晉級連線。",
+      "body": [
+        "從格鬥開啟到視窗關閉，背景使用深色遮罩。",
+        "選角和招式表新增生命、走路速度與衝刺速度。籤表顯示各場勝敗與晉級路線。",
+        "電腦請在啟動器更新航海錄。已安裝 v072 的手機請在下載管理更新至 Update 12，完全關閉 App 再開啟即可。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-67d88e9fb65c1795"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261201-foxy-party-fullscreen-update11",
       "status": "published",
@@ -2291,26 +2314,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.11"
-      }
-    },
-    {
-      "id": "launcher-1.2.12-room-weather-and-arrangement",
-      "status": "published",
-      "publishedAt": "2026-09-28T14:58:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.12",
-      "title": "生活基地四季與佈置改善｜1.2.12",
-      "summary": "六個場景依時間、季節與天氣變換；可從海面兩側切換場景並直接佈置，艾斯角色比例重新調整。",
-      "body": [
-        "生活基地場景依本機時段呈現清晨、白天、黃昏與夜晚，隨季節與每日天氣改變海面和室內窗景；可看見雨、雪與雷雨。",
-        "海面兩側新增半透明場景切換箭頭，切換時會立即顯示場景並同步保存。已購場景可直接進入佈置，家具與夥伴仍各自保存於原場景。",
-        "艾斯的角色圖重新調整頭身與肢體比例，站立、行走、互動及工作使用一致的角色畫面。",
-        "房間移除「今日方針」選單；自動分工與原本的工作、商城金幣及好友參觀功能繼續使用。三款桌遊規則與存檔不變。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.12"
       }
     }
   ]

@@ -23,6 +23,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a80ddcfc',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.b7773e33',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0',
@@ -531,6 +532,8 @@ async function initialize() {
       art.src = new URL(fighter.id + '-art.png',base).href;
       name.textContent = label?.name || fighter.name;
       title.textContent = label?.title || '';
+      const values = [fighter.health,fighter.walk,fighter.dash];
+      panel.querySelectorAll('.picker-stats b').forEach((node,i) => { node.textContent = String(values[i]); });
       confirm.textContent = step === 1 ? '選定陪練・開始' : '選定出戰角色';
     }
     roster.forEach((fighter,i) => {

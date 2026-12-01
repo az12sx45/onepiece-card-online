@@ -27872,7 +27872,9 @@
     #boardModal .fighting-competition-error{position:absolute;z-index:6;left:20%;right:20%;bottom:2%;margin:0;color:#ffcca8;text-align:center;font-size:12px;text-shadow:0 2px 2px #000}
   </style>
   <style>
-    html.party-board-entry body{background:linear-gradient(115deg,#0e1829ef,#18263bcc),url("https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/stages/dressrosa.png") center/cover fixed,#101827}
+    html.party-board-entry body{background:#0b121e!important}
+    html.board-fighter-open::after{content:"";position:fixed;inset:0;background:#080b12;z-index:2147483647;pointer-events:none}
+    html.board-fighter-open body{background:#080b12!important}
     html.party-board-entry body::before,html.party-board-entry body::after,html.party-board-entry main.page,html.party-board-entry .dice-hud,html.party-board-entry #turnTransitionBanner,html.party-board-entry #missionCompleteToast,html.party-board-entry #crewLevelUpToast,html.party-board-entry #evolutionHud,html.party-board-entry #itemRevealHud{display:none!important}
     html.party-board-entry #boardModalBack{position:fixed;inset:0;transform:none;background:#080e1a}
     html.party-board-entry body{min-height:100vh;margin:0}

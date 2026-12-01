@@ -698,11 +698,19 @@
   function partyPortrait(id, variant) {
     return "https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/sprites/" + encodeURIComponent(id) + "-" + variant + ".png";
   }
+  // Base attributes from the shipped characters-C7Id31YV engine roster, keyed by fighter ID.
+  const fighterValues = {"luffy":[1000,1.7,4.4],"zoro":[1020,1.6,4.8],"nami":[940,1.7,5],"usopp":[960,1.5,4.6],"sanji":[960,1.9,4.8],"chopper":[960,1.7,5],"robin":[950,1.5,4.4],"franky":[1080,1.3,4.2],"brook":[960,1.8,5.2],"vivi":[960,1.6,4.6],"ace":[1000,1.7,4.6],"marco":[980,1.7,5],"whitebeard":[1150,1.15,3.9],"jinbei":[1100,1.3,4.2],"buggy":[960,1.5,4.6],"kuro":[880,2.1,6],"morgan":[1100,1.1,3.6],"arlong":[1050,1.6,4.4],"foxy":[950,1.5,4.2],"crocodile":[1050,1.4,3.8],"mr1":[1050,1.45,4.3],"mr2":[950,1.7,4.8],"hancock":[970,1.7,5],"mihawk":[1030,1.5,4.6],"doflamingo":[1040,1.6,4.6],"kuma":[1120,1.15,3.6],"perona":[900,1.3,4],"ivankov":[1040,1.5,4.4],"magellan":[1150,1.1,3.4],"hody":[1080,1.3,4.2],"vanderdecken":[1040,1.4,4],"caribou":[1000,1.5,4.4],"law":[980,1.7,4.8],"kid":[1040,1.5,4.6],"killer":[950,1.95,5.8],"drake":[1030,1.5,4.6],"wapol":[1060,1.3,4],"enel":[980,1.6,5],"lucci":[950,2,5.2],"kaku":[980,1.7,5.6],"shiki":[1080,1.4,4.4],"shanks":[1040,1.7,5],"blackbeard":[1100,1.3,3.9],"kaido":[1250,1,3.2],"katakuri":[1050,1.35,4.2],"coby":[980,1.7,5],"tashigi":[950,1.8,5.2],"smoker":[1020,1.5,4],"garp":[1100,1.15,3.6],"aokiji":[1040,1.4,4.6],"kizaru":[1000,1.5,5.2],"akainu":[1100,1.2,3.6],"roger":[1050,1.6,4.8]};
+  function fighterAttributes(id) {
+    const values = fighterValues[id];
+    if (!values) return "";
+    return '<div class="fighter-attributes">' + ["體力","步速","衝刺"].map((label,i) =>
+      `<span><small>${label}</small><b>${values[i]}</b></span>`).join("") + "</div>";
+  }
   function fighterGuide(fighter) {
     const names = guideNames[fighter.id] || {};
     const rows = Object.entries(guideInputs).filter(([slot]) => names[slot]).map(([slot,input]) =>
       `<tr><td>${escape(names[slot])}</td><td>${escape(input)}</td></tr>`).join("");
-    return `<section class="fighting-tournament party-guide"><h2>${escape(fighter.name)}・招式表</h2><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><button class="board-action-btn" data-fighting-action="close-guide">返回選角</button><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    return `<section class="fighting-tournament party-guide"><h2>${escape(fighter.name)}・招式表</h2>${fighterAttributes(fighter.id)}<p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><button class="board-action-btn" data-fighting-action="close-guide">返回選角</button><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
   function arenaSchedule(t, current, animate) {
@@ -722,7 +730,7 @@
       const status = m.result ? "done" : m.id === current?.id ? "live" : "waiting";
       const slots = [m.p1,m.p2].map((pid,i) => {
         const won = !!pid && m.result?.winnerId === pid, f = fighterOf(pid);
-        return `<div class="arena-slot" data-player="${escape(pid || "")}" data-winner="${won}">${f ? `<img src="${partyPortrait(f.id,"face")}" alt="">` : ""}<span>${pid ? escape(playerOf(t,pid)?.name || "選手") : hints[i]}</span>${won ? "<b>勝</b>" : ""}</div>`;
+        return `<div class="arena-slot" data-player="${escape(pid || "")}" data-winner="${won}" data-outcome="${m.result ? (won ? "win" : "loss") : "pending"}">${f ? `<img src="${partyPortrait(f.id,"face")}" alt="">` : ""}<span>${pid ? escape(playerOf(t,pid)?.name || "選手") : hints[i]}</span>${m.result ? (won ? "<b>勝</b>" : "<b>敗</b>") : ""}</div>`;
       }).join("");
       return `<article data-arena-bout="${escape(m.id)}" data-status="${status}"><header>${label}<small>${m.result?.method === "fair-draw" ? "快速結算・公平抽籤" : status === "live" ? "出戰中" : status === "done" ? "完賽" : "待賽"}</small></header>${slots}</article>`;
     }
@@ -734,9 +742,22 @@
     const placements = column("placement","名次戰",card(crown.matches[0],"冠軍戰",["準決賽 1 勝者","準決賽 2 勝者"]) + card(bronze.matches[0],"季軍戰",["準決賽 1 敗者","準決賽 2 敗者"]));
     const matchCaption = current && prelim?.matches.some(bout => bout.id === current.id) ? `預賽 ${prelim.matches.findIndex(bout=>bout.id === current.id)+1}` : current?.label;
     const duel = current ? `<div class="arena-duel${animate ? " arena-enter" : ""}" data-arena-match="${escape(current.id)}" data-arena-attempt="${current.attempt}">${entrant(current.p1,1)}<div class="arena-versus"><small>${escape(matchCaption)}</small><b>VS</b></div>${entrant(current.p2,2)}</div>` : "";
-    const links = paths => `<svg class="arena-links" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">${paths.map(([d,branch])=>`<path d="${d}" class="${branch}" vector-effect="non-scaling-stroke"/>`).join("")}</svg>`;
-    const qualifyLinks = links([[ "M0 12.5 H15 V25 H40 M0 37.5 H15 V25","win"],["M0 62.5 H15 V75 H40 M0 87.5 H15 V75","win"]]);
-    const finalLinks = links([["M0 25 H40 M0 75 H12 V28 H40","win"],["M0 75 H40 M0 25 H28 V72 H40","placement"]]);
+    const latest = allMatches(t).filter(bout => bout.result).pop();
+    const links = paths => `<svg class="arena-links" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>`;
+    function edge(from,to,branch,y1,y2,bend,byeId) {
+      const pid = byeId || (from?.result && (branch === "win" ? from.result.winnerId : (from.result.winnerId === from.p1 ? from.p2 : from.p1))) || "";
+      const d = `M0 ${y1} H${bend} V${y2} H40`;
+      const advance = !!pid && animate && !!from && latest?.id === from.id && branch === "win";
+      const attrs = `data-from="${escape(from?.id || "bye")}" data-to="${escape(to.id)}" data-branch="${branch}" data-player="${escape(pid)}" data-advance="${advance}"`;
+      return `<path d="${d}" class="${branch === "win" ? "win" : "placement"}" ${attrs} vector-effect="non-scaling-stroke"/>` +
+        (advance ? `<circle class="arena-advance-marker" r="3"><animateMotion dur="1.1s" path="${d}" fill="freeze"/></circle>` : "");
+    }
+    const qualifyLinks = prelim && links(Array.from({length:4},(_,i) =>
+      edge(prelim.matches[i],semis.matches[Math.floor(i/2)],"win",12.5+25*i,25+50*Math.floor(i/2),10+4*i,prelim.bye[i-prelim.matches.length])));
+    const finalLinks = links(semis.matches.flatMap((m,i) => [
+      edge(m,crown.matches[0],"win",25+50*i,22+6*i,12),
+      edge(m,bronze.matches[0],"loss",25+50*i,72+6*i,28)
+    ]));
     return {duel,tree:`<div class="arena-tree">${preliminary}${prelim ? qualifyLinks : ""}${semifinal}${finalLinks}${placements}</div>`};
 
   }
@@ -787,7 +808,7 @@
         if (!selected) return `<section class="fighting-tournament">${header}<p>等待船長選角</p>${seats}</section>`;
         const choices = available.map(fighter =>
           `<button class="party-face" aria-pressed="${selected.id === fighter.id}" data-fighting-action="preview-character" data-fighting-character="${escape(fighter.id)}"><img src="${partyPortrait(fighter.id, "face")}" alt=""><span>${escape(fighter.name)}</span></button>`).join("");
-        return `<section class="fighting-tournament party-select">${header}${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="party-draft-layout"><figure><img src="${partyPortrait(selected.id, "art")}" alt=""><figcaption><small>${escape(selected.title || "")}</small><strong>${escape(selected.name)}</strong></figcaption></figure><div class="party-roster"><h3>選擇出戰角色 <small>${available.length} 人可選</small></h3><div class="party-faces" role="group" aria-label="可選角色">${choices}</div></div></div><footer><button class="board-action-btn" data-fighting-action="move-guide">招式表</button>${controlled ? `<button class="board-action-btn party-lock" data-fighting-action="pick-character" data-player-id="${escape(current.playerId)}" data-fighting-character="${escape(selected.id)}">確定使用${escape(selected.name)}</button>` : `<span>等待 ${escape(owner.name)} 選定角色</span>`}${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">返回等待室</button>' : ""}</footer></section>`;
+        return `<section class="fighting-tournament party-select">${header}${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="party-draft-layout"><figure><img src="${partyPortrait(selected.id, "art")}" alt=""><figcaption><small>${escape(selected.title || "")}</small><strong>${escape(selected.name)}</strong>${fighterAttributes(selected.id)}</figcaption></figure><div class="party-roster"><h3>選擇出戰角色 <small>${available.length} 人可選</small></h3><div class="party-faces" role="group" aria-label="可選角色">${choices}</div></div></div><footer><button class="board-action-btn" data-fighting-action="move-guide">招式表</button>${controlled ? `<button class="board-action-btn party-lock" data-fighting-action="pick-character" data-player-id="${escape(current.playerId)}" data-fighting-character="${escape(selected.id)}">確定使用${escape(selected.name)}</button>` : `<span>等待 ${escape(owner.name)} 選定角色</span>`}${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">返回等待室</button>' : ""}</footer></section>`;
       }
       const buttons = !controlled ? `<p>等待 ${escape(owner.name)} 抽選並確認角色。</p>` : !current.character
         ? `<button class="board-action-btn" data-fighting-action="draw" data-player-id="${escape(current.playerId)}">免費抽取角色</button>`

@@ -9869,6 +9869,11 @@
   let fightingRawBridge = null;
   let fightingNormalizedBridge = null;
   let fightingAudioLeases = new Map();
+  const fightingSurfaces = new Set();
+  function toggleFightingSurface(token, active) {
+    if (active) fightingSurfaces.add(token); else fightingSurfaces.delete(token);
+    document.documentElement?.classList?.toggle("board-fighter-open", fightingSurfaces.size > 0);
+  }
   let fightingNativeProbeAt = 0;
   let fightingProviderProbeAt = 0;
   let fightingResumeScheduled = null;
@@ -9892,7 +9897,12 @@
         get providerVersion() { return window.BOARD_FIGHTING_PROVIDER?.available === true ? String(window.BOARD_FIGHTING_PROVIDER.version || "") : ""; },
         available: () => fightingNativeReady && window.BOARD_FIGHTING_PROVIDER?.available === true,
         async open(request) {
-          const result = await raw.open(request);
+          const token = {};
+          toggleFightingSurface(token, true);
+          let result;
+          try { result = await raw.open(request); }
+          finally { if (!result?.opened || !result.nonce) toggleFightingSurface(token,false); }
+          if (result?.opened && result.nonce) { toggleFightingSurface(result.nonce,true); toggleFightingSurface(token,false); }
           try {
             const key = request?.protocol === 1 && result?.opened === true ? audioBindingKey({ ...request, nonce: result.nonce }) : "";
             if (key && !fightingAudioLeases.has(key)) {
@@ -9904,6 +9914,7 @@
         },
         async poll(request) {
           const messages = await raw.poll(request);
+          if (Array.isArray(messages) && messages.some(m => m?.protocol === 1 && m.type === "closed" && audioBindingKey(m) && audioBindingKey(m) === audioBindingKey(request))) toggleFightingSurface(request.nonce,false);
           try {
             const key = audioBindingKey(request);
             if (key && fightingAudioLeases.has(key) && Array.isArray(messages) && messages.some((message) => message?.protocol === 1 && message.type === "closed" && audioBindingKey(message) === key)) {
@@ -10182,6 +10193,31 @@ function handleFoxyPartyLobbyNavigation(message) {
     openModal(module.markup(t, { animateEntrance, freePartySelection: isFoxyParty(), previewCharacter: renderFightingUi.previewCharacter, showGuide: renderFightingUi.showGuide, controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
       competitionMarkup: typeof fightingCompetitionChoiceMarkup === "function" ? fightingCompetitionChoiceMarkup : undefined }),
       "fighting-tournament-modal" + (isFoxyParty() || bout || (t.schemaVersion === 4 && t.status === "ranking") ? " party-arena-shell" : "") + (competitionOffersVisible ? " sea-event-choice-modal fighting-competition-choice-modal" : t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
+    if (typeof window.Element === "function" && refs.modal instanceof window.Element) {
+      const winnerSlot = Array.from(refs.modal.querySelectorAll(".arena-slot[data-outcome=win]")).find(slot => {
+        const boutId = slot.closest("[data-arena-bout]")?.dataset.arenaBout;
+        return refs.modal.querySelector(".arena-links [data-advance=true]")?.dataset.from === boutId;
+      });
+      const podium = refs.modal.querySelector(".arena-podium");
+      const departing = winnerSlot || (podium && refs.modal.querySelector("[data-arena-round=placement] article .arena-slot[data-outcome=win]"));
+      if (departing && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches && departing.animate) {
+        const path = refs.modal.querySelector(".arena-links [data-advance=true]");
+        const nextBout = path && Array.from(refs.modal.querySelectorAll("[data-arena-bout]")).find(el => el.dataset.arenaBout === path.dataset.to);
+        const arriving = (nextBout && Array.from(nextBout.querySelectorAll(".arena-slot")).find(el => el.dataset.player === departing.dataset.player)) || nextBout || podium;
+        const key = t.eventId + ":" + departing.closest("[data-arena-bout]").dataset.arenaBout;
+        if (arriving && key !== renderFightingUi.lastAdvance) {
+          renderFightingUi.lastAdvance = key;
+          const from = departing.getBoundingClientRect(), to = arriving.getBoundingClientRect();
+          const badge = departing.cloneNode(true);
+          badge.className = "arena-travelling-winner"; badge.setAttribute("aria-hidden","true");
+          badge.style.left = from.left + "px"; badge.style.top = from.top + "px";
+          refs.modal.appendChild(badge);
+          const x = to.left-from.left, y = to.top-from.top;
+          const motion = badge.animate([{opacity:0,transform:"scale(.8)"},{opacity:1,offset:.16},{opacity:1,transform:`translate(${x*.45}px,${Math.min(y,0)-18}px)`},{opacity:0,transform:`translate(${x}px,${y}px)`}],{duration:1150,easing:"ease-in-out"});
+          motion.onfinish = motion.oncancel = () => badge.remove();
+        }
+      }
+    }
     const wall = refs.modal.querySelector?.(".party-faces");
     if (wall && renderFightingUi.rosterScroll) wall.scrollTop = renderFightingUi.rosterScroll;
     refs.modal.querySelectorAll("[data-fighting-action]").forEach((button) => button.addEventListener("click", () => {
@@ -10406,7 +10442,10 @@ function handleFoxyPartyLobbyNavigation(message) {
 @keyframes arena-left{from{transform:translateX(-70%);opacity:.2}}@keyframes arena-right{from{transform:translateX(70%);opacity:.2}}@keyframes arena-vs{from{opacity:0;scale:1.45}}
 @media(prefers-reduced-motion:no-preference){.arena-enter [data-side="1"]{animation:arena-left .45s ease-out}.arena-enter [data-side="2"]{animation:arena-right .45s ease-out}.arena-enter .arena-versus b{animation:arena-vs .34s .12s both ease-out}}
 .arena-podium{position:relative;display:flex;align-items:center;gap:1em;min-height:84px;background:linear-gradient(115deg,#694921,#312734 75%);border-bottom:3px solid #f5c365}.arena-podium img{width:33%;height:clamp(90px,20vh,196px);object-fit:contain}.arena-podium h3{font:italic 900 clamp(24px,4vw,48px)/1 system-ui;margin:.12em 0}.arena-podium small{color:#ffcf71}.arena-tournament .fighting-actions{position:static;background:transparent;gap:6px}.arena-tree{display:flex;align-items:stretch;overflow-x:auto;padding:6px 2px 14px}.arena-column{min-width:110px;flex:1}.arena-column h4{color:#e6b775;letter-spacing:.1em;margin:0;height:25px}.arena-nodes{display:grid;grid-auto-rows:1fr;align-items:center;height:calc(100% - 25px);gap:5px}.arena-nodes article{background:#16273cef;border-left:3px solid #658198;overflow:hidden}.arena-nodes article[data-status=live]{border-color:#ffba49}.arena-nodes article header{display:flex;justify-content:space-between;align-items:center;font-size:.84em;color:#bfccda;padding:2px 6px;background:#0d192a}.arena-nodes header small{color:#ffda89}.arena-slot,.arena-bye{display:flex;align-items:center;gap:5px;padding:2px 6px}.arena-slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arena-slot img{width:22px;height:22px;object-fit:contain}.arena-slot b{margin-left:auto}.arena-slot[data-winner=true]{color:#ffda89;background:#514530}.arena-bye{font-size:.84em;color:#bbd0dd}
-.arena-links{flex:0 0 clamp(15px,4vw,50px);width:clamp(15px,4vw,50px);align-self:stretch;height:auto;min-height:0;margin-top:25px;overflow:visible}.arena-links path{fill:none;stroke:#d8b065;stroke-width:2}.arena-links .placement{stroke:#82b5d5;stroke-dasharray:4 2}
+.arena-links{flex:0 0 clamp(15px,4vw,50px);width:clamp(15px,4vw,50px);align-self:stretch;height:auto;min-height:0;margin-top:25px;overflow:visible}.arena-travelling-winner{position:fixed;pointer-events:none;z-index:100;display:flex;align-items:center;gap:4px;padding:2px 6px;border:2px solid #f5c45f;background:#15212f;color:#ffe8a1;border-radius:5px}.arena-travelling-winner img{width:24px;height:24px;object-fit:contain}
+.fighter-attributes{display:flex;gap:4px;margin-top:5px}.fighter-attributes span{display:grid;min-width:3.8em;padding:3px 6px;background:#152332ee;border-top:2px solid #bf9766}.fighter-attributes span small{font:600 11px system-ui;color:#dadfe4}.fighter-attributes span b{font:bold clamp(14px,2.4vw,30px)/1.1 system-ui;color:#ffdc9d}
+.arena-slot[data-outcome=loss]{color:#a8b4c2}.arena-slot[data-outcome=loss] b{color:#d8a9aa}.arena-links path[data-player=""]{opacity:.32}.arena-links .arena-advance-marker{fill:#fff3a6;stroke:#edaa47}.arena-links path[data-advance=true]{animation:foxyAdvance 1.1s ease-out;stroke-width:3}@keyframes foxyAdvance{from{stroke-dasharray:1 160}to{stroke-dasharray:160 0}}@media(prefers-reduced-motion:reduce){.arena-links path[data-advance=true]{animation:none}.arena-advance-marker{display:none}}
+.arena-links path{fill:none;stroke:#d8b065;stroke-width:2}.arena-links .placement{stroke:#82b5d5;stroke-dasharray:4 2}
 `;
       style.textContent += `
 #boardModal.party-arena-shell:has(.party-modes,.party-select){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;overflow:hidden;border:0;transform:none!important;border-radius:0}
