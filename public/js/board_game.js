@@ -9967,7 +9967,7 @@ function isFoxyParty() { return state.gameState?.mode === "foxy-party"; }
 function applyFoxyPartyPayload(message) {
   const payload=message.payload,game=payload?.gameState,F=fightingModule();
   if(!F||game?.mode!=="foxy-party"||payload.battleState||!/^[-A-Za-z0-9_:.]{1,120}$/.test(game.partyRoundId||"")
-    ||game.phase!=="main"||!Array.isArray(game.players)||game.players.length<1||game.players.length>4
+    ||game.phase!=="main"||!Array.isArray(game.players)||game.players.length<1||game.players.length>8
     ||game.players.some(p=>typeof p.id!=="string"||!p.id||!Number.isSafeInteger(p.userId))
     ||new Set(game.players.map(p=>p.id)).size!==game.players.length)return false;
   if(game.activeFightingTournament)F.normalize(game.activeFightingTournament,game);
@@ -9976,16 +9976,57 @@ function applyFoxyPartyPayload(message) {
   boardLan.awaitingInitialState=false;boardLan.initialStateCanSeed=false;boardLan.lastError="";
   resetBoardLanInitialRestoreTracking();renderAll();return true;
 }
+async function startPartyPractice() {
+  const game = state.gameState;
+  if (!isFoxyParty() || game.activeFightingTournament || startPartyPractice.session || fightingStartPending) return;
+  const session = { round: game.partyRoundId, binding: null };
+  startPartyPractice.session = session;
+  fightingUiKey = "";
+  renderFoxyPartyEntry();
+  try {
+    await refreshFightingCapability({ force: true });
+    if (state.gameState?.partyRoundId !== session.round || state.gameState.activeFightingTournament) throw new Error("party_changed");
+    const bridge = fightingBridge();
+    if (!bridge?.available()) throw new Error("fighting_provider_unavailable");
+    const eventId = "practice:" + session.round;
+    const matchId = eventId + ":" + Date.now();
+    const opened = await bridge.open({ protocol: 1, eventId, matchId, role: "host", mode: "versusCpu", roomCode: null,
+      providerVersion: bridge.providerVersion, p1: { playerId: "trainee", name: "練習者", controller: "human" },
+      p2: { playerId: "dummy", name: "陪練", controller: "cpu" } });
+    if (!opened?.opened || !opened.nonce) throw new Error("practice_open_failed");
+    session.binding = { protocol: 1, eventId, matchId, nonce: opened.nonce };
+  } catch (error) {
+    startPartyPractice.session = null;
+    fightingUiError = "練習場未能開啟，可以重新進入。";
+    fightingUiKey = "";
+    renderFightingUi();
+  }
+}
+async function pollPartyPractice() {
+  const session = startPartyPractice.session;
+  if (!session?.binding) return;
+  const binding = session.binding, bridge = fightingBridge();
+  if (handleFoxyPartyLobbyNavigation.pending || state.gameState?.partyRoundId !== session.round || state.gameState?.activeFightingTournament) await bridge.close(binding);
+  const batch = await bridge.poll(binding);
+  for (const event of (Array.isArray(batch) ? batch : batch?.messages || [])) {
+    if (event.eventId !== binding.eventId || event.matchId !== binding.matchId || event.nonce !== binding.nonce) continue;
+    if (event.type === "error") await bridge.close(binding);
+    if (event.type === "closed") { startPartyPractice.session = null; fightingUiKey = ""; }
+  }
+}
 function renderFoxyPartyEntry() {
   const game=state.gameState;
   if(!isFoxyParty()||game.activeFightingTournament)return;
   const driver=localPlayerIsLobbyHost();
-  const key=`party:${game.partyRoundId}:${driver}:${fightingUiError}:${fightingStartPending}`;
+  const busy = fightingStartPending || !!startPartyPractice.session;
+  const key=`party:${busy}:${game.partyRoundId}:${driver}:${fightingUiError}:${fightingStartPending}`;
   if(key===fightingUiKey&&refs.modalBack.classList.contains("open"))return;
   fightingUiKey=key;
-  openModal('<section class="fighting-start-status"><h2>弗克西派對・格鬥</h2><p>四人淘汰賽，空位由 CPU 補齊。派對重抽免費、最多三次；只排名，不影響航海紀錄。</p>'
+  openModal('<section class="fighting-start-status"><h2>弗克西派對・格鬥</h2><p>錦標賽開放 1～8 人，自由選角。少於四人由 CPU 補位，五人以上先打資格賽。練習場可自行選角、設定陪練。</p>'
     +(fightingUiError?'<p role="alert">'+escapeModalText(fightingUiError)+'</p>':'')
-    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(fightingStartPending?' disabled':'')+'>開始抽角</button><button class="board-action-btn" id="fightingStartCancelBtn"'+(fightingStartPending?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"force-choice no-backdrop-close");
+    +'<button class="board-action-btn" data-fighting-action="practice"'+(busy?' disabled':'')+'>自由練習</button>'
+    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'>開始錦標賽</button><button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"force-choice no-backdrop-close");
+  refs.modal.querySelectorAll("[data-fighting-action]").forEach(button => button.addEventListener("click", () => { if (button.dataset.fightingAction === "practice") void startPartyPractice(); }));
   document.getElementById("fightingStartRetryBtn")?.addEventListener("click",()=>{void startFightingSeaEvent(currentPlayer(),{id:game.partyRoundId,kind:"party"});});
   document.getElementById("fightingStartCancelBtn")?.addEventListener("click",()=>{void returnFoxyParty();});
 }
@@ -10004,6 +10045,10 @@ function handleFoxyPartyLobbyNavigation(message) {
     if(handleFoxyPartyLobbyNavigation.pending===message)handleFoxyPartyLobbyNavigation.pending=null;
     return;
   }
+  if (startPartyPractice.session) {
+    handleFoxyPartyLobbyNavigation.pending = message;
+    return;
+  }
   if(fightingRunner?.state()){
     // The room host may return while another player's native result view is
     // still tearing down. Preserve that one authoritative navigation, close
@@ -10019,7 +10064,7 @@ function handleFoxyPartyLobbyNavigation(message) {
   function fightingStartReady() {
     const module = fightingModule(), capability = module?.capability(fightingBridge());
     const count = state.gameState?.players?.length || 0;
-    if (!capability?.available || count < 1 || count > 4 || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
+    if (!capability?.available || count < 1 || count > (isFoxyParty() ? 8 : 4) || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
     if (!boardLan.enabled && typeof window.crypto?.getRandomValues !== "function") return false;
     return module.schemaVersion === 4 && (!boardLan.enabled || fightingRemoteCapabilities.available && fightingRemoteCapabilities.providerVersion === capability.providerVersion && Number(fightingRemoteCapabilities.tournamentVersion || 0) >= 4);
   }
@@ -10126,14 +10171,20 @@ function handleFoxyPartyLobbyNavigation(message) {
     const key = `${t.eventId}:${t.revision}:${presentationStep}:${fightingUiError}:${fightingCanResume()}:${fightingLocalControlledIds().join(",")}:${renderFightingUi.viewerLaunchKey || ""}`;
     if (key === fightingUiKey && refs.modal.classList.contains("fighting-tournament-modal")) return;
     fightingUiKey = key;
+    const pageKey = t.eventId + ":" + t.draft?.cursor;
+    if (renderFightingUi.pageKey !== pageKey) { renderFightingUi.pageKey = pageKey; renderFightingUi.selectionPage = 0; }
     const competitionOffersVisible = t.briefingPending === true && !!t.competitionChoice && presentationStep === "category";
-    openModal(module.markup(t, { controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
+    openModal(module.markup(t, { freePartySelection: isFoxyParty(), selectionPage: renderFightingUi.selectionPage, controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
       competitionMarkup: typeof fightingCompetitionChoiceMarkup === "function" ? fightingCompetitionChoiceMarkup : undefined }),
       "fighting-tournament-modal" + (competitionOffersVisible ? " sea-event-choice-modal fighting-competition-choice-modal" : t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
     refs.modal.querySelectorAll("[data-fighting-action]").forEach((button) => button.addEventListener("click", () => {
       if (button.disabled) return;
       const action = button.dataset.fightingAction, current = state.gameState?.activeFightingTournament, match = current && module.currentMatch(current);
       if (!current || current.eventId !== t.eventId || renderFightingUi.viewerLaunchKey) return;
+      if (action === "previous-page" || action === "next-page") {
+        renderFightingUi.selectionPage += action === "next-page" ? 1 : -1;
+        fightingUiKey = ""; renderFightingUi(); return;
+      }
       if (action === "reveal-category") {
         if (current.briefingPending !== true) return;
         button.disabled = true; fightingPresentation = { eventId: current.eventId, step: "category" }; fightingUiKey = ""; scheduleFightingUi(); return;
@@ -10173,6 +10224,13 @@ function handleFoxyPartyLobbyNavigation(message) {
         return;
       }
       const playerId = button.dataset.playerId || module.requiredReporters(current, match || {}).find((pid) => fightingLocalControlledIds().includes(pid)) || current.source.playerId;
+      if (action === "pick-character") {
+        const character = button.dataset.fightingCharacter;
+        if (!isFoxyParty() || !character) return;
+        button.disabled = true;
+        void fightingCommand({ type: action, playerId, character }).catch(fightingError);
+        return;
+      }
       const entry = module.draftEntry(current, playerId), draftAction = ["draw", "reroll", "lock"].includes(action);
       const commandId = draftAction ? `fighting-draft:${current.eventId}:${playerId}:${action}:${entry?.history.length || 0}` : undefined;
       if (draftAction) button.disabled = true;
@@ -10323,6 +10381,7 @@ function handleFoxyPartyLobbyNavigation(message) {
           fightingCapabilityKey = capKey;
           boardLan.socket.emit("BOARD_FIGHTING_ACTION", { type: "capability", roomCode: boardLan.roomCode, protocol: 1, ...cap, competitionVersion: 2, tournamentVersion: module.schemaVersion }, (value = {}) => { if (value.capabilities && module.capability(fightingBridge()).providerVersion === cap.providerVersion) fightingRemoteCapabilities = value.capabilities; });
         }
+        await pollPartyPractice();
         await fightingRunner.tick();
         if (handleFoxyPartyLobbyNavigation.pending) handleFoxyPartyLobbyNavigation(handleFoxyPartyLobbyNavigation.pending);
         finishFightingResume();
@@ -14180,7 +14239,7 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
       }
       if (campaignInitialLoadRequested) showBoardLanInitialStateWait({ force: true });
       boardLan.socket.emit("BOARD_JOIN_GAME", {
-        partyProtocol: 1,
+        partyProtocol: 2,
         roomCode: boardLan.roomCode || state.lobby?.roomCode || "",
         profile: boardLanProfilePayload(),
         ...(boardStateReceiver ? { stateEncoding: window.BoardStateWire.codec } : {}),

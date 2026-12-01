@@ -21,6 +21,31 @@
         "kind": "launcher",
         "version": "1.2.6"
       }
+    },
+    {
+      "id": "crew-ace-1.2.6",
+      "status": "published",
+      "publishedAt": "2026-09-27T13:20:00.000Z",
+      "scope": "shop",
+      "category": "character",
+      "version": "1.2.6",
+      "title": "Q版艾斯登場",
+      "summary": "白鬍子海賊團第二隊隊長來到角色生活基地，商城售價 18 金幣。",
+      "body": [
+        "Q版艾斯正式上架，可使用啟動器商城金幣購買，售價 18 金幣。",
+        "購買後艾斯會加入生活基地，具備四個方向的走路動畫、表情動作、日常活動與符合人物關係的互動台詞。",
+        "可點選艾斯聊天、查看詳情與親密度，也能安排工作並依現有規則領取商城金幣。",
+        "房間最多可同時擺放 10 位角色。若房間已滿，請先在布置模式收回一位角色，再購買艾斯。"
+      ],
+      "requiredRelease": {
+        "kind": "launcher",
+        "version": "1.2.6"
+      },
+      "requiresCharacterId": "room-character-ace",
+      "cta": {
+        "kind": "shop",
+        "itemId": "room-character-ace"
+      }
     }
   ]
 }

@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'), folder=path.join(root,'public','board-f
 // every non-UI owned input stays byte-identical. UI/controls may change; game,
 // roster, text or patch semantics require an explicit compatibility re-audit.
 const legacyCompatibilityPins={
-  'engine-session.js':'901f09db840b2d2ebd70f268a68180ae8474ae14098502b52e0f4de4b889c16f',
+  'engine-session.js':'f264b123135200fb0ab0df7c576f394d0d6e3828c6096438130090a613b83f6a',
   'adapter.js':'40937f44128ee642465ed23806b832325478dc24f2dfa7eb35e6f883d666f740',
   'patcher.js':'968afabb7cef2f44c75f0e172a7ac1baaa2c10501f5bd032e4e32a48233f107a',
   'provider-contract.js':'523a7020be8c79937ea7ae304cbb88f4d77707fcce07293f2498b19dcbdc2fdb',

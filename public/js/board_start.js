@@ -842,7 +842,7 @@
     if (!onlineReady()) return false;
     const roomId = sanitizeRoomCode(roomIdInput || refs.roomCodeInput.value);
     boardSocket.socket.emit("BOARD_JOIN_ROOM", {
-      partyProtocol: 1,
+      partyProtocol: 2,
       roomCode: roomId,
       create,
       ...(create && foxyPartyIntent ? { mode: "foxy-party" } : {}),
@@ -991,7 +991,7 @@
   function syncOnlineLobbyProfile() {
     if (!onlineReady() || !state.lobby?.roomCode) return;
     boardSocket.socket.emit("BOARD_JOIN_ROOM", {
-      partyProtocol: 1,
+      partyProtocol: 2,
       roomCode: state.lobby.roomCode,
       create: false,
       profile: boardProfilePayload(),
@@ -1742,7 +1742,7 @@
       const targetRoomCode = visitingRecords ? "" : state.lobby?.roomCode || (query.get("room") ? sanitizeRoomCode(query.get("room")) : "");
       if (targetRoomCode) {
         boardSocket.socket.emit("BOARD_JOIN_ROOM", {
-      partyProtocol: 1,
+      partyProtocol: 2,
           roomCode: targetRoomCode,
           create: false,
           profile: boardProfilePayload(),

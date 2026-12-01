@@ -25,6 +25,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff',
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.ca95da80',
 ]);
 async function resolveProviderIdentity(requested, manifest, data) {
   const hashFields=['sha256','localeSha256','displaySha256','viewerBuild'];
@@ -76,7 +77,6 @@ let releasingInputs = false;
 const abortController = new AbortController();
 let touchControls;
 let pendingRoomCode = null;
-let stageBackdrop;
 // Bundled as a classic script so the provider importmap is installed before
 // the first ES module, including on WebKit versions with one importmap only.
 const featureBase = new URL('.', document.currentScript.src);
@@ -225,60 +225,6 @@ function installGameplayInteractionGuard(root, signal) {
 
 // Reuse the original engine's already requested stage Image for decorative
 // gutters. Never enlarge the combat canvas or copy its fighters / HUD.
-function createStageBackdrop(element, stageModule, moduleUrl, signal) {
-  let generation = 0;
-  let retryTimer;
-  let pendingImage;
-  let pendingLoad;
-  let disposed = false;
-  const moduleAddress = new URL(moduleUrl, location.href);
-  const allowedOrigin = moduleAddress.origin;
-  // Only this audited stage export family is used for scenery. Future engines
-  // keep the original dark gutter until their background getter is checked.
-  const knownScenery = /(?:^|\/)stage--hTMkePZ\.js$/.test(moduleAddress.pathname);
-  function clear() {
-    generation++;
-    clearTimeout(retryTimer);
-    if (pendingImage && pendingLoad) pendingImage.removeEventListener('load', pendingLoad);
-    pendingImage = pendingLoad = null;
-    element.style.backgroundImage = '';
-    delete element.dataset.ready;
-  }
-  function setStage(stageId) {
-    clear();
-    if (disposed || !knownScenery || typeof stageId !== 'string' || !/^[a-z0-9-]{1,80}$/.test(stageId) || typeof stageModule?.o !== 'function') return;
-    const current = generation;
-    const read = attempt => {
-      if (disposed || current !== generation) return;
-      let image;
-      try { image = stageModule.o(stageId); } catch { return; }
-      if (!image) {
-        if (attempt < 50) retryTimer = setTimeout(() => read(attempt + 1), 100);
-        return;
-      }
-      const paint = () => {
-        if (disposed || current !== generation || !image.complete || !image.naturalWidth) return;
-        let url;
-        try { url = new URL(image.currentSrc || image.src, location.href); } catch { return; }
-        if (!['http:', 'https:'].includes(url.protocol) || ![allowedOrigin, location.origin].includes(url.origin)) return;
-        element.style.backgroundImage = `url(${JSON.stringify(url.href)})`;
-        element.dataset.ready = '';
-      };
-      if (image.complete) paint();
-      else {
-        pendingImage = image;
-        pendingLoad = paint;
-        image.addEventListener('load', paint, { once:true });
-      }
-    };
-    read(0);
-  }
-  function dispose() { if (disposed) return; clear(); disposed = true; }
-  if (signal?.aborted) dispose();
-  else signal?.addEventListener('abort', dispose, { once:true });
-  return { setStage, clear, dispose };
-}
-
 function keyData(code) {
   return code.startsWith('Key') ? { key:code.slice(3).toLowerCase(), code } : { key:code, code };
 }
@@ -407,14 +353,12 @@ function close(reason = 'user') {
   releaseInputs();
   session?.dispose?.(reason);
   touchControls?.dispose();
-  stageBackdrop?.dispose();
   abortController.abort();
   displayAdapter?.clear();
   post('closed', { reason });
 }
 function fail(error) {
   releaseInputs();
-  stageBackdrop?.clear();
   if (touchControls) touchControls.setPhase('error');
   status.hidden = false;
   begin.hidden = true;
@@ -492,9 +436,7 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
-      stageBackdrop=createStageBackdrop(document.getElementById('scene-backdrop'),modules.stage,manifest.modules.stage,abortController.signal);
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
-        if(type==='match-started')stageBackdrop.setStage(data.stage);
         post(type,data);
       },signal:abortController.signal});
       if(pendingRoomCode)session.updateRoom?.(pendingRoomCode);

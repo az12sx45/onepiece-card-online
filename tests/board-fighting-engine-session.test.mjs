@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { randomInt as secureRandomInt } from 'node:crypto';
+import { createHash, randomInt as secureRandomInt } from 'node:crypto';
 
 const source = await readFile(new URL('../public/board-fighting/engine-session.js', import.meta.url), 'utf8');
 const { startEngineSession } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
@@ -375,15 +375,21 @@ test('a completed CPU-only draft uses original random stage and two original con
 test('current public OnlineSelect/OnlineStage methods retain real ready, stage and start protocol under the draft lock', async () => {
   // Execute only these two original scene classes in a UI/transport harness.
   // This is not a simulation, a real peer connection, or a gameplay result.
-  const response = await fetch('https://www.one-piexel.gg/assets/online-Opln6Pq2.js');
+  const config = JSON.parse(await readFile(new URL('../config/board-fighting-pack.json', import.meta.url)));
+  const index = JSON.parse(await readFile(new URL('../config/board-fighting-vendor-manifest.json', import.meta.url)));
+  const file = index.files.find(row => row.path === config.modules.online);
+  const response = await fetch(`https://onepiece-card-online.onrender.com/board-fighting/vendor/${index.pack}/${file.path}`);
   assert.equal(response.status, 200);
-  const remote = await response.text();
-  const selectStart = remote.indexOf('gc=class extends ut{');
-  const stageStart = remote.indexOf('_c=class{', selectStart);
-  const versusStart = remote.indexOf('vc=class extends ft{', stageStart);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.length, file.bytes);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256);
+  const remote = bytes.toString('utf8');
+  const selectStart = remote.indexOf('vc=class extends ut{');
+  const stageStart = remote.indexOf('yc=class{', selectStart);
+  const versusStart = remote.indexOf('bc=class extends ft{', stageStart);
   assert.ok(selectStart >= 0 && stageStart > selectStart && versusStart > stageStart);
-  assert.match(remote.slice(-9000), /gc as OnlineSelectScene/);
-  assert.match(remote.slice(-9000), /_c as OnlineStageScene/);
+  assert.match(remote.slice(-9000), /vc as OnlineSelectScene/);
+  assert.match(remote.slice(-9000), /yc as OnlineStageScene/);
   const f = fixture({ mode: 'online', p1: { character: 'nami' }, p2: { character: 'luffy' } });
   class OriginalBaseContract {
     constructor(app) { this.app = app; this.t = 0; this.cursors = [{ index: 0, locked: false }, { index: 1, locked: false }]; }
@@ -395,28 +401,28 @@ test('current public OnlineSelect/OnlineStage methods retain real ready, stage a
   class QuitBoxContract { open = false; }
   const roster = f.modules.characters.t;
   const bindings = {
-    ut: OriginalBaseContract, Qs: QuitBoxContract, t: roster,
+    ut: OriginalBaseContract, ec: QuitBoxContract, t: roster,
     bt: index => roster[index].id, pt: id => roster.findIndex(character => character.id === id),
     wt: f.modules.scenes.lockPick, Mt: cursor => { cursor.locked = false; },
     w() {}, ce() {}, Dt: () => 'marineford', Ot: () => -1, At: 'hidden',
     l: () => false, N: [{ id: 'marineford' }, { id: 'baratie' }],
-    Ks: (p1, p2, stage) => ({ mode: 'versus', p1, p2, stage, cpuLevel: 0 }),
-    vc: OriginalVersusTransitionContract
+    Js: (p1, p2, stage) => ({ mode: 'versus', p1, p2, stage, cpuLevel: 0 }),
+    bc: OriginalVersusTransitionContract
   };
   const selectClass = remote.slice(selectStart, stageStart).replace(/,$/, ';');
   const stageClass = remote.slice(stageStart, versusStart).replace(/,$/, ';');
-  const native = new Function(...Object.keys(bindings), `var ${selectClass} var ${stageClass} return { gc, _c };`)(...Object.values(bindings));
-  f.modules.online.OnlineSelectScene = native.gc;
-  f.modules.online.OnlineStageScene = native._c;
+  const native = new Function(...Object.keys(bindings), `var ${selectClass} var ${stageClass} return { Select: vc, Stage: yc };`)(...Object.values(bindings));
+  f.modules.online.OnlineSelectScene = native.Select;
+  f.modules.online.OnlineStageScene = native.Stage;
   const handle = f.start();
   const session = new f.modules.online.OnlineSession();
   Object.assign(session, { app: f.app, nextKind: () => null, watchLobby() {}, pickTick: () => false,
     nextSeed: () => 987, putBack(messages) { this.inbox.unshift(...messages); } });
-  f.app.go(new native.gc(session));
+  f.app.go(new native.Select(session));
   assert.deepEqual(session.sent, [{ type: 'select', char: 'nami', ready: true }]);
   session.inbox.push({ type: 'select', char: 'luffy', ready: true });
   f.app.tick([{ action: 'back' }, { action: 'right' }]);
-  assert.ok(f.app.scene instanceof native._c);
+  assert.ok(f.app.scene instanceof native.Stage);
   assert.deepEqual(session.sent.at(-1), { type: 'stage', stage: 'marineford' });
   f.app.tick([{ action: 'back' }, { action: 'right' }, { action: 'confirm' }]);
   assert.ok(f.app.scene instanceof OriginalVersusTransitionContract);
@@ -425,17 +431,17 @@ test('current public OnlineSelect/OnlineStage methods retain real ready, stage a
   assert.equal(f.events.filter(event => event.type === 'match-result').length, 0);
   handle.dispose();
   const guest = fixture({ mode: 'online', role: 'guest', p1: { character: 'nami' }, p2: { character: 'luffy' } });
-  guest.modules.online.OnlineSelectScene = native.gc;
-  guest.modules.online.OnlineStageScene = native._c;
+  guest.modules.online.OnlineSelectScene = native.Select;
+  guest.modules.online.OnlineStageScene = native.Stage;
   const guestHandle = guest.start();
   const guestSession = new guest.modules.online.OnlineSession();
   Object.assign(guestSession, { app: guest.app, side: 1, nextKind: () => null, watchLobby() {}, pickTick: () => false,
     putBack(messages) { this.inbox.unshift(...messages); } });
-  guest.app.go(new native.gc(guestSession));
+  guest.app.go(new native.Select(guestSession));
   assert.deepEqual(guestSession.sent, [{ type: 'select', char: 'luffy', ready: true }]);
   guestSession.inbox.push({ type: 'select', char: 'nami', ready: true }, { type: 'stage', stage: 'marineford' });
   guest.app.tick([{ action: 'back' }, { action: 'left' }]);
-  assert.ok(guest.app.scene instanceof native._c);
+  assert.ok(guest.app.scene instanceof native.Stage);
   guestSession.inbox.push({ type: 'start', p1: 'nami', p2: 'luffy', stage: 'baratie', seed: 987 });
   guest.app.tick([{ action: 'back' }]);
   assert.ok(guest.app.scene instanceof OriginalVersusTransitionContract);
@@ -503,7 +509,7 @@ test('guest awaiting a room does not mistake an existing boot title for cancella
 
 test('the locked numeric engine result is accepted after the actual schema2 Board draw/lock contract', () => {
   const require = createRequire(import.meta.url);
-  const fighting = require('../public/js/board_fighting_event');
+  const fighting = require('./fixtures/board-fighting-schema2.js');
   const fighters = require('../public/board-fighting/roster.json').fighters;
   assert.equal(fighters.length, 53);
   let game = {
@@ -689,4 +695,15 @@ test('READY dedupe does not suppress error/result or weaken the existing outgoin
   assert.deepEqual(native.events.map(event => event.type), ['ready', 'error', 'match-started', 'match-result', 'closed']);
   assert.equal(native.events[1].data.message, 'explicit fixture error');
   assert.equal(native.events[3].data.winnerSide, 0);
+});
+
+test('party practice opens the original training selector while a tournament keeps its rules', () => {
+  const practice = fixture({eventId:'practice:room', mode:'versusCpu'});
+  const handle = practice.start();
+  assert.equal(practice.app.scene.mode, 'training');
+  handle.dispose();
+  const tournament = fixture({eventId:'tournament:room', mode:'versusCpu'});
+  const active = tournament.start();
+  assert.equal(tournament.app.scene.mode, 'versusCpu');
+  active.dispose();
 });

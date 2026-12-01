@@ -15,8 +15,6 @@
     /* Game surfaces never open iOS callouts; room/chat editors remain editable. */
     body,body *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
     body :read-write,input,textarea,select{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
-    #scene-backdrop{position:absolute;inset:0;pointer-events:none;z-index:0;background-size:cover;background-position:center;opacity:0;filter:brightness(.5) saturate(.85)}
-    #scene-backdrop[data-ready]{opacity:1}
     /* Only the stage scenery extends. The arena, HUD and sprites stay intact. */
     #screen{position:relative;z-index:1}
     /* Keep the complete original 640x360 arena, with controls over its corners. */
@@ -61,7 +59,6 @@
   </style>
 </head>
 <body>
-  <div id="scene-backdrop" aria-hidden="true"></div>
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
   <div id="identity"></div>
   <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>

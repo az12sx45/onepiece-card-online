@@ -2137,7 +2137,7 @@ async function saveBoardCampaignProgress(room, identity, message = {}){
 function serializeBoardLobby(room){
   let cpuOrdinal = 0;
   return {
-    ...(room.mode === "foxy-party" ? { mode: room.mode, partyRoundId: room.partyRoundId || null } : {}),
+    ...(room.mode === "foxy-party" ? { mode: room.mode, partyProtocol: room.partyProtocol || 1, partyRoundId: room.partyRoundId || null } : {}),
     roomId: room.roomCode,
     roomCode: room.roomCode,
     roomName: room.roomName,
@@ -4269,7 +4269,7 @@ io.on("connection", (socket) => {
       let room = roomCode ? boardRooms.get(roomCode) : null;
       const createsParty = !room && wantsCreate && payload.mode === "foxy-party";
       if(createsParty || room?.mode === "foxy-party"){
-        if(payload.partyProtocol !== 1) return cb?.({ ok:false, error:"party_update_required" });
+        if(![1, 2].includes(payload.partyProtocol) || (!createsParty && payload.partyProtocol < (room.partyProtocol || 1))) return cb?.({ ok:false, error:"party_update_required" });
         profile = authenticatedBoardProfile(socket, payload.profile);
         if(!profile) return cb?.({ ok:false, error:"auth_required" });
       }
@@ -4277,6 +4277,8 @@ io.on("connection", (socket) => {
         room = createBoardRoom(roomCode || makeBoardRoomCode(), profile);
         if(createsParty){
           room.mode = "foxy-party";
+          room.partyProtocol = payload.partyProtocol;
+          room.maxPlayers = payload.partyProtocol === 2 ? 8 : 4;
           room.roomName = `弗克西派對・${profile.name}`;
         }
         roomCode = room.roomCode;
@@ -4294,7 +4296,7 @@ io.on("connection", (socket) => {
         ? joinBoardCampaignRoom(room, profile, socket.id)
         : upsertBoardPlayer(room, profile, socket.id);
       if(!joined.ok) return cb?.({ ok:false, error:joined.error || "join_failed" });
-      if(room.mode === "foxy-party") room.sockets.get(socket.id).partyProtocol = 1;
+      if(room.mode === "foxy-party") room.sockets.get(socket.id).partyProtocol = payload.partyProtocol;
       socket.data.boardRoomCode = room.roomCode;
       socket.data.boardProfile = profile;
       socket.join(`board:${room.roomCode}`);
@@ -4457,7 +4459,7 @@ io.on("connection", (socket) => {
         const humans = room.players.filter((player) => !boardPlayerIsCpu(player));
         const currentSockets = [...room.sockets.values()];
         if(humans.some(player => !currentSockets.some(meta =>
-          meta.partyProtocol === 1 && Number(meta.userId) === Number(player.userId) &&
+          [1, 2].includes(meta.partyProtocol) && meta.partyProtocol >= (room.partyProtocol || 1) && Number(meta.userId) === Number(player.userId) &&
           meta.clientId === player.clientId))){
           return cb?.({ ok:false, error:"party_update_required" });
         }
@@ -4543,7 +4545,7 @@ io.on("connection", (socket) => {
       if(!room) return cb?.({ ok:false, error:"not_found" });
       let profile = normalizeBoardProfile(payload.profile || socket.data.boardProfile || {});
       if(room.mode === "foxy-party"){
-        if(payload.partyProtocol !== 1 && room.sockets.get(socket.id)?.partyProtocol !== 1){
+        if(![1, 2].some(protocol => protocol >= (room.partyProtocol || 1) && (payload.partyProtocol === protocol || room.sockets.get(socket.id)?.partyProtocol === protocol))){
           return cb?.({ ok:false, error:"party_update_required" });
         }
         profile = authenticatedBoardProfile(socket, payload.profile);
@@ -4601,7 +4603,7 @@ io.on("connection", (socket) => {
       socket.data.boardProfile = profile;
       socket.join(`board:${room.roomCode}`);
       const socketMeta = room.sockets.get(socket.id) || profile;
-      if(room.mode === "foxy-party") socketMeta.partyProtocol = 1;
+      if(room.mode === "foxy-party") socketMeta.partyProtocol = [1, 2].includes(payload.partyProtocol) ? Math.max(payload.partyProtocol, room.partyProtocol || 1) : (room.partyProtocol || 1);
       const worldBindingChanged = rebindBoardWorldClientAfterJoin(room, socket, joined.player);
       boardStateSender.reset(socket, payload.stateEncoding);
       const canSeedState = boardSocketIsRoomHost(room, socketMeta);

@@ -50,7 +50,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         if (meta && cap.available && isRoomHost(room, meta)) providerVersions.add(cap.providerVersion);
       }
     }
-    const available = !!game && (game.players || []).length >= 1 && (game.players || []).length <= 4 && humans.length === availablePlayerIds.length && providerVersions.size === 1;
+    const available = !!game && (game.players || []).length >= 1 && (game.players || []).length <= (room.mode === "foxy-party" && room.partyProtocol === 2 ? 8 : 4) && humans.length === availablePlayerIds.length && providerVersions.size === 1;
     const liveSockets = io?.sockets?.sockets;
     const operatorSockets = [...room.sockets.entries()].filter(([socketId, meta]) => (!liveSockets || liveSockets.get(socketId)?.connected === true)
       && ((game?.players || []).some((player) => canDrivePlayer(player, room, meta, meta.clientId)) || humans.length === 0 && isRoomHost(room, meta)));
@@ -116,7 +116,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
       if (message.type === "room" && typeof message.matchRoomCode !== "string") return { ok: false, error: "fighting_invalid_room", ...envelope(room) };
       const ctx = context(room, socket), game = room.gamePayload.gameState;
       if (room.mode === "foxy-party") {
-        if (game.mode !== "foxy-party" || !room.partyRoundId || game.partyRoundId !== room.partyRoundId) {
+        if (game.mode !== "foxy-party" || !room.partyRoundId || game.partyRoundId !== room.partyRoundId || game.players.length > (room.partyProtocol === 2 ? 8 : 4)) {
           return { ok: false, error: "fighting_invalid_party_round", ...envelope(room) };
         }
         ctx.partyAuthority = true;

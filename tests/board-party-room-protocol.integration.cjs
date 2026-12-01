@@ -1,0 +1,99 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),path=require('node:path');
+const {createServer}=require('node:http'),{createRequire}=require('node:module'),{once}=require('node:events');
+const root=process.env.PARTY_SOURCE_ROOT||path.join(__dirname,'..');
+const req=createRequire(path.join(process.env.PARTY_DEPENDENCY_ROOT||root,'package.json'));
+const {Server}=req('socket.io');
+globalThis.WebSocket ||=req('ws');
+const {io:connect}=req(path.resolve(path.dirname(req.resolve('socket.io')),'../client-dist/socket.io.js'));
+const source=fs.readFileSync(path.join(root,'server/index.js'),'utf8');
+const http=createServer(),io=new Server(http,{serveClient:false,transports:['websocket']});
+const rooms=new Map();
+const ctx=vm.createContext({crypto,console,io,boardRooms:rooms,BOARD_DB_PERSISTENCE_ENABLED:true,
+ emitBoardRoomList(){},serializeBoardRoomList:()=>[],makeBoardRoomCode:()=>'PARTY'});
+for(const name of ['sanitizeBoardRoomCode','authenticatedBoardProfile','normalizeBoardProfile','createBoardRoom','boardPlayerKey','upsertBoardPlayer','serializeBoardLobby','boardPlayerIsCpu','boardSocketIsRoomHost','boardActorMatchesSocket','boardSocketCanDriveActor','emitBoardLobby']){
+ const i=source.indexOf('function '+name+'('),j=source.indexOf('\n}',i);assert(i>=0&&j>i);vm.runInContext(source.slice(i,j+2),ctx);
+}
+const names=['BOARD_JOIN_ROOM','BOARD_LOBBY_READY','BOARD_START_GAME','BOARD_PARTY_RETURN'];
+const wire=(start,end)=>{const i=source.indexOf(start),j=source.indexOf(end,i);assert(i>=0&&j>i);return source.slice(i,j)};
+let code=wire('  socket.use((packet, next) => {','  socket.on("CHESS_ROOM_LIST"');
+for(const name of names){const i=source.indexOf('  socket.on("'+name+'"'),j=source.indexOf('\n  });',i);assert(i>=0&&j>i);code+=source.slice(i,j+6)+'\n';}
+const install=vm.runInContext('(socket=>{'+code+'})',ctx);
+const F=require(path.join(root,'public/js/board_fighting_event'));
+const fighters=require(path.join(root,'public/board-fighting/roster.json')).fighters;
+const {createBoardStateSender}=require(path.join(root,'server/board-state-wire'));
+const {createBoardFightingService}=require(path.join(root,'server/board-fighting'));
+const service=createBoardFightingService({rooms,io,stateSender:createBoardStateSender(),canDrivePlayer:ctx.boardSocketCanDriveActor,isRoomHost:ctx.boardSocketIsRoomHost,sanitizeRoomCode:ctx.sanitizeBoardRoomCode,resolveProvider:async()=>({available:true,version:'fixture-version',fighters})});
+io.on('connection',s=>{s.data.socialProfile={userId:Number(s.handshake.auth.uid),name:'QA'};install(s);service.attach(s);});
+const clients=[]; const protocol=Number(process.argv[2]);const count=Number(process.argv[3]);
+const call=(s,event,body)=>s.timeout(3000).emitWithAck(event,{roomCode:'PARTY',...body});
+(async()=>{
+ http.listen(0,'127.0.0.1');await once(http,'listening');
+ for(let uid=801;uid<801+count;uid++){
+  const s=connect('http://127.0.0.1:'+http.address().port,{auth:{uid},transports:['websocket'],reconnection:false});
+  clients.push(s);await once(s,'connect',{signal:AbortSignal.timeout(5000)});
+ }
+ const [host,guest]=clients;
+ assert.equal((await call(host,'BOARD_JOIN_ROOM',{create:true,mode:'foxy-party',partyProtocol:protocol})).ok,true);
+ assert.equal((await call(guest,'BOARD_JOIN_ROOM',protocol===2?{partyProtocol:1}:{})).error,'party_update_required');
+ assert.equal(rooms.get('PARTY').players.length,1);
+ for(const s of clients.slice(1))assert.equal((await call(s,'BOARD_JOIN_ROOM',{partyProtocol:protocol})).ok,true);
+ assert.equal((await call(guest,'BOARD_START_GAME',{})).error,'host_only');
+ assert.equal((await call(host,'BOARD_START_GAME',{})).error,'not_all_ready');
+ const ready=async()=>{for(const s of clients.slice(1)) assert.equal((await call(s,'BOARD_LOBBY_READY',{ready:true})).ok,true);return {ok:true};};
+ assert.equal((await ready()).ok,true);
+ const start=async()=>{
+  const nav=clients.map(s=>once(s,'BOARD_NAV_GAME',{signal:AbortSignal.timeout(3000)}));
+  assert.equal((await call(host,'BOARD_START_GAME',{})).ok,true);
+  const id=rooms.get('PARTY').partyRoundId;
+  for(const [packet] of await Promise.all(nav)) assert.equal(packet.lobby.partyRoundId,id);
+  assert.equal(rooms.get('PARTY').gamePayload.gameState.players.length,count);
+  return id;
+ };
+ const first=await start();
+ if(protocol===2){
+  const room=rooms.get('PARTY'),state=()=>room.gamePayload.gameState;
+  let cap;
+  for(const client of clients){
+   cap=await call(client,'BOARD_FIGHTING_ACTION',{type:'capability',available:true,protocol:1,competitionVersion:2,tournamentVersion:4,providerVersion:'fixture-version'});
+   assert.equal(cap.ok,true);
+  }
+  assert.equal(cap.capabilities.available,true);
+  assert.equal(cap.capabilities.availablePlayerIds.length,count);
+  let serial=0;
+  const act=async(type,extra={},index=0)=>{
+   const t=state().activeFightingTournament;
+   const packet={type,commandId:'party-'+(++serial),eventId:t?.eventId||F.eventIdFor(state()),baseVersion:room.gameVersion,...extra};
+   if(t)packet.expectedRevision=t.revision;
+   const r=await call(clients[index],'BOARD_FIGHTING_ACTION',packet);
+   assert.equal(r.ok,true,type+': '+r.error);
+  };
+  const indexOf=id=>Number(id)-801;
+  await act('start',{partyRoundId:first,providerVersion:'fixture-version',transport:'online'});
+  while(state().activeFightingTournament.status==='drafting'){
+   const t=state().activeFightingTournament,entry=F.draftCurrent(t);
+   const fighter=t.draft.fighters.find(f=>!t.draft.entries.some(e=>e.character===f.id));
+   await act('pick-character',{playerId:entry.playerId,character:fighter.id},indexOf(entry.playerId));
+  }
+  for(let i=0;i<count;i++){
+   const t=state().activeFightingTournament,m=F.currentMatch(t);
+   assert.ok(m);
+   const binding={matchId:m.id,attempt:m.attempt};
+   for(const playerId of F.readyPlayers(t,m))await act('ready',{...binding,playerId},indexOf(playerId));
+   for(const playerId of F.requiredReporters(t,m)){
+    const envelope={...binding,playerId,nonce:'qa-native-'+i+'-'+playerId,providerVersion:'fixture-version'};
+    await act('opened',envelope,indexOf(playerId));
+    await act('result',{...envelope,winnerSide:0,p1Character:F.draftEntry(t,m.p1).character,p2Character:F.draftEntry(t,m.p2).character,stage:'fixture-stage'},indexOf(playerId));
+   }
+  }
+  const result=state().activeFightingTournament;
+  assert.equal(result.status,'ranking');assert.equal(F.standings(result).length,count);
+  await act('resume',{playerId:result.source.playerId});
+ }
+ const back=clients.map(s=>once(s,'BOARD_NAV_LOBBY',{signal:AbortSignal.timeout(3000)}));
+ assert.equal((await call(host,'BOARD_PARTY_RETURN',{partyRoundId:first,...(protocol===2?{eventId:'fighting-party:'+first}:{})})).ok,true);
+ for(const [packet] of await Promise.all(back)){assert.equal(packet.partyRoundId,first);assert.equal(packet.lobby.status,'waiting');}
+ assert.equal((await ready()).ok,true);
+ const second=await start();assert.notEqual(first,second);
+ assert.equal((await call(host,'BOARD_PARTY_RETURN',{partyRoundId:first})).error,'party_round_not_finished');
+ console.log('PASS: Socket.IO peers, mixed-version rejection, host/ready gates, both navigation events, second round and stale return');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{clients.forEach(s=>s.disconnect());await new Promise(r=>io.close(r));});

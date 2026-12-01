@@ -37,9 +37,9 @@
     mod
   ));
 
-  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/provider-contract.js
+  // public/board-fighting/provider-contract.js
   var require_provider_contract = __commonJS({
-    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/provider-contract.js"(exports, module) {
+    "public/board-fighting/provider-contract.js"(exports, module) {
       "use strict";
       function inspectProviderContract(source) {
         const one = (pattern, label) => {
@@ -160,7 +160,7 @@
     }
   });
 
-  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/patcher.js
+  // public/board-fighting/patcher.js
   function patchProviderEntry(source, manifest, resources) {
     if (!resources || resources.entry !== manifest.entry || typeof resources.resolve !== "function") throw new Error("\u683C\u9B25\u81EA\u67B6\u6A21\u7D44\u6E05\u55AE\u5C1A\u672A\u6838\u5C0D\u3002");
     const names = import_provider_contract.default.inspectProviderContract(source);
@@ -197,12 +197,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var import_provider_contract;
   var init_patcher = __esm({
-    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/patcher.js"() {
+    "public/board-fighting/patcher.js"() {
       import_provider_contract = __toESM(require_provider_contract());
     }
   });
 
-  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/adapter.js
+  // public/board-fighting/adapter.js
   function createDisplayAdapter({ locale, display = {}, expectedKeys, onMissing = () => {
   } }) {
     if (Object.keys(locale).length !== expectedKeys) throw new Error("\u7E41\u9AD4\u4E2D\u6587\u8CC7\u6599\u4E0D\u5B8C\u6574");
@@ -313,13 +313,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var CJK, FONT;
   var init_adapter = __esm({
-    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/adapter.js"() {
+    "public/board-fighting/adapter.js"() {
       CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
       FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
     }
   });
 
-  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/engine-session.js
+  // public/board-fighting/engine-session.js
   function applyCharacterPresentationTitles(roster) {
     const character = roster.find((entry) => entry.id === "caribou");
     if (!character) return () => {
@@ -742,7 +742,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         if (request.role === "host") app.go(new online.HostScene(app), true);
         else if (request.roomCode) updateRoom({ ...request, roomCode: request.roomCode });
       } else {
-        const mode = request.mode === "local" ? "versus" : "versusCpu";
+        const practice = request.mode === "versusCpu" && !charactersLocked && request.eventId.startsWith("practice:");
+        const mode = practice ? "training" : request.mode === "local" ? "versus" : "versusCpu";
         const setup = lockedLocalSetup();
         app.go(charactersLocked || request.mode === "cpuVsCpu" ? new scenes.VersusScene(app, setup) : new scenes.SelectScene(app, mode, setup), true);
       }
@@ -755,7 +756,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var MODES, ROLES, PRIVATE_ROOM, REQUIRED_SCENES, presentationTitles;
   var init_engine_session = __esm({
-    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/engine-session.js"() {
+    "public/board-fighting/engine-session.js"() {
       MODES = /* @__PURE__ */ new Set(["local", "versusCpu", "cpuVsCpu", "online"]);
       ROLES = /* @__PURE__ */ new Set(["host", "guest", "spectator"]);
       PRIVATE_ROOM = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -764,9 +765,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
-  // D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/bootstrap.js
+  // public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
-    "D:/Codex_QA/board-foxy-knockout-mobile-20261201/owned/candidate-selfhost-r2/public/board-fighting/bootstrap.js"() {
+    "public/board-fighting/bootstrap.js"() {
       init_patcher();
       init_adapter();
       init_engine_session();
@@ -789,7 +790,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25",
-        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff"
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff",
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.ca95da80"
       ]);
       async function resolveProviderIdentity(requested, manifest, data) {
         var _a3;
@@ -835,7 +837,6 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       var abortController = new AbortController();
       var touchControls;
       var pendingRoomCode = null;
-      var stageBackdrop;
       var featureBase = new URL(".", document.currentScript.src);
       var providerEndpoint = new URL("/api/board-fighting/provider", featureBase).href;
       async function verifySelfHostCode(resources, rawFetch, signal) {
@@ -1028,69 +1029,6 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           root.addEventListener(type, guard, { capture: true, passive: false, signal });
         }
       }
-      function createStageBackdrop(element, stageModule, moduleUrl, signal) {
-        let generation = 0;
-        let retryTimer;
-        let pendingImage;
-        let pendingLoad;
-        let disposed = false;
-        const moduleAddress = new URL(moduleUrl, location.href);
-        const allowedOrigin = moduleAddress.origin;
-        const knownScenery = /(?:^|\/)stage--hTMkePZ\.js$/.test(moduleAddress.pathname);
-        function clear() {
-          generation++;
-          clearTimeout(retryTimer);
-          if (pendingImage && pendingLoad) pendingImage.removeEventListener("load", pendingLoad);
-          pendingImage = pendingLoad = null;
-          element.style.backgroundImage = "";
-          delete element.dataset.ready;
-        }
-        function setStage(stageId) {
-          clear();
-          if (disposed || !knownScenery || typeof stageId !== "string" || !/^[a-z0-9-]{1,80}$/.test(stageId) || typeof (stageModule == null ? void 0 : stageModule.o) !== "function") return;
-          const current = generation;
-          const read = (attempt) => {
-            if (disposed || current !== generation) return;
-            let image;
-            try {
-              image = stageModule.o(stageId);
-            } catch {
-              return;
-            }
-            if (!image) {
-              if (attempt < 50) retryTimer = setTimeout(() => read(attempt + 1), 100);
-              return;
-            }
-            const paint = () => {
-              if (disposed || current !== generation || !image.complete || !image.naturalWidth) return;
-              let url;
-              try {
-                url = new URL(image.currentSrc || image.src, location.href);
-              } catch {
-                return;
-              }
-              if (!["http:", "https:"].includes(url.protocol) || ![allowedOrigin, location.origin].includes(url.origin)) return;
-              element.style.backgroundImage = `url(${JSON.stringify(url.href)})`;
-              element.dataset.ready = "";
-            };
-            if (image.complete) paint();
-            else {
-              pendingImage = image;
-              pendingLoad = paint;
-              image.addEventListener("load", paint, { once: true });
-            }
-          };
-          read(0);
-        }
-        function dispose() {
-          if (disposed) return;
-          clear();
-          disposed = true;
-        }
-        if (signal == null ? void 0 : signal.aborted) dispose();
-        else signal == null ? void 0 : signal.addEventListener("abort", dispose, { once: true });
-        return { setStage, clear, dispose };
-      }
       function keyData(code) {
         return code.startsWith("Key") ? { key: code.slice(3).toLowerCase(), code } : { key: code, code };
       }
@@ -1242,14 +1180,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         releaseInputs();
         (_a3 = session == null ? void 0 : session.dispose) == null ? void 0 : _a3.call(session, reason);
         touchControls == null ? void 0 : touchControls.dispose();
-        stageBackdrop == null ? void 0 : stageBackdrop.dispose();
         abortController.abort();
         displayAdapter == null ? void 0 : displayAdapter.clear();
         post("closed", { reason });
       }
       function fail(error) {
         releaseInputs();
-        stageBackdrop == null ? void 0 : stageBackdrop.clear();
         if (touchControls) touchControls.setPhase("error");
         status.hidden = false;
         begin.hidden = true;
@@ -1319,7 +1255,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "ca95da80b9b9b379f704a7bdefcd7a21f7c6cf9576e077b530b227ec099b6939") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "46c74bc06a6989d98edec99003540c08985b7ed677efaa2814dbe6f77add6429") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1350,9 +1286,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               modules[names[index]] = result.value;
             });
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
-            stageBackdrop = createStageBackdrop(document.getElementById("scene-backdrop"), modules.stage, manifest.modules.stage, abortController.signal);
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
-              if (type === "match-started") stageBackdrop.setStage(data.stage);
               post(type, data);
             }, signal: abortController.signal });
             if (pendingRoomCode) (_a4 = session.updateRoom) == null ? void 0 : _a4.call(session, pendingRoomCode);

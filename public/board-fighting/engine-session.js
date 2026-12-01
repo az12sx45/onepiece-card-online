@@ -474,7 +474,8 @@ export function startEngineSession({ app, modules, request, post, signal } = {})
       if (request.role === 'host') app.go(new online.HostScene(app), true);
       else if (request.roomCode) updateRoom({ ...request, roomCode: request.roomCode });
     } else {
-      const mode = request.mode === 'local' ? 'versus' : 'versusCpu';
+      const practice = request.mode === 'versusCpu' && !charactersLocked && request.eventId.startsWith('practice:');
+      const mode = practice ? 'training' : request.mode === 'local' ? 'versus' : 'versusCpu';
       const setup = lockedLocalSetup();
       // A completed Board draft goes straight to the original introduction and
       // FightScene. Legacy callers retain the original human selector.

@@ -36,3 +36,27 @@ test('party marker cannot be introduced into a voyage or reused across new round
  assert.throws(()=>F.normalize(t,{...g,partyRoundId:'party-fixture-2'}),/fighting_invalid_party/);
  delete t.source.kind;assert.throws(()=>F.normalize(t,g),/fighting_invalid_party/);
 });
+
+test('a 5–8 seat party supports explicit character picks and plays through qualifiers and placement',()=>{
+ for(const count of [5,6,7,8]){
+  const g=world();
+  while(g.players.length<count){
+   const id=String(g.players.length+1);
+   g.players.push({...g.players[0],id,userId:Number(id),name:'船員'+id,clientId:'party-'+id});
+  }
+  let current=start(g);
+  assert.match(F.markup(current.activeFightingTournament,{freePartySelection:true,controlledPlayerIds:g.players.map(p=>p.id)}),/pick-character/);
+  while(current.activeFightingTournament.status==='drafting'){
+   const t=current.activeFightingTournament,entry=F.draftCurrent(t);
+   const character=t.draft.fighters.find(f=>!t.draft.entries.some(e=>e.character===f.id)).id;
+   assert.throws(()=>act(current,'pick-character',{playerId:entry.playerId,character:'missing-fighter'}),/fighting_invalid_character/);
+   current=act(current,'pick-character',{playerId:entry.playerId,character});
+  }
+  assert.equal(current.activeFightingTournament.rounds[0].bye.length,8-count);
+  for(let i=0;i<count;i++)current=complete(current);
+  assert.equal(current.activeFightingTournament.status,'ranking');
+  const ranks=F.standings(current.activeFightingTournament).map(r=>r.rank).sort((a,b)=>a-b);
+  assert.deepEqual(ranks,[1,2,3,4,...Array(count-4).fill(5)]);
+  assert.deepEqual(current.players,g.players);
+ }
+});

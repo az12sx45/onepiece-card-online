@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 130,
+  "revision": 131,
   "announcements": [
+    {
+      "id": "board-20261201-foxy-party-modes-update8",
+      "status": "published",
+      "publishedAt": "2026-12-01T04:05:20.989Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 8",
+      "title": "新世界航海錄｜八人派對與格鬥練習",
+      "summary": "新版派對房最多八人，新增格鬥練習與八人選角流程。",
+      "body": [
+        "新版弗克西派對最多容納八位玩家。五至八人賽依人數安排資格賽，前四名進入排位；舊版派對房仍為四席。",
+        "新增格鬥練習，可選角色與陪練對手。手機八人房可按分頁查看第1至4席與第5至8席。",
+        "電腦從啟動器更新航海錄。手機請以下載管理顯示的 Update 8 為準，下載後完全關閉 App 再重開，已裝 v072 不用重裝。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-562d5f35fd52dcad"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261201-foxy-party-update7",
       "status": "published",
@@ -2095,31 +2118,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.23"
-      }
-    },
-    {
-      "id": "crew-ace-1.2.6",
-      "status": "published",
-      "publishedAt": "2026-09-27T13:20:00.000Z",
-      "scope": "shop",
-      "category": "character",
-      "version": "1.2.6",
-      "title": "Q版艾斯登場",
-      "summary": "白鬍子海賊團第二隊隊長來到角色生活基地，商城售價 18 金幣。",
-      "body": [
-        "Q版艾斯正式上架，可使用啟動器商城金幣購買，售價 18 金幣。",
-        "購買後艾斯會加入生活基地，具備四個方向的走路動畫、表情動作、日常活動與符合人物關係的互動台詞。",
-        "可點選艾斯聊天、查看詳情與親密度，也能安排工作並依現有規則領取商城金幣。",
-        "房間最多可同時擺放 10 位角色。若房間已滿，請先在布置模式收回一位角色，再購買艾斯。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.6"
-      },
-      "requiresCharacterId": "room-character-ace",
-      "cta": {
-        "kind": "shop",
-        "itemId": "room-character-ace"
       }
     },
     {
