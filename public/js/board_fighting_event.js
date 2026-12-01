@@ -726,9 +726,24 @@
       if (!prelim) return "待定";
       return seed < prelim.matches.length ? `預賽 ${seed + 1} 勝者` : `${escape(playerOf(t,prelim.bye[seed-prelim.matches.length])?.name || "待定")}・輪空`;
     };
+    // Bracket seats can be known individually before the authority binds both opponents.
+    // Derive only the visible name/portrait; a projected seat never opens a match.
+    function visibleSeat(bout,side) {
+      const semiIndex = semis.matches.indexOf(bout);
+      if (semiIndex >= 0 && prelim) {
+        const seed = semiIndex * 2 + side;
+        return seed < prelim.matches.length ? prelim.matches[seed].result?.winnerId : prelim.bye[seed-prelim.matches.length];
+      }
+      const source = semis.matches[side];
+      if (!source?.result) return null;
+      if (bout === crown.matches[0]) return source.result.winnerId;
+      if (bout === bronze.matches[0]) return source.result.winnerId === source.p1 ? source.p2 : source.p1;
+      return null;
+    }
     function card(m,label,hints) {
       const status = m.result ? "done" : m.id === current?.id ? "live" : "waiting";
-      const slots = [m.p1,m.p2].map((pid,i) => {
+      const slots = [m.p1,m.p2].map((boundId,i) => {
+        const pid = boundId || visibleSeat(m,i);
         const won = !!pid && m.result?.winnerId === pid, f = fighterOf(pid);
         return `<div class="arena-slot" data-player="${escape(pid || "")}" data-winner="${won}" data-outcome="${m.result ? (won ? "win" : "loss") : "pending"}">${f ? `<img src="${partyPortrait(f.id,"face")}" alt="">` : ""}<span>${pid ? escape(playerOf(t,pid)?.name || "選手") : hints[i]}</span>${m.result ? (won ? "<b>勝</b>" : "<b>敗</b>") : ""}</div>`;
       }).join("");
