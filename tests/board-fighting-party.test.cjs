@@ -105,3 +105,26 @@ test('knockout tree shows qualifiers, byes and both placement routes through the
     assert.doesNotMatch(final,/data-arena-match=/);
   }
 });
+
+test('party protocol 3 fills sixteen seeds and advances four rounds to the center',()=>{
+ for(const humans of [1,8,16]){
+  const g=world();g.partyProtocol=3;
+  for(let i=2;i<=humans;i++)g.players.push({...g.players[0],id:String(i),name:'船員'+i,userId:i,clientId:'party-'+i});
+  let current=draft(start(g));
+  const tournament=()=>current.activeFightingTournament;
+  assert.deepEqual(tournament().rounds.map(r=>r.matches.length),[8,4,2,1,1]);
+  assert.equal(tournament().participants.filter(p=>p.origin==='tournament').length,16-humans);
+  const markup=()=>F.markup(tournament(),{animateEntrance:true,canResume:true,controlledPlayerIds:g.players.map(p=>p.id)});
+  assert.equal((markup().match(/data-stage="seed"/g)||[]).length,16);
+  assert.equal((markup().match(/data-stage="champion"/g)||[]).length,1);
+  for(let i=0;i<16;i++){
+    const m=F.currentMatch(tournament());
+    current=F.readyPlayers(tournament(),m).length ? complete(current) : act(current,"quick-cpu",{playerId:tournament().source.playerId,matchId:m.id,attempt:m.attempt});
+    F.normalize(tournament(),current);
+    if(i===0)assert.match(markup(),/data-advance="true"/);
+  }
+  assert.equal(tournament().status,'ranking');
+  assert.deepEqual(F.standings(tournament()).map(r=>r.rank).sort((a,b)=>a-b),[1,2,3,4,5,5,5,5,9,9,9,9,9,9,9,9]);
+  assert.deepEqual(g.players,current.players);
+ }
+});

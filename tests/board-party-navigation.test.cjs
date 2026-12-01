@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(process.env.FOXY_PARTY_BOARD_SOURCE||path.join(root,'public/js/board_game.js'),'utf8'),F=require(path.join(root,'public/js/board_fighting_event.js'));
 const fighters=require(path.join(root,'public/board-fighting/roster.json')).fighters;
-function declaration(name){const start=new RegExp('^\\s*(?:async )?function '+name+'\\(','m').exec(source);assert(start,name);const at=source.indexOf('function '+name,start.index),next=/\r?\n(?:  )?(?:async )?function /g;next.lastIndex=at+name.length+9;const end=next.exec(source),remote=source.indexOf('\n  const remotePlayback',at);return source.slice(at,Math.min(end?.index||source.length,remote<0?source.length:remote));}
+function declaration(name){const start=new RegExp('^\\s*(?:async )?function '+name+'\\(','m').exec(source);assert(start,name);const at=start.index+start[0].indexOf(start[0].trimStart()),next=/\r?\n(?:  )?(?:async )?function /g;next.lastIndex=at+name.length+9;const end=next.exec(source),remote=source.indexOf('\n  const remotePlayback',at);return source.slice(at,Math.min(end?.index||source.length,remote<0?source.length:remote));}
 function fixture(){
  let g={mode:'foxy-party',partyRoundId:'race-round',seed:'race-round',phase:'main',round:1,currentPlayerIndex:0,players:[{id:'host',userId:1,name:'房主',controller:'human',coins:0},{id:'guest',userId:2,name:'訪客',controller:'human',coins:0}]},serial=0;
  const context=()=>({partyAuthority:true,canStart:true,canResume:true,isHost:true,providerAvailable:true,controlledPlayerIds:g.players.map(p=>p.id),fighters,randomInt:max=>0,quickCpuAuthority:'server'});
@@ -13,11 +13,11 @@ function fixture(){
  const reporter=F.requiredReporters(g.activeFightingTournament,m)[0];apply('opened',{playerId:reporter,matchId:m.id,attempt:m.attempt,nonce:'host-native-fixture',providerVersion:t.providerVersion});apply('room',{playerId:reporter,matchId:m.id,attempt:m.attempt,nonce:'host-native-fixture',matchRoomCode:'room-fixture'});
  const stats={close:0,poll:0,saved:[],sent:[],errors:[]};let release=false,binding;
  const bridge={protocol:1,providerVersion:t.providerVersion,available:()=>true,open:async req=>{binding={eventId:req.eventId,matchId:req.matchId,nonce:'guest-native-fixture'};return {opened:true,nonce:binding.nonce};},close:async()=>{stats.close++;return {closed:true};},poll:async()=>{stats.poll++;return release?[{protocol:1,...binding,type:'closed',data:{reason:'native-close'}}]:[];}};
- const env={state:{gameState:g},boardLan:{roomCode:'NAVROOM',connected:false,enabled:true},window:{setInterval(fn){env.tick=fn;return 1;},addEventListener(){},location:{href:''}},document:{head:null},shared:{saveLobby:l=>stats.saved.push(l)},fightingTickBusy:false,fightingCapabilityKey:'',fightingModule:()=>F,refreshFightingCapability:async()=>{},fightingBridge:()=>bridge,fightingLocalControlledIds:()=>['guest'],fightingCommand:async c=>{stats.sent.push(c);},fightingError:e=>stats.errors.push(e.message),finishFightingResume(){},renderFightingUi(){}};
+ const env={startPartyPractice:{session:null},state:{gameState:g},boardLan:{roomCode:'NAVROOM',connected:false,enabled:true},window:{setInterval(fn){env.tick=fn;return 1;},addEventListener(){},location:{href:''}},document:{head:null},shared:{saveLobby:l=>stats.saved.push(l)},fightingTickBusy:false,fightingCapabilityKey:'',fightingModule:()=>F,refreshFightingCapability:async()=>{},fightingBridge:()=>bridge,fightingLocalControlledIds:()=>['guest'],fightingCommand:async c=>{stats.sent.push(c);},fightingError:e=>stats.errors.push(e.message),finishFightingResume(){},renderFightingUi(){}};
  // Use the real runner, with only the native transport replaced by an explicit
  // delayed-terminal fixture. ACK closed:true deliberately precedes real closed.
  const module={...F,createRunner:options=>F.createRunner({...options,closePolls:1,waitForClose:async()=>{}})};env.fightingModule=()=>module;
- vm.createContext(env);for(const n of ['isFoxyParty','handleFoxyPartyLobbyNavigation','setupFightingEventFlow'])vm.runInContext(declaration(n),env);
+ vm.createContext(env);for(const n of ['pollPartyPractice','isFoxyParty','handleFoxyPartyLobbyNavigation','setupFightingEventFlow'])vm.runInContext(declaration(n),env);
  env.setupFightingEventFlow();
  return {env,stats,release:()=>{release=true;},message:{roomCode:'NAVROOM',partyRoundId:'race-round',lobby:{mode:'foxy-party',roomCode:'NAVROOM'}}};
 }

@@ -2743,3 +2743,8 @@ board_fighting_event.js 提供賽程節點、依結果分流的連線及引擎�
 ### 2026-12-01 弗克西派對籤表
 
 board_fighting_event.js 提供對戰牌輪次與選手資料；board_game.js 負責籤表肖像、金銅分支與橫向排版。
+
+
+### 2026-12-02 弗克西派對十六強
+
+board_fighting_event.js 建立與驗證十六席，board_game.js 呈現個別選手格與晉級動線，board_start.js 協商派對房版本。board-fighting/index.html 內嵌透明 WebP 按鍵圖。

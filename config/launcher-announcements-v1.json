@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 136,
+  "revision": 137,
   "announcements": [
+    {
+      "id": "board-20261201-foxy-sixteen-update15",
+      "status": "published",
+      "publishedAt": "2026-12-01T17:18:05.413Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 15",
+      "title": "新世界航海錄｜弗克西派對十六強",
+      "summary": "弗克西派對可邀請最多 16 人，未滿席位由 CPU 補齊，新增雙向淘汰籤表。",
+      "body": [
+        "十六強兩翼各八席，晉級一路通往中央冠軍，另設季軍戰。",
+        "CPU 對 CPU 保留公平快速結算。舊房和進行中的舊賽事沿原規則。",
+        "電腦請在啟動器更新航海錄。已安裝 v072 的手機請在下載管理更新至 Update 15，完全關閉 App 再開啟即可。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-8d083993cde66ff7"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261201-foxy-championship-draw-update14",
       "status": "published",
@@ -2296,26 +2319,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.9"
-      }
-    },
-    {
-      "id": "launcher-1.2.10-shop-and-room-visuals",
-      "status": "published",
-      "publishedAt": "2026-09-28T06:49:27.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.10",
-      "title": "生活基地購買與角色畫面修正｜1.2.10",
-      "summary": "修正新場景與家具購買失敗；滿房時仍可收藏新夥伴，並改善工作動作的清晰度與角色比例。",
-      "body": [
-        "千陽號船匠工作間、水族館酒吧與六件新增家具現在可以從啟動器商城正常購買。",
-        "房間已放滿 10 位夥伴時，仍可購買第 11 位並存入收藏；之後到佈置模式替換房內角色即可。",
-        "草帽團的工作與日常動作改用原始高解析素材重新輸出；調整部分動作切換時的人物比例。",
-        "既有商品價格、金幣餘額、已購收藏與三款桌遊的規則和存檔均保留。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.10"
       }
     }
   ]

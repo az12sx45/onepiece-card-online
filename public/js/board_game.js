@@ -9978,7 +9978,7 @@ function isFoxyParty() { return state.gameState?.mode === "foxy-party"; }
 function applyFoxyPartyPayload(message) {
   const payload=message.payload,game=payload?.gameState,F=fightingModule();
   if(!F||game?.mode!=="foxy-party"||payload.battleState||!/^[-A-Za-z0-9_:.]{1,120}$/.test(game.partyRoundId||"")
-    ||game.phase!=="main"||!Array.isArray(game.players)||game.players.length<1||game.players.length>8
+    ||game.phase!=="main"||!Array.isArray(game.players)||game.players.length<1||game.players.length>(game.partyProtocol===3?16:8)
     ||game.players.some(p=>typeof p.id!=="string"||!p.id||!Number.isSafeInteger(p.userId))
     ||new Set(game.players.map(p=>p.id)).size!==game.players.length)return false;
   if(game.activeFightingTournament)F.normalize(game.activeFightingTournament,game);
@@ -10036,7 +10036,7 @@ function renderFoxyPartyEntry() {
   openModal('<section class="fighting-start-status party-modes"><header><p>弗克西派對</p><h2>選擇模式</h2></header>'
     +(fightingUiError?'<p role="alert">'+escapeModalText(fightingUiError)+'</p>':'')
     +'<button class="board-action-btn" data-fighting-action="practice"'+(busy?' disabled':'')+'><strong>自由練習</strong><small>單人・自選陪練</small></button>'
-    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'><strong>開始錦標賽</strong><small>1～8 人・自由選角</small></button><button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"party-arena-shell force-choice no-backdrop-close");
+    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'><strong>開始錦標賽</strong><small>1～16 人・自由選角</small></button><button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"party-arena-shell force-choice no-backdrop-close");
   refs.modal.querySelectorAll("[data-fighting-action]").forEach(button => button.addEventListener("click", () => { if (button.dataset.fightingAction === "practice") void startPartyPractice(); }));
   document.getElementById("fightingStartRetryBtn")?.addEventListener("click",()=>{void startFightingSeaEvent(currentPlayer(),{id:game.partyRoundId,kind:"party"});});
   document.getElementById("fightingStartCancelBtn")?.addEventListener("click",()=>{void returnFoxyParty();});
@@ -10075,7 +10075,7 @@ function handleFoxyPartyLobbyNavigation(message) {
   function fightingStartReady() {
     const module = fightingModule(), capability = module?.capability(fightingBridge());
     const count = state.gameState?.players?.length || 0;
-    if (!capability?.available || count < 1 || count > (isFoxyParty() ? 8 : 4) || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
+    if (!capability?.available || count < 1 || count > (isFoxyParty() ? (state.gameState.partyProtocol === 3 ? 16 : 8) : 4) || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || window.BOARD_FIGHTING_PROVIDER?.fighters?.length !== 53) return false;
     if (!boardLan.enabled && typeof window.crypto?.getRandomValues !== "function") return false;
     return module.schemaVersion === 4 && (!boardLan.enabled || fightingRemoteCapabilities.available && fightingRemoteCapabilities.providerVersion === capability.providerVersion && Number(fightingRemoteCapabilities.tournamentVersion || 0) >= 4);
   }
@@ -10203,7 +10203,8 @@ function handleFoxyPartyLobbyNavigation(message) {
       if (departing && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches && departing.animate) {
         const path = refs.modal.querySelector(".arena-links [data-advance=true]");
         const nextBout = path && Array.from(refs.modal.querySelectorAll("[data-arena-bout]")).find(el => el.dataset.arenaBout === path.dataset.to);
-        const arriving = (nextBout && Array.from(nextBout.querySelectorAll(".arena-slot")).find(el => el.dataset.player === departing.dataset.player)) || nextBout || podium;
+        const exactSeat = path && Array.from(refs.modal.querySelectorAll(".draw-seat")).find(el => el.dataset.arenaBout === path.dataset.to && el.querySelector(".arena-slot")?.dataset.player === departing.dataset.player);
+        const arriving = exactSeat || (nextBout && Array.from(nextBout.querySelectorAll(".arena-slot")).find(el => el.dataset.player === departing.dataset.player)) || nextBout || podium;
         const key = t.eventId + ":" + departing.closest("[data-arena-bout]").dataset.arenaBout;
         if (arriving && key !== renderFightingUi.lastAdvance) {
           renderFightingUi.lastAdvance = key;
@@ -10218,7 +10219,7 @@ function handleFoxyPartyLobbyNavigation(message) {
           surface.appendChild(badge);
           const dx = (to.left-from.left)*sx, dy = (to.top-from.top)*sy;
           const lane = path?.ownerSVGElement?.getBoundingClientRect();
-          const turn = lane ? (lane.left+.3*lane.width-from.left)*sx : dx*.5;
+          const turn = lane && !surface.classList.contains("arena-sixteen-draw") ? (lane.left+.3*lane.width-from.left)*sx : dx*.5;
           const motion = badge.animate([
             {opacity:0,transform:"scale(.85)"},{opacity:1,offset:.12,transform:"scale(1)"},
             {opacity:1,offset:.40,transform:`translate(${turn}px,0)`},
@@ -10481,6 +10482,16 @@ function handleFoxyPartyLobbyNavigation(message) {
   border-radius:4px;background:#172b3b;box-shadow:0 3px 7px #060c1655
 }
 .championship-draw article[data-stage=crown]{--trim:var(--gold);background:linear-gradient(110deg,#403425,#24303a);border-color:#b29461}
+ .draw-scroll{width:100%;overflow:auto;overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
+.arena-tree.arena-sixteen-draw{position:relative;display:block;width:100%;min-width:920px;height:clamp(420px,62vh,640px);padding:0;background:radial-gradient(ellipse at center,#253237,#111d2b 60%,#091521);isolation:isolate}
+.arena-sixteen-draw .arena-links{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none}
+.arena-sixteen-draw .arena-links path{fill:none;stroke:#637688;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.arena-sixteen-draw .arena-links path.won{stroke:#efc97d;stroke-width:2.3}
+.draw-seat,.draw-bronze{position:absolute;transform:translate(-50%,-50%);border:1px solid #526475;border-radius:5px;background:#142433;color:#eff4f5}
+.draw-seat{width:9.4%;box-sizing:border-box}.draw-seat[data-live=true]{border-color:#6de2ce}.draw-seat[data-stage=champion]{background:#3c3220;border:2px solid #e8c17b}
+.arena-sixteen-draw .draw-seat .arena-slot{height:37px;min-height:0;box-sizing:border-box;display:flex;align-items:center;gap:3px;padding:3px;min-width:0}.draw-seat .arena-slot img{width:23%;height:24px;object-fit:cover;border-radius:3px}.draw-seat .arena-slot div{min-width:0}
+.draw-seat small,.draw-bronze small{display:block;font:600 10px/1 system-ui;color:#dbbd85}.draw-seat strong,.draw-seat span,.draw-bronze strong,.draw-bronze span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.draw-seat strong{font:700 12px/1.15 system-ui}.draw-seat span{font:500 10px/1.1 system-ui;color:#b8c5cf}.draw-seat .arena-slot b{font-size:10px;margin-left:auto;color:#eacc89}.draw-seat [data-outcome=loss]{opacity:.72}
+.draw-bronze{left:50%;top:83%;max-width:24%;padding:6px 12px;text-align:center;border-color:#9e7157}.draw-bronze strong,.draw-bronze span{font-size:12px}
 .championship-draw article[data-stage=bronze]{--trim:var(--bronze);background:linear-gradient(110deg,#322b2a,#252d37);border-color:#81644e}
 .championship-draw article[data-status=live]{outline:2px solid #60d9ce;outline-offset:1px}
 .championship-draw .arena-nodes article header{grid-column:1/-1;min-height:19px;padding:3px 8px;background:#0c1c2cdc;color:#e3edf2;font:700 12px/1.2 system-ui}
@@ -14406,7 +14417,7 @@ function buildFixedFiveTileRoute(fromCol, fromRow, toCol, toRow) {
       }
       if (campaignInitialLoadRequested) showBoardLanInitialStateWait({ force: true });
       boardLan.socket.emit("BOARD_JOIN_GAME", {
-        partyProtocol: 2,
+        partyProtocol: 3,
         roomCode: boardLan.roomCode || state.lobby?.roomCode || "",
         profile: boardLanProfilePayload(),
         ...(boardStateReceiver ? { stateEncoding: window.BoardStateWire.codec } : {}),

@@ -849,7 +849,7 @@
     if (!onlineReady()) return false;
     const roomId = sanitizeRoomCode(roomIdInput || refs.roomCodeInput.value);
     boardSocket.socket.emit("BOARD_JOIN_ROOM", {
-      partyProtocol: 2,
+      partyProtocol: 3,
       roomCode: roomId,
       create,
       ...(create && foxyPartyIntent ? { mode: "foxy-party" } : {}),
@@ -1002,7 +1002,7 @@
   function syncOnlineLobbyProfile() {
     if (!onlineReady() || !state.lobby?.roomCode) return;
     boardSocket.socket.emit("BOARD_JOIN_ROOM", {
-      partyProtocol: 2,
+      partyProtocol: 3,
       roomCode: state.lobby.roomCode,
       create: false,
       profile: boardProfilePayload(),
@@ -1757,7 +1757,7 @@
       const targetRoomCode = visitingRecords ? "" : state.lobby?.roomCode || (query.get("room") ? sanitizeRoomCode(query.get("room")) : "");
       if (targetRoomCode) {
         boardSocket.socket.emit("BOARD_JOIN_ROOM", {
-      partyProtocol: 2,
+      partyProtocol: 3,
           roomCode: targetRoomCode,
           create: false,
           profile: boardProfilePayload(),
@@ -1816,7 +1816,7 @@
     button.innerHTML='<span class="home-menu-icon" aria-hidden="true">⚔</span><span class="home-menu-copy"><strong>弗克西派對</strong><small>格鬥、好友邀請與派對遊戲</small></span>';
     home.appendChild(button);
     const menu=document.createElement('section');menu.id='foxyPartyMenu';menu.hidden=true;
-    menu.innerHTML='<div class="top-row"><button type="button" class="back-link" id="foxyPartyBackBtn">返回首頁</button><div class="top-mark">弗克西派對</div></div><nav class="home-menu-grid" aria-label="弗克西派對遊戲"><button type="button" class="home-menu-btn primary" id="foxyPartyFightBtn"><img class="party-game-art" src="images/board/events/foxy_pk_card_v1.png" alt=""><span class="home-menu-copy"><strong>格鬥派對</strong><small>自由練習・1～8 人錦標賽</small></span></button><button type="button" class="home-menu-btn" disabled><span class="home-menu-icon" aria-hidden="true">♟</span><span class="home-menu-copy"><strong>鬥智遊戲</strong><small>準備中</small></span></button></nav><p class="campaign-record-note">獨立派對只排名，不影響原本航海紀錄。</p>';
+    menu.innerHTML='<div class="top-row"><button type="button" class="back-link" id="foxyPartyBackBtn">返回首頁</button><div class="top-mark">弗克西派對</div></div><nav class="home-menu-grid" aria-label="弗克西派對遊戲"><button type="button" class="home-menu-btn primary" id="foxyPartyFightBtn"><img class="party-game-art" src="images/board/events/foxy_pk_card_v1.png" alt=""><span class="home-menu-copy"><strong>格鬥派對</strong><small>自由練習・1～16 人錦標賽</small></span></button><button type="button" class="home-menu-btn" disabled><span class="home-menu-icon" aria-hidden="true">♟</span><span class="home-menu-copy"><strong>鬥智遊戲</strong><small>準備中</small></span></button></nav><p class="campaign-record-note">獨立派對只排名，不影響原本航海紀錄。</p>';
     document.querySelector('[data-view="home"]').parentNode.appendChild(menu);
     button.addEventListener('click',()=>setView('foxyParty'));
     document.getElementById('foxyPartyBackBtn').addEventListener('click',()=>{foxyPartyIntent=false;setView('home');});

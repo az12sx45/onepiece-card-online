@@ -25,14 +25,14 @@
   function currentMatch(tournament) { return allMatches(tournament).find((match) => !match.result) || null; }
   function active(tournament) { return !!tournament && ["drafting", "preparing", "playing", "ranking", "resuming"].includes(tournament.status); }
   function roster(game, minimum = 2) {
-    requireValue(Array.isArray(game?.players) && game.players.length >= minimum && game.players.length <= (game.mode === "foxy-party" ? 8 : 4), "fighting_players_required");
+    requireValue(Array.isArray(game?.players) && game.players.length >= minimum && game.players.length <= (game.mode === "foxy-party" ? (game.partyProtocol === 3 ? 16 : 8) : 4), "fighting_players_required");
     const rows = game.players.map((player) => ({ id: String(player.id), name: String(player.name || "玩家").slice(0, 80), controller: cpu(player) ? "cpu" : "human" }));
     requireValue(rows.every((row) => id(row.id)) && new Set(rows.map((row) => row.id)).size === rows.length, "fighting_invalid_players");
     return rows;
   }
   function tournamentRoster(game) {
     const rows = roster(game, 1).map((player) => ({ ...player, origin: "world" })), used = new Set(rows.map((player) => player.id));
-    for (let ordinal = 1; rows.length < 4; ordinal++) {
+    for (let ordinal = 1; rows.length < (game.mode === "foxy-party" && game.partyProtocol === 3 ? 16 : 4); ordinal++) {
       const playerId = `foxy-cpu:${ordinal}`;
       if (used.has(playerId)) continue;
       rows.push({ id: playerId, name: `競技CPU ${ordinal}`, controller: "cpu", origin: "tournament" }); used.add(playerId);
@@ -44,9 +44,10 @@
   }
   function validateTournamentRoster(tournament, game = null) {
     const participants = tournament.participants, worlds = participants.filter((player) => player.origin === "world");
-    requireValue(participants.length === Math.max(4, worlds.length) && worlds.length >= 1 && worlds.length <= (tournament.source?.kind === "party" ? 8 : 4) && participants.every((player) => ["world", "tournament"].includes(player.origin)
+    const sixteen = tournament.source?.kind === "party" && participants.length === 16;
+    requireValue((sixteen || participants.length <= 8 && participants.length === Math.max(4, worlds.length)) && worlds.length >= 1 && worlds.length <= (tournament.source?.kind === "party" ? (sixteen ? 16 : 8) : 4) && participants.every((player) => ["world", "tournament"].includes(player.origin)
       && typeof player.name === "string" && player.name.length > 0 && player.name.length <= 80), "fighting_invalid_four_player_roster");
-    const expected = tournamentRoster({ players: worlds, mode: tournament.source?.kind === "party" ? "foxy-party" : undefined });
+    const expected = tournamentRoster({ players: worlds, partyProtocol: sixteen ? 3 : 2, mode: tournament.source?.kind === "party" ? "foxy-party" : undefined });
     requireValue(participants.filter((player) => player.origin === "tournament").every((player) => {
       const entry = expected.find((candidate) => candidate.id === player.id && candidate.origin === "tournament");
       return entry && player.controller === "cpu" && player.name === entry.name;
@@ -117,6 +118,20 @@
   function knockoutSchedule(eventId, participants, rounds = []) {
     const ids = participants.map((player) => player.id);
     const match = (round, index, label, p1, p2) => ({ id: `${eventId}:r${round}:m${index}`, round, label, p1, p2, attempt: 1, ready: [], openings: [], reports: [], roomCode: "", result: null, drawCount: 0, replays: [] });
+    if (ids.length === 16) {
+      const resultOf = (round, index, loser = false) => {
+        const bout = rounds[round]?.matches[index];
+        return !bout?.result ? null : loser ? (bout.result.winnerId === bout.p1 ? bout.p2 : bout.p1) : bout.result.winnerId;
+      };
+      return ["十六強", "八強", "準決賽", "季軍戰", "冠軍戰"].map((label, r) => ({
+        round: r + 1, label, bye: [],
+        matches: Array.from({length: [8,4,2,1,1][r]}, (_, i) => {
+          const side = k => r === 0 ? ids[i * 2 + k] : resultOf(Math.min(r - 1, 2), i * 2 + k, r === 3);
+          const a = side(0), b = side(1);
+          return match(r + 1, i + 1, label + (r < 3 ? ' ' + (i + 1) : ''), a && b ? a : null, a && b ? b : null);
+        })
+      }));
+    }
     if (ids.length > 4) {
       const preliminaryCount = ids.length - 4;
       const bye = ids.slice(preliminaryCount * 2);
@@ -168,10 +183,10 @@
       }
     }
     if (tournament.participants.length > 4) {
-      for (const bout of tournament.rounds[0].matches) {
+      for (const round of tournament.rounds.slice(0,-3)) for (const bout of round.matches) {
         if (bout.result) {
           const loser = find(bout.result.winnerSide === 0 ? bout.p2 : bout.p1);
-          loser.rank = 5;
+          loser.rank = tournament.participants.length === 16 ? round.matches.length + 1 : 5;
           loser.tied = tournament.rounds[0].matches.length > 1;
           loser.phase = "預賽淘汰";
         }
@@ -301,7 +316,7 @@
       if (game) requireValue(game.mode === "foxy-party" && game.partyRoundId === tournament.source.partyRoundId, "fighting_invalid_party");
     } else if (game) requireValue(game.mode !== "foxy-party", "fighting_invalid_party");
     const participants = tournament.participants;
-    requireValue(Array.isArray(participants) && participants.length >= 2 && participants.length <= (tournament.source?.kind === "party" && tournament.schemaVersion === SCHEMA ? 8 : 4) && participants.every((p) => id(p.id) && ["human", "cpu"].includes(p.controller)), "fighting_invalid_players");
+    requireValue(Array.isArray(participants) && participants.length >= 2 && participants.length <= (tournament.source?.kind === "party" && tournament.schemaVersion === SCHEMA ? 16 : 4) && participants.every((p) => id(p.id) && ["human", "cpu"].includes(p.controller)), "fighting_invalid_players");
     requireValue(new Set(participants.map((p) => p.id)).size === participants.length, "fighting_duplicate_players");
     if (seatSchema(tournament.schemaVersion)) validateTournamentRoster(tournament, game);
     if (draftSchema(tournament.schemaVersion)) {
@@ -730,6 +745,37 @@
     return `<section class="fighting-tournament party-guide"><h2>${escape(fighter.name)}・招式表</h2>${fighterAttributes(fighter.id)}<p>六角圖依 53 位角色各項最低至最高繪製。輕擊首段為站立輕攻擊第一段的基礎傷害；起跳為垂直初速。</p><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><button class="board-action-btn" data-fighting-action="close-guide">返回選角</button><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
+  function sixteenDraw(t, current, animate) {
+    const [opening, quarter, semi, bronze, final] = t.rounds;
+    const rounds = [opening, quarter, semi, final];
+    const latest = allMatches(t).filter(m => m.result).at(-1);
+    const seats = [], paths = [];
+    const xs = [5.5, 16.5, 27.5, 38.5];
+    const center = { x:50, y:50 };
+    function seat(point, pid, key, stage, caption, bout, wing) {
+      const player = playerOf(t,pid), fighter = player && t.draft.fighters.find(f => f.id === draftEntry(t,pid)?.character);
+      const outcome = !pid || !bout?.result ? "pending" : bout.result.winnerId === pid ? "win" : "loss";
+      seats.push(`<div class="draw-seat" style="left:${point.x}%;top:${point.y}%" data-stage="${stage}" data-wing="${wing}" data-arena-bout="${escape(key)}" data-live="${!!current && current.id === bout?.id}"><div class="arena-slot" data-player="${escape(pid || "")}" data-outcome="${outcome}">${fighter ? `<img alt="" src="${partyPortrait(fighter.id,"face")}">` : ""}<div><small>${escape(caption)}</small><strong>${escape(player?.name || "待定")}</strong>${fighter ? `<span>${escape(fighter.name)}</span>` : ""}</div>${outcome !== "pending" ? `<b>${outcome === "win" ? "勝" : "敗"}</b>` : ""}</div></div>`);
+    }
+    for (let depth = 0; depth < 4; depth++) {
+      const count = 16 >> depth, half = count / 2;
+      for (let i = 0; i < count; i++) {
+        const left = i < half, local = i % half;
+        const point = {x:left ? xs[depth] : 100-xs[depth], y:8+84*(local+.5)/half};
+        const bout = rounds[depth].matches[Math.floor(i/2)];
+        const pid = depth ? rounds[depth-1].matches[i].result?.winnerId : i%2 ? bout.p2 : bout.p1;
+        const dest = depth === 3 ? center : {x:left ? xs[depth+1] : 100-xs[depth+1], y:8+84*(Math.floor(local/2)+.5)/(half/2)};
+        const dir = left ? 1 : -1, mid = (point.x+dest.x)/2, winner = pid && pid === bout.result?.winnerId;
+        const nextId = depth === 3 ? "champion" : rounds[depth+1].matches[Math.floor(i/4)].id;
+        paths.push(`<path d="M${point.x+dir*4.7} ${point.y} H${mid} V${dest.y} H${dest.x-dir*4.7}" class="${winner ? "won" : ""}" data-from="${escape(bout.id)}" data-to="${escape(nextId)}" data-player="${escape(pid || "")}" data-advance="${!!(winner && (animate || !current) && latest?.id===bout.id)}"/>`);
+        seat(point,pid,bout.id,["seed","r8","r4","final"][depth],["十六強","八強","四強","決賽"][depth],bout,left?"left":"right");
+      }
+    }
+    seat(center,final.matches[0].result?.winnerId,"champion","champion","冠軍",null,"center");
+    const third = bronze.matches[0];
+    const placement = semi.matches.map(m => m.result ? playerOf(t,m.result.winnerId===m.p1?m.p2:m.p1)?.name : "待定");
+    return `<div class="draw-scroll" tabindex="0" aria-label="十六強晉級圖"><div class="arena-tree arena-sixteen-draw"><svg class="arena-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>${seats.join("")}<div class="draw-bronze"><small>季軍戰</small><strong>${placement.map(escape).join(" ／ ")}</strong>${third.result ? `<span>季軍　${escape(playerOf(t,third.result.winnerId)?.name)}</span>`:""}</div></div></div>`;
+  }
   function arenaSchedule(t, current, animate) {
     const prelim = t.rounds.length === 4 ? t.rounds[0] : null;
     const [semis, bronze, crown] = t.rounds.slice(-3);
@@ -775,6 +821,7 @@
     const placements = column("placement","名次戰",card(crown.matches[0],"冠軍戰",["準決賽 1 勝者","準決賽 2 勝者"]) + card(bronze.matches[0],"季軍戰",["準決賽 1 敗者","準決賽 2 敗者"]));
     const matchCaption = current && prelim?.matches.some(bout => bout.id === current.id) ? `預賽 ${prelim.matches.findIndex(bout=>bout.id === current.id)+1}` : current?.label;
     const duel = current ? `<div class="arena-duel${animate ? " arena-enter" : ""}" data-arena-match="${escape(current.id)}" data-arena-attempt="${current.attempt}">${entrant(current.p1,1)}<div class="arena-versus"><small>${escape(matchCaption)}</small><b>VS</b></div>${entrant(current.p2,2)}</div>` : "";
+    if (t.participants.length === 16) return {duel,tree:sixteenDraw(t,current,animate)};
     const latest = allMatches(t).filter(bout => bout.result).pop();
     const links = paths => `<svg class="arena-links" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>`;
     function edge(from,to,branch,y1,y2,bend,byeId) {

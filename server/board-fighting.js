@@ -2,6 +2,14 @@
 const fighting = require("../public/js/board_fighting_event");
 const crypto = require("node:crypto");
 
+const PARTY_CAPACITIES = Object.freeze({ 1: 4, 2: 8, 3: 16 });
+function supportedPartyProtocol(value) {
+  return Number.isInteger(value) && Object.hasOwn(PARTY_CAPACITIES, value);
+}
+function partyCapacity(protocol) {
+  return supportedPartyProtocol(protocol) ? PARTY_CAPACITIES[protocol] : PARTY_CAPACITIES[1];
+}
+
 /** Dedicated commands own the competition; ordinary BOARD_GAME_STATE never
  * accepts client-authored results or competition rewards. Match reports remain
  * client engine observations, not an anti-cheat guarantee; two humans must agree.
@@ -40,7 +48,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
     for (const player of humans) {
       const capability = [...(room.fightingCapabilities || new Map()).values()].find((cap) => {
         const meta = room.sockets.get(cap.socketId);
-        return meta && cap.available && canDrivePlayer(player, room, meta, meta.clientId);
+        return meta && (room.partyProtocol !== 3 || meta.partyProtocol === 3) && cap.available && canDrivePlayer(player, room, meta, meta.clientId);
       });
       if (capability) { availablePlayerIds.push(String(player.id ?? player.userId)); providerVersions.add(capability.providerVersion); }
     }
@@ -50,7 +58,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         if (meta && cap.available && isRoomHost(room, meta)) providerVersions.add(cap.providerVersion);
       }
     }
-    const available = !!game && (game.players || []).length >= 1 && (game.players || []).length <= (room.mode === "foxy-party" && room.partyProtocol === 2 ? 8 : 4) && humans.length === availablePlayerIds.length && providerVersions.size === 1;
+    const available = !!game && (game.players || []).length >= 1 && (game.players || []).length <= (room.mode === "foxy-party" ? partyCapacity(room.partyProtocol) : 4) && humans.length === availablePlayerIds.length && providerVersions.size === 1;
     const liveSockets = io?.sockets?.sockets;
     const operatorSockets = [...room.sockets.entries()].filter(([socketId, meta]) => (!liveSockets || liveSockets.get(socketId)?.connected === true)
       && ((game?.players || []).some((player) => canDrivePlayer(player, room, meta, meta.clientId)) || humans.length === 0 && isRoomHost(room, meta)));
@@ -69,6 +77,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
       available,
       competitionVersion: available ? competitionReady ? 2 : 1 : 0,
       tournamentVersion,
+      ...(room.mode === "foxy-party" && room.partyProtocol === 3 ? { partyProtocol: 3 } : {}),
       availablePlayerIds,
       providerVersion: providerVersions.size === 1 ? [...providerVersions][0] : "",
     };
@@ -116,17 +125,18 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
       if (message.type === "room" && typeof message.matchRoomCode !== "string") return { ok: false, error: "fighting_invalid_room", ...envelope(room) };
       const ctx = context(room, socket), game = room.gamePayload.gameState;
       if (room.mode === "foxy-party") {
-        if (game.mode !== "foxy-party" || !room.partyRoundId || game.partyRoundId !== room.partyRoundId || game.players.length > (room.partyProtocol === 2 ? 8 : 4)) {
+        if (game.mode !== "foxy-party" || !room.partyRoundId || game.partyRoundId !== room.partyRoundId || game.players.length > partyCapacity(room.partyProtocol)) {
           return { ok: false, error: "fighting_invalid_party_round", ...envelope(room) };
         }
         ctx.partyAuthority = true;
+        ctx.partyProtocol = room.partyProtocol || 1;
       } else if (game.mode === "foxy-party") {
         return { ok: false, error: "fighting_invalid_party_round", ...envelope(room) };
       }
       if (provider) ctx.fighters = fighting.catalog(provider.fighters);
       if (message.type === "start") {
         const currentCapabilities = capabilities(room);
-        if (currentCapabilities.tournamentVersion !== 4) return { ok: false, error: "fighting_update_required" };
+        if (currentCapabilities.tournamentVersion < 4) return { ok: false, error: "fighting_update_required" };
         if (message.providerVersion !== currentCapabilities.providerVersion) return { ok: false, error: "fighting_provider_mismatch" };
         const actor = game.players[Number(game.currentPlayerIndex || 0)];
         if (ctx.partyAuthority === true) {
@@ -174,7 +184,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
           const room = roomFor(socket, message);
           commandPayload(socket, room, message);
           if (!room.gamePayload?.gameState) return callback?.({ ok: false, error: "fighting_game_not_started" });
-          if (capabilities(room).tournamentVersion !== 4) return callback?.({ ok: false, error: "fighting_update_required" });
+          if (capabilities(room).tournamentVersion < 4) return callback?.({ ok: false, error: "fighting_update_required" });
         } catch (error) { return callback?.({ ok: false, error: String(error.code || error.message || "fighting_failed") }); }
         try {
           provider = await resolveProvider();
@@ -200,4 +210,4 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
   }
   return { attach, handle, capabilities, emitCapabilities, permitsState, context };
 }
-module.exports = { createBoardFightingService };
+module.exports = { createBoardFightingService, partyCapacity, supportedPartyProtocol };

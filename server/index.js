@@ -14,7 +14,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const { Chess } = require("chess.js");
 const { createBoardStateSender } = require("./board-state-wire");
-const { createBoardFightingService } = require("./board-fighting");
+const { createBoardFightingService, partyCapacity, supportedPartyProtocol } = require("./board-fighting");
 const { registerProviderRoutes, resolveProvider, getProviderSnapshot } = require("./board-fighting-provider");
 const { createDesktopDistribution } = require("./desktop-distribution");
 const {
@@ -4269,7 +4269,7 @@ io.on("connection", (socket) => {
       let room = roomCode ? boardRooms.get(roomCode) : null;
       const createsParty = !room && wantsCreate && payload.mode === "foxy-party";
       if(createsParty || room?.mode === "foxy-party"){
-        if(![1, 2].includes(payload.partyProtocol) || (!createsParty && payload.partyProtocol < (room.partyProtocol || 1))) return cb?.({ ok:false, error:"party_update_required" });
+        if(!supportedPartyProtocol(payload.partyProtocol) || (!createsParty && payload.partyProtocol < (room.partyProtocol || 1))) return cb?.({ ok:false, error:"party_update_required" });
         profile = authenticatedBoardProfile(socket, payload.profile);
         if(!profile) return cb?.({ ok:false, error:"auth_required" });
       }
@@ -4278,7 +4278,7 @@ io.on("connection", (socket) => {
         if(createsParty){
           room.mode = "foxy-party";
           room.partyProtocol = payload.partyProtocol;
-          room.maxPlayers = payload.partyProtocol === 2 ? 8 : 4;
+          room.maxPlayers = partyCapacity(payload.partyProtocol);
           room.roomName = `弗克西派對・${profile.name}`;
         }
         roomCode = room.roomCode;
@@ -4459,7 +4459,7 @@ io.on("connection", (socket) => {
         const humans = room.players.filter((player) => !boardPlayerIsCpu(player));
         const currentSockets = [...room.sockets.values()];
         if(humans.some(player => !currentSockets.some(meta =>
-          [1, 2].includes(meta.partyProtocol) && meta.partyProtocol >= (room.partyProtocol || 1) && Number(meta.userId) === Number(player.userId) &&
+          supportedPartyProtocol(meta.partyProtocol) && meta.partyProtocol >= (room.partyProtocol || 1) && Number(meta.userId) === Number(player.userId) &&
           meta.clientId === player.clientId))){
           return cb?.({ ok:false, error:"party_update_required" });
         }
@@ -4475,7 +4475,7 @@ io.on("connection", (socket) => {
         }));
         room.gamePayload = { schemaVersion: 2, roomCode, battleState: null, gameState: {
           mode: room.mode, partyRoundId, seed: partyRoundId, phase: "main", round: 1,
-          currentPlayerIndex: 0, players, fightingEventSequence: 0,
+          currentPlayerIndex: 0, players, fightingEventSequence: 0, ...(room.partyProtocol === 3 ? { partyProtocol: 3 } : {}),
         } };
         room.gameVersion = Number(room.gameVersion || 0) + 1;
         room.gameUpdatedAt = Date.now();
@@ -4545,7 +4545,8 @@ io.on("connection", (socket) => {
       if(!room) return cb?.({ ok:false, error:"not_found" });
       let profile = normalizeBoardProfile(payload.profile || socket.data.boardProfile || {});
       if(room.mode === "foxy-party"){
-        if(![1, 2].some(protocol => protocol >= (room.partyProtocol || 1) && (payload.partyProtocol === protocol || room.sockets.get(socket.id)?.partyProtocol === protocol))){
+        const offeredProtocol = payload.partyProtocol ?? room.sockets.get(socket.id)?.partyProtocol;
+        if(!supportedPartyProtocol(offeredProtocol) || offeredProtocol < (room.partyProtocol || 1)){
           return cb?.({ ok:false, error:"party_update_required" });
         }
         profile = authenticatedBoardProfile(socket, payload.profile);
@@ -4603,7 +4604,7 @@ io.on("connection", (socket) => {
       socket.data.boardProfile = profile;
       socket.join(`board:${room.roomCode}`);
       const socketMeta = room.sockets.get(socket.id) || profile;
-      if(room.mode === "foxy-party") socketMeta.partyProtocol = [1, 2].includes(payload.partyProtocol) ? Math.max(payload.partyProtocol, room.partyProtocol || 1) : (room.partyProtocol || 1);
+      if(room.mode === "foxy-party") socketMeta.partyProtocol = supportedPartyProtocol(payload.partyProtocol) ? Math.max(payload.partyProtocol, room.partyProtocol || 1) : (room.partyProtocol || 1);
       const worldBindingChanged = rebindBoardWorldClientAfterJoin(room, socket, joined.player);
       boardStateSender.reset(socket, payload.stateEncoding);
       const canSeedState = boardSocketIsRoomHost(room, socketMeta);
