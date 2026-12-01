@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { loki } from '../public/board-fighting/fighters/loki/fighter.mjs';
+import { corazon } from '../public/board-fighting/fighters/corazon/fighter.mjs';
+import { sabo } from '../public/board-fighting/fighters/sabo/fighter.mjs';
+const [input,output] = process.argv.slice(2);
+if(!input || !output || fs.existsSync(output)) throw Error('Specify the original character module and a new output file');
+const source=fs.readFileSync(input);
+if(createHash('sha256').update(source).digest('hex')!=='1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c') throw Error('Unknown engine revision');
+const hook='for(let e of Q)e.neck??=$(e),ln(e);';
+const body=source.toString('utf8');
+if(body.split(hook).length!==2)throw Error('Character registration hook mismatch');
+const characters=[loki,corazon,sabo];
+if(new Set(characters.map(f=>f.id)).size!==characters.length)throw Error('Duplicate expansion fighter');
+const definitions=characters.map(f=>JSON.stringify(f)).join(',');
+fs.writeFileSync(output,body.replace(hook,()=>`for(const fighter of [${definitions}]){if(Q.some(row=>row.id===fighter.id))throw Error("Duplicate expansion fighter");X.push(fighter.id);Q.push(fighter)}${hook}`),{flag:'wx'});

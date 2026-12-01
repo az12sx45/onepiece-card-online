@@ -17,7 +17,7 @@ function radarMarkup(values, ranges) {
     const anchors = [[110,12,"middle"],[160,39,"start"],[160,94,"start"],[110,131,"middle"],[60,94,"end"],[60,39,"end"]];
     const captions = anchors.map(([x,y,align],i)=>`<text x="${x}" y="${y}" text-anchor="${align}" fill="#dce8ee" font-size="12">${labels[i]} <tspan fill="#ffda91" font-weight="800">${values[i]}</tspan></text>`).join("");
     const desc = labels.map((label,i)=>label+" "+values[i]).join("，");
-    return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}。各軸依53位角色同項最低至最高繪製。"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
+    return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}。各軸依本期角色同項最低至最高繪製。"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
   }
 
 // The released V6 UI used a different viewer hash with the exact same game,
@@ -40,6 +40,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cd2f47ad',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.c4bdfba6',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a9f09749',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.3a61b5aa',
@@ -440,7 +441,18 @@ async function initialize() {
     fetch(new URL('./display.json',featureBase), {credentials:'omit',redirect:'error',signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('角色與招式資料無法載入');return response.json();}),
   ]);
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
-  const [manifest, locale, display] = values;
+  const [currentManifest, locale, display] = values;
+  let manifest = currentManifest;
+  if (SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion) && currentManifest.selfHost?.pack !== 'one-piexel-848d-7cc20484d6f219cc') {
+    const pack = 'one-piexel-848d-7cc20484d6f219cc';
+    const prefix = new URL('./vendor/'+pack+'/',featureBase);
+    const engine = contractTools.SELFHOST_ENGINE;
+    const fighters = currentManifest.fighters.slice(0,53);
+    if (await sha256(JSON.stringify(fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256) throw new Error('舊賽事名冊驗證失敗。');
+    manifest = {...currentManifest, fighters, entry:new URL(engine.entry.path,prefix).href,
+      modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
+      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731'}};
+  }
   if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__) throw new Error('格鬥接入剛更新，請返回航程重新進入。');
   const ownSource=contractTools.validateSelfHostProvider(manifest,featureBase);
   const nativeFetch=window.fetch.bind(window);

@@ -15,6 +15,11 @@ const ASSET_SET = '7cc20484d6f219cc7059c90fb0478fece59c2f768cc9c2dba88860e9cc412
 const OWN_ORIGIN = 'https://onepiece-card-online.onrender.com';
 const PREFIX = '/board-fighting/vendor/' + PACK + '/';
 const STORAGE_BASE = 'https://game-assets.rihdi.tw' + PREFIX;
+const LEGACY = Object.freeze({pack:PACK, manifest:MANIFEST_SHA, config:CONFIG_SHA, assetSet:ASSET_SET, files:1161, bytes:54281708, fighters:53});
+const EXPANSION = Object.freeze({"pack":"one-piexel-848d-c401417ca10919ff","manifest":"3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa","config":"388f33adda6ab1b73960136580c6092b7761e72b066ee3335fa38549df168e55","assetSet":"c401417ca10919ffbe23e54d779fa6f74b46932a2cf58806c3c17520094bdcb1","files":1179,"bytes":55299238,"fighters":56});
+function packPin(options) { return options.expansion === true ? EXPANSION : LEGACY; }
+function configFile(options) { return options.configPath || path.join(__dirname, options.expansion ? '../config/board-fighting-pack-batch1.json' : '../config/board-fighting-pack.json'); }
+function manifestFile(options) { return options.manifestPath || path.join(__dirname, options.expansion ? '../config/board-fighting-vendor-manifest-batch1.json' : '../config/board-fighting-vendor-manifest.json'); }
 const MIME = { '.js': 'text/javascript', '.png': 'image/png', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
 const HASH = /^[a-f0-9]{64}$/;
 const IMMUTABLE = 'public, max-age=31536000, immutable, no-transform';
@@ -34,15 +39,15 @@ function bounded(file, max) { noLinks(file); const stat = fs.statSync(file); che
 function fingerprint(files) { const seen = new Set(); return files.map(file => { noLinks(file,seen); const s = fs.statSync(file,{bigint:true}); check(s.isFile(),'LOCAL_FILE'); return [file,s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].join(':'); }).join('|'); }
 function safePath(p) { return typeof p === 'string' && /^[A-Za-z0-9_./-]+$/.test(p) && !p.startsWith('/') && p.split('/').every(s => s && s !== '.' && s !== '..'); }
 function loadPack(options = {}) {
-  const configPath = options.configPath || path.join(__dirname, '../config/board-fighting-pack.json');
-  const manifestPath = options.manifestPath || path.join(__dirname, '../config/board-fighting-vendor-manifest.json');
+  const pin=packPin(options), prefix='/board-fighting/vendor/'+pin.pack+'/';
+  const configPath=configFile(options), manifestPath=manifestFile(options);
   const configRaw = bounded(configPath, 65536), manifestRaw = bounded(manifestPath, 1024 * 1024);
-  check(hash(configRaw) === CONFIG_SHA && hash(manifestRaw) === MANIFEST_SHA, 'PACK_PIN');
+  check(hash(configRaw) === pin.config && hash(manifestRaw) === pin.manifest, 'PACK_PIN');
   const config = JSON.parse(configRaw), manifest = JSON.parse(manifestRaw);
   check(exact(config, ['schema','pack','manifestSha256','entryPath','modules','engineEntrySha256','storagePrefix','assetSetSha256','originalEngineProviderVersion']), 'CONFIG_FIELDS');
-  check(config.schema === 1 && config.pack === PACK && config.manifestSha256 === MANIFEST_SHA && config.engineEntrySha256 === ENTRY_SHA && config.assetSetSha256 === ASSET_SET && config.storagePrefix === PREFIX.slice(1), 'CONFIG_IDENTITY');
+  check(config.schema === 1 && config.pack === pin.pack && config.manifestSha256 === pin.manifest && config.engineEntrySha256 === ENTRY_SHA && config.assetSetSha256 === pin.assetSet && config.storagePrefix === prefix.slice(1), 'CONFIG_IDENTITY');
   check(exact(config.modules, ['app','scenes','online','characters','stage']), 'MODULES');
-  check(exact(manifest, ['schema','pack','files']) && manifest.schema === 1 && manifest.pack === PACK && Array.isArray(manifest.files) && manifest.files.length === 1161, 'MANIFEST_FIELDS');
+  check(exact(manifest, ['schema','pack','files']) && manifest.schema === 1 && manifest.pack === pin.pack && Array.isArray(manifest.files) && manifest.files.length === pin.files, 'MANIFEST_FIELDS');
   const rows = new Map(); let bytes = 0;
   for (const row of manifest.files) {
     check(exact(row, ['path','bytes','sha256','contentType'], ['version']) && safePath(row.path) && !rows.has(row.path), 'MANIFEST_ROW');
@@ -50,8 +55,8 @@ function loadPack(options = {}) {
     check(row.version === undefined || /^[A-Za-z0-9_-]{1,64}$/.test(row.version), 'MANIFEST_VERSION');
     rows.set(row.path, Object.freeze(row)); bytes += row.bytes;
   }
-  check(bytes === 54281708 && rows.get(config.entryPath)?.sha256 === ENTRY_SHA && Object.values(config.modules).every(p => rows.has(p) && p.endsWith('.js')), 'PACK_COHORT');
-  return { config, manifest, manifestRaw, rows, configPath, manifestPath, signature: hash(configRaw) + ':' + hash(manifestRaw) };
+  check(bytes === pin.bytes && rows.get(config.entryPath)?.sha256 === ENTRY_SHA && Object.values(config.modules).every(p => rows.has(p) && p.endsWith('.js')), 'PACK_COHORT');
+  return { config, manifest, manifestRaw, rows, prefix, fighterCount:pin.fighters, configPath, manifestPath, signature: hash(configRaw) + ':' + hash(manifestRaw) };
 }
 function loopback(address) { return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'; }
 function rangeFor(header, size, audio) {
@@ -68,18 +73,20 @@ function jsonError(res, status, code) { if (res.headersSent) return res.destroy(
 function createSelfHost(options = {}) {
   const localRoot = options.localFilesRoot ? path.resolve(options.localFilesRoot) : null;
   check(!localRoot || options.allowLocalTest === true, 'LOCAL_TEST_ONLY');
-  let storageBase = STORAGE_BASE;
+  const prefix='/board-fighting/vendor/'+packPin(options).pack+'/';
+  const defaultStorage='https://game-assets.rihdi.tw'+prefix;
+  let storageBase = defaultStorage;
   if (options.storageBase !== undefined) {
     check(options.allowLocalTest === true, 'STORAGE_OVERRIDE_TEST_ONLY');
-    const u = new URL(options.storageBase); check(u.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(u.hostname) && !u.username && !u.password && !u.search && !u.hash && u.pathname === PREFIX, 'STORAGE_OVERRIDE_LOOPBACK');
+    const u = new URL(options.storageBase); check(u.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(u.hostname) && !u.username && !u.password && !u.search && !u.hash && u.pathname === prefix, 'STORAGE_OVERRIDE_LOOPBACK');
     storageBase = u.href;
   }
   const sourceTimeoutMs = options.sourceTimeoutMs || 15000;
   check(Number.isSafeInteger(sourceTimeoutMs) && sourceTimeoutMs >= 50 && sourceTimeoutMs <= 30000, 'TIMEOUT_BOUND');
   const onSourceError = options.onSourceError || (() => console.warn('[board-fighting-self-host] SOURCE_UNAVAILABLE'));
-  let inflight = 0, packCache = null;
+  let inflight = 0, packCache = null, legacyRows = null;
   function currentPack() {
-    const signature = fingerprint([options.configPath || path.join(__dirname,'../config/board-fighting-pack.json'), options.manifestPath || path.join(__dirname,'../config/board-fighting-vendor-manifest.json')]);
+    const signature = fingerprint([configFile(options),manifestFile(options)]);
     if (packCache?.signature === signature) return packCache.value;
     const value = loadPack(options); packCache = { signature, value }; return value;
   }
@@ -89,8 +96,17 @@ function createSelfHost(options = {}) {
       const file = localFile(row), stat = fs.statSync(file); check(stat.isFile() && stat.size === row.bytes, 'SOURCE_SIZE');
       return { statusCode: range ? 206 : 200, headers: { 'content-length': String(range?.bytes ?? row.bytes), ...(range ? { 'content-range': range.contentRange } : {}) }, body: method === 'HEAD' ? Readable.from([]) : fs.createReadStream(file, range ? { start: range.start, end: range.end, signal } : { signal }) };
     }
-    const u = new URL(row.path, storageBase);
-    check(u.href === storageBase + row.path && !u.search && !u.username && !u.password, 'SOURCE_FIXED_URL');
+    // Expansion paths with identical immutable body metadata reuse the legacy
+    // storage key. The public pack path and its manifest stay independent.
+    let sourceUrl=storageBase+row.path;
+    if(options.expansion&&storageBase===defaultStorage){
+      legacyRows ||= loadPack().rows;
+      const old=legacyRows.get(row.path);
+      if(old?.sha256===row.sha256&&old.bytes===row.bytes&&old.contentType===row.contentType)sourceUrl=STORAGE_BASE+row.path;
+      else sourceUrl='https://game-assets.rihdi.tw/desktop/blobs/sha256/'+row.sha256.slice(0,2)+'/'+row.sha256;
+    }
+    const u = new URL(sourceUrl);
+    check(u.href === sourceUrl && !u.search && !u.username && !u.password, 'SOURCE_FIXED_URL');
     return new Promise((resolve, reject) => {
       const request = (u.protocol === 'https:' ? https : http).request(u, { method, signal, headers: { 'Accept-Encoding': 'identity', ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}) } }, response => resolve({ statusCode: response.statusCode, headers: response.headers, body: response }));
       request.setTimeout(sourceTimeoutMs, () => request.destroy(new Error('SOURCE_TIMEOUT')));
@@ -132,16 +148,16 @@ function createSelfHost(options = {}) {
   async function gateway(req, res) {
     headers(res);
     if (!['GET','HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD'); return jsonError(res, 405, 'METHOD_NOT_ALLOWED'); }
-    if ((localRoot || storageBase !== STORAGE_BASE) && !loopback(req.socket.remoteAddress)) return jsonError(res, 403, 'LOCAL_TEST_ONLY');
+    if ((localRoot || storageBase !== defaultStorage) && !loopback(req.socket.remoteAddress)) return jsonError(res, 403, 'LOCAL_TEST_ONLY');
     const raw = req.originalUrl || req.url;
     if (typeof raw !== 'string' || !raw.startsWith('/') || raw.includes('%') || raw.includes('\\') || raw.includes('#') || raw.includes('@')) return jsonError(res, 400, 'PATH_REJECTED');
     const [pathname, query, extra] = raw.split('?');
-    if (extra !== undefined || !pathname.startsWith(PREFIX)) return jsonError(res, 404, 'NOT_FOUND');
-    const relative = pathname.slice(PREFIX.length);
+    if (extra !== undefined || !pathname.startsWith(prefix)) return jsonError(res, 404, 'NOT_FOUND');
+    const relative = pathname.slice(prefix.length);
     if (!safePath(relative)) return jsonError(res, 400, 'PATH_REJECTED');
     let pack;
     try { pack = currentPack(); } catch { return jsonError(res, 503, 'PACK_UNAVAILABLE'); }
-    const isManifest = relative === 'manifest.json', row = isManifest ? { path: relative, bytes: pack.manifestRaw.length, sha256: MANIFEST_SHA, contentType: 'application/json' } : pack.rows.get(relative);
+    const isManifest = relative === 'manifest.json', row = isManifest ? { path: relative, bytes: pack.manifestRaw.length, sha256: pack.config.manifestSha256, contentType: 'application/json' } : pack.rows.get(relative);
     if (!row) return jsonError(res, 404, 'NOT_FOUND');
     if (query !== undefined && (!row.version || query !== 'v=' + row.version)) return jsonError(res, 400, 'QUERY_REJECTED');
     let range;

@@ -10,8 +10,8 @@ const legacyCompatibilityPins={
   'engine-session.js':'f264b123135200fb0ab0df7c576f394d0d6e3828c6096438130090a613b83f6a',
   'adapter.js':'40937f44128ee642465ed23806b832325478dc24f2dfa7eb35e6f883d666f740',
   'patcher.js':'968afabb7cef2f44c75f0e172a7ac1baaa2c10501f5bd032e4e32a48233f107a',
-  'provider-contract.js':'523a7020be8c79937ea7ae304cbb88f4d77707fcce07293f2498b19dcbdc2fdb',
-  'roster.json':'adff5d79a47844bca0d03fdb4d4c8046dcd28feb7af36fa8cad8c099f725442b',
+  'provider-contract.js':'356792a7a5bcb4e3070dcbb03086aaab77b160acbe44533c67b131e3126b6dde',
+  'roster.json':'ca1e5792d4f299ce694bec7af7c48f150a7d0f2f155154fda8f8335f1295250b',
   'zh-TW.json':'ba887565a4ca2de06d4a1434a1286c9388777062ca85cc76d556c0b2ab7c94f6',
   'display.json':'2b07a7a1cff4527512e20f9bdf10147d272fb7bb5922cbe7fceb4b5176cea8f9',
 };

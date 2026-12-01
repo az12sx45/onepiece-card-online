@@ -37,9 +37,9 @@
     mod
   ));
 
-  // public/board-fighting/provider-contract.js
+  // ../board-foxy-fighter-expansion/public/board-fighting/provider-contract.js
   var require_provider_contract = __commonJS({
-    "public/board-fighting/provider-contract.js"(exports, module) {
+    "../board-foxy-fighter-expansion/public/board-fighting/provider-contract.js"(exports, module) {
       "use strict";
       function inspectProviderContract(source) {
         const one = (pattern, label) => {
@@ -80,6 +80,7 @@
       Object.freeze(SELFHOST_ENGINE.entry);
       for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
       Object.freeze(SELFHOST_ENGINE.modules);
+      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" } });
       var HASH = /^[a-f0-9]{64}$/;
       var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
       function selfHostError() {
@@ -124,7 +125,10 @@
           folded.add(file.path.toLowerCase());
           files.set(file.path, Object.freeze({ ...file }));
         }
-        for (const expected of [SELFHOST_ENGINE.entry, ...Object.values(SELFHOST_ENGINE.modules)]) {
+        const expansion = QA_EXPANSION[config.pack];
+        if (expansion && config.manifestSha256 !== expansion.manifest) selfHostError();
+        const expectedModules = Object.entries(SELFHOST_ENGINE.modules).map(([name, module2]) => expansion && name === "characters" ? { ...module2, sha256: expansion.characters } : module2);
+        for (const expected of [SELFHOST_ENGINE.entry, ...expectedModules]) {
           const actual = files.get(expected.path);
           if (!actual || actual.sha256 !== expected.sha256 || expected.bytes !== void 0 && actual.bytes !== expected.bytes) selfHostError();
         }
@@ -160,7 +164,7 @@
     }
   });
 
-  // public/board-fighting/patcher.js
+  // ../board-foxy-fighter-expansion/public/board-fighting/patcher.js
   function patchProviderEntry(source, manifest, resources) {
     if (!resources || resources.entry !== manifest.entry || typeof resources.resolve !== "function") throw new Error("\u683C\u9B25\u81EA\u67B6\u6A21\u7D44\u6E05\u55AE\u5C1A\u672A\u6838\u5C0D\u3002");
     const names = import_provider_contract.default.inspectProviderContract(source);
@@ -197,12 +201,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var import_provider_contract;
   var init_patcher = __esm({
-    "public/board-fighting/patcher.js"() {
+    "../board-foxy-fighter-expansion/public/board-fighting/patcher.js"() {
       import_provider_contract = __toESM(require_provider_contract());
     }
   });
 
-  // public/board-fighting/adapter.js
+  // ../board-foxy-fighter-expansion/public/board-fighting/adapter.js
   function createDisplayAdapter({ locale, display = {}, expectedKeys, onMissing = () => {
   } }) {
     if (Object.keys(locale).length !== expectedKeys) throw new Error("\u7E41\u9AD4\u4E2D\u6587\u8CC7\u6599\u4E0D\u5B8C\u6574");
@@ -313,13 +317,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var CJK, FONT;
   var init_adapter = __esm({
-    "public/board-fighting/adapter.js"() {
+    "../board-foxy-fighter-expansion/public/board-fighting/adapter.js"() {
       CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
       FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
     }
   });
 
-  // public/board-fighting/engine-session.js
+  // ../board-foxy-fighter-expansion/public/board-fighting/engine-session.js
   function applyCharacterPresentationTitles(roster) {
     const character = roster.find((entry) => entry.id === "caribou");
     if (!character) return () => {
@@ -756,7 +760,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var MODES, ROLES, PRIVATE_ROOM, REQUIRED_SCENES, presentationTitles;
   var init_engine_session = __esm({
-    "public/board-fighting/engine-session.js"() {
+    "../board-foxy-fighter-expansion/public/board-fighting/engine-session.js"() {
       MODES = /* @__PURE__ */ new Set(["local", "versusCpu", "cpuVsCpu", "online"]);
       ROLES = /* @__PURE__ */ new Set(["host", "guest", "spectator"]);
       PRIVATE_ROOM = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -765,9 +769,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
-  // public/board-fighting/bootstrap.js
+  // ../board-foxy-fighter-expansion/public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
-    "public/board-fighting/bootstrap.js"() {
+    "../board-foxy-fighter-expansion/public/board-fighting/bootstrap.js"() {
       init_patcher();
       init_adapter();
       init_engine_session();
@@ -789,7 +793,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         const anchors = [[110, 12, "middle"], [160, 39, "start"], [160, 94, "start"], [110, 131, "middle"], [60, 94, "end"], [60, 39, "end"]];
         const captions = anchors.map(([x, y, align], i) => `<text x="${x}" y="${y}" text-anchor="${align}" fill="#dce8ee" font-size="12">${labels[i]} <tspan fill="#ffda91" font-weight="800">${values[i]}</tspan></text>`).join("");
         const desc = labels.map((label, i) => label + " " + values[i]).join("\uFF0C");
-        return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}\u3002\u5404\u8EF8\u4F9D53\u4F4D\u89D2\u8272\u540C\u9805\u6700\u4F4E\u81F3\u6700\u9AD8\u7E6A\u88FD\u3002"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
+        return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}\u3002\u5404\u8EF8\u4F9D\u672C\u671F\u89D2\u8272\u540C\u9805\u6700\u4F4E\u81F3\u6700\u9AD8\u7E6A\u88FD\u3002"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
       }
       var LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
         version: "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.4f91e9c7",
@@ -808,6 +812,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cd2f47ad",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.c4bdfba6",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a9f09749",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.3a61b5aa",
@@ -1265,7 +1270,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         abortController.signal.addEventListener("abort", () => viewportObserver.disconnect(), { once: true });
       }
       async function initialize() {
-        var _a3, _b, _c, _d;
+        var _a3, _b, _c, _d, _e;
         if (!host || host.protocol !== 1 || typeof host.postMessage !== "function") throw new Error("\u8ACB\u5F9E\u822A\u6D77\u9304\u7684\u683C\u9B25\u4E8B\u4EF6\u9032\u5165\u3002");
         request = host.request;
         if (!request || request.protocol !== 1 || !request.eventId || !request.matchId || !request.nonce) throw new Error("\u5C0D\u6230\u5834\u6B21\u8CC7\u8A0A\u4E0D\u5B8C\u6574\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u8A66\u3002");
@@ -1289,8 +1294,23 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (result.status !== "fulfilled") throw result.reason;
           return result.value;
         });
-        const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "cd2f47adf4c7642860094454f348a7f313cbb8c7e0c30bfdf0bfc5b98d958ff1") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        const [currentManifest, locale, display] = values;
+        let manifest = currentManifest;
+        if (SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion) && ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-7cc20484d6f219cc") {
+          const pack = "one-piexel-848d-7cc20484d6f219cc";
+          const prefix = new URL("./vendor/" + pack + "/", featureBase);
+          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
+          const fighters = currentManifest.fighters.slice(0, 53);
+          if (await sha256(JSON.stringify(fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256) throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
+          manifest = {
+            ...currentManifest,
+            fighters,
+            entry: new URL(engine.entry.path, prefix).href,
+            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
+            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731" }
+          };
+        }
+        if (manifest.viewerBuild !== "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1576,7 +1596,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }, { once: true });
         post("ready", { providerVersion: manifest.version, locale: "zh-TW" });
         begin.hidden = false;
-        statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_c = request.p1) == null ? void 0 : _c.character) && ((_d = request.p2) == null ? void 0 : _d.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
+        statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_d = request.p1) == null ? void 0 : _d.character) && ((_e = request.p2) == null ? void 0 : _e.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
         begin.addEventListener("click", async () => {
           if (started) return;
           started = true;

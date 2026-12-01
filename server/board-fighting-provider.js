@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { createSelfHost, bounded, fingerprint, hash, OWN_ORIGIN, PREFIX, MANIFEST_SHA, ENTRY_SHA } = require('./board-fighting-self-host');
+const { createSelfHost, bounded, fingerprint, hash, OWN_ORIGIN, PREFIX, ENTRY_SHA } = require('./board-fighting-self-host');
 const { createBoardFightingIceService } = require('./board-fighting-ice');
 const FEATURE_NAMES = ['index.html','bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
 const CACHE_TTL_MS = 60000, FAILURE_COOLDOWN_MS = 5000;
@@ -9,6 +9,7 @@ function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
   const featureRoot = options.featureRoot || path.join(__dirname, '../public/board-fighting');
   const host = createSelfHost(options);
+  const legacy = options.expansion ? createSelfHost(options.legacyOptions) : null;
   const ice = options.iceService || createBoardFightingIceService(options.iceOptions);
   check(typeof ice.httpHandler === 'function', 'ICE_HANDLER');
   let cache = null, pending = null, retryAt = 0, mainPromise = null, featureCache = null;
@@ -23,7 +24,8 @@ function createProvider(options = {}) {
     for (const name of FEATURE_NAMES) own.update(name+'\0').update(files[name]);
     check(viewer.schema === 1 && /^[a-f0-9]{64}$/.test(viewer.build) && own.digest('hex') === viewer.build && hash(bundle) === viewer.bundleSha256, 'OWNED_BUILD');
     const locale = JSON.parse(files['zh-TW.json']), displayText = files['display.json'].toString('utf8'), display = JSON.parse(displayText), roster = JSON.parse(files['roster.json']);
-    check(roster.schema === 1 && roster.fighters?.length === 53 && new Set(roster.fighters.map(f=>f.id)).size === 53 && roster.fighters.every(f=>/^[A-Za-z0-9._:-]{1,128}$/.test(f.id) && typeof f.name === 'string' && f.name.length > 0 && f.name.length <= 80 && typeof f.title === 'string'), 'ROSTER');
+    check(roster.schema === 1 && roster.fighters?.length === pack.fighterCount && new Set(roster.fighters.map(f=>f.id)).size === pack.fighterCount && roster.fighters.every(f=>/^[A-Za-z0-9._:-]{1,128}$/.test(f.id) && typeof f.name === 'string' && f.name.length > 0 && f.name.length <= 80 && typeof f.title === 'string'), 'ROSTER');
+    if(options.expansion)check(hash(files['roster.json'])==='ca1e5792d4f299ce694bec7af7c48f150a7d0f2f155154fda8f8335f1295250b','ROSTER_PIN');
     // Original source URL remains provenance. The self-hosted URL is different;
     // the independently pinned character body SHA must remain identical.
     check(roster.source?.sha256 === pack.rows.get(pack.config.modules.characters)?.sha256, 'ROSTER_BODY');
@@ -58,15 +60,16 @@ function createProvider(options = {}) {
       }
       check(local().signature === input.signature, 'LOCAL_COHORT_CHANGED');
       const localeDigest = hash(JSON.stringify(input.locale)), displayDigest = hash(input.displayText), viewer = input.viewer;
-      const modules = Object.fromEntries(Object.entries(input.pack.config.modules).map(([k,v])=>[k,OWN_ORIGIN+PREFIX+v]));
+      const prefix=input.pack.prefix;
+      const modules = Object.fromEntries(Object.entries(input.pack.config.modules).map(([k,v])=>[k,OWN_ORIGIN+prefix+v]));
       const value = { protocol:1, available:true,
         version:`one-piexel-zh-v1:${ENTRY_SHA.slice(0,16)}.${localeDigest.slice(0,8)}.${displayDigest.slice(0,8)}.${viewer.build.slice(0,8)}`,
         viewerBuild:viewer.build, fighters:input.roster.fighters.map(({id,name,title})=>({id,name,title})),
-        entry:OWN_ORIGIN+PREFIX+input.pack.config.entryPath, sha256:ENTRY_SHA,
+        entry:OWN_ORIGIN+prefix+input.pack.config.entryPath, sha256:ENTRY_SHA,
         bytes:input.pack.rows.get(input.pack.config.entryPath).bytes, modules,
         localeKeys:keys.length, displayLabels:Object.keys(input.display).length,
         localeSha256:localeDigest, displaySha256:displayDigest, checkedAt:new Date().toISOString(),
-        selfHost:{schema:1,pack:input.pack.config.pack,manifest:PREFIX+'manifest.json',manifestSha256:MANIFEST_SHA} };
+        selfHost:{schema:1,pack:input.pack.config.pack,manifest:prefix+'manifest.json',manifestSha256:input.pack.config.manifestSha256} };
       cache = { at:Date.now(), signature:input.signature, value }; retryAt=0; return value;
     })().catch(error=>{ invalid(); throw error; }).finally(()=>{ pending=null; });
     return pending;
@@ -82,8 +85,13 @@ function createProvider(options = {}) {
   }
   function registerProviderRoutes(app) {
     // Vendor rejection must happen before the broad owned static middleware.
-    app.use('/board-fighting/vendor',host.gateway);
+    app.use('/board-fighting/vendor',(req,res)=>{
+      const request=req.originalUrl||req.url;
+      if(legacy&&typeof request==='string'&&request.startsWith(PREFIX))return legacy.gateway(req,res);
+      return host.gateway(req,res);
+    });
     app.all('/board-fighting/ice',ice.httpHandler);
+    app.use('/board-fighting/fighters',(_req,res)=>res.status(404).end());
     app.use('/board-fighting',(_req,res,next)=>{res.set('Access-Control-Allow-Origin','*');next();});
     app.use('/board-fighting',(options.express || require('express')).static(featureRoot,{index:'index.html',setHeaders(res){res.setHeader('Cache-Control','no-store');}}));
     app.get('/api/board-fighting/provider',async (_req,res)=>{
@@ -95,5 +103,5 @@ function createProvider(options = {}) {
   }
   return { resolveProvider, getProviderSnapshot, registerProviderRoutes };
 }
-const defaultProvider = createProvider();
+const defaultProvider = createProvider({ expansion:true });
 module.exports = { ...defaultProvider, createProvider };

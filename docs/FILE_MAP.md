@@ -2765,3 +2765,8 @@ public/images/board/foxy-party/harbor-entry.webp 與 champion-arena.webp 是派�
 ### 2026-12-02 弗克西派對橫向版面
 
 board_start.html 與 board_start.js 負責等待室和公開房間分頁；board_game.js 負責派對選角、籤表及排名；board-fighting/index.html 與 bootstrap.js 負責格鬥單背景、練習選角及招式翻頁。
+
+
+### 弗克西派對擴充角色第一批
+
+public/board-fighting/fighters/ 收錄新角色原創圖與招式來源；scripts/build-foxy-character-module.mjs 只接受已核對的原始角色模組。

@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 139,
+  "revision": 140,
   "announcements": [
+    {
+      "id": "board-20261202-foxy-three-fighters-update18",
+      "status": "published",
+      "publishedAt": "2026-12-01T18:24:13.296855Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 18",
+      "title": "新世界航海錄｜洛基、柯拉松、薩波參戰",
+      "summary": "弗克西派對新增洛基、柯拉松和薩波，名冊共 56 位。",
+      "body": [
+        "新開賽事及練習可選這三位角色並查看招式與能力圖。",
+        "進行中的舊賽事仍使用原名冊與格鬥資源。",
+        "Windows 請從啟動器更新。手機在 v072 App 下載管理更新至 Update 18 後完全關閉並重開。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-f955bb469109af97"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261202-foxy-pagination-update17",
       "status": "published",
@@ -2302,28 +2325,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.7-crew-challenges",
-      "status": "published",
-      "publishedAt": "2026-09-27T18:38:46.569Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.7",
-      "title": "一起補給與特訓｜生活基地 1.2.7",
-      "summary": "工作與訓練加入短篇小遊戲、船員專屬反應，並重新繪製羅賓的完整身體動作。",
-      "body": [
-        "工作新增「海上補給」：看清訂單，挑出移動中的正確補給箱；共 8 輪，完成 6 輪即可過關。連續正確會累積連擊，後半段速度加快。",
-        "訓練新增「甲板特訓」：記住安全航道，再依序移動。共 4 段，完整通過 3 段即可過關，也可選擇不消耗精神、不領獎的自由練習。",
-        "正式挑戰會在按下開始後計入既有工作次數或訓練消耗；同場失敗可免費再試兩次，整場只會領取一次獎勵。",
-        "補給過關可獲得 10 枚商城金幣與 1 點親密度；特訓過關可提升工作意願與 1 點親密度。工作每日配額與錢包上限仍依既有規則計算。",
-        "羅賓改用重新繪製的完整身體素材，調整頭身比例，並統一站立、四向走路與日常活動的外觀。",
-        "11 位已開放夥伴各有符合角色個性的提示與完成反應。此版本沒有開放其他預載角色，也沒有調整三款桌遊的規則或存檔。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.7"
       }
     }
   ]

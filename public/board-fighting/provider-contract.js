@@ -36,6 +36,7 @@ const SELFHOST_ENGINE = Object.freeze({
 Object.freeze(SELFHOST_ENGINE.entry);
 for(const module of Object.values(SELFHOST_ENGINE.modules))Object.freeze(module);
 Object.freeze(SELFHOST_ENGINE.modules);
+const QA_EXPANSION = Object.freeze({"one-piexel-848d-c401417ca10919ff": {"manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd"}});
 const HASH=/^[a-f0-9]{64}$/;
 const ownKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>keys.includes(key));
 function selfHostError(){throw new Error('格鬥自架資源清單不一致，請返回航程。');}
@@ -72,7 +73,11 @@ function validateSelfHostPack(pack,metadata,featureBase) {
     if(folded.has(file.path.toLowerCase()))selfHostError();
     folded.add(file.path.toLowerCase());files.set(file.path,Object.freeze({...file}));
   }
-  for(const expected of [SELFHOST_ENGINE.entry,...Object.values(SELFHOST_ENGINE.modules)]){
+  const expansion=QA_EXPANSION[config.pack];
+  if(expansion&&config.manifestSha256!==expansion.manifest)selfHostError();
+  const expectedModules=Object.entries(SELFHOST_ENGINE.modules).map(([name,module])=>
+    expansion&&name==='characters'?{...module,sha256:expansion.characters}:module);
+  for(const expected of [SELFHOST_ENGINE.entry,...expectedModules]){
     const actual=files.get(expected.path);
     if(!actual||actual.sha256!==expected.sha256||(expected.bytes!==undefined&&actual.bytes!==expected.bytes))selfHostError();
   }
