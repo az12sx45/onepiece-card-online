@@ -23,6 +23,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.ca95da80',
@@ -425,7 +426,155 @@ async function initialize() {
   // Static game files stay in this fixed own-origin pack. Broker traffic is
   // the existing public PeerJS service; account/ranked/ads are anonymous-only.
   installSelfHostResourceMapping(resources,abortController.signal,nativeFetch);
+  const guideButton = document.getElementById('practice-guide-button');
+  const guideDialog = document.getElementById('practice-guide');
+  const guideRows = guideDialog.querySelector('tbody');
+  const moveInputs = {
+  "lightA": "普攻",
+  "lightB": "普攻 ×2",
+  "lightC": "普攻 ×3",
+  "lightUp": "↑ ＋ 普攻",
+  "heavy": "重擊",
+  "heavyFwd": "前 ＋ 重擊",
+  "heavyBack": "後 ＋ 重擊",
+  "heavyUp": "↑ ＋ 重擊",
+  "crouchLight": "↓ ＋ 普攻",
+  "crouchHeavy": "↓ ＋ 重擊",
+  "airLight": "空中・普攻",
+  "airHeavy": "空中・重擊",
+  "airSpecial": "空中・招式",
+  "airSpecialU": "空中・↑ ＋ 招式",
+  "airSpecialF": "空中・前 ＋ 招式",
+  "airSpecialD": "空中・↓ ＋ 招式",
+  "specialN": "招式",
+  "specialF": "前 ＋ 招式",
+  "specialU": "↑ ＋ 招式",
+  "specialUF": "斜上前 ＋ 招式",
+  "specialD": "↓ ＋ 招式",
+  "specialB": "後 ＋ 招式",
+  "throw": "近身・投技",
+  "throwBack": "近身・後 ＋ 投技",
+  "ultimate": "必殺・1 格氣",
+  "ultimate2": "超必・2 格氣"
+};
+  let guideScene, previousPause, guideOpener;
+  function closeGuide() {
+    if (guideDialog.hidden) return;
+    if (guideScene) guideScene.paused = previousPause;
+    guideScene = null;
+    guideDialog.hidden = true;
+    releaseInputs();
+    guideOpener?.focus();
+  }
+  function openGuide(fighter, opener, scene) {
+    if (!fighter || !guideDialog.hidden) return;
+    guideOpener = opener;
+    guideDialog.querySelector('h2').textContent = (manifest.fighters.find(row => row.id === fighter.id)?.name || fighter.name) + '・招式表';
+    guideRows.replaceChildren();
+    for (const [slot, input] of Object.entries(moveInputs)) {
+      const move = fighter.moves[slot];
+      if (!move) continue;
+      const row = guideRows.insertRow();
+      row.insertCell().textContent = display[move.name] || move.name;
+      row.insertCell().textContent = input;
+    }
+    releaseInputs();
+    if (scene) { previousPause = scene.paused; scene.paused = true; }
+    guideScene = scene;
+    guideDialog.hidden = false;
+    guideDialog.querySelector('button').focus();
+    guideDialog.querySelector('.guide-scroll').scrollTop = 0;
+  }
+  guideButton.addEventListener('click', () => {
+    const scene = capturedApp?.current ?? capturedApp?.scene;
+    if (scene?.setup?.mode === 'training' && scene.ready && typeof scene.drawMoveList === 'function') {
+      openGuide(practiceRoster.find(row => row.id === scene.setup.p1),guideButton,scene);
+    }
+  });
+  guideDialog.querySelector('button').addEventListener('click', closeGuide);
+  function guideKey(event) {
+    if (guideDialog.hidden) return;
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (event.type === 'keyup') closeGuide();
+    } else if (event.key === 'Tab') event.preventDefault();
+  }
+  for (const type of ['keydown','keyup']) window.addEventListener(type,guideKey,true);
+  abortController.signal.addEventListener('abort', () => {
+    for (const type of ['keydown','keyup']) window.removeEventListener(type,guideKey,true);
+    closeGuide();
+  },{once:true});
+  let practiceRoster = [];
   let capturedApp;
+  function installPracticeSelection(app, roster) {
+    const panel = document.getElementById('practice-picker');
+    const grid = panel.querySelector('.practice-roster');
+    const art = panel.querySelector('.picker-hero img');
+    const name = panel.querySelector('.picker-name');
+    const title = panel.querySelector('.picker-title');
+    const heading = panel.querySelector('h2');
+    const confirm = panel.querySelector('.picker-confirm');
+    const entries = new Map(manifest.fighters.map(f => [f.id,f]));
+    const base = new URL('./sprites/', new URL(manifest.selfHost.manifest,featureBase));
+    let scene, step, index, frame;
+    const activeScene = () => app.current ?? app.scene;
+    const book = panel.querySelector('.picker-book');
+    book.addEventListener('click', () => openGuide(roster[index],book,null));
+    function preview(next) {
+      index = next;
+      const fighter = roster[index], label = entries.get(fighter.id);
+      for (const [i,button] of Array.from(grid.children).entries()) button.setAttribute('aria-pressed',String(i === index));
+      art.src = new URL(fighter.id + '-art.png',base).href;
+      name.textContent = label?.name || fighter.name;
+      title.textContent = label?.title || '';
+      confirm.textContent = step === 1 ? '選定陪練・開始' : '選定出戰角色';
+    }
+    roster.forEach((fighter,i) => {
+      const button = document.createElement('button'), portrait = document.createElement('img'), caption = document.createElement('span');
+      button.type = 'button';
+      portrait.alt = ''; portrait.loading = 'lazy';
+      portrait.src = new URL(fighter.id + '-face.png',base).href;
+      caption.textContent = entries.get(fighter.id)?.name || fighter.name;
+      button.append(portrait,caption); grid.append(button);
+      button.addEventListener('click',()=>preview(i));
+    });
+    confirm.addEventListener('click',() => {
+      if (!scene || scene !== activeScene() || scene.picking !== step) return;
+      releaseInputs();
+      scene.cursors[step].index = index;
+      scene.tick([{action:'confirm',side:0}]);
+      refresh();
+    });
+    function refresh() {
+      const next = activeScene();
+      if (next?.mode === 'training' && Array.isArray(next.cursors) && typeof next.finish === 'function') {
+        if (scene !== next || step !== next.picking) {
+          scene = next; step = scene.picking; panel.hidden = false;
+          heading.textContent = step === 1 ? '選擇陪練角色' : '選擇出戰角色';
+          preview(scene.cursors[step].index);
+        }
+      } else if (scene) { panel.hidden = true; scene = null; }
+    }
+    function pickerKey(event) {
+      if (panel.hidden || !guideDialog.hidden) return;
+      event.stopImmediatePropagation();
+      if (event.type !== 'keydown') return;
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const delta = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[event.key];
+      if (delta) {
+        event.preventDefault(); preview(Math.max(0,Math.min(roster.length - 1,index + delta)));
+        grid.children[index].focus();
+      } else if (event.key === 'Enter' && !event.repeat && ![confirm,book].includes(document.activeElement)) {
+        event.preventDefault(); confirm.click();
+      }
+    }
+    for (const type of ['keydown','keyup']) window.addEventListener(type,pickerKey,true);
+    abortController.signal.addEventListener('abort',()=>{for(const type of ['keydown','keyup']) window.removeEventListener(type,pickerKey,true);},{once:true});
+    function update() { refresh(); frame = requestAnimationFrame(update); }
+    update();
+    abortController.signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);panel.hidden=true;},{once:true});
+  }
   let modulePromise;
   const onApp = async app => {
     if(capturedApp)return;
@@ -435,10 +584,14 @@ async function initialize() {
       const names=Object.keys(manifest.modules);
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
+      practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
+        if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
+        if (type === 'match-result' || type === 'error' || type === 'closed') { closeGuide(); guideButton.hidden = true; }
         post(type,data);
       },signal:abortController.signal});
+      if (startRequest.eventId.startsWith('practice:') && startRequest.mode === 'versusCpu') installPracticeSelection(app,practiceRoster);
       if(pendingRoomCode)session.updateRoom?.(pendingRoomCode);
     } catch(error){fail(error);}
   };

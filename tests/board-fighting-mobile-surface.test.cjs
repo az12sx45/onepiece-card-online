@@ -6,7 +6,7 @@ function setup(){
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://owned.example/board-fighting/index.html'}),w=dom.window;
   const from=source.indexOf('function installGameplayInteractionGuard('),to=source.indexOf('function keyData(',from);
   assert(from>=0&&to>from);
-  const api=w.eval(`(()=>{${source.slice(from,to)};return {installGameplayInteractionGuard,createStageBackdrop}})()`);
+  const api=w.eval(`(()=>{${source.slice(from,to)};return {installGameplayInteractionGuard}})()`);
   const abort=new w.AbortController();
   return {dom,w,doc:w.document,api,abort,dispose(){abort.abort();w.close()}};
 }
@@ -17,12 +17,17 @@ for(const tag of ['input','textarea','select','contenteditable'])test(`${tag} re
   const f=setup();try{const e=f.doc.createElement(tag==='contenteditable'?'div':tag);if(tag==='contenteditable'){e.contentEditable='true';Object.defineProperty(e,'isContentEditable',{value:true});}f.doc.body.append(e);f.api.installGameplayInteractionGuard(f.doc.body,f.abort.signal);for(const type of ['contextmenu','selectstart','dragstart']){const event=new f.w.Event(type,{bubbles:true,cancelable:true});e.dispatchEvent(event);assert.equal(event.defaultPrevented,false);}}finally{f.dispose()}
 });
 test('guard neither cancels touch pointers nor persists after disposal',()=>{const f=setup();try{f.api.installGameplayInteractionGuard(f.doc.body,f.abort.signal);const target=f.doc.querySelector('[data-code]');const pointer=new f.w.Event('pointerdown',{bubbles:true,cancelable:true});target.dispatchEvent(pointer);assert.equal(pointer.defaultPrevented,false);f.abort.abort();const menu=new f.w.Event('contextmenu',{bubbles:true,cancelable:true});target.dispatchEvent(menu);assert.equal(menu.defaultPrevented,false);}finally{f.dispose()}});
-function image(f,name,{ready=true,origin='https://engine.example'}={}){const image=f.doc.createElement('img');image.src=`${origin}/stages/${name}.png`;Object.defineProperty(image,'complete',{get:()=>ready,configurable:true});Object.defineProperty(image,'naturalWidth',{get:()=>ready?640:0,configurable:true});return {image,load(){ready=true;image.dispatchEvent(new f.w.Event('load'))}};}
-test('only current stage scenery fills gutters; arena dimensions and HUD remain unchanged',()=>{const f=setup();try{const img=image(f,'marineford');const layer=f.doc.getElementById('scene-backdrop');const api=f.api.createStageBackdrop(layer,{o:id=>id==='marineford'?img.image:null},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);api.setStage('marineford');assert.equal(layer.dataset.ready,'');assert.match(layer.style.backgroundImage,/marineford\.png/);const canvas=f.doc.getElementById('screen');assert.equal(canvas.width,640);assert.equal(canvas.height,360);assert.match(html,/#screen\{display:block;image-rendering:pixelated;aspect-ratio:16\/9/);assert(!source.includes('drawImage(document.getElementById'));}finally{f.dispose()}});
-test('late prior-stage image cannot overwrite the latest scene',()=>{const f=setup();try{const old=image(f,'old',{ready:false}),latest=image(f,'latest');const layer=f.doc.getElementById('scene-backdrop');const api=f.api.createStageBackdrop(layer,{o:id=>id==='old'?old.image:latest.image},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);api.setStage('old');api.setStage('latest');old.load();assert.match(layer.style.backgroundImage,/latest\.png/);}finally{f.dispose()}});
-test('close/failure removes scenery and late load cannot bring it back',()=>{const f=setup();try{const old=image(f,'old',{ready:false}),layer=f.doc.getElementById('scene-backdrop');const api=f.api.createStageBackdrop(layer,{o:()=>old.image},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);api.setStage('old');f.abort.abort();old.load();assert.equal(layer.style.backgroundImage,'');assert.equal(layer.dataset.ready,undefined);}finally{f.dispose()}});
-test('missing API, invalid ID and foreign image safely retain the original dark backdrop',()=>{const f=setup();try{const layer=f.doc.getElementById('scene-backdrop');let calls=0;const foreign=image(f,'test',{origin:'https://unrelated.example'});const api=f.api.createStageBackdrop(layer,{o(){calls++;return foreign.image}},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);api.setStage('../not-stage');assert.equal(calls,0);api.setStage('test');assert.equal(layer.dataset.ready,undefined);const missing=f.api.createStageBackdrop(layer,{},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);assert.doesNotThrow(()=>missing.setStage('marineford'));const unknown=f.api.createStageBackdrop(layer,{o(){throw Error('must not call new engine export')}},'https://engine.example/assets/stage-new.js',f.abort.signal);assert.doesNotThrow(()=>unknown.setStage('marineford'));}finally{f.dispose()}});
-test('one stage retry shares the existing loader and stops when disposed',async()=>{const f=setup();try{let calls=0;const ready=image(f,'marineford'),layer=f.doc.getElementById('scene-backdrop');const api=f.api.createStageBackdrop(layer,{o(){return ++calls===1?undefined:ready.image}},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);api.setStage('marineford');await new Promise(r=>setTimeout(r,140));assert.equal(calls,2);assert.equal(layer.dataset.ready,'');api.dispose();assert.equal(layer.dataset.ready,undefined);}finally{f.dispose()}});
-test('surface CSS preserves safe-area alignment, complete arena, 44px controls and editable exceptions',()=>{assert.match(html,/-webkit-touch-callout:none/);assert.match(html,/body :read-write,input,textarea,select\{user-select:text/);assert.match(html,/--safe-width:calc\(var\(--viewport-width\) - env\(safe-area-inset-left\)/);assert.match(html,/min-width:44px;min-height:44px/);assert.match(html,/#scene-backdrop\{[^}]*pointer-events:none/);assert.match(source,/stageBackdrop\.setStage\(data\.stage\)/)});
 
-test('a backdrop created after close never starts a stage lookup',()=>{const f=setup();try{f.abort.abort();let calls=0;const api=f.api.createStageBackdrop(f.doc.getElementById('scene-backdrop'),{o(){calls++;}},'https://engine.example/assets/stage--hTMkePZ.js',f.abort.signal);api.setStage('marineford');assert.equal(calls,0);}finally{f.dispose()}});
+test('complete arena fits horizontally and vertically without filling the gutters',()=>{
+  const f=setup();
+  try {
+    const canvas=f.doc.getElementById('screen');
+    assert.equal(canvas.width,640);
+    assert.equal(canvas.height,360);
+    assert.equal(f.doc.getElementById('scene-backdrop'),null);
+    assert.match(html,/aspect-ratio:16\/9;width:min\(/);
+    assert.match(html,/env\(safe-area-inset-left\)/);
+    assert.match(html,/min-width:44px;min-height:44px/);
+    assert.match(html,/body :read-write,input,textarea,select\{user-select:text/);
+  } finally { f.dispose(); }
+});

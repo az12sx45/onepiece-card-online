@@ -10022,10 +10022,10 @@ function renderFoxyPartyEntry() {
   const key=`party:${busy}:${game.partyRoundId}:${driver}:${fightingUiError}:${fightingStartPending}`;
   if(key===fightingUiKey&&refs.modalBack.classList.contains("open"))return;
   fightingUiKey=key;
-  openModal('<section class="fighting-start-status"><h2>弗克西派對・格鬥</h2><p>錦標賽開放 1～8 人，自由選角。少於四人由 CPU 補位，五人以上先打資格賽。練習場可自行選角、設定陪練。</p>'
+  openModal('<section class="fighting-start-status party-modes"><header><p>弗克西派對</p><h2>選擇模式</h2></header>'
     +(fightingUiError?'<p role="alert">'+escapeModalText(fightingUiError)+'</p>':'')
-    +'<button class="board-action-btn" data-fighting-action="practice"'+(busy?' disabled':'')+'>自由練習</button>'
-    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'>開始錦標賽</button><button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"force-choice no-backdrop-close");
+    +'<button class="board-action-btn" data-fighting-action="practice"'+(busy?' disabled':'')+'><strong>自由練習</strong><small>單人・自選陪練</small></button>'
+    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'><strong>開始錦標賽</strong><small>1～8 人・自由選角</small></button><button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"force-choice no-backdrop-close");
   refs.modal.querySelectorAll("[data-fighting-action]").forEach(button => button.addEventListener("click", () => { if (button.dataset.fightingAction === "practice") void startPartyPractice(); }));
   document.getElementById("fightingStartRetryBtn")?.addEventListener("click",()=>{void startFightingSeaEvent(currentPlayer(),{id:game.partyRoundId,kind:"party"});});
   document.getElementById("fightingStartCancelBtn")?.addEventListener("click",()=>{void returnFoxyParty();});
@@ -10172,15 +10172,20 @@ function handleFoxyPartyLobbyNavigation(message) {
     if (key === fightingUiKey && refs.modal.classList.contains("fighting-tournament-modal")) return;
     fightingUiKey = key;
     const pageKey = t.eventId + ":" + t.draft?.cursor;
-    if (renderFightingUi.pageKey !== pageKey) { renderFightingUi.pageKey = pageKey; renderFightingUi.selectionPage = 0; }
+    if (renderFightingUi.pageKey !== pageKey) { renderFightingUi.pageKey = pageKey; renderFightingUi.selectionPage = 0; renderFightingUi.previewCharacter = ""; renderFightingUi.showGuide = false; }
     const competitionOffersVisible = t.briefingPending === true && !!t.competitionChoice && presentationStep === "category";
-    openModal(module.markup(t, { freePartySelection: isFoxyParty(), selectionPage: renderFightingUi.selectionPage, controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
+    openModal(module.markup(t, { freePartySelection: isFoxyParty(), selectionPage: renderFightingUi.selectionPage, previewCharacter: renderFightingUi.previewCharacter, showGuide: renderFightingUi.showGuide, controlledPlayerIds: fightingLocalControlledIds(), playerCoins: Object.fromEntries(game.players.map((p) => [String(p.id), Number(p.coins || 0)])), canResume: fightingCanResume(), error: fightingUiError, presentationStep, interactionLocked: !!renderFightingUi.viewerLaunchKey,
       competitionMarkup: typeof fightingCompetitionChoiceMarkup === "function" ? fightingCompetitionChoiceMarkup : undefined }),
       "fighting-tournament-modal" + (competitionOffersVisible ? " sea-event-choice-modal fighting-competition-choice-modal" : t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
     refs.modal.querySelectorAll("[data-fighting-action]").forEach((button) => button.addEventListener("click", () => {
       if (button.disabled) return;
       const action = button.dataset.fightingAction, current = state.gameState?.activeFightingTournament, match = current && module.currentMatch(current);
       if (!current || current.eventId !== t.eventId || renderFightingUi.viewerLaunchKey) return;
+      if (action === "preview-character" || action === "move-guide" || action === "close-guide") {
+        if (action === "preview-character") renderFightingUi.previewCharacter = button.dataset.fightingCharacter;
+        renderFightingUi.showGuide = action === "move-guide";
+        fightingUiKey = ""; renderFightingUi(); return;
+      }
       if (action === "previous-page" || action === "next-page") {
         renderFightingUi.selectionPage += action === "next-page" ? 1 : -1;
         fightingUiKey = ""; renderFightingUi(); return;
@@ -10368,6 +10373,14 @@ function handleFoxyPartyLobbyNavigation(message) {
     if (document.head?.appendChild && !document.getElementById("board-fighting-styles")) {
       const style = document.createElement("style"); style.id = "board-fighting-styles";
       style.textContent = ".fighting-tournament{max-height:82vh;overflow:auto}.fighting-foxy-hero{display:flex;align-items:center;gap:14px}.fighting-foxy-host{max-height:150px;max-width:30%;object-fit:contain}.fighting-draft{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.fighting-draft article{padding:10px;background:#071c27;border:1px solid #ba9655}.fighting-draft article[data-locked=true]{border-color:#58c5b0}.fighting-character-portrait{max-height:150px;max-width:100%;object-fit:contain}.fighting-character-name{display:block;font-size:1.25em}.fighting-draft-order{color:#e1bd72}.fighting-tournament header h2{margin:.2em 0}.fighting-actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:2;padding:8px 0;background:#10242d}.fighting-actions button{min-height:44px}.fighting-tournament table{width:100%;border-collapse:collapse}.fighting-tournament td,.fighting-tournament th{padding:7px;border-bottom:1px solid #c39b5555;text-align:left}.fighting-schedule{display:flex;gap:14px;flex-wrap:wrap}.fighting-round{flex:1;min-width:180px}.fighting-round p{display:flex;gap:8px;flex-wrap:wrap}.fighting-round span{color:#d9b66a}";
+      style.textContent += `
+.party-select,.party-guide,.party-modes{color:#fff1cf;background:linear-gradient(125deg,#102f3c,#08151f);padding:clamp(10px,2vw,28px);text-align:left}
+.party-select header p,.party-modes header p,.party-select figcaption small{color:#edc67a;margin:0}.party-select h2,.party-modes h2{font: bold clamp(24px,4vw,44px) serif;margin:0 0 .25em}
+.party-draft-layout{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:14px}.party-select figure{position:relative;min-width:0;margin:0;background:radial-gradient(ellipse at bottom,#436874,transparent 70%);display:grid;align-items:end}.party-select figure img{width:100%;height:clamp(108px,30vh,240px);object-fit:contain}.party-select figcaption{display:grid;text-align:center;background:#102734}.party-select figcaption strong{font: bold 1.4em serif}
+.party-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.party-face{display:grid;justify-items:center;padding:3px;color:#e8dec6;background:#17303a;border:1px solid #627177;cursor:pointer}.party-face img{object-fit:contain;width:100%;height:clamp(28px,7vh,62px)}.party-face[aria-pressed=true]{background:#465346;outline:2px solid #ffca64;outline-offset:-2px;color:#ffdf91}
+.party-select nav,.party-select footer{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.party-select footer .party-lock{background:#e6bc70;color:#14252d}.party-guide table{font-size:.95em}.party-guide .board-action-btn{position:sticky;top:0}
+.party-modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.party-modes header,.party-modes p,.party-modes #fightingStartCancelBtn{grid-column:1/-1}.party-modes button[data-fighting-action],.party-modes #fightingStartRetryBtn{min-height:clamp(95px,24vh,200px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;padding:14px;background:linear-gradient(0deg,#0c2334 2%,#0c233466 68%),var(--fighter-art) center 28%/contain no-repeat,#214450;border:1px solid #b49555;color:#ffecd3}.party-modes strong{font:bold 1.45em serif}.party-modes [data-fighting-action=practice]{--fighter-art:url(https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/sprites/zoro-art.png)}.party-modes #fightingStartRetryBtn{--fighter-art:url(https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/sprites/luffy-art.png)}
+`;
       document.head.appendChild(style);
     }
     fightingRunner = module.createRunner({ getTournament: () => state.gameState?.activeFightingTournament, controlledPlayerIds: fightingLocalControlledIds, getBridge: fightingBridge, send: fightingCommand, onError: fightingError });

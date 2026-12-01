@@ -60,3 +60,24 @@ test('a 5–8 seat party supports explicit character picks and plays through qua
   assert.deepEqual(current.players,g.players);
  }
 });
+
+test('preview and move list cover the available roster without locking a fighter',()=>{
+  const game=world();
+  for(let i=2;i<=4;i++) game.players.push({...game.players[0],id:String(i),userId:i,clientId:'party-'+i});
+  const t=start(game).activeFightingTournament;
+  const before=clone(t);
+  const options={freePartySelection:true,controlledPlayerIds:game.players.map(p=>p.id)};
+  for(const [i,fighter] of t.draft.fighters.entries()){
+    const focus={...options,selectionPage:Math.floor(i/6),previewCharacter:fighter.id};
+    const preview=F.markup(t,focus);
+    assert.ok(preview.includes('確定使用'+fighter.name));
+    const guide=F.markup(t,{...focus,showGuide:true});
+    assert.ok(guide.includes(fighter.name+'・招式表'));
+    assert.ok(guide.includes('必殺・1 格氣'));
+    assert.ok(guide.includes('超必・2 格氣'));
+    assert.ok(guide.includes('data-fighting-action="close-guide"'));
+    assert.ok(!guide.includes('data-fighting-action="pick-character"'));
+  }
+  assert.equal(t.draft.fighters.length,53);
+  assert.deepEqual(t,before);
+});

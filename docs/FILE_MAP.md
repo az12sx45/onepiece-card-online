@@ -2712,3 +2712,8 @@ Metered專用app已選$0／每月500MB、No Overages（超額停止），使用�
 ### 弗克西派對自由選角與練習場
 
 派對練習入口與退出由 board_game.js 管理，engine-session.js 進入原引擎 training 場景。派對房間容量由 server/index.js 的 partyProtocol 決定，資格賽、選角與名次由 board_fighting_event.js 驗證。
+
+派對選角與繁中出招列表由 public/js/board_fighting_event.js 呈現，互動由 public/js/board_game.js 接收。練習選角與實戰查表入口位於 public/board-fighting/bootstrap.js 及 index.html。
+
+
+手機 Update 9 覆蓋既有 original-core.js 與 native-fighting-markup.js。Core 內含正式格鬥素材包的 53 幅立繪及 53 個頭像，原生投影沿用現有選角介面。

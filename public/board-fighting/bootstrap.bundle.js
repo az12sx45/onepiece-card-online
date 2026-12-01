@@ -789,6 +789,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.ca95da80"
@@ -1255,7 +1256,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "46c74bc06a6989d98edec99003540c08985b7ed677efaa2814dbe6f77add6429") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "0248712364b3627ed7f3d1131b21943c440c08443c833fe1df1cfa93fffb7408") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1270,10 +1271,181 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         if (typeof source !== "string") throw new Error("\u683C\u9B25\u5165\u53E3\u5C1A\u672A\u9A57\u8B49\u3002");
         displayAdapter = createDisplayAdapter({ locale, display, expectedKeys: manifest.localeKeys, onMissing: (key) => console.warn("Missing fighting label", key) });
         installSelfHostResourceMapping(resources, abortController.signal, nativeFetch);
+        const guideButton = document.getElementById("practice-guide-button");
+        const guideDialog = document.getElementById("practice-guide");
+        const guideRows = guideDialog.querySelector("tbody");
+        const moveInputs = {
+          "lightA": "\u666E\u653B",
+          "lightB": "\u666E\u653B \xD72",
+          "lightC": "\u666E\u653B \xD73",
+          "lightUp": "\u2191 \uFF0B \u666E\u653B",
+          "heavy": "\u91CD\u64CA",
+          "heavyFwd": "\u524D \uFF0B \u91CD\u64CA",
+          "heavyBack": "\u5F8C \uFF0B \u91CD\u64CA",
+          "heavyUp": "\u2191 \uFF0B \u91CD\u64CA",
+          "crouchLight": "\u2193 \uFF0B \u666E\u653B",
+          "crouchHeavy": "\u2193 \uFF0B \u91CD\u64CA",
+          "airLight": "\u7A7A\u4E2D\u30FB\u666E\u653B",
+          "airHeavy": "\u7A7A\u4E2D\u30FB\u91CD\u64CA",
+          "airSpecial": "\u7A7A\u4E2D\u30FB\u62DB\u5F0F",
+          "airSpecialU": "\u7A7A\u4E2D\u30FB\u2191 \uFF0B \u62DB\u5F0F",
+          "airSpecialF": "\u7A7A\u4E2D\u30FB\u524D \uFF0B \u62DB\u5F0F",
+          "airSpecialD": "\u7A7A\u4E2D\u30FB\u2193 \uFF0B \u62DB\u5F0F",
+          "specialN": "\u62DB\u5F0F",
+          "specialF": "\u524D \uFF0B \u62DB\u5F0F",
+          "specialU": "\u2191 \uFF0B \u62DB\u5F0F",
+          "specialUF": "\u659C\u4E0A\u524D \uFF0B \u62DB\u5F0F",
+          "specialD": "\u2193 \uFF0B \u62DB\u5F0F",
+          "specialB": "\u5F8C \uFF0B \u62DB\u5F0F",
+          "throw": "\u8FD1\u8EAB\u30FB\u6295\u6280",
+          "throwBack": "\u8FD1\u8EAB\u30FB\u5F8C \uFF0B \u6295\u6280",
+          "ultimate": "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
+          "ultimate2": "\u8D85\u5FC5\u30FB2 \u683C\u6C23"
+        };
+        let guideScene, previousPause, guideOpener;
+        function closeGuide() {
+          if (guideDialog.hidden) return;
+          if (guideScene) guideScene.paused = previousPause;
+          guideScene = null;
+          guideDialog.hidden = true;
+          releaseInputs();
+          guideOpener == null ? void 0 : guideOpener.focus();
+        }
+        function openGuide(fighter, opener, scene) {
+          var _a4;
+          if (!fighter || !guideDialog.hidden) return;
+          guideOpener = opener;
+          guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
+          guideRows.replaceChildren();
+          for (const [slot, input] of Object.entries(moveInputs)) {
+            const move = fighter.moves[slot];
+            if (!move) continue;
+            const row = guideRows.insertRow();
+            row.insertCell().textContent = display[move.name] || move.name;
+            row.insertCell().textContent = input;
+          }
+          releaseInputs();
+          if (scene) {
+            previousPause = scene.paused;
+            scene.paused = true;
+          }
+          guideScene = scene;
+          guideDialog.hidden = false;
+          guideDialog.querySelector("button").focus();
+          guideDialog.querySelector(".guide-scroll").scrollTop = 0;
+        }
+        guideButton.addEventListener("click", () => {
+          var _a4;
+          const scene = (capturedApp == null ? void 0 : capturedApp.current) ?? (capturedApp == null ? void 0 : capturedApp.scene);
+          if (((_a4 = scene == null ? void 0 : scene.setup) == null ? void 0 : _a4.mode) === "training" && scene.ready && typeof scene.drawMoveList === "function") {
+            openGuide(practiceRoster.find((row) => row.id === scene.setup.p1), guideButton, scene);
+          }
+        });
+        guideDialog.querySelector("button").addEventListener("click", closeGuide);
+        function guideKey(event) {
+          if (guideDialog.hidden) return;
+          event.stopImmediatePropagation();
+          if (event.key === "Escape") {
+            event.preventDefault();
+            if (event.type === "keyup") closeGuide();
+          } else if (event.key === "Tab") event.preventDefault();
+        }
+        for (const type of ["keydown", "keyup"]) window.addEventListener(type, guideKey, true);
+        abortController.signal.addEventListener("abort", () => {
+          for (const type of ["keydown", "keyup"]) window.removeEventListener(type, guideKey, true);
+          closeGuide();
+        }, { once: true });
+        let practiceRoster = [];
         let capturedApp;
+        function installPracticeSelection(app, roster) {
+          const panel = document.getElementById("practice-picker");
+          const grid = panel.querySelector(".practice-roster");
+          const art = panel.querySelector(".picker-hero img");
+          const name = panel.querySelector(".picker-name");
+          const title = panel.querySelector(".picker-title");
+          const heading = panel.querySelector("h2");
+          const confirm = panel.querySelector(".picker-confirm");
+          const entries = new Map(manifest.fighters.map((f) => [f.id, f]));
+          const base = new URL("./sprites/", new URL(manifest.selfHost.manifest, featureBase));
+          let scene, step, index, frame;
+          const activeScene = () => app.current ?? app.scene;
+          const book = panel.querySelector(".picker-book");
+          book.addEventListener("click", () => openGuide(roster[index], book, null));
+          function preview(next) {
+            index = next;
+            const fighter = roster[index], label = entries.get(fighter.id);
+            for (const [i, button] of Array.from(grid.children).entries()) button.setAttribute("aria-pressed", String(i === index));
+            art.src = new URL(fighter.id + "-art.png", base).href;
+            name.textContent = (label == null ? void 0 : label.name) || fighter.name;
+            title.textContent = (label == null ? void 0 : label.title) || "";
+            confirm.textContent = step === 1 ? "\u9078\u5B9A\u966A\u7DF4\u30FB\u958B\u59CB" : "\u9078\u5B9A\u51FA\u6230\u89D2\u8272";
+          }
+          roster.forEach((fighter, i) => {
+            var _a4;
+            const button = document.createElement("button"), portrait = document.createElement("img"), caption = document.createElement("span");
+            button.type = "button";
+            portrait.alt = "";
+            portrait.loading = "lazy";
+            portrait.src = new URL(fighter.id + "-face.png", base).href;
+            caption.textContent = ((_a4 = entries.get(fighter.id)) == null ? void 0 : _a4.name) || fighter.name;
+            button.append(portrait, caption);
+            grid.append(button);
+            button.addEventListener("click", () => preview(i));
+          });
+          confirm.addEventListener("click", () => {
+            if (!scene || scene !== activeScene() || scene.picking !== step) return;
+            releaseInputs();
+            scene.cursors[step].index = index;
+            scene.tick([{ action: "confirm", side: 0 }]);
+            refresh();
+          });
+          function refresh() {
+            const next = activeScene();
+            if ((next == null ? void 0 : next.mode) === "training" && Array.isArray(next.cursors) && typeof next.finish === "function") {
+              if (scene !== next || step !== next.picking) {
+                scene = next;
+                step = scene.picking;
+                panel.hidden = false;
+                heading.textContent = step === 1 ? "\u9078\u64C7\u966A\u7DF4\u89D2\u8272" : "\u9078\u64C7\u51FA\u6230\u89D2\u8272";
+                preview(scene.cursors[step].index);
+              }
+            } else if (scene) {
+              panel.hidden = true;
+              scene = null;
+            }
+          }
+          function pickerKey(event) {
+            if (panel.hidden || !guideDialog.hidden) return;
+            event.stopImmediatePropagation();
+            if (event.type !== "keydown") return;
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+            const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+            if (delta) {
+              event.preventDefault();
+              preview(Math.max(0, Math.min(roster.length - 1, index + delta)));
+              grid.children[index].focus();
+            } else if (event.key === "Enter" && !event.repeat && ![confirm, book].includes(document.activeElement)) {
+              event.preventDefault();
+              confirm.click();
+            }
+          }
+          for (const type of ["keydown", "keyup"]) window.addEventListener(type, pickerKey, true);
+          abortController.signal.addEventListener("abort", () => {
+            for (const type of ["keydown", "keyup"]) window.removeEventListener(type, pickerKey, true);
+          }, { once: true });
+          function update() {
+            refresh();
+            frame = requestAnimationFrame(update);
+          }
+          update();
+          abortController.signal.addEventListener("abort", () => {
+            cancelAnimationFrame(frame);
+            panel.hidden = true;
+          }, { once: true });
+        }
         let modulePromise;
         const onApp = async (app) => {
-          var _a4;
+          var _a4, _b2, _c2;
           if (capturedApp) return;
           capturedApp = app;
           document.documentElement.lang = "zh-Hant";
@@ -1285,11 +1457,18 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               if (result.status !== "fulfilled") throw result.reason;
               modules[names[index]] = result.value;
             });
+            practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
+              if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
+              if (type === "match-result" || type === "error" || type === "closed") {
+                closeGuide();
+                guideButton.hidden = true;
+              }
               post(type, data);
             }, signal: abortController.signal });
-            if (pendingRoomCode) (_a4 = session.updateRoom) == null ? void 0 : _a4.call(session, pendingRoomCode);
+            if (startRequest.eventId.startsWith("practice:") && startRequest.mode === "versusCpu") installPracticeSelection(app, practiceRoster);
+            if (pendingRoomCode) (_c2 = session.updateRoom) == null ? void 0 : _c2.call(session, pendingRoomCode);
           } catch (error) {
             fail(error);
           }
