@@ -2736,3 +2736,5 @@ board_start.js 分流派對與航程進場，board_game.html 在首幀依房號�
 ### 2026-12-01 弗克西派對選手資料與晉級圖
 
 board_fighting_event.js 提供賽程節點、依結果分流的連線及引擎能力值；board_game.js 管理勝者移動和遮底生命週期；board-fighting/bootstrap.js 在練習選角顯示當前引擎角色資料。
+
+錦標賽以固定引擎資料繪製六角圖；練習檢視器使用載入中的角色模組及相同投影。

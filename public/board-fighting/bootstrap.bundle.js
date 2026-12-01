@@ -772,6 +772,25 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       init_adapter();
       init_engine_session();
       var import_provider_contract2 = __toESM(require_provider_contract());
+      function radarMarkup(values, ranges) {
+        const labels = ["\u9AD4\u529B", "\u8F15\u64CA\u9996\u6BB5", "\u6B65\u901F", "\u885D\u523A", "\u9000\u901F", "\u8D77\u8DF3"];
+        const ratios = values.map((v, i) => (v - ranges[i][0]) / (ranges[i][1] - ranges[i][0] || 1));
+        const point = (i, r) => {
+          const angle = Math.PI * (i / 3 - 0.5);
+          return [(110 + 44 * r * Math.cos(angle)).toFixed(2), (69 + 44 * r * Math.sin(angle)).toFixed(2)].join(",");
+        };
+        const polygon = (radii) => radii.map((r, i) => point(i, r)).join(" ");
+        const rings = [0.25, 0.5, 0.75, 1].map((r) => `<polygon points="${polygon(ratios.map(() => r))}" fill="none" stroke="#52677c" stroke-width=".8"/>`).join("");
+        const axes = ratios.map((_, i) => `<path d="M110 69 L${point(i, 1)}" stroke="#53687b" stroke-width=".8"/>`).join("");
+        const dots = ratios.map((r, i) => {
+          const [x, y] = point(i, r).split(",");
+          return `<circle cx="${x}" cy="${y}" r="2.5" fill="#ffe2a4"/>`;
+        }).join("");
+        const anchors = [[110, 12, "middle"], [160, 39, "start"], [160, 94, "start"], [110, 131, "middle"], [60, 94, "end"], [60, 39, "end"]];
+        const captions = anchors.map(([x, y, align], i) => `<text x="${x}" y="${y}" text-anchor="${align}" fill="#dce8ee" font-size="12">${labels[i]} <tspan fill="#ffda91" font-weight="800">${values[i]}</tspan></text>`).join("");
+        const desc = labels.map((label, i) => label + " " + values[i]).join("\uFF0C");
+        return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}\u3002\u5404\u8EF8\u4F9D53\u4F4D\u89D2\u8272\u540C\u9805\u6700\u4F4E\u81F3\u6700\u9AD8\u7E6A\u88FD\u3002"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
+      }
       var LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
         version: "one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.4f91e9c7",
         entry: "https://www.one-piexel.gg/assets/index-BZY8ZNc4.js",
@@ -789,6 +808,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.0db81853",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a80ddcfc",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.b7773e33",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123",
@@ -1259,7 +1279,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "0db81853b0b89e66e61fbc1a2fbd4b7e12ca22f419bacca9631ef85e26c6a8d9") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "6a95dc6b1287f462ac2328982555cb0eaabf8c426f2f3db31d5fdd77a7bab46b") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1319,6 +1339,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (!fighter || !guideDialog.hidden) return;
           guideOpener = opener;
           guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
+          const selectedRadar = guideDialog.querySelector(".guide-radar");
+          const ranges = openGuide.ranges;
+          selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health, fighter.moves.lightA.hits[0].damage, fighter.walk, fighter.dash, fighter.back, fighter.jump[1]], ranges) : "";
           guideRows.replaceChildren();
           for (const [slot, input] of Object.entries(moveInputs)) {
             const move = fighter.moves[slot];
@@ -1366,6 +1389,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const art = panel.querySelector(".picker-hero img");
           const name = panel.querySelector(".picker-name");
           const title = panel.querySelector(".picker-title");
+          const readStats = (fighter) => [fighter.health, fighter.moves.lightA.hits[0].damage, fighter.walk, fighter.dash, fighter.back, fighter.jump[1]];
+          const allStats = roster.map(readStats);
+          const ranges = allStats[0].map((_, i) => {
+            const axis = allStats.map((row) => row[i]);
+            return [Math.min(...axis), Math.max(...axis)];
+          });
+          openGuide.ranges = ranges;
           const heading = panel.querySelector("h2");
           const confirm = panel.querySelector(".picker-confirm");
           const rival = panel.querySelector(".picker-rival");
@@ -1382,10 +1412,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             art.src = new URL(fighter.id + "-art.png", base).href;
             name.textContent = (label == null ? void 0 : label.name) || fighter.name;
             title.textContent = (label == null ? void 0 : label.title) || "";
-            const values2 = [fighter.health, fighter.walk, fighter.dash];
-            panel.querySelectorAll(".picker-stats b").forEach((node, i) => {
-              node.textContent = String(values2[i]);
-            });
+            panel.querySelector(".picker-stats").innerHTML = radarMarkup(allStats[next], ranges);
             confirm.textContent = step === 1 ? "\u9078\u5B9A\u966A\u7DF4\u30FB\u958B\u59CB" : "\u9078\u5B9A\u51FA\u6230\u89D2\u8272";
           }
           roster.forEach((fighter, i) => {

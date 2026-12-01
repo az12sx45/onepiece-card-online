@@ -699,18 +699,35 @@
     return "https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/sprites/" + encodeURIComponent(id) + "-" + variant + ".png";
   }
   // Base attributes from the shipped characters-C7Id31YV engine roster, keyed by fighter ID.
-  const fighterValues = {"luffy":[1000,1.7,4.4],"zoro":[1020,1.6,4.8],"nami":[940,1.7,5],"usopp":[960,1.5,4.6],"sanji":[960,1.9,4.8],"chopper":[960,1.7,5],"robin":[950,1.5,4.4],"franky":[1080,1.3,4.2],"brook":[960,1.8,5.2],"vivi":[960,1.6,4.6],"ace":[1000,1.7,4.6],"marco":[980,1.7,5],"whitebeard":[1150,1.15,3.9],"jinbei":[1100,1.3,4.2],"buggy":[960,1.5,4.6],"kuro":[880,2.1,6],"morgan":[1100,1.1,3.6],"arlong":[1050,1.6,4.4],"foxy":[950,1.5,4.2],"crocodile":[1050,1.4,3.8],"mr1":[1050,1.45,4.3],"mr2":[950,1.7,4.8],"hancock":[970,1.7,5],"mihawk":[1030,1.5,4.6],"doflamingo":[1040,1.6,4.6],"kuma":[1120,1.15,3.6],"perona":[900,1.3,4],"ivankov":[1040,1.5,4.4],"magellan":[1150,1.1,3.4],"hody":[1080,1.3,4.2],"vanderdecken":[1040,1.4,4],"caribou":[1000,1.5,4.4],"law":[980,1.7,4.8],"kid":[1040,1.5,4.6],"killer":[950,1.95,5.8],"drake":[1030,1.5,4.6],"wapol":[1060,1.3,4],"enel":[980,1.6,5],"lucci":[950,2,5.2],"kaku":[980,1.7,5.6],"shiki":[1080,1.4,4.4],"shanks":[1040,1.7,5],"blackbeard":[1100,1.3,3.9],"kaido":[1250,1,3.2],"katakuri":[1050,1.35,4.2],"coby":[980,1.7,5],"tashigi":[950,1.8,5.2],"smoker":[1020,1.5,4],"garp":[1100,1.15,3.6],"aokiji":[1040,1.4,4.6],"kizaru":[1000,1.5,5.2],"akainu":[1100,1.2,3.6],"roger":[1050,1.6,4.8]};
+  const fighterValues = {"luffy":[1000,30,1.7,4.4,1.3,7.2],"zoro":[1020,28,1.6,4.8,1.3,7.2],"nami":[940,26,1.7,5,1.4,7.3],"usopp":[960,28,1.5,4.6,1.3,7.2],"sanji":[960,28,1.9,4.8,1.4,7.3],"chopper":[960,30,1.7,5,1.4,7.4],"robin":[950,28,1.5,4.4,1.3,7.1],"franky":[1080,32,1.3,4.2,1.1,7],"brook":[960,26,1.8,5.2,1.4,7.3],"vivi":[960,28,1.6,4.6,1.3,7.2],"ace":[1000,30,1.7,4.6,1.3,7.2],"marco":[980,30,1.7,5,1.4,7.3],"whitebeard":[1150,34,1.15,3.9,1,6.9],"jinbei":[1100,32,1.3,4.2,1.1,6.9],"buggy":[960,28,1.5,4.6,1.3,7.2],"kuro":[880,26,2.1,6,1.6,7.4],"morgan":[1100,30,1.1,3.6,0.9,6.6],"arlong":[1050,30,1.6,4.4,1.1,7],"foxy":[950,28,1.5,4.2,1.2,7],"crocodile":[1050,30,1.4,3.8,1.1,6.9],"mr1":[1050,28,1.45,4.3,1.15,7],"mr2":[950,30,1.7,4.8,1.4,7.6],"hancock":[970,30,1.7,5,1.35,7.3],"mihawk":[1030,30,1.5,4.6,1.3,7.1],"doflamingo":[1040,30,1.6,4.6,1.3,7.4],"kuma":[1120,34,1.15,3.6,0.95,6.7],"perona":[900,27,1.3,4,1.1,6.4],"ivankov":[1040,30,1.5,4.4,1.2,7],"magellan":[1150,34,1.1,3.4,0.9,6.7],"hody":[1080,30,1.3,4.2,1.05,7],"vanderdecken":[1040,30,1.4,4,1.1,7],"caribou":[1000,28,1.5,4.4,1.2,7],"law":[980,30,1.7,4.8,1.4,7.2],"kid":[1040,30,1.5,4.6,1.2,7.1],"killer":[950,26,1.95,5.8,1.6,7.4],"drake":[1030,30,1.5,4.6,1.2,7.1],"wapol":[1060,30,1.3,4,1,6.8],"enel":[980,30,1.6,5,1.3,7.2],"lucci":[950,28,2,5.2,1.5,7.4],"kaku":[980,30,1.7,5.6,1.4,7.4],"shiki":[1080,30,1.4,4.4,1.2,7],"shanks":[1040,30,1.7,5,1.35,7.2],"blackbeard":[1100,32,1.3,3.9,1,6.9],"kaido":[1250,34,1,3.2,0.8,6.4],"katakuri":[1050,32,1.35,4.2,1.15,7],"coby":[980,28,1.7,5,1.3,7.3],"tashigi":[950,24,1.8,5.2,1.4,7.3],"smoker":[1020,30,1.5,4,1.2,7],"garp":[1100,32,1.15,3.6,0.95,6.8],"aokiji":[1040,30,1.4,4.6,1.2,7.1],"kizaru":[1000,30,1.5,5.2,1.3,7.2],"akainu":[1100,36,1.2,3.6,0.95,6.8],"roger":[1050,34,1.6,4.8,1.3,7.2]};
+  const fighterRanges = Object.values(fighterValues)[0].map((_,i) => {
+    const axis = Object.values(fighterValues).map(row=>row[i]);
+    return [Math.min(...axis),Math.max(...axis)];
+  });
+  function radarMarkup(values, ranges) {
+    const labels = ["體力","輕擊首段","步速","衝刺","退速","起跳"];
+    const ratios = values.map((v,i) => (v-ranges[i][0])/(ranges[i][1]-ranges[i][0] || 1));
+    const point = (i,r) => {
+      const angle = Math.PI * (i/3 - .5);
+      return [(110+44*r*Math.cos(angle)).toFixed(2),(69+44*r*Math.sin(angle)).toFixed(2)].join(",");
+    };
+    const polygon = radii => radii.map((r,i) => point(i,r)).join(" ");
+    const rings = [.25,.5,.75,1].map(r => `<polygon points="${polygon(ratios.map(()=>r))}" fill="none" stroke="#52677c" stroke-width=".8"/>`).join("");
+    const axes = ratios.map((_,i)=>`<path d="M110 69 L${point(i,1)}" stroke="#53687b" stroke-width=".8"/>`).join("");
+    const dots = ratios.map((r,i) => {const [x,y]=point(i,r).split(",");return `<circle cx="${x}" cy="${y}" r="2.5" fill="#ffe2a4"/>`;}).join("");
+    const anchors = [[110,12,"middle"],[160,39,"start"],[160,94,"start"],[110,131,"middle"],[60,94,"end"],[60,39,"end"]];
+    const captions = anchors.map(([x,y,align],i)=>`<text x="${x}" y="${y}" text-anchor="${align}" fill="#dce8ee" font-size="12">${labels[i]} <tspan fill="#ffda91" font-weight="800">${values[i]}</tspan></text>`).join("");
+    const desc = labels.map((label,i)=>label+" "+values[i]).join("，");
+    return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}。各軸依53位角色同項最低至最高繪製。"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
+  }
   function fighterAttributes(id) {
-    const values = fighterValues[id];
-    if (!values) return "";
-    return '<div class="fighter-attributes">' + ["體力","步速","衝刺"].map((label,i) =>
-      `<span><small>${label}</small><b>${values[i]}</b></span>`).join("") + "</div>";
+    return fighterValues[id] ? radarMarkup(fighterValues[id],fighterRanges) : "";
   }
   function fighterGuide(fighter) {
     const names = guideNames[fighter.id] || {};
     const rows = Object.entries(guideInputs).filter(([slot]) => names[slot]).map(([slot,input]) =>
       `<tr><td>${escape(names[slot])}</td><td>${escape(input)}</td></tr>`).join("");
-    return `<section class="fighting-tournament party-guide"><h2>${escape(fighter.name)}・招式表</h2>${fighterAttributes(fighter.id)}<p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><button class="board-action-btn" data-fighting-action="close-guide">返回選角</button><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    return `<section class="fighting-tournament party-guide"><h2>${escape(fighter.name)}・招式表</h2>${fighterAttributes(fighter.id)}<p>六角圖依 53 位角色各項最低至最高繪製。輕擊首段為站立輕攻擊第一段的基礎傷害；起跳為垂直初速。</p><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><button class="board-action-btn" data-fighting-action="close-guide">返回選角</button><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
   function arenaSchedule(t, current, animate) {

@@ -3,6 +3,23 @@ import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
 import contractTools from './provider-contract.js';
 
+function radarMarkup(values, ranges) {
+    const labels = ["體力","輕擊首段","步速","衝刺","退速","起跳"];
+    const ratios = values.map((v,i) => (v-ranges[i][0])/(ranges[i][1]-ranges[i][0] || 1));
+    const point = (i,r) => {
+      const angle = Math.PI * (i/3 - .5);
+      return [(110+44*r*Math.cos(angle)).toFixed(2),(69+44*r*Math.sin(angle)).toFixed(2)].join(",");
+    };
+    const polygon = radii => radii.map((r,i) => point(i,r)).join(" ");
+    const rings = [.25,.5,.75,1].map(r => `<polygon points="${polygon(ratios.map(()=>r))}" fill="none" stroke="#52677c" stroke-width=".8"/>`).join("");
+    const axes = ratios.map((_,i)=>`<path d="M110 69 L${point(i,1)}" stroke="#53687b" stroke-width=".8"/>`).join("");
+    const dots = ratios.map((r,i) => {const [x,y]=point(i,r).split(",");return `<circle cx="${x}" cy="${y}" r="2.5" fill="#ffe2a4"/>`;}).join("");
+    const anchors = [[110,12,"middle"],[160,39,"start"],[160,94,"start"],[110,131,"middle"],[60,94,"end"],[60,39,"end"]];
+    const captions = anchors.map(([x,y,align],i)=>`<text x="${x}" y="${y}" text-anchor="${align}" fill="#dce8ee" font-size="12">${labels[i]} <tspan fill="#ffda91" font-weight="800">${values[i]}</tspan></text>`).join("");
+    const desc = labels.map((label,i)=>label+" "+values[i]).join("，");
+    return `<div class="fighter-attributes" data-values="${values.join(",")}" data-ratios="${ratios.join(",")}"><svg viewBox="-8 0 236 140" role="img" aria-label="${desc}。各軸依53位角色同項最低至最高繪製。"><title>${desc}</title>${rings}${axes}<polygon class="radar-value" points="${polygon(ratios)}" fill="#45c2ba" fill-opacity=".52" stroke="#83e2cf" stroke-width="2"/>${dots}${captions}</svg></div>`;
+  }
+
 // The released V6 UI used a different viewer hash with the exact same game,
 // roster and translations. Keep only that audited saved-session identity; an
 // unknown viewer or a changed simulation/data family must still fail closed.
@@ -23,6 +40,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.0db81853',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a80ddcfc',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.b7773e33',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123',
@@ -473,6 +491,9 @@ async function initialize() {
     if (!fighter || !guideDialog.hidden) return;
     guideOpener = opener;
     guideDialog.querySelector('h2').textContent = (manifest.fighters.find(row => row.id === fighter.id)?.name || fighter.name) + '・招式表';
+    const selectedRadar = guideDialog.querySelector('.guide-radar');
+    const ranges = openGuide.ranges;
+    selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health,fighter.moves.lightA.hits[0].damage,fighter.walk,fighter.dash,fighter.back,fighter.jump[1]], ranges) : '';
     guideRows.replaceChildren();
     for (const [slot, input] of Object.entries(moveInputs)) {
       const move = fighter.moves[slot];
@@ -516,6 +537,10 @@ async function initialize() {
     const art = panel.querySelector('.picker-hero img');
     const name = panel.querySelector('.picker-name');
     const title = panel.querySelector('.picker-title');
+    const readStats = fighter => [fighter.health,fighter.moves.lightA.hits[0].damage,fighter.walk,fighter.dash,fighter.back,fighter.jump[1]];
+    const allStats = roster.map(readStats);
+    const ranges = allStats[0].map((_,i)=>{const axis=allStats.map(row=>row[i]);return [Math.min(...axis),Math.max(...axis)];});
+    openGuide.ranges = ranges;
     const heading = panel.querySelector('h2');
     const confirm = panel.querySelector('.picker-confirm');
     const rival = panel.querySelector('.picker-rival');
@@ -532,8 +557,7 @@ async function initialize() {
       art.src = new URL(fighter.id + '-art.png',base).href;
       name.textContent = label?.name || fighter.name;
       title.textContent = label?.title || '';
-      const values = [fighter.health,fighter.walk,fighter.dash];
-      panel.querySelectorAll('.picker-stats b').forEach((node,i) => { node.textContent = String(values[i]); });
+      panel.querySelector('.picker-stats').innerHTML = radarMarkup(allStats[next],ranges);
       confirm.textContent = step === 1 ? '選定陪練・開始' : '選定出戰角色';
     }
     roster.forEach((fighter,i) => {

@@ -83,9 +83,9 @@
     #practice-picker .picker-title,#practice-picker .picker-name,#practice-picker .picker-rival strong{max-width:100%;overflow-wrap:anywhere;background:#111828c7;padding:2px 6px}
     #practice-picker .picker-name,#practice-picker .picker-rival strong{margin-bottom:max(5px,env(safe-area-inset-bottom));font:italic 900 clamp(21px,5.3vmin,56px)/1.08 system-ui}
     #practice-picker .picker-vs{display:none}
-    .picker-stats{position:relative;z-index:2;display:flex;gap:4px;align-self:stretch;margin:0 4px 4px}
-    .picker-stats span{background:#101c2aeb;color:#cfdbdf;padding:3px 4px;flex:1;font:600 clamp(10px,2vmin,15px)/1.1 system-ui}
-    .picker-stats b{display:block;color:#ffd391;font:800 clamp(13px,3vmin,23px)/1.2 system-ui}
+    .guide-radar svg{display:block;margin:auto;width:min(100%,340px);height:auto;background:#12202d}
+    .picker-stats{position:relative;z-index:2;align-self:stretch;background:#101c2af2;border-top:1px solid #54727f}
+    .picker-stats svg{width:100%;height:clamp(88px,28vmin,150px);display:block;font-family:system-ui,sans-serif}
     #practice-picker .practice-roster{grid-column:2;grid-row:1;min-height:0;align-self:stretch;margin:0;padding:max(8px,env(safe-area-inset-top)) 5px 4px;grid-template-columns:repeat(auto-fill,minmax(clamp(43px,5.8vw,96px),1fr));background:linear-gradient(150deg,#293952,#111b2c);border-left:3px solid #ecab72;border-right:3px solid #8fc9e1}
     #practice-picker .practice-roster button{min-height:44px;min-width:0}#practice-picker .practice-roster button span{background:#111c2d;width:100%}#practice-picker .practice-roster button[aria-pressed=true] span{background:#ffce6f;color:#182637}
     #practice-picker .practice-roster img{height:clamp(30px,7vmin,75px)}
@@ -97,9 +97,9 @@
 </head>
 <body>
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
-  <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"><span>體力<b></b></span><span>步速<b></b></span><span>衝刺<b></b></span></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
+  <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
   <button type="button" hidden id="practice-guide-button">招式表</button>
-  <section hidden id="practice-guide" role="dialog" aria-modal="true" aria-labelledby="practice-guide-title"><header><h2 id="practice-guide-title">招式表</h2><button type="button">返回</button></header><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><div class="guide-scroll"><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
+  <section hidden id="practice-guide" role="dialog" aria-modal="true" aria-labelledby="practice-guide-title"><header><h2 id="practice-guide-title">招式表</h2><button type="button">返回</button></header><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><div class="guide-scroll"><div class="guide-radar"></div><p>六軸依 53 位角色同項最低至最高繪製。輕擊首段為站立輕攻擊第一段傷害，起跳為垂直初速。</p><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
   <div id="identity"></div>
   <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>
   <section id="status" aria-live="polite"><h1>海賊格鬥祭</h1><p id="status-text">正在準備對戰…</p><button id="begin" type="button" hidden>準備上場</button></section>
