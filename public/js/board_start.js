@@ -1088,11 +1088,27 @@
     });
   }
 
+  let publicRoomPage = 0;
   function renderRoomList() {
     refs.boardRoomList.innerHTML = "";
     const rooms = state.rooms || [];
     refs.boardRoomEmpty.style.display = rooms.length ? "none" : "block";
-    rooms.forEach((room) => {
+    const pager = document.getElementById("publicPartyRoomPages");
+    const paged = document.documentElement.classList.contains("party-lobby-route") && pager;
+    const total = Math.max(1, Math.ceil(rooms.length / 2));
+    publicRoomPage = Math.min(publicRoomPage, total - 1);
+    if (pager) {
+      pager.hidden = !paged || total === 1;
+      pager.querySelector("output").textContent = (publicRoomPage + 1) + " / " + total;
+      pager.firstElementChild.disabled = publicRoomPage === 0;
+      pager.lastElementChild.disabled = publicRoomPage === total - 1;
+      pager.onclick = event => {
+        const button = event.target.closest("[data-step]");
+        if (button) { publicRoomPage += Number(button.dataset.step); renderRoomList(); }
+      };
+    }
+    const visibleRooms = paged ? rooms.slice(publicRoomPage * 2, publicRoomPage * 2 + 2) : rooms;
+    visibleRooms.forEach((room) => {
       const isFull = Number(room.total) >= Number(room.maxPlayers);
       const card = document.createElement("article");
       card.className = `board-room-card${isFull ? " full" : ""}`;
@@ -1361,6 +1377,7 @@
   function toggleRoomList(forceOpen) {
     state.roomListOpen = typeof forceOpen === "boolean" ? forceOpen : !state.roomListOpen;
     refs.boardRoomListWrap.classList.toggle("open", state.roomListOpen);
+    renderRoomList();
     refs.toggleBoardRoomsBtn.textContent = state.roomListOpen ? "收起房間" : "查看更多房間";
   }
 
@@ -1563,6 +1580,26 @@
     renderLobby();
   }
 
+  const partyRoomPages = { room:"", view:"seats", seats:0, chat:0 };
+  function refreshPartyRoomPages() {
+    const nav = document.getElementById("partyRoomPages");
+    const party=state.lobby?.mode==="foxy-party";
+    if (!nav) return;
+    nav.hidden=!party;
+    const seats=refs.boardLobbyPlayerGrid, chat=refs.boardLobbyChatBox, panel=chat.closest(".lobby-chat");
+    if (!party) {seats.hidden=false;panel.hidden=false;return;}
+    if (partyRoomPages.room!==state.lobby.roomCode) Object.assign(partyRoomPages,{room:state.lobby.roomCode,view:"seats",seats:0,chat:0});
+    const view=partyRoomPages.view, group=view==="seats"?seats:chat;
+    const size=view==="seats"?4:1, count=Math.max(1,Math.ceil(group.children.length/size));
+    const page=partyRoomPages[view]=Math.max(0,Math.min(count-1,partyRoomPages[view]));
+    seats.hidden=view!=="seats";panel.hidden=view!=="chat";
+    [...group.children].forEach((el,i)=>el.hidden=Math.floor(i/size)!==page);
+    nav.querySelector("output").textContent=(page+1)+" / "+count;
+    nav.querySelector('[data-room-step="-1"]').disabled=page===0;
+    nav.querySelector('[data-room-step="1"]').disabled=page===count-1;
+    nav.querySelectorAll("[data-room-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.roomView===view)));
+    nav.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.roomView){partyRoomPages.view=b.dataset.roomView;if(b.dataset.roomView==="chat")partyRoomPages.chat=chat.children.length-1;}else partyRoomPages[view]+=Number(b.dataset.roomStep); refreshPartyRoomPages();};
+  }
   function renderLobby() {
     if (!state.lobby) return;
     if (normalizeCpuLobbyNames(state.lobby)) shared.saveLobby(state.lobby);
@@ -1623,7 +1660,13 @@
 
   function renderLobbyChat() {
     refs.boardLobbyChatBox.innerHTML = "";
-    (state.lobby?.chat || []).forEach((item) => {
+    const messages=state.lobby?.chat || [];
+    const displayMessages=state.lobby?.mode==="foxy-party" ? messages.flatMap(item=>{
+      const chars=Array.from(String(item.text || "")), chunks=[];
+      for(let i=0;i<Math.max(1,chars.length);i+=60) chunks.push({...item,text:chars.slice(i,i+60).join("")});
+      return chunks;
+    }) : messages;
+    displayMessages.forEach((item) => {
       if (item.system) {
         const sys = document.createElement("div");
         sys.className = "lobby-chat-system";
@@ -1647,7 +1690,8 @@
       `;
       refs.boardLobbyChatBox.appendChild(row);
     });
-    refs.boardLobbyChatBox.scrollTop = refs.boardLobbyChatBox.scrollHeight + 200;
+    refreshPartyRoomPages();
+    if (state.lobby?.mode !== "foxy-party") refs.boardLobbyChatBox.scrollTop = refs.boardLobbyChatBox.scrollHeight + 200;
   }
 
   function sendLobbyChat() {

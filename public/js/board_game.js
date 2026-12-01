@@ -10159,6 +10159,68 @@ function handleFoxyPartyLobbyNavigation(message) {
     const cancel = canChoose ? `<button type="button" class="sea-event-ui-action fighting-competition-cancel" data-fighting-action="cancel"><img src="${SEA_EVENT_UI_ASSETS.actionButton}" alt="" aria-hidden="true"><span>取消賽事</span></button>` : "";
     return `<section class="fighting-competition-choice" data-fighting-presentation="offers" data-fighting-event-id="${escapeModalText(tournament.eventId)}">${html}${cancel}${options.error ? `<p class="fighting-competition-error" role="alert">${escapeModalText(options.error)}</p>` : ""}</section>`;
   }
+  function paginatePartyScreen(modal, memory, tournament) {
+    if (!modal?.querySelector || typeof document.createElement !== "function") return;
+    const pages = memory.pages || (memory.pages = {});
+    function navigation(parent, target, labels, key, change) {
+      const nav = document.createElement("nav"); nav.className = "party-pager";
+      nav.setAttribute("aria-label", key);
+      parent.insertBefore(nav,target);
+      const previous = document.createElement("button"), label = document.createElement("output"), next = document.createElement("button");
+      previous.textContent = "上一頁"; next.textContent = "下一頁"; nav.append(previous,label,next);
+      function turn(i) {
+        const n = Math.max(0, Math.min(labels.length-1,i)); pages[key] = n;
+        label.textContent = labels[n]; previous.disabled = n===0; next.disabled = n===labels.length-1; change(n);
+      }
+      previous.type = next.type = "button"; previous.onclick=()=>turn(pages[key]-1);next.onclick=()=>turn(pages[key]+1);turn(pages[key]||0);
+      return nav;
+    }
+    function rows(parent,target,items,size,key) {
+      const count = Math.max(1, Math.ceil(items.length/size));
+      return navigation(parent,target,Array.from({length:count},(_,i)=>(i+1)+" / "+count),key,n=>items.forEach((item,i)=>item.hidden=Math.floor(i/size)!==n));
+    }
+    const wall = modal.querySelector(".party-faces");
+    if (wall) rows(wall.parentElement,wall,[...wall.children],8,"角色");
+    const guide = modal.querySelector(".party-guide");
+    if (guide) {
+      const table=guide.querySelector("table"), items=[...table.tBodies[0].rows], info=[...guide.querySelectorAll(":scope > .fighter-attributes,:scope > p")];
+      const labels=["能力圖",...Array.from({length:Math.ceil(items.length/4)},(_,i)=>`招式 ${i+1} / ${Math.ceil(items.length/4)}`)];
+      navigation(guide,table,labels,"招式表",n=>{info.forEach(el=>el.hidden=n!==0);table.hidden=n===0;items.forEach((el,i)=>el.hidden=Math.floor(i/4)+1!==n);});
+    }
+    const screen=modal.querySelector(".arena-tournament"), tree=screen?.querySelector(".draw-scroll,.arena-tree");
+    if (!screen || !tree) return;
+    const frame=document.createElement("div"); frame.className="party-draw-frame";tree.before(frame);frame.append(tree);
+    const matches = document.createElement("div"); matches.className="party-bout-pages";
+    const bouts = (tournament.rounds || []).flatMap(round=>round.matches);
+    const competitors = tournament.participants || [];
+    const nameOf = id=>competitors.find(p=>p.id===id)?.name || "待晉級";
+    for(const match of bouts) {
+      const line=document.createElement("p");line.textContent=match.label+"　"+nameOf(match.p1)+"　對　"+nameOf(match.p2)+(match.result?"　勝："+nameOf(match.result.winnerId):"");matches.append(line);
+    }
+    frame.after(matches);
+    rows(matches,matches.firstChild,[...matches.children],3,"逐場");
+    const views=[["籤表",frame],["逐場",matches],["本場",screen.querySelector(".arena-duel,.arena-podium")],["排名",screen.querySelector(".fighting-rewards")],["規則",screen.querySelector(".fighting-rules")]].filter(x=>x[1]);
+    const tabs=document.createElement("nav");tabs.className="party-view-tabs";screen.insertBefore(tabs,screen.firstChild);
+    const rank=screen.querySelector(".fighting-rewards");
+    const rankNav=rank && rows(screen,rank,[...rank.tBodies[0].rows],4,"名次");
+    function fit() {
+      if (!frame.clientWidth || !frame.clientHeight) return;
+      const diagram=frame.querySelector(".arena-tree"); if (!diagram) return;
+      const width=diagram.classList.contains("arena-sixteen-draw")?980:Math.max(720,frame.clientWidth);
+      diagram.style.width=width+"px";diagram.style.minWidth="0";diagram.style.height="420px";
+      const factor=Math.min(frame.clientWidth/width,frame.clientHeight/Math.max(420,diagram.scrollHeight));
+      diagram.style.transform="translate(-50%,-50%) scale("+factor+")";
+    }
+    function activate(name) {
+      memory.bracketView=name;views.forEach(([label,el],i)=>{el.hidden=label!==name;tabs.children[i].setAttribute("aria-pressed",String(label===name));});
+      if(rankNav)rankNav.hidden=name!=="排名";
+      const rules=screen.querySelector("details");if(rules)rules.open=name==="規則";
+      fit();
+    }
+    for(const [label] of views){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>activate(label);tabs.append(b);}
+    activate(views.some(v=>v[0]===memory.bracketView)?memory.bracketView:"籤表");
+    if(typeof ResizeObserver==="function"){memory.observer?.disconnect();memory.observer=new ResizeObserver(fit);memory.observer.observe(frame);}
+  }
   function renderFightingUi() {
     if (isFoxyParty()) document.documentElement?.classList?.add("party-board-entry");
     if (isFoxyParty() && !state.gameState.activeFightingTournament) { renderFoxyPartyEntry(); return; }
@@ -10194,6 +10256,10 @@ function handleFoxyPartyLobbyNavigation(message) {
       competitionMarkup: typeof fightingCompetitionChoiceMarkup === "function" ? fightingCompetitionChoiceMarkup : undefined }),
       "fighting-tournament-modal" + (isFoxyParty() || bout || (t.schemaVersion === 4 && t.status === "ranking") ? " party-arena-shell" : "") + (competitionOffersVisible ? " sea-event-choice-modal fighting-competition-choice-modal" : t.briefingPending === true ? " fighting-presentation-modal" : "") + " force-choice no-backdrop-close");
     if (typeof window.Element === "function" && refs.modal instanceof window.Element) {
+      if (isFoxyParty()) {
+        if (renderFightingUi.layoutEvent !== t.eventId) {renderFightingUi.layout?.observer?.disconnect();renderFightingUi.layout = {};renderFightingUi.layoutEvent=t.eventId;}
+        paginatePartyScreen(refs.modal, renderFightingUi.layout, t);
+      }
       const winnerSlot = Array.from(refs.modal.querySelectorAll(".arena-slot[data-outcome=win]")).find(slot => {
         const boutId = slot.closest("[data-arena-bout]")?.dataset.arenaBout;
         return refs.modal.querySelector(".arena-links [data-advance=true]")?.dataset.from === boutId;
@@ -10559,6 +10625,33 @@ function handleFoxyPartyLobbyNavigation(message) {
 .arena-sixteen-draw .draw-seat[data-live=true]{border-color:#85f5e6}
 .arena-sixteen-draw .arena-links path{stroke:#a8bec7;filter:drop-shadow(0 1px 1px #071829)}.arena-sixteen-draw .arena-links path.won{stroke:#ffe29c}
 .arena-sixteen-draw .draw-bronze{color:#ffebd7;background:#38241ce8;border-color:#d79062}
+
+#boardModal.party-arena-shell:has(.party-pager,.party-view-tabs){overflow:hidden}
+.party-arena-shell [hidden]{display:none!important}
+.party-pager,.party-view-tabs{display:flex;align-items:center;justify-content:center;gap:8px}
+.party-pager button,.party-view-tabs button{font:600 14px/1.1 system-ui;min-height:36px;padding:4px 12px;border-radius:4px;color:#fff4d4;background:#162a3e;border:1px solid #947e58}
+.party-view-tabs button[aria-pressed=true]{color:#24211a;background:#f3ce83}
+#boardModal .party-roster .party-faces .party-face img{width:100%;height:100%;max-height:100%;object-fit:contain}
+#boardModal .party-roster .party-face{grid-template-rows:minmax(0,1fr) auto}
+.party-bout-pages p{margin:4px 0;padding:4px 10px;background:#132c3e;color:#fff2d7}
+@media(max-height:420px){#boardModal .arena-tournament:has(.party-view-tabs)>h2{display:none}.party-arena-shell .party-view-tabs button{min-height:30px}}
+.party-pager output{font:600 13px/1.1 system-ui;min-width:4em;text-align:center}
+#boardModal .party-roster:has(.party-pager){display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+#boardModal .party-faces:has([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));overflow:hidden;align-content:stretch}
+#boardModal .party-face{min-height:0}#boardModal .party-face img{min-height:0;max-height:100%;object-fit:contain}
+#boardModal .party-guide:has(.party-pager){height:100%;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;gap:4px}
+#boardModal .party-guide>h2{grid-column:1;grid-row:1;margin:0}#boardModal .party-guide>[data-fighting-action]{grid-column:2;grid-row:1;position:static}
+#boardModal .party-guide>.party-pager{grid-column:1/-1;grid-row:2}#boardModal .party-guide>.fighter-attributes,#boardModal .party-guide>table{grid-column:1/-1;grid-row:3;margin:0 auto;max-height:100%;float:none}
+#boardModal .party-guide>.fighter-attributes svg{height:100%;width:100%}#boardModal .party-guide>p{font-size:12px;grid-row:4;margin:0}
+#boardModal .arena-tournament:has(.party-view-tabs){height:100%;max-height:100%;width:100%;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px 8px}
+.arena-tournament:has(.party-view-tabs)>h2{position:absolute;left:10px;top:7px;font-size:14px;margin:0}
+.party-view-tabs{order:-3;min-height:36px}.arena-tournament .party-draw-frame{flex:1;min-height:0;position:relative;overflow:hidden}
+.party-draw-frame .draw-scroll{position:absolute;inset:0;overflow:hidden}
+.party-draw-frame .arena-tree{position:absolute;left:50%;top:50%;transform-origin:center;overflow:visible;box-sizing:border-box}
+.arena-tournament:has(.party-view-tabs)>.fighting-actions{order:5;margin-top:auto;flex-wrap:wrap}
+.arena-tournament:has(.party-view-tabs)>.arena-duel,.arena-tournament:has(.party-view-tabs)>.arena-podium{flex:1;min-height:0;max-height:65%}
+.arena-tournament:has(.party-view-tabs)>.fighting-rewards td{padding:3px}
+@media(max-width:760px){.arena-tournament:has(.party-view-tabs)>h2{position:static;order:-4;text-align:center;font-size:13px}}
 `;
       document.head.appendChild(style);
     }

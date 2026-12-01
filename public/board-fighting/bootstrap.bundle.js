@@ -808,6 +808,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.c4bdfba6",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a9f09749",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.3a61b5aa",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.6a95dc6b",
@@ -1289,7 +1290,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "c4bdfba661989d83aafb02b36697fa826ec7579930de3b2dd20cb6212a1013ee") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "cd2f47adf4c7642860094454f348a7f313cbb8c7e0c30bfdf0bfc5b98d958ff1") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1297,14 +1298,6 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         const indexText = await indexResponse.text();
         if (indexText.length > 2 * 1024 * 1024 || await sha256(indexText) !== ownSource.manifestSha256) throw new Error("\u683C\u9B25\u81EA\u67B6\u6E05\u55AE\u9A57\u8B49\u5931\u6557\u3002");
         const resources = import_provider_contract2.default.validateSelfHostPack(JSON.parse(indexText), manifest, featureBase);
-        function showStageSurround(stage) {
-          if (typeof stage !== "string" || !/^[a-z0-9-]+$/.test(stage)) return;
-          const path = "stages/" + stage + ".png";
-          if (!resources.files.has(path)) return;
-          const url = resources.resolve("/" + path).url;
-          document.getElementById("stage-surround").style.backgroundImage = 'url("' + url + '")';
-        }
-        showStageSurround("water-seven");
         const providerIdentity = await resolveProviderIdentity(request.providerVersion, manifest, { locale, display });
         request = Object.freeze({ ...request, providerVersion: providerIdentity });
         const verifiedCode = await verifySelfHostCode(resources, nativeFetch, abortController.signal);
@@ -1352,6 +1345,22 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           releaseInputs();
           guideOpener == null ? void 0 : guideOpener.focus();
         }
+        function showGuidePage(page) {
+          const rows = [...guideRows.rows], count = 1 + Math.ceil(rows.length / 4);
+          page = Math.max(0, Math.min(page, count - 1));
+          guideDialog.dataset.page = String(page);
+          for (const node of guideDialog.querySelectorAll(".guide-radar,.guide-scroll > p")) node.hidden = page !== 0;
+          guideRows.closest("table").hidden = page === 0;
+          rows.forEach((row, i) => row.hidden = Math.floor(i / 4) + 1 !== page);
+          const nav = guideDialog.querySelector(".guide-pages");
+          nav.querySelector("output").textContent = page === 0 ? "\u80FD\u529B\u5716" : page + " / " + (count - 1);
+          nav.querySelector('[data-delta="-1"]').disabled = page === 0;
+          nav.querySelector('[data-delta="1"]').disabled = page === count - 1;
+        }
+        guideDialog.querySelector(".guide-pages").addEventListener("click", (e) => {
+          const button = e.target.closest("[data-delta]");
+          if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
+        });
         function openGuide(fighter, opener, scene) {
           var _a4;
           if (!fighter || !guideDialog.hidden) return;
@@ -1376,7 +1385,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           guideScene = scene;
           guideDialog.hidden = false;
           guideDialog.querySelector("button").focus();
-          guideDialog.querySelector(".guide-scroll").scrollTop = 0;
+          showGuidePage(0);
         }
         guideButton.addEventListener("click", () => {
           var _a4;
@@ -1423,8 +1432,23 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const activeScene = () => app.current ?? app.scene;
           const book = panel.querySelector(".picker-book");
           book.addEventListener("click", () => openGuide(roster[index], book, null));
+          const pages = panel.querySelector(".practice-pages");
+          function showRosterPage(page) {
+            const count = Math.ceil(roster.length / 8);
+            page = Math.max(0, Math.min(page, count - 1));
+            pages.dataset.page = String(page);
+            pages.querySelector("output").textContent = page + 1 + " / " + count;
+            pages.querySelector('[data-delta="-1"]').disabled = page === 0;
+            pages.querySelector('[data-delta="1"]').disabled = page === count - 1;
+            [...grid.children].forEach((button, i) => button.hidden = Math.floor(i / 8) !== page);
+          }
+          pages.addEventListener("click", (e) => {
+            const button = e.target.closest("[data-delta]");
+            if (button) showRosterPage(Number(pages.dataset.page) + Number(button.dataset.delta));
+          });
           function preview(next) {
             index = next;
+            showRosterPage(Math.floor(next / 8));
             const fighter = roster[index], label = entries.get(fighter.id);
             for (const [i, button] of Array.from(grid.children).entries()) button.setAttribute("aria-pressed", String(i === index));
             art.src = new URL(fighter.id + "-art.png", base).href;
@@ -1483,7 +1507,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               event.preventDefault();
               preview(Math.max(0, Math.min(roster.length - 1, index + delta)));
               grid.children[index].focus();
-            } else if (event.key === "Enter" && !event.repeat && ![confirm, book].includes(document.activeElement)) {
+            } else if (event.key === "Enter" && !event.repeat && ![confirm, book].includes(document.activeElement) && !pages.contains(document.activeElement)) {
               event.preventDefault();
               confirm.click();
             }
@@ -1519,7 +1543,6 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
-              if (type === "match-started") showStageSurround(data == null ? void 0 : data.stage);
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
               if (type === "match-result" || type === "error" || type === "closed") {
                 closeGuide();

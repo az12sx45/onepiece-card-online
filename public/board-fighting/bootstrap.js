@@ -40,6 +40,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.c4bdfba6',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a9f09749',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.3a61b5aa',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.6a95dc6b',
@@ -448,15 +449,6 @@ async function initialize() {
   const indexText=await indexResponse.text();
   if(indexText.length>2*1024*1024||await sha256(indexText)!==ownSource.manifestSha256)throw new Error('格鬥自架清單驗證失敗。');
   const resources=contractTools.validateSelfHostPack(JSON.parse(indexText),manifest,featureBase);
-  // Static scenery fills the viewport independently of the original combat canvas.
-  function showStageSurround(stage) {
-    if (typeof stage !== 'string' || !/^[a-z0-9-]+$/.test(stage)) return;
-    const path = 'stages/' + stage + '.png';
-    if (!resources.files.has(path)) return;
-    const url = resources.resolve('/' + path).url;
-    document.getElementById('stage-surround').style.backgroundImage = 'url("' + url + '")';
-  }
-  showStageSurround('water-seven');
   const providerIdentity=await resolveProviderIdentity(request.providerVersion,manifest,{locale,display});
   // Native ready/results and the saved tournament must retain one identity.
   // The current manifest still pins the code/source actually loaded below.
@@ -508,6 +500,22 @@ async function initialize() {
     releaseInputs();
     guideOpener?.focus();
   }
+  function showGuidePage(page) {
+    const rows = [...guideRows.rows], count = 1 + Math.ceil(rows.length / 4);
+    page = Math.max(0, Math.min(page, count - 1));
+    guideDialog.dataset.page = String(page);
+    for (const node of guideDialog.querySelectorAll('.guide-radar,.guide-scroll > p')) node.hidden = page !== 0;
+    guideRows.closest('table').hidden = page === 0;
+    rows.forEach((row, i) => row.hidden = Math.floor(i / 4) + 1 !== page);
+    const nav = guideDialog.querySelector('.guide-pages');
+    nav.querySelector('output').textContent = page === 0 ? '能力圖' : page + ' / ' + (count-1);
+    nav.querySelector('[data-delta="-1"]').disabled = page === 0;
+    nav.querySelector('[data-delta="1"]').disabled = page === count - 1;
+  }
+  guideDialog.querySelector('.guide-pages').addEventListener('click', e => {
+    const button = e.target.closest('[data-delta]');
+    if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
+  });
   function openGuide(fighter, opener, scene) {
     if (!fighter || !guideDialog.hidden) return;
     guideOpener = opener;
@@ -528,7 +536,7 @@ async function initialize() {
     guideScene = scene;
     guideDialog.hidden = false;
     guideDialog.querySelector('button').focus();
-    guideDialog.querySelector('.guide-scroll').scrollTop = 0;
+    showGuidePage(0);
   }
   guideButton.addEventListener('click', () => {
     const scene = capturedApp?.current ?? capturedApp?.scene;
@@ -571,8 +579,23 @@ async function initialize() {
     const activeScene = () => app.current ?? app.scene;
     const book = panel.querySelector('.picker-book');
     book.addEventListener('click', () => openGuide(roster[index],book,null));
+    const pages = panel.querySelector('.practice-pages');
+    function showRosterPage(page) {
+      const count = Math.ceil(roster.length / 8);
+      page = Math.max(0, Math.min(page, count - 1));
+      pages.dataset.page = String(page);
+      pages.querySelector('output').textContent = (page+1) + ' / ' + count;
+      pages.querySelector('[data-delta="-1"]').disabled = page === 0;
+      pages.querySelector('[data-delta="1"]').disabled = page === count-1;
+      [...grid.children].forEach((button,i) => button.hidden = Math.floor(i/8) !== page);
+    }
+    pages.addEventListener('click', e => {
+      const button = e.target.closest('[data-delta]');
+      if (button) showRosterPage(Number(pages.dataset.page) + Number(button.dataset.delta));
+    });
     function preview(next) {
       index = next;
+      showRosterPage(Math.floor(next / 8));
       const fighter = roster[index], label = entries.get(fighter.id);
       for (const [i,button] of Array.from(grid.children).entries()) button.setAttribute('aria-pressed',String(i === index));
       art.src = new URL(fighter.id + '-art.png',base).href;
@@ -622,7 +645,7 @@ async function initialize() {
       if (delta) {
         event.preventDefault(); preview(Math.max(0,Math.min(roster.length - 1,index + delta)));
         grid.children[index].focus();
-      } else if (event.key === 'Enter' && !event.repeat && ![confirm,book].includes(document.activeElement)) {
+      } else if (event.key === 'Enter' && !event.repeat && ![confirm,book].includes(document.activeElement) && !pages.contains(document.activeElement)) {
         event.preventDefault(); confirm.click();
       }
     }
@@ -644,7 +667,6 @@ async function initialize() {
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
-        if (type === 'match-started') showStageSurround(data?.stage);
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
         if (type === 'match-result' || type === 'error' || type === 'closed') { closeGuide(); guideButton.hidden = true; }
         post(type,data);

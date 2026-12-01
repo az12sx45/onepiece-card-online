@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 138,
+  "revision": 139,
   "announcements": [
+    {
+      "id": "board-20261202-foxy-pagination-update17",
+      "status": "published",
+      "publishedAt": "2026-12-01T18:01:22.996Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 17",
+      "title": "新世界航海錄｜弗克西派對分頁",
+      "summary": "派對改用點按分頁，十六強總覽可直接看到左右賽程與中央冠軍。",
+      "body": [
+        "選角與招式表可翻頁；淘汰籤表提供總覽、逐場、排名及規則。",
+        "派對場景一幅背景，格鬥保持原舞台比例，兩側用深色填滿。",
+        "電腦請在啟動器更新航海錄。已安裝 v072 的手機請在下載管理更新至 Update 17，完全關閉 App 再開啟即可。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-eade150241628113"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261201-foxy-foxy-arena-art-update16",
       "status": "published",
@@ -2301,27 +2324,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.7"
-      }
-    },
-    {
-      "id": "launcher-1.2.8-room-expansion",
-      "status": "published",
-      "publishedAt": "2026-09-27T20:39:11.453Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.8",
-      "title": "船上生活再擴充｜場景、家具與新工作",
-      "summary": "新增千陽號船匠工作間與水族館酒吧、六件四向家具，以及料理、維修和航線規劃三種工作。",
-      "body": [
-        "商城新增「千陽號船匠工作間」與「千陽號水族館酒吧」兩個生活基地場景，使用既有商城金幣購買，保留空白地板自由布置。",
-        "新增甲板補給架、航海記錄桌、船匠工具推車、考古書籍推車、船醫備品推車與電話蟲聯絡桌。家具採固定比例，能在地板格上移動並旋轉四個方向；好友參觀也能看到新布置。",
-        "點夥伴的工作圖示，可選原有海上補給或三種新工作：依食譜順序備餐、轉動管路完成船匠維修、避開暗礁進行海圖導航並規劃航線。所有已開放夥伴都能參與，並有各自的反應台詞。",
-        "工作過關沿用 10 枚商城金幣與 1 點親密度；四種工作共用每日配額與每位夥伴上限，失敗重試不另收次數。同一場完成只可領獎一次。",
-        "既有甲板特訓、羅賓完整身體素材、個人頁 BGM 與收藏存檔保留；本次沒有開放其他預載角色，也沒有更動三款桌遊的規則。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.8"
       }
     }
   ]

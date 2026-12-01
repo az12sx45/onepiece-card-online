@@ -2205,7 +2205,28 @@
     html.party-lobby-route body::before,html.party-lobby-route body::after,html.party-lobby-route .seagull{display:none!important}
     html.party-lobby-route #foxyPartyMenu nav{min-height:48vh;align-items:stretch}
     html.party-lobby-route #foxyPartyFightBtn{min-height:42vh}
-  </style>
+  
+html.party-lobby-route .page{padding:clamp(6px,1.8vh,16px) clamp(8px,2vw,28px);min-height:100dvh}
+#partyRoomPages[hidden],.party-lobby-route .lobby-shell [hidden]{display:none!important}
+#partyRoomPages{display:flex;gap:5px;align-items:center;justify-content:center}#partyRoomPages button{min-height:32px;border:1px solid #8c806a;background:#142839;color:#f4ead3;border-radius:5px;padding:3px 8px}
+#partyRoomPages button[aria-pressed=true]{color:#292113;background:#f3ca7e}
+.party-lobby-route .view.active[data-view=lobby]{height:calc(100dvh - 18px);min-height:0;display:flex;flex-direction:column;gap:4px}
+.party-lobby-route .view[data-view=lobby] .top-row{margin:0}.party-lobby-route .lobby-shell{flex:1;min-height:0;padding:6px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.party-lobby-route .lobby-head,.party-lobby-route .lobby-meta{display:flex;align-items:center;gap:6px;margin:0}.party-lobby-route .lobby-head>div:first-child{display:flex;align-items:center;gap:8px}.party-lobby-route .lobby-name{margin:0;font-size:18px}
+.party-lobby-route .seat-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;flex:1;min-height:0;gap:4px;overflow:hidden}
+.party-lobby-route .seat-card{padding:4px 8px;min-height:0}.party-lobby-route .seat-card img{max-height:32px}.party-lobby-route .lobby-actions{margin-top:auto;gap:6px}
+.party-lobby-route .lobby-chat{flex:1;min-height:0;padding:4px;display:flex;flex-direction:column}.party-lobby-route .lobby-chat-head{display:none}.party-lobby-route .lobby-chat-list{flex:1;min-height:0;height:auto;overflow:hidden}.party-lobby-route .lobby-chat-row{margin:2px 0}.party-lobby-route .lobby-chat-text{overflow-wrap:anywhere}
+#publicPartyRoomPages:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px}
+.party-lobby-route [data-view="modeSelect"] .sheet:has(.room-list-wrap.open) .sheet-grid{display:none}
+.party-lobby-route [data-view="modeSelect"] .sheet,.party-lobby-route [data-view="modeSelect"] .option-card{padding:8px 12px;min-height:0}
+.party-lobby-route [data-view="modeSelect"] .sheet-grid,.party-lobby-route [data-view="modeSelect"] .board-room-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.party-lobby-route [data-view="modeSelect"] .sheet-head,.party-lobby-route [data-view="modeSelect"] .sheet-footer,.party-lobby-route [data-view="modeSelect"] .room-toggle,.party-lobby-route [data-view="modeSelect"] .top-row{margin:3px 0}
+html.party-lobby-route body.party-lobby-stage{background:#081222}
+.party-lobby-route .view[data-view=lobby] .lobby-actions{display:flex;flex-flow:row nowrap;align-items:center;flex:none}
+.party-lobby-route .view[data-view=lobby] .lobby-actions button{width:auto;flex:1;min-width:0;min-height:38px;padding:4px}
+.party-lobby-route .lobby-chat-input{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+.party-lobby-route .view[data-view=lobby] .lobby-shell,.party-lobby-route .view[data-view=modeSelect] .sheet{margin:0}
+</style>
   <script>if(new URLSearchParams(location.search).get("party")==="1")document.documentElement.classList.add("party-lobby-route");</script>
 </head>
 <body data-entry-stage="press">
@@ -2417,6 +2438,7 @@
         </div>
 
         <div class="room-list-wrap" id="boardRoomListWrap">
+          <nav id="publicPartyRoomPages" hidden aria-label="公開房間分頁"><button type="button" data-step="-1">上一頁</button> <output></output> <button type="button" data-step="1">下一頁</button></nav>
           <div class="board-room-list" id="boardRoomList"></div>
           <div id="boardRoomEmpty" style="display:none;color:#6a8a9a;padding:16px;border-radius:18px;border:1px dashed rgba(255,255,255,.7);text-align:center;">目前沒有公開房間</div>
         </div>
@@ -2445,6 +2467,7 @@
           </div>
         </div>
 
+        <nav id="partyRoomPages" aria-label="派對等待室" hidden><button data-room-view="seats" type="button">席位</button><button data-room-view="chat" type="button">聊天</button><button data-room-step="-1" type="button">上一頁</button><output></output><button data-room-step="1" type="button">下一頁</button></nav>
         <div class="seat-grid" id="boardLobbyPlayerGrid"></div>
 
         <section class="lobby-chat" aria-label="lobby-chat">

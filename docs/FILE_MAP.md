@@ -2760,3 +2760,8 @@ board_fighting_event.js 建立與驗證十六席，board_game.js 呈現個別選
 ### 2026-12-02 派對會場美術
 
 public/images/board/foxy-party/harbor-entry.webp 與 champion-arena.webp 是派對入口及十六強的原創生成美術，按鈕及籤表資訊由 board_game.js 疊繪。
+
+
+### 2026-12-02 弗克西派對橫向版面
+
+board_start.html 與 board_start.js 負責等待室和公開房間分頁；board_game.js 負責派對選角、籤表及排名；board-fighting/index.html 與 bootstrap.js 負責格鬥單背景、練習選角及招式翻頁。
