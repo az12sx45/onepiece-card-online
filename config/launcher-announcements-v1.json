@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 135,
+  "revision": 136,
   "announcements": [
+    {
+      "id": "board-20261201-foxy-championship-draw-update14",
+      "status": "published",
+      "publishedAt": "2026-12-01T15:06:14.373Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 14",
+      "title": "新世界航海錄｜弗克西派對籤表與手機背景",
+      "summary": "更新弗克西派對淘汰籤表，修正手機選模式、選角和等待時邊緣露出航海地圖。",
+      "body": [
+        "手機的選模式、選角、賽程與轉場使用整個視窗的深色底，操作內容維持在安全區。",
+        "籤表用並排對戰卡顯示雙方肖像、玩家和角色名稱，以及勝敗和晉級路線。",
+        "電腦請在啟動器更新航海錄。已安裝 v072 的手機請在下載管理更新至 Update 14，完全關閉 App 再開啟即可。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-ebd23beb5b383370"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261201-foxy-fighter-profile-update12",
       "status": "published",
@@ -2293,27 +2316,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.10"
-      }
-    },
-    {
-      "id": "launcher-1.2.11-room-scenes-and-music",
-      "status": "published",
-      "publishedAt": "2026-09-28T13:29:19.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.11",
-      "title": "生活基地多場景與音樂清單｜1.2.11",
-      "summary": "可以切換場景，分別佈置家具與安排夥伴；修正場景購買後無法使用，並加入商店音樂試聽與個人頁播放清單。",
-      "body": [
-        "已購場景現在可以切換；每個場景各自保存家具和夥伴配置，好友參觀會看到目前選用的場景。",
-        "修正部分場景與家具購買後無法套用的問題，已購收藏與金幣餘額保留。",
-        "商店音樂可以先試聽；購買多首後，可選擇個人頁要播放的歌曲，自己和好友進入頁面都會依清單播放。",
-        "調整艾斯與香吉士的生活基地顯示比例，維持角色動作和腳底位置。",
-        "三款桌遊的規則、多人同步與存檔沒有變更。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.11"
       }
     }
   ]

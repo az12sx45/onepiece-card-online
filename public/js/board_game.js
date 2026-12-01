@@ -10210,10 +10210,21 @@ function handleFoxyPartyLobbyNavigation(message) {
           const from = departing.getBoundingClientRect(), to = arriving.getBoundingClientRect();
           const badge = departing.cloneNode(true);
           badge.className = "arena-travelling-winner"; badge.setAttribute("aria-hidden","true");
-          badge.style.left = from.left + "px"; badge.style.top = from.top + "px";
-          refs.modal.appendChild(badge);
-          const x = to.left-from.left, y = to.top-from.top;
-          const motion = badge.animate([{opacity:0,transform:"scale(.8)"},{opacity:1,offset:.16},{opacity:1,transform:`translate(${x*.45}px,${Math.min(y,0)-18}px)`},{opacity:0,transform:`translate(${x}px,${y}px)`}],{duration:1150,easing:"ease-in-out"});
+          const surface = departing.closest(nextBout ? ".arena-tree" : ".arena-tournament");
+          const bounds = surface.getBoundingClientRect();
+          const sx = surface.offsetWidth / bounds.width, sy = surface.offsetHeight / bounds.height;
+          badge.style.left = (surface.scrollLeft+(from.left-bounds.left)*sx)+"px";
+          badge.style.top = (surface.scrollTop+(from.top-bounds.top)*sy)+"px";
+          surface.appendChild(badge);
+          const dx = (to.left-from.left)*sx, dy = (to.top-from.top)*sy;
+          const lane = path?.ownerSVGElement?.getBoundingClientRect();
+          const turn = lane ? (lane.left+.3*lane.width-from.left)*sx : dx*.5;
+          const motion = badge.animate([
+            {opacity:0,transform:"scale(.85)"},{opacity:1,offset:.12,transform:"scale(1)"},
+            {opacity:1,offset:.40,transform:`translate(${turn}px,0)`},
+            {opacity:1,offset:.75,transform:`translate(${turn}px,${dy}px)`},
+            {opacity:0,transform:`translate(${dx}px,${dy}px)`}
+          ],{duration:1150,easing:"ease-in-out"});
           motion.onfinish = motion.oncancel = () => badge.remove();
         }
       }
@@ -10442,7 +10453,7 @@ function handleFoxyPartyLobbyNavigation(message) {
 @keyframes arena-left{from{transform:translateX(-70%);opacity:.2}}@keyframes arena-right{from{transform:translateX(70%);opacity:.2}}@keyframes arena-vs{from{opacity:0;scale:1.45}}
 @media(prefers-reduced-motion:no-preference){.arena-enter [data-side="1"]{animation:arena-left .45s ease-out}.arena-enter [data-side="2"]{animation:arena-right .45s ease-out}.arena-enter .arena-versus b{animation:arena-vs .34s .12s both ease-out}}
 .arena-podium{position:relative;display:flex;align-items:center;gap:1em;min-height:84px;background:linear-gradient(115deg,#694921,#312734 75%);border-bottom:3px solid #f5c365}.arena-podium img{width:33%;height:clamp(90px,20vh,196px);object-fit:contain}.arena-podium h3{font:italic 900 clamp(24px,4vw,48px)/1 system-ui;margin:.12em 0}.arena-podium small{color:#ffcf71}.arena-tournament .fighting-actions{position:static;background:transparent;gap:6px}.arena-tree{display:flex;align-items:stretch;overflow-x:auto;padding:6px 2px 14px}.arena-column{min-width:110px;flex:1}.arena-column h4{color:#e6b775;letter-spacing:.1em;margin:0;height:25px}.arena-nodes{display:grid;grid-auto-rows:1fr;align-items:center;height:calc(100% - 25px);gap:5px}.arena-nodes article{background:#16273cef;border-left:3px solid #658198;overflow:hidden}.arena-nodes article[data-status=live]{border-color:#ffba49}.arena-nodes article header{display:flex;justify-content:space-between;align-items:center;font-size:.84em;color:#bfccda;padding:2px 6px;background:#0d192a}.arena-nodes header small{color:#ffda89}.arena-slot,.arena-bye{display:flex;align-items:center;gap:5px;padding:2px 6px}.arena-slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arena-slot img{width:22px;height:22px;object-fit:contain}.arena-slot b{margin-left:auto}.arena-slot[data-winner=true]{color:#ffda89;background:#514530}.arena-bye{font-size:.84em;color:#bbd0dd}
-.arena-links{flex:0 0 clamp(15px,4vw,50px);width:clamp(15px,4vw,50px);align-self:stretch;height:auto;min-height:0;margin-top:25px;overflow:visible}.arena-travelling-winner{position:fixed;pointer-events:none;z-index:100;display:flex;align-items:center;gap:4px;padding:2px 6px;border:2px solid #f5c45f;background:#15212f;color:#ffe8a1;border-radius:5px}.arena-travelling-winner img{width:24px;height:24px;object-fit:contain}
+.arena-links{flex:0 0 clamp(15px,4vw,50px);width:clamp(15px,4vw,50px);align-self:stretch;height:auto;min-height:0;margin-top:25px;overflow:visible}.arena-tournament,.championship-draw{position:relative}.arena-travelling-winner{position:absolute;pointer-events:none;z-index:100;display:flex;align-items:center;gap:4px;padding:2px 6px;border:2px solid #f5c45f;background:#15212f;color:#ffe8a1;border-radius:5px}.arena-travelling-winner img{width:24px;height:24px;object-fit:contain}
 .fighter-attributes{display:grid;place-items:center;background:#101c2af0;border-top:1px solid #557785;color:#d8e6ed}.fighter-attributes svg{display:block;width:100%;max-width:300px;height:clamp(96px,25vh,180px);font-family:system-ui,sans-serif}
 #boardModal .party-select figcaption{padding:4px 6px 0;background:linear-gradient(0deg,#12202c 55%,#18202abf 82%,transparent);pointer-events:none}
 #boardModal .party-select figcaption strong{font-size:clamp(19px,2.8vw,42px);margin:0 0 4px}
@@ -10452,6 +10463,55 @@ function handleFoxyPartyLobbyNavigation(message) {
 .arena-links path{fill:none;stroke:#d8b065;stroke-width:2}.arena-links .placement{stroke:#82b5d5;stroke-dasharray:4 2}
 `;
       style.textContent += `
+/* Championship broadcast: paired portrait cards share one match header and one branch. */
+#boardModal .championship-draw {
+  --ink:#0b1725; --muted:#b2c8d3; --gold:#f6c978; --bronze:#e4a27a;
+  color:#f6f2e8; padding:10px clamp(7px,1.5vw,18px) 16px;
+  background:radial-gradient(ellipse at 95% 5%,#294248 0%,transparent 46%),linear-gradient(110deg,#141f31,#0a1522 70%);
+  border-top:1px solid #435365; scrollbar-color:#758c91 #111c2b; align-items:stretch
+}
+.championship-draw .arena-column{min-width:164px;flex:1 1 0}
+.championship-draw .arena-column h4{height:26px;display:flex;align-items:center;gap:7px;color:#d2e2e7;font:800 13px/1.1 system-ui;letter-spacing:.08em}
+.championship-draw .arena-column h4::before{content:"";width:16px;height:3px;background:#82c7c5;transform:skewX(-28deg)}
+.championship-draw [data-arena-round=placement] h4::before{background:var(--gold)}
+.championship-draw .arena-nodes{height:calc(100% - 26px);gap:9px}
+.championship-draw .arena-nodes article {
+  --trim:#6698aa;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:center;position:relative;
+  padding:0 0 3px;border:1px solid #405466;border-top:2px solid var(--trim);
+  border-radius:4px;background:#172b3b;box-shadow:0 3px 7px #060c1655
+}
+.championship-draw article[data-stage=crown]{--trim:var(--gold);background:linear-gradient(110deg,#403425,#24303a);border-color:#b29461}
+.championship-draw article[data-stage=bronze]{--trim:var(--bronze);background:linear-gradient(110deg,#322b2a,#252d37);border-color:#81644e}
+.championship-draw article[data-status=live]{outline:2px solid #60d9ce;outline-offset:1px}
+.championship-draw .arena-nodes article header{grid-column:1/-1;min-height:19px;padding:3px 8px;background:#0c1c2cdc;color:#e3edf2;font:700 12px/1.2 system-ui}
+.championship-draw article[data-stage=crown] header{color:var(--gold)}
+.championship-draw article[data-stage=bronze] header{color:var(--bronze)}
+.championship-draw .arena-nodes header small{color:#c0cfd6;font:500 10px/1.2 system-ui}
+.championship-draw [data-status=live] header small{color:#90fff1}
+.championship-draw .arena-slot{position:relative;min-width:0;min-height:68px;display:grid;align-content:center;justify-items:start;gap:1px;padding:4px 6px 3px;color:#edf4f6}
+.championship-draw .arena-slot+.arena-slot{border-left:1px solid #55708755}
+.championship-draw .arena-slot img{width:33px;height:30px;object-fit:cover;object-position:50% 35%;border-radius:3px;background:#213c4c}
+.championship-draw .arena-slot span,.championship-draw .arena-fighter-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.championship-draw .arena-slot span{font:750 clamp(11px,1.15vw,15px)/1.16 system-ui}
+.championship-draw .arena-fighter-name{color:#bdced8;font:500 10px/1.1 system-ui}
+.championship-draw .arena-slot b{position:absolute;top:5px;right:6px;padding:1px 4px;border-radius:2px;font:800 11px/1.3 system-ui}
+.championship-draw .arena-slot[data-outcome=win]{background:linear-gradient(105deg,#e7b65d24,transparent);color:#ffe0a0}
+.championship-draw .arena-slot[data-outcome=win] b{background:#f4cc80;color:#2b241b}
+.championship-draw .arena-slot[data-outcome=loss] b{background:#374350;color:#e2ced0}
+.championship-draw .arena-slot[data-outcome=loss] img{filter:saturate(.4)}
+.championship-draw .arena-bye{background:#152734;border-left:2px solid #688a91;padding:6px 9px}
+.championship-draw .arena-links{margin-top:26px;flex:0 0 clamp(20px,3vw,46px)}
+.championship-draw .arena-links path.win{stroke:#e7bc72}.championship-draw .arena-links path.placement{stroke:#cb9274}
+.championship-draw .arena-links path[data-player=""]{opacity:.4}
+@media(min-width:800px){
+  .championship-draw .arena-slot:has(img){isolation:isolate;align-content:end;padding:24px 7px 5px;overflow:hidden;min-height:70px}
+  .championship-draw .arena-slot img{position:absolute;inset:0 0 0 auto;width:65%;height:100%;border-radius:0;z-index:-2;object-fit:cover;object-position:50% 27%}
+  .championship-draw .arena-slot:has(img)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#112332 8%,#14253488 50%,transparent),linear-gradient(0deg,#10202f 0%,#10202f9a 33%,transparent 75%)}
+  .championship-draw .arena-slot[data-outcome=win]:has(img)::after{background:linear-gradient(90deg,#3d3022 8%,#42352170 55%,transparent),linear-gradient(0deg,#28241f 0%,#272622a0 30%,transparent 74%)}
+  .championship-draw .arena-slot b{right:auto;left:7px;top:4px}.championship-draw .arena-slot span{font-size:15px;text-shadow:0 1px 3px #000}.championship-draw .arena-fighter-name{font-size:11px;color:#d4dfe2}
+}
+.championship-draw [data-stage=crown] header strong::before{content:"";display:inline-block;width:16px;height:12px;margin-right:5px;vertical-align:-1px;background:#f4cb7e;clip-path:polygon(0 12%,32% 44%,50% 0,68% 44%,100% 12%,87% 94%,13% 94%)}
+@media(max-height:480px){.championship-draw .arena-slot{min-height:56px}.championship-draw .arena-slot img{width:27px;height:23px}.championship-draw .arena-nodes{gap:6px}}
 #boardModal.party-arena-shell:has(.party-modes,.party-select){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;overflow:hidden;border:0;transform:none!important;border-radius:0}
 #boardModal.party-arena-shell>.party-modes,#boardModal.party-arena-shell>.party-select{width:100%;height:100%;max-width:none;max-height:none;min-height:0;margin:0;box-sizing:border-box;color:#fff8e9}
 #boardModal .party-modes{display:grid;grid-template: auto minmax(0,1fr) auto / 1fr 1fr;gap:0;align-content:stretch;padding:0;background:#101523}

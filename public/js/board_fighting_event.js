@@ -758,13 +758,14 @@
       return null;
     }
     function card(m,label,hints) {
+      const stage = crown.matches.includes(m) ? "crown" : bronze.matches.includes(m) ? "bronze" : semis.matches.includes(m) ? "semi" : "qualifier";
       const status = m.result ? "done" : m.id === current?.id ? "live" : "waiting";
       const slots = [m.p1,m.p2].map((boundId,i) => {
         const pid = boundId || visibleSeat(m,i);
         const won = !!pid && m.result?.winnerId === pid, f = fighterOf(pid);
-        return `<div class="arena-slot" data-player="${escape(pid || "")}" data-winner="${won}" data-outcome="${m.result ? (won ? "win" : "loss") : "pending"}">${f ? `<img src="${partyPortrait(f.id,"face")}" alt="">` : ""}<span>${pid ? escape(playerOf(t,pid)?.name || "選手") : hints[i]}</span>${m.result ? (won ? "<b>勝</b>" : "<b>敗</b>") : ""}</div>`;
+        return `<div class="arena-slot" data-player="${escape(pid || "")}" data-winner="${won}" data-outcome="${m.result ? (won ? "win" : "loss") : "pending"}">${f ? `<img src="${partyPortrait(f.id,"face")}" alt="">` : ""}<span>${pid ? escape(playerOf(t,pid)?.name || "選手") : hints[i]}</span>${f ? `<small class="arena-fighter-name">${escape(f.name)}</small>` : ""}${m.result ? (won ? "<b>勝</b>" : "<b>敗</b>") : ""}</div>`;
       }).join("");
-      return `<article data-arena-bout="${escape(m.id)}" data-status="${status}"><header>${label}<small>${m.result?.method === "fair-draw" ? "快速結算・公平抽籤" : status === "live" ? "出戰中" : status === "done" ? "完賽" : "待賽"}</small></header>${slots}</article>`;
+      return `<article data-arena-bout="${escape(m.id)}" data-status="${status}" data-stage="${stage}"><header><strong>${label}</strong><small>${m.result?.method === "fair-draw" ? "快速結算・公平抽籤" : status === "live" ? "出戰中" : status === "done" ? "完賽" : "待賽"}</small></header>${slots}</article>`;
     }
     function column(key,title,items) {
       return `<section class="arena-column" data-arena-round="${key}"><h4>${title}</h4><div class="arena-nodes">${items}</div></section>`;
@@ -790,7 +791,7 @@
       edge(m,crown.matches[0],"win",25+50*i,22+6*i,12),
       edge(m,bronze.matches[0],"loss",25+50*i,72+6*i,28)
     ]));
-    return {duel,tree:`<div class="arena-tree">${preliminary}${prelim ? qualifyLinks : ""}${semifinal}${finalLinks}${placements}</div>`};
+    return {duel,tree:`<div class="arena-tree championship-draw" aria-label="淘汰賽晉級對戰圖">${preliminary}${prelim ? qualifyLinks : ""}${semifinal}${finalLinks}${placements}</div>`};
 
   }
   function markup(tournament, options = {}) {
