@@ -2717,3 +2717,9 @@ Metered專用app已選$0／每月500MB、No Overages（超額停止），使用�
 
 
 手機 Update 9 覆蓋既有 original-core.js 與 native-fighting-markup.js。Core 內含正式格鬥素材包的 53 幅立繪及 53 個頭像，原生投影沿用現有選角介面。
+
+
+格鬥對戰圖與出戰畫面在 public/js/board_fighting_event.js 的 arenaSchedule；public/js/board_game.js 依賽事、場次及重賽次數控制進場動畫。練習場雙人預覽由 public/board-fighting/bootstrap.js 與 index.html 呈現。
+
+
+手機 Update 10 在既有 original-core.js、native-fighting-markup.js、native-turn-control-sync.js 內同步派對競技場、籤表與等待室背景。

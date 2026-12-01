@@ -27871,6 +27871,11 @@
     #boardModal .fighting-competition-cancel span{font-size:clamp(11px,1.25vw,17px)}
     #boardModal .fighting-competition-error{position:absolute;z-index:6;left:20%;right:20%;bottom:2%;margin:0;color:#ffcca8;text-align:center;font-size:12px;text-shadow:0 2px 2px #000}
   </style>
+  <style>
+    html.party-board-entry body{background:linear-gradient(115deg,#0e1829ef,#18263bcc),url("https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-7cc20484d6f219cc/stages/dressrosa.png") center/cover fixed,#101827}
+    html.party-board-entry body::before,html.party-board-entry body::after,html.party-board-entry main.page,html.party-board-entry .dice-hud{visibility:hidden}
+  </style>
+  <script>if(new URLSearchParams(location.search).get("party")==="1")document.documentElement.classList.add("party-board-entry");</script>
 </head>
 <body>
   <main class="page">

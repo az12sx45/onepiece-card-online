@@ -81,3 +81,27 @@ test('preview and move list cover the available roster without locking a fighter
   assert.equal(t.draft.fighters.length,53);
   assert.deepEqual(t,before);
 });
+
+test('knockout tree shows qualifiers, byes and both placement routes through the champion reveal',()=>{
+  for(const count of [4,5,6,7,8]) {
+    const g=world();
+    for(let i=2;i<=count;i++)g.players.push({...g.players[0],id:String(i),name:'船員'+i,userId:i,clientId:'party-'+i});
+    let game=draft(start(g)), bouts=0;
+    while(game.activeFightingTournament.status!=='ranking'){
+      const t=game.activeFightingTournament,current=F.currentMatch(t);
+      const html=F.markup(t,{animateEntrance:true});
+      assert.ok(html.includes('arena-duel arena-enter'));
+      assert.ok(html.includes('data-arena-match="'+current.id+'"'));
+      assert.ok(!F.markup(t,{animateEntrance:false}).includes('arena-duel arena-enter'));
+      assert.equal((html.match(/data-arena-bout=/g)||[]).length,count);
+      assert.equal((html.match(/data-status="live"/g)||[]).length,1);
+      assert.equal((html.match(/class="arena-bye"/g)||[]).length,count>4?8-count:0);
+      if(bouts===0){assert.match(html,/準決賽 1 勝者/);assert.match(html,/準決賽 2 敗者/);}
+      game=complete(game);bouts++;
+    }
+    const final=F.markup(game.activeFightingTournament);
+    assert.equal(bouts,count);assert.match(final,/class="arena-podium"/);
+    assert.equal((final.match(/data-status="done"/g)||[]).length,count);
+    assert.doesNotMatch(final,/data-arena-match=/);
+  }
+});

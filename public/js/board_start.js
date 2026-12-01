@@ -887,6 +887,7 @@
 
   function setView(viewName) {
     state.currentView = viewName;
+    document.body.classList.toggle("party-lobby-stage",viewName === "foxyParty" || (["modeSelect","lobby"].includes(viewName) && (foxyPartyIntent || state.lobby?.mode === "foxy-party")));
     const menu = document.getElementById("foxyPartyMenu"); if (menu) menu.hidden = viewName !== "foxyParty";
     refs.views.forEach((node) => {
       node.classList.toggle("active", node.dataset.view === viewName);

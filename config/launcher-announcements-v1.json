@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 132,
+  "revision": 133,
   "announcements": [
+    {
+      "id": "board-20261201-foxy-arena-bracket-update10",
+      "status": "published",
+      "publishedAt": "2026-12-01T08:57:38.442Z",
+      "scope": "board",
+      "category": "update",
+      "version": "弗克西派對／v072 Update 10",
+      "title": "新世界航海錄｜弗克西格鬥競技場",
+      "summary": "弗克西派對換上格鬥競技場，新增淘汰籤表、雙人 VS 出戰及冠軍畫面。",
+      "body": [
+        "派對選模式、選角及練習改用競技場樣式。錦標賽可在選角時查看立繪和招式表。",
+        "新賽事依預賽、四強和名次賽顯示對戰圖，並標示輪空、勝方、當前場次和冠軍。原有賽事結果及航程存檔沿用。",
+        "電腦請在啟動器更新航海錄。已安裝 v072 的手機請在下載管理更新至 Update 10，完全關閉 App 再開啟即可。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-5a0beacacb0ca89f"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261201-foxy-party-moves-update9",
       "status": "published",
@@ -2291,29 +2314,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.13"
-      }
-    },
-    {
-      "id": "launcher-1.2.14-luffy-proportions",
-      "status": "published",
-      "publishedAt": "2026-09-30T00:40:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.14",
-      "title": "夥伴頭身比例調整｜啟動器 1.2.14",
-      "summary": "檢視生活基地 14 位夥伴的同尺寸畫面，重新繪製魯夫的完整動作圖，讓帽子、頭部與身體更協調。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-proportions-1.2.14.webp",
-        "alt": "千陽號甲板上，魯夫扶著草帽向前走的更新主圖"
-      },
-      "body": [
-        "魯夫的四向走路、互動表情、工作、吃飯、休息、睡覺、訓練及肖像換成同一套頭身比例的完整人物圖，帽與頭部相對上身更協調。",
-        "新圖在生活基地原本的顯示尺寸逐格檢查，並清理透明邊緣；切換動作時維持原本的腳根與人物高度。",
-        "其餘夥伴保留各自的原作造型與已發行動作。三款桌遊規則、角色金幣與存檔內容沒有改動。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.14"
       }
     }
   ]

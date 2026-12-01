@@ -23,6 +23,7 @@ const LEGACY_PROVIDER_COMPATIBILITY = Object.freeze({
   }),
 });
 const SELFHOST_PROVIDER_ALIASES=Object.freeze([
+  'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff',
@@ -515,6 +516,7 @@ async function initialize() {
     const title = panel.querySelector('.picker-title');
     const heading = panel.querySelector('h2');
     const confirm = panel.querySelector('.picker-confirm');
+    const rival = panel.querySelector('.picker-rival');
     const entries = new Map(manifest.fighters.map(f => [f.id,f]));
     const base = new URL('./sprites/', new URL(manifest.selfHost.manifest,featureBase));
     let scene, step, index, frame;
@@ -551,6 +553,12 @@ async function initialize() {
       if (next?.mode === 'training' && Array.isArray(next.cursors) && typeof next.finish === 'function') {
         if (scene !== next || step !== next.picking) {
           scene = next; step = scene.picking; panel.hidden = false;
+          panel.dataset.step = String(step);
+          const other = roster[scene.cursors[1-step].index];
+          rival.querySelector('img').src = new URL(other.id+'-art.png',base).href;
+          rival.querySelector('strong').textContent = entries.get(other.id)?.name || other.name;
+          rival.querySelector('small').textContent = step ? '出戰・已選定' : '陪練・待選';
+
           heading.textContent = step === 1 ? '選擇陪練角色' : '選擇出戰角色';
           preview(scene.cursors[step].index);
         }

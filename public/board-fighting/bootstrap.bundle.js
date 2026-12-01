@@ -789,6 +789,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         })
       });
       var SELFHOST_PROVIDER_ALIASES = Object.freeze([
+        "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.02487123",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.46c74bc0",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.00e41d25",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff",
@@ -1256,7 +1257,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [manifest, locale, display] = values;
-        if (manifest.viewerBuild !== "0248712364b3627ed7f3d1131b21943c440c08443c833fe1df1cfa93fffb7408") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "b7773e3385d875444eeb9fa412bcf129013d4357d1b6e99e83f0094e701efd0b") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);
         const nativeFetch = window.fetch.bind(window);
         const indexResponse = await nativeFetch(ownSource.manifestUrl, { credentials: "omit", redirect: "error", signal: abortController.signal });
@@ -1365,6 +1366,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const title = panel.querySelector(".picker-title");
           const heading = panel.querySelector("h2");
           const confirm = panel.querySelector(".picker-confirm");
+          const rival = panel.querySelector(".picker-rival");
           const entries = new Map(manifest.fighters.map((f) => [f.id, f]));
           const base = new URL("./sprites/", new URL(manifest.selfHost.manifest, featureBase));
           let scene, step, index, frame;
@@ -1400,12 +1402,18 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             refresh();
           });
           function refresh() {
+            var _a4;
             const next = activeScene();
             if ((next == null ? void 0 : next.mode) === "training" && Array.isArray(next.cursors) && typeof next.finish === "function") {
               if (scene !== next || step !== next.picking) {
                 scene = next;
                 step = scene.picking;
                 panel.hidden = false;
+                panel.dataset.step = String(step);
+                const other = roster[scene.cursors[1 - step].index];
+                rival.querySelector("img").src = new URL(other.id + "-art.png", base).href;
+                rival.querySelector("strong").textContent = ((_a4 = entries.get(other.id)) == null ? void 0 : _a4.name) || other.name;
+                rival.querySelector("small").textContent = step ? "\u51FA\u6230\u30FB\u5DF2\u9078\u5B9A" : "\u966A\u7DF4\u30FB\u5F85\u9078";
                 heading.textContent = step === 1 ? "\u9078\u64C7\u966A\u7DF4\u89D2\u8272" : "\u9078\u64C7\u51FA\u6230\u89D2\u8272";
                 preview(scene.cursors[step].index);
               }
