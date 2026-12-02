@@ -2789,3 +2789,8 @@ scripts/foxy-fighter-identities.mjs 定義九人能力與實際判定，build-fo
 ## 2026-12-02　九人攻擊繪製
 
 public/board-fighting/attack-art 的九張 WebP 由 painted-attacks.js 依實際動作框、命中事件和投射物位置繪製。scripts/build-board-fighting.cjs 將圖集納入 viewer 身分及 bundle。
+
+
+## 2026-12-02　撤下九位擴充角色
+
+public/board-fighting/roster.json 恢復原 53 人版。bootstrap.js 在接到明確舊賽事版本時才重建當期名冊並載入對應封存資源包。

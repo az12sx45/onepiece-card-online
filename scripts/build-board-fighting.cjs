@@ -11,7 +11,7 @@ const legacyCompatibilityPins={
   'adapter.js':'40937f44128ee642465ed23806b832325478dc24f2dfa7eb35e6f883d666f740',
   'patcher.js':'968afabb7cef2f44c75f0e172a7ac1baaa2c10501f5bd032e4e32a48233f107a',
   'provider-contract.js':'5a2272b9567f28b1fa65789568ffdee22bfd507e1f1710a2256eae70ffe68b1e',
-  'roster.json':'d15226d72aad6e18c539dfd5afa8de166e0c71f1d1debf84c84a4a4f595d3e3f',
+  'roster.json':'adff5d79a47844bca0d03fdb4d4c8046dcd28feb7af36fa8cad8c099f725442b',
   'zh-TW.json':'ba887565a4ca2de06d4a1434a1286c9388777062ca85cc76d556c0b2ab7c94f6',
   'display.json':'2b07a7a1cff4527512e20f9bdf10147d272fb7bb5922cbe7fceb4b5176cea8f9',
 };

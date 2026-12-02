@@ -1341,6 +1341,90 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff",
         "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.ca95da80"
       ]);
+      var retiredFighters = [
+        {
+          "id": "loki",
+          "name": "\u6D1B\u57FA",
+          "title": "\u827E\u723E\u5E15\u5E03\u738B\u5B50"
+        },
+        {
+          "id": "corazon",
+          "name": "\u67EF\u62C9\u677E",
+          "title": "\u5BC2\u975C\u7684\u5B88\u8B77\u8005"
+        },
+        {
+          "id": "sabo",
+          "name": "\u85A9\u6CE2",
+          "title": "\u9769\u547D\u8ECD\u7E3D\u53C3\u8B00\u9577"
+        },
+        {
+          "id": "lucci-cp0",
+          "name": "\u8DEF\u57FA\uFF08CP0\uFF09",
+          "title": "\u89BA\u9192\u8C79\u5F62\u614B"
+        },
+        {
+          "id": "luffy-newworld",
+          "name": "\u9B6F\u592B\uFF08\u65B0\u4E16\u754C\uFF09",
+          "title": "\u6B66\u88DD\u8272\u8349\u5E3D\u8239\u9577"
+        },
+        {
+          "id": "uta",
+          "name": "\u7F8E\u97F3",
+          "title": "\u4E16\u754C\u6B4C\u59EC"
+        },
+        {
+          "id": "carrot",
+          "name": "\u51F1\u6D1B\u7279",
+          "title": "\u6BDB\u76AE\u65CF\u7684\u96FB\u64CA\u5154"
+        },
+        {
+          "id": "rocks",
+          "name": "\u6D1B\u514B\u65AF",
+          "title": "\u6D1B\u514B\u65AF\u6D77\u8CCA\u5718\u8239\u9577"
+        },
+        {
+          "id": "yamato",
+          "name": "\u5927\u548C",
+          "title": "\u5B88\u8B77\u548C\u4E4B\u570B\u7684\u6B66\u58EB"
+        }
+      ];
+      var historicTournaments = [
+        {
+          "build": "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
+          "count": 56,
+          "pack": "one-piexel-848d-c401417ca10919ff",
+          "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa",
+          "rosterHash": "836a5e8dcd585fb1c014163b0279cd26288114d9e7c0d9d0e59d4d1fabdebf47"
+        },
+        {
+          "build": "e5ff21a3949f2954a04f60654303999b4685138e096c891ce3944fd6d5c9e59d",
+          "count": 58,
+          "pack": "one-piexel-848d-d36b38638733da5a",
+          "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b",
+          "rosterHash": "6a2d2ce85f419218eb401b67d729ceb6313b39b0f94fceb78b8400e1e10e2ea6"
+        },
+        {
+          "build": "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e",
+          "count": 62,
+          "pack": "one-piexel-848d-6945f204695781f6",
+          "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d",
+          "rosterHash": "1140fbdf91fdab2effb512d24cc721120ec2064362808ebb63a358b65c55f83f"
+        },
+        {
+          "build": "a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377",
+          "count": 62,
+          "pack": "one-piexel-848d-05f818462466d60b",
+          "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4",
+          "rosterHash": "1140fbdf91fdab2effb512d24cc721120ec2064362808ebb63a358b65c55f83f"
+        },
+        {
+          "build": "df65e08e978f20532af26a2bbd8020ec4a27e201ca64c193fbec9580364cd13f",
+          "count": 62,
+          "pack": "one-piexel-848d-05f818462466d60b",
+          "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4",
+          "rosterHash": "1140fbdf91fdab2effb512d24cc721120ec2064362808ebb63a358b65c55f83f"
+        }
+      ];
       async function resolveProviderIdentity(requested, manifest, data) {
         var _a3;
         const hashFields = ["sha256", "localeSha256", "displaySha256", "viewerBuild"];
@@ -1810,69 +1894,25 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
+        if (currentManifest.viewerBuild !== "dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-7cc20484d6f219cc" || currentManifest.selfHost.manifestSha256 !== "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731" || await sha256(JSON.stringify(currentManifest.fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256)
+          throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
-        if (SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion) && ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-7cc20484d6f219cc") {
-          const pack = "one-piexel-848d-7cc20484d6f219cc";
-          const prefix = new URL("./vendor/" + pack + "/", featureBase);
+        const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
+        const historic = historicTournaments.find((row) => request.providerVersion === prefixVersion + row.build.slice(0, 8));
+        if (historic) {
+          if (request.eventId.startsWith("practice:")) throw new Error("\u7DF4\u7FD2\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u91CD\u65B0\u9078\u89D2\u3002");
+          const fighters = currentManifest.fighters.concat(retiredFighters.slice(0, historic.count - 53));
+          if (await sha256(JSON.stringify(fighters)) !== historic.rosterHash) throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
+          const prefix = new URL("./vendor/" + historic.pack + "/", featureBase);
           const engine = import_provider_contract2.default.SELFHOST_ENGINE;
-          const fighters = currentManifest.fighters.slice(0, 53);
-          if (await sha256(JSON.stringify(fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256) throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
           manifest = {
             ...currentManifest,
             fighters,
+            version: request.providerVersion,
+            viewerBuild: historic.build,
             entry: new URL(engine.entry.path, prefix).href,
             modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
-            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731" }
-          };
-        }
-        if (manifest.viewerBuild !== "df65e08e978f20532af26a2bbd8020ec4a27e201ca64c193fbec9580364cd13f") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
-        const prior20 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a7fddda3";
-        if (request.providerVersion === prior20 && manifest.selfHost.pack === "one-piexel-848d-05f818462466d60b" && manifest.selfHost.manifestSha256 === "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4" && manifest.version.slice(0, -8) === prior20.slice(0, -8)) {
-          manifest = { ...manifest, version: prior20, viewerBuild: "a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377" };
-        }
-        const prior62 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.93f4c138";
-        if (request.providerVersion === prior62) {
-          const pack = "one-piexel-848d-6945f204695781f6", prefix = new URL("./vendor/" + pack + "/", featureBase);
-          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
-          manifest = {
-            ...currentManifest,
-            version: prior62,
-            viewerBuild: "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e",
-            entry: new URL(engine.entry.path, prefix).href,
-            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
-            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d" }
-          };
-        }
-        const prior56 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cb787515";
-        if (request.providerVersion === prior56) {
-          const pack = "one-piexel-848d-c401417ca10919ff", prefix = new URL("./vendor/" + pack + "/", featureBase);
-          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
-          const fighters = currentManifest.fighters.slice(0, 56);
-          if (await sha256(JSON.stringify(fighters)) !== "836a5e8dcd585fb1c014163b0279cd26288114d9e7c0d9d0e59d4d1fabdebf47") throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
-          manifest = {
-            ...currentManifest,
-            fighters,
-            version: prior56,
-            viewerBuild: "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
-            entry: new URL(engine.entry.path, prefix).href,
-            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
-            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa" }
-          };
-        }
-        const prior58 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.e5ff21a3";
-        if (request.providerVersion === prior58) {
-          const pack = "one-piexel-848d-d36b38638733da5a", prefix = new URL("./vendor/" + pack + "/", featureBase);
-          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
-          const fighters = currentManifest.fighters.slice(0, 58);
-          if (await sha256(JSON.stringify(fighters)) !== "6a2d2ce85f419218eb401b67d729ceb6313b39b0f94fceb78b8400e1e10e2ea6") throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
-          manifest = {
-            ...currentManifest,
-            fighters,
-            version: prior58,
-            viewerBuild: "e5ff21a3949f2954a04f60654303999b4685138e096c891ce3944fd6d5c9e59d",
-            entry: new URL(engine.entry.path, prefix).href,
-            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
-            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b" }
+            selfHost: { schema: 1, pack: historic.pack, manifest: prefix.pathname + "manifest.json", manifestSha256: historic.manifest }
           };
         }
         const ownSource = import_provider_contract2.default.validateSelfHostProvider(manifest, featureBase);

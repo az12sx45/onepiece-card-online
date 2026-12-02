@@ -55,6 +55,91 @@ const SELFHOST_PROVIDER_ALIASES=Object.freeze([
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.24eb10ff',
   'one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.ca95da80',
 ]);
+// Saved tournaments keep their original simulation and locked character IDs.
+const retiredFighters = [
+  {
+    "id": "loki",
+    "name": "洛基",
+    "title": "艾爾帕布王子"
+  },
+  {
+    "id": "corazon",
+    "name": "柯拉松",
+    "title": "寂靜的守護者"
+  },
+  {
+    "id": "sabo",
+    "name": "薩波",
+    "title": "革命軍總參謀長"
+  },
+  {
+    "id": "lucci-cp0",
+    "name": "路基（CP0）",
+    "title": "覺醒豹形態"
+  },
+  {
+    "id": "luffy-newworld",
+    "name": "魯夫（新世界）",
+    "title": "武裝色草帽船長"
+  },
+  {
+    "id": "uta",
+    "name": "美音",
+    "title": "世界歌姬"
+  },
+  {
+    "id": "carrot",
+    "name": "凱洛特",
+    "title": "毛皮族的電擊兔"
+  },
+  {
+    "id": "rocks",
+    "name": "洛克斯",
+    "title": "洛克斯海賊團船長"
+  },
+  {
+    "id": "yamato",
+    "name": "大和",
+    "title": "守護和之國的武士"
+  }
+];
+const historicTournaments = [
+  {
+    "build": "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
+    "count": 56,
+    "pack": "one-piexel-848d-c401417ca10919ff",
+    "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa",
+    "rosterHash": "836a5e8dcd585fb1c014163b0279cd26288114d9e7c0d9d0e59d4d1fabdebf47"
+  },
+  {
+    "build": "e5ff21a3949f2954a04f60654303999b4685138e096c891ce3944fd6d5c9e59d",
+    "count": 58,
+    "pack": "one-piexel-848d-d36b38638733da5a",
+    "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b",
+    "rosterHash": "6a2d2ce85f419218eb401b67d729ceb6313b39b0f94fceb78b8400e1e10e2ea6"
+  },
+  {
+    "build": "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e",
+    "count": 62,
+    "pack": "one-piexel-848d-6945f204695781f6",
+    "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d",
+    "rosterHash": "1140fbdf91fdab2effb512d24cc721120ec2064362808ebb63a358b65c55f83f"
+  },
+  {
+    "build": "a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377",
+    "count": 62,
+    "pack": "one-piexel-848d-05f818462466d60b",
+    "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4",
+    "rosterHash": "1140fbdf91fdab2effb512d24cc721120ec2064362808ebb63a358b65c55f83f"
+  },
+  {
+    "build": "df65e08e978f20532af26a2bbd8020ec4a27e201ca64c193fbec9580364cd13f",
+    "count": 62,
+    "pack": "one-piexel-848d-05f818462466d60b",
+    "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4",
+    "rosterHash": "1140fbdf91fdab2effb512d24cc721120ec2064362808ebb63a358b65c55f83f"
+  }
+];
 async function resolveProviderIdentity(requested, manifest, data) {
   const hashFields=['sha256','localeSha256','displaySha256','viewerBuild'];
   if (!manifest || hashFields.some(field=>typeof manifest[field]!=='string'||!/^[a-f0-9]{64}$/.test(manifest[field]))) throw new Error('格鬥版本資料不完整，請返回航程重試。');
@@ -443,51 +528,24 @@ async function initialize() {
   ]);
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
+  if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-7cc20484d6f219cc' ||
+      currentManifest.selfHost.manifestSha256 !== '2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731' ||
+      await sha256(JSON.stringify(currentManifest.fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256)
+    throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
-  if (SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion) && currentManifest.selfHost?.pack !== 'one-piexel-848d-7cc20484d6f219cc') {
-    const pack = 'one-piexel-848d-7cc20484d6f219cc';
-    const prefix = new URL('./vendor/'+pack+'/',featureBase);
-    const engine = contractTools.SELFHOST_ENGINE;
-    const fighters = currentManifest.fighters.slice(0,53);
-    if (await sha256(JSON.stringify(fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256) throw new Error('舊賽事名冊驗證失敗。');
-    manifest = {...currentManifest, fighters, entry:new URL(engine.entry.path,prefix).href,
-      modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
-      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731'}};
-  }
-  if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__) throw new Error('格鬥接入剛更新，請返回航程重新進入。');
-  const prior20='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a7fddda3';
-  if(request.providerVersion===prior20 && manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b'
-    && manifest.selfHost.manifestSha256==='14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4'
-    && manifest.version.slice(0,-8)===prior20.slice(0,-8)){
-    manifest={...manifest,version:prior20,viewerBuild:'a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377'};
-  }
-  const prior62='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.93f4c138';
-  if(request.providerVersion===prior62){
-    const pack='one-piexel-848d-6945f204695781f6',prefix=new URL('./vendor/'+pack+'/',featureBase);
+  const prefixVersion='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.';
+  const historic=historicTournaments.find(row=>request.providerVersion===prefixVersion+row.build.slice(0,8));
+  if(historic){
+    if(request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
+    const fighters=currentManifest.fighters.concat(retiredFighters.slice(0,historic.count-53));
+    if(await sha256(JSON.stringify(fighters))!==historic.rosterHash)throw new Error('舊賽事名冊驗證失敗。');
+    const prefix=new URL('./vendor/'+historic.pack+'/',featureBase);
     const engine=contractTools.SELFHOST_ENGINE;
-    manifest={...currentManifest,version:prior62,viewerBuild:'93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e',
-      entry:new URL(engine.entry.path,prefix).href,modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
-      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d'}};
-  }
-  const prior56='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cb787515';
-  if(request.providerVersion===prior56){
-    const pack='one-piexel-848d-c401417ca10919ff',prefix=new URL('./vendor/'+pack+'/',featureBase);
-    const engine=contractTools.SELFHOST_ENGINE;
-    const fighters=currentManifest.fighters.slice(0,56);
-    if(await sha256(JSON.stringify(fighters))!=='836a5e8dcd585fb1c014163b0279cd26288114d9e7c0d9d0e59d4d1fabdebf47')throw new Error('舊賽事名冊驗證失敗。');
-    manifest={...currentManifest,fighters,version:prior56,viewerBuild:'cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622',entry:new URL(engine.entry.path,prefix).href,
+    manifest={...currentManifest,fighters,version:request.providerVersion,viewerBuild:historic.build,
+      entry:new URL(engine.entry.path,prefix).href,
       modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
-      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa'}};
-  }
-  const prior58='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.e5ff21a3';
-  if(request.providerVersion===prior58){
-    const pack='one-piexel-848d-d36b38638733da5a',prefix=new URL('./vendor/'+pack+'/',featureBase);
-    const engine=contractTools.SELFHOST_ENGINE;
-    const fighters=currentManifest.fighters.slice(0,58);
-    if(await sha256(JSON.stringify(fighters))!=='6a2d2ce85f419218eb401b67d729ceb6313b39b0f94fceb78b8400e1e10e2ea6')throw new Error('舊賽事名冊驗證失敗。');
-    manifest={...currentManifest,fighters,version:prior58,viewerBuild:'e5ff21a3949f2954a04f60654303999b4685138e096c891ce3944fd6d5c9e59d',entry:new URL(engine.entry.path,prefix).href,
-      modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
-      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b'}};
+      selfHost:{schema:1,pack:historic.pack,manifest:prefix.pathname+'manifest.json',manifestSha256:historic.manifest}};
   }
   const ownSource=contractTools.validateSelfHostProvider(manifest,featureBase);
   const nativeFetch=window.fetch.bind(window);
