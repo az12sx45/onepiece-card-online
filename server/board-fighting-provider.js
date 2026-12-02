@@ -7,25 +7,28 @@ const FEATURE_NAMES = ['index.html','bootstrap.js','adapter.js','patcher.js','pr
 const CACHE_TTL_MS = 60000, FAILURE_COOLDOWN_MS = 5000;
 function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
+  const featureNames = options.signature ? [FEATURE_NAMES[0], 'signature-effects.js', ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
   const featureRoot = options.featureRoot || path.join(__dirname, '../public/board-fighting');
   const host = createSelfHost(options);
-  const legacy = (options.expansion||options.batch3) ? createSelfHost(options.legacyOptions) : null
-  const previous = options.batch3 ? createSelfHost({...options.batch1Options,expansion:true}) : null;
+  const legacy = (options.expansion||options.batch3||options.signature) ? createSelfHost(options.legacyOptions) : null
+  const previous = (options.batch3||options.signature) ? createSelfHost({...options.batch1Options,expansion:true}) : null;
+  const previous62=options.signature ? createSelfHost({...options.batch3Options,batch3:true}) : null;
   const ice = options.iceService || createBoardFightingIceService(options.iceOptions);
   check(typeof ice.httpHandler === 'function', 'ICE_HANDLER');
   let cache = null, pending = null, retryAt = 0, mainPromise = null, featureCache = null;
   function local() {
     const pack = host.load();
-    const statKey = pack.signature + ':' + fingerprint([...FEATURE_NAMES,'viewer-build.json','bootstrap.bundle.js'].map(n=>path.join(featureRoot,n)));
+    const statKey = pack.signature + ':' + fingerprint([...featureNames,'viewer-build.json','bootstrap.bundle.js'].map(n=>path.join(featureRoot,n)));
     if (featureCache?.statKey === statKey) return featureCache.value;
-    const files = Object.fromEntries(FEATURE_NAMES.map(n => [n, bounded(path.join(featureRoot,n), 2*1024*1024)]));
+    const files = Object.fromEntries(featureNames.map(n => [n, bounded(path.join(featureRoot,n), 2*1024*1024)]));
     const viewer = JSON.parse(bounded(path.join(featureRoot,'viewer-build.json'),65536));
     const bundle = bounded(path.join(featureRoot,'bootstrap.bundle.js'),2*1024*1024);
     const crypto = require('node:crypto'), own = crypto.createHash('sha256');
-    for (const name of FEATURE_NAMES) own.update(name+'\0').update(files[name]);
+    for (const name of featureNames) own.update(name+'\0').update(files[name]);
     check(viewer.schema === 1 && /^[a-f0-9]{64}$/.test(viewer.build) && own.digest('hex') === viewer.build && hash(bundle) === viewer.bundleSha256, 'OWNED_BUILD');
     const locale = JSON.parse(files['zh-TW.json']), displayText = files['display.json'].toString('utf8'), display = JSON.parse(displayText), roster = JSON.parse(files['roster.json']);
     check(roster.schema === 1 && roster.fighters?.length === pack.fighterCount && new Set(roster.fighters.map(f=>f.id)).size === pack.fighterCount && roster.fighters.every(f=>/^[A-Za-z0-9._:-]{1,128}$/.test(f.id) && typeof f.name === 'string' && f.name.length > 0 && f.name.length <= 80 && typeof f.title === 'string'), 'ROSTER');
+    if(options.signature)check(hash(files['roster.json'])==='d15226d72aad6e18c539dfd5afa8de166e0c71f1d1debf84c84a4a4f595d3e3f','ROSTER_PIN');
     if(options.batch3)check(hash(files['roster.json'])==='37a3e837eeb924260ba5966154a935b0548e9cef33641f0012707fb1e92d3e38','ROSTER_PIN');
     if(options.expansion)check(hash(files['roster.json'])==='ca1e5792d4f299ce694bec7af7c48f150a7d0f2f155154fda8f8335f1295250b','ROSTER_PIN');
     // Original source URL remains provenance. The self-hosted URL is different;
@@ -91,6 +94,7 @@ function createProvider(options = {}) {
       const request=req.originalUrl||req.url;
       if(legacy&&typeof request==='string'&&request.startsWith(PREFIX))return legacy.gateway(req,res);
       if(previous&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-c401417ca10919ff/'))return previous.gateway(req,res);
+      if(previous62&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-6945f204695781f6/'))return previous62.gateway(req,res);
       return host.gateway(req,res);
     });
     app.all('/board-fighting/ice',ice.httpHandler);
@@ -106,5 +110,5 @@ function createProvider(options = {}) {
   }
   return { resolveProvider, getProviderSnapshot, registerProviderRoutes };
 }
-const defaultProvider = createProvider({ batch3:true });
+const defaultProvider = createProvider({ signature:true });
 module.exports = { ...defaultProvider, createProvider };

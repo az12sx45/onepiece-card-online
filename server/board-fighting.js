@@ -192,8 +192,8 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
           if (provider.fighters.length === 56 && (provider.selfHost?.pack !== "one-piexel-848d-c401417ca10919ff"
               || provider.selfHost.manifestSha256 !== "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa"))
             return callback?.({ ok: false, error: "fighting_provider_unavailable" });
-          if (provider.fighters.length === 62 && (provider.selfHost?.pack !== "one-piexel-848d-6945f204695781f6"
-              || provider.selfHost.manifestSha256 !== "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d"))
+          if (provider.fighters.length === 62 && !(provider.selfHost?.pack === "one-piexel-848d-05f818462466d60b"
+              && provider.selfHost.manifestSha256 === "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4"))
             return callback?.({ ok: false, error: "fighting_provider_unavailable" });
           fighting.catalog(provider.fighters);
         } catch (_) { return callback?.({ ok: false, error: "fighting_provider_unavailable" }); }

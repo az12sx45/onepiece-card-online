@@ -37,9 +37,316 @@
     mod
   ));
 
-  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/provider-contract.js
+  // D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/signature-effects.js
+  function path(c, points, stroke, width = 1, fill = null) {
+    c.beginPath();
+    c.moveTo(...points[0]);
+    for (const pt of points.slice(1)) c.lineTo(...pt);
+    if (fill) {
+      c.closePath();
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = width;
+      c.stroke();
+    }
+  }
+  function arc(c, x, y, rx, ry, start, end, color, width = 1, rotation = 0) {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, rotation, start, end);
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  }
+  function shard(c, x, y, h, w, lean, base, light) {
+    path(c, [[x - w, y], [x + lean, y - h], [x + w, y], [x, y + 2]], null, 1, base);
+    path(c, [[x - w, y], [x + lean, y - h], [x, y - 2]], null, 1, light);
+  }
+  function note(c, x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, y, r, r * 0.67, -0.5, 0, TAU);
+    c.fill();
+    path(c, [[x + r * 0.8, y], [x + r * 0.8, y - r * 3], [x + r * 2.3, y - r * 2.6]], color, 1.5);
+  }
+  function bolt(c, x, y, dx, dy, seed) {
+    const pts = [[x, y]];
+    for (let i = 1; i < 7; i++) {
+      const t = i / 7;
+      pts.push([x + dx * t + Math.cos(seed + i * 4) * 3, y + dy * t + Math.sin(seed + i * 2) * 7]);
+    }
+    pts.push([x + dx, y + dy]);
+    path(c, pts, "#3885d4", 3.3);
+    path(c, pts, "#d7ffff", 1.1);
+  }
+  function finisher(c, id, p, second) {
+    const sweep = Math.min(1, p * 1.8), end = second ? 80 : 61;
+    switch (id) {
+      case "loki": {
+        c.save();
+        c.translate(16, -43);
+        c.rotate(-1.3 + sweep * 1.8);
+        path(c, [[0, 0], [32, 0]], "#8a603c", 4);
+        path(c, [[27, -11], [39, -14], [47, -8], [46, 9], [34, 12], [27, 7]], "#ffda91", 1.7, "#583934");
+        path(c, [[32, -6], [40, 0], [33, 7], [37, 0], [32, -6]], "#ffda91", 1.4);
+        c.restore();
+        break;
+      }
+      case "corazon":
+        for (let i = 0; i < 6; i++) {
+          const angle = i * TAU / 6 + p * 0.25, r = 25 + sweep * 15;
+          arc(c, 12 + Math.cos(angle) * sweep * 8, -32 + Math.sin(angle) * sweep * 8, r, r, angle + 0.1, angle + 0.8, "#e7f5ff", 2);
+        }
+        break;
+      case "sabo": {
+        const x = 12 + sweep * end, y = -43 + Math.cos(p * TAU) * 10;
+        path(c, [[2, -22], [x - 26, y - 2], [x - 24, y - 11], [x - 8, y - 7], [x - 13, y - 20], [x + 1, y - 11], [x + 10, y - 13], [x + 19, y - 5], [x + 7, y - 5], [x + 12, y + 1], [x - 1, y + 5], [x - 15, y + 1]], "#ffb147", 1.4, "#ef6125");
+        path(c, [[x, y - 8], [x + 7, y - 7], [x + 2, y - 5]], null, 1, "#fff8bf");
+        break;
+      }
+      case "lucci-cp0":
+        for (let i = 0; i < 4; i++) {
+          const q = (p * 1.2 + i * 0.21) % 1;
+          arc(c, 16 + end * q, -34, 3 + q * 7, 5 + q * 20, -1.6, 1.6, "#ffc6a5", 2.5 - q);
+        }
+        break;
+      case "luffy-newworld":
+        for (let i = 0; i < 4; i++) {
+          const q = (p + i * 0.23) % 1, x = 16 + end * q;
+          path(c, [[x - 16, -26 - i * 4], [x - 4, -30 - i * 4], [x, -39 - i * 4], [x + 7, -37 - i * 4], [x + 11, -31 - i * 4], [x + 6, -26 - i * 4]], "#ff8757", 1.2, "#432339");
+        }
+        break;
+      case "uta":
+        for (let i = 0; i < 7; i++) {
+          const a = i * TAU / 7 + p * 3;
+          note(c, 20 + Math.cos(a) * (15 + 25 * p), -35 + Math.sin(a) * (10 + 19 * p), 2.7, i % 2 ? "#ffd77f" : "#ece1ff");
+        }
+        break;
+      case "carrot":
+        arc(c, 12, -52, 14 + 8 * p, 14 + 8 * p, -1.65, 1.9, "#f1fcff", 3);
+        bolt(c, 12, -55, 18 + end * sweep, 25, p * 13);
+        break;
+      case "rocks":
+        path(c, [[-12, -6], [16, -32], [9, -27], [29, -47], [26, -55], [end, -76], [39, -47], [43, -49], [14, -23]], "#d598ff", 1.4, "#241b2f");
+        path(c, [[5, -65], [25, -40], [21, -45], [43, -22], [end, -7]], "#eed1ff", 1.8);
+        break;
+      case "yamato":
+        for (let i = 0; i < 6; i++) {
+          const a = i * TAU / 6, x = 32, y = -37, len = 10 + 21 * sweep;
+          c.save();
+          c.translate(x, y);
+          c.rotate(a + p * 0.35);
+          path(c, [[0, 0], [len, 0]], "#d8ffff", 1.5);
+          path(c, [[len * 0.76, -5], [len * 0.55, 0], [len * 0.76, 5]], "#84d9fa", 1);
+          c.restore();
+        }
+        break;
+    }
+  }
+  function drawFighter(c, f, def) {
+    var _a;
+    const slot = f.move;
+    if (!slot || !(slot.startsWith("special") || slot === "airSpecial" || slot.startsWith("ultimate"))) return;
+    const move = (_a = def == null ? void 0 : def.moves) == null ? void 0 : _a[slot];
+    if (!(move == null ? void 0 : move.durations)) return;
+    const durations = move.durations;
+    const elapsed = durations.slice(0, f.frame).reduce((a, b) => a + b, 0) + (f.frameT || 0);
+    const total = durations.reduce((a, b) => a + b, 0);
+    const p = Math.min(1, Math.max(0, (elapsed + 1) / Math.max(1, total)));
+    const superMove = slot.startsWith("ultimate"), k = superMove ? 1.24 : 1;
+    c.save();
+    try {
+      c.translate(f.x / 256, 158 - f.y / 256);
+      c.scale(f.facing, 1);
+      c.globalAlpha *= Math.min(0.9, 0.4 + p * 2, (1 - p) * 3 + 0.12);
+      if (slot === "specialU") c.rotate(-0.36);
+      else if (slot === "specialD") c.scale(1, 0.72);
+      if (superMove) {
+        c.scale(1.12, 1.08);
+        arc(c, 1, -2, 13 + 25 * p, 3 + 5 * p, 0, TAU, colors[f.char], 1);
+      }
+      styles[f.char](c, p, k, slot);
+      if (superMove) finisher(c, f.char, p, slot === "ultimate2");
+    } finally {
+      c.restore();
+    }
+  }
+  function paintImpact(c, impact, age) {
+    const { id, x, y, facing } = impact, t = age / 13, r = 3 + 19 * t;
+    c.save();
+    try {
+      c.translate(x, y);
+      c.scale(facing, 1);
+      c.globalAlpha *= 1 - t;
+      if (id === "uta") {
+        note(c, r * 0.5, -r, 3, "#fff2a7");
+        note(c, -r * 0.7, -r * 0.6, 2.5, "#efacf9");
+      } else if (id === "corazon") {
+        arc(c, 0, 0, r, r, 0, TAU, "#d5edf9", 1.5);
+        path(c, [[-r, 0], [r, 0]], "#fff", 1);
+      } else if (id === "carrot") {
+        for (let i = 0; i < 3; i++) {
+          c.rotate(TAU / 3);
+          bolt(c, 0, 0, r + 7, 0, age * 0.4 + i);
+        }
+      } else if (id === "yamato" || id === "loki") {
+        for (let i = 0; i < 5; i++) {
+          c.rotate(TAU / 5);
+          shard(c, 0, -r * 0.5, 6, 2, 2, colors[id], "#fff4ce");
+        }
+      } else if (id === "sabo") {
+        for (let i = 0; i < 6; i++) {
+          c.rotate(TAU / 6);
+          shard(c, 0, -r * 0.7, 7, 3, 4, "#ff7f35", "#ffe9a6");
+        }
+      } else if (id === "luffy-newworld") {
+        for (let i = 0; i < 2; i++) arc(c, 0, 0, r + i * 3, r * 0.65 + i, 0, TAU, colors[id], 2);
+      } else {
+        for (let i = -1; i <= 1; i++) path(c, [[-r + i * 4, r * 0.6], [2 + i * 4, -2], [r + i * 4, -r * 0.8]], colors[id], 2);
+      }
+    } finally {
+      c.restore();
+    }
+  }
+  function installSignatureEffects(app, roster) {
+    const defs = new Map(roster.map((f) => [f.id, f])), seen = /* @__PURE__ */ new WeakSet();
+    function attach(scene) {
+      var _a, _b;
+      const view = scene == null ? void 0 : scene.view;
+      if (!((_a = view == null ? void 0 : view.vfx) == null ? void 0 : _a.draw) || !((_b = view.state) == null ? void 0 : _b.fighters) || seen.has(view)) return;
+      seen.add(view);
+      const impacts = [], oldDraw = view.vfx.draw, oldHandle = view.handle;
+      const play = view.play;
+      if (typeof play === "function") view.play = function(...args) {
+        const hush = view.state.fighters.some((f) => f.char === "corazon" && f.move === "specialB" && f.frame >= 1 && f.frame <= 3 && Math.abs(view.state.fighters[1 - f.side].x - f.x) < 84 * 256);
+        if (!hush) return play.apply(this, args);
+      };
+      view.handle = function(events) {
+        for (const ev of events) {
+          if (ev.type !== "hit" || !(ev.damage > 0)) continue;
+          const fighter = view.state.fighters[ev.attacker];
+          if (!fighter || !styles[fighter.char]) continue;
+          const key = ev.move ?? fighter.move;
+          if (typeof key !== "string" || !/special|ultimate/i.test(key)) continue;
+          impacts.push({ id: fighter.char, x: ev.x / 256, y: 158 - ev.y / 256, facing: fighter.facing, tick: view.state.tick });
+          if (impacts.length > 12) impacts.shift();
+        }
+        return oldHandle.call(this, events);
+      };
+      view.vfx.draw = function(c) {
+        oldDraw.call(this, c);
+        for (const f of view.state.fighters) if (styles[f.char]) drawFighter(c, f, defs.get(f.char));
+        for (let i = impacts.length - 1; i >= 0; i--) {
+          const age = view.state.tick - impacts[i].tick;
+          if (age < 0 || age >= 13) impacts.splice(i, 1);
+          else paintImpact(c, impacts[i], age);
+        }
+      };
+    }
+    app.overlays.push({ tick: attach, draw() {
+    } });
+    attach(app.current);
+  }
+  var TAU, colors, styles;
+  var init_signature_effects = __esm({
+    "D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/signature-effects.js"() {
+      TAU = Math.PI * 2;
+      colors = {
+        loki: "#e6a045",
+        corazon: "#99cbeb",
+        sabo: "#ff862e",
+        "lucci-cp0": "#ff6657",
+        "luffy-newworld": "#e94f42",
+        uta: "#f29dd8",
+        carrot: "#b4f8ff",
+        rocks: "#bf82f4",
+        yamato: "#89e4ff"
+      };
+      styles = {
+        loki(c, p, k) {
+          const r = 17 + 52 * p;
+          arc(c, 12, 0, r, r * 0.18, 0, TAU, "#ffc960", 1.7);
+          for (let i = 0; i < 4; i++) {
+            const t = Math.max(0, p - i * 0.13);
+            if (!t) continue;
+            shard(c, i * 19 + 16, 0, (12 + 22 * (i === 3)) * Math.sin(Math.min(1, t * 1.6) * Math.PI * 0.8) * k, 5, -4, "#75452d", "#ffcd69");
+          }
+          path(c, [[-7, 1], [13, -2], [25, 1], [33, -3], [52, 0], [r + 12, -2]], "#ffe399", 1.7);
+        },
+        corazon(c, p) {
+          const r = 8 + 44 * p;
+          c.setLineDash([8, 3, 1, 4]);
+          c.lineDashOffset = -p * 20;
+          for (let i = 0; i < 3; i++) arc(c, 9, -31, r * (1 - i * 0.18), r * (1 - i * 0.18), 0.4 + i, TAU + i, "#b5dbf5", 1);
+          c.setLineDash([]);
+          path(c, [[4 - r, -31], [4 - r * 0.48, -31], [7 - r * 0.3, -36 + 5 * p], [9, -31], [r + 9, -31]], "#fbfaff", 1.6);
+        },
+        sabo(c, p, k, slot) {
+          for (let i = 0; i < 6; i++) {
+            const t = (p + i / 6) % 1, x = 8 + (slot === "specialF" ? 111 : 49) * t, y = -29 - 20 * Math.sin(t * Math.PI) + 6 * Math.sin(t * TAU + p * 5);
+            const h = (7 + 9 * Math.sin(t * Math.PI)) * k;
+            c.beginPath();
+            c.moveTo(x - 8, y + 3);
+            c.bezierCurveTo(x - 4, y - 2, x - 6, y - h, x + 3, y - h - 5);
+            c.quadraticCurveTo(x + 1, y - 5, x + 7, y - 8);
+            c.quadraticCurveTo(x + 10, y + 4, x - 8, y + 3);
+            c.fillStyle = i % 2 ? "#ff7429" : "#ffb342";
+            c.fill();
+            path(c, [[x - 3, y + 1], [x + 2, y - h * 0.6], [x + 3, y]], null, 1, "#fff1ad");
+          }
+        },
+        "lucci-cp0"(c, p, k) {
+          for (let i = 0; i < 3; i++) {
+            const x = 10 + i * 7 + 18 * p, y = -12 - i * 4;
+            c.beginPath();
+            c.moveTo(x - 9, y + 6);
+            c.quadraticCurveTo(x + 22, y - 7, x + 38 * k, y - 45);
+            c.quadraticCurveTo(x + 21, y - 13, x - 9, y + 6);
+            c.fillStyle = i === 1 ? "#ffe4cb" : "#f88e76";
+            c.fill();
+          }
+        },
+        "luffy-newworld"(c, p, k, slot) {
+          const x = 14 + Math.sin(p * Math.PI) * (slot === "specialN" ? 116 : 54) * k, y = -34;
+          for (let i = 0; i < 3; i++) arc(c, 9 + (x - 9) * i / 3, y, 3 + i, 8 + i, 0, TAU, "#ffd39b", 1.3, -0.15);
+          path(c, [[8, y - 2], [x - 8, y - 4], [x - 5, y - 8], [x + 3, y - 9], [x + 9, y - 4], [x + 9, y + 2], [x + 4, y + 6], [x - 5, y + 6], [x - 9, y + 3], [8, y + 2]], "#ff6f4f", 1.5, "#3a2432");
+          for (let i = 0; i < 3; i++) path(c, [[x + i * 3 - 4, y - 6], [x + i * 3 - 2, y - 2]], "#ffcab4", 0.9);
+        },
+        uta(c, p) {
+          for (let i = 0; i < 3; i++) {
+            const pts = [];
+            for (let j = 0; j <= 12; j++) pts.push([j * 4 + 4, -30 + i * 3 + Math.sin(j / 3 + p * TAU) * 5]);
+            path(c, pts, "#e7b7ed", 0.8);
+          }
+          note(c, 12 + p * 38, -35 + Math.sin(p * TAU) * 6, 3, "#ffe8a9");
+          note(c, 24 + p * 22, -40, 2, "#e7acfa");
+        },
+        carrot(c, p, k) {
+          bolt(c, -17, -13, 35, -22, p * 6);
+          bolt(c, 12, -32, 35 * k, -12, p * 9 + 3);
+          if (p > 0.4) bolt(c, 28, -34, 16, 16, p * 7);
+        },
+        rocks(c, p, k) {
+          const x = p * 19;
+          path(c, [[x - 9, -3], [x + 19, -29], [x + 12, -27], [x + 44, -58], [x + 37, -55], [x + 64 * k, -70], [x + 32, -42], [x + 37, -44], [x + 10, -18]], "#c68aea", 1.2, "#302138");
+          path(c, [[x + 12, -25], [x + 27, -44], [x + 23, -49], [x + 32, -60]], "#ffe2ff", 1);
+        },
+        yamato(c, p, k) {
+          for (let i = 0; i < 5; i++) {
+            const t = Math.max(0, Math.min(1, p * 2 - i * 0.22));
+            if (t) shard(c, 10 + i * 12, 0, t * (15 + i % 3 * 9) * k, 4 + t, i * 2, "#438eb8", "#cefaff");
+          }
+          arc(c, 16, -20, 20 + 18 * p, 10 + 13 * p, -1.6, 0.6, "#dcffff", 2, -0.5);
+        }
+      };
+    }
+  });
+
+  // D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/provider-contract.js
   var require_provider_contract = __commonJS({
-    "../board-foxy-fighter-expansion-wt100/public/board-fighting/provider-contract.js"(exports, module) {
+    "D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/provider-contract.js"(exports, module) {
       "use strict";
       function inspectProviderContract(source) {
         const one = (pattern, label) => {
@@ -80,7 +387,7 @@
       Object.freeze(SELFHOST_ENGINE.entry);
       for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
       Object.freeze(SELFHOST_ENGINE.modules);
-      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" } });
+      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" } });
       var HASH = /^[a-f0-9]{64}$/;
       var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
       function selfHostError() {
@@ -135,28 +442,28 @@
         function resolve(input) {
           const raw = typeof input === "string" ? input : (input == null ? void 0 : input.url) ?? (input == null ? void 0 : input.href);
           if (typeof raw !== "string" || /[\\\x00-\x20]/.test(raw) || /%/.test(raw) || /(^|\/)\.\.(\/|[?#]|$)/.test(raw)) selfHostError();
-          let path, search = "";
+          let path2, search = "";
           const url = new URL(raw, config.entry);
           if (url.username || url.password || url.hash) selfHostError();
           if (url.href.startsWith(config.prefix)) {
-            path = url.pathname.slice(new URL(config.prefix).pathname.length);
+            path2 = url.pathname.slice(new URL(config.prefix).pathname.length);
             search = url.search;
             if (search) selfHostError();
           } else {
             if (![config.origin, "https://po-fighting.invalid", "https://www.one-piexel.gg"].includes(url.origin)) selfHostError();
             if (/^(sprites|stages|audio|assets)\//.test(raw)) {
               const query = raw.indexOf("?");
-              path = query < 0 ? raw : raw.slice(0, query);
+              path2 = query < 0 ? raw : raw.slice(0, query);
               search = query < 0 ? "" : raw.slice(query);
             } else {
-              path = url.pathname.slice(1);
+              path2 = url.pathname.slice(1);
               search = url.search;
             }
           }
-          const file = files.get(path);
+          const file = files.get(path2);
           if (!file) selfHostError();
           if (search && search !== `?v=${file.version}`) selfHostError();
-          return Object.freeze({ url: config.prefix + path, file });
+          return Object.freeze({ url: config.prefix + path2, file });
         }
         return Object.freeze({ ...config, resolve, files });
       }
@@ -164,7 +471,7 @@
     }
   });
 
-  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/patcher.js
+  // D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/patcher.js
   function patchProviderEntry(source, manifest, resources) {
     if (!resources || resources.entry !== manifest.entry || typeof resources.resolve !== "function") throw new Error("\u683C\u9B25\u81EA\u67B6\u6A21\u7D44\u6E05\u55AE\u5C1A\u672A\u6838\u5C0D\u3002");
     const names = import_provider_contract.default.inspectProviderContract(source);
@@ -201,12 +508,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var import_provider_contract;
   var init_patcher = __esm({
-    "../board-foxy-fighter-expansion-wt100/public/board-fighting/patcher.js"() {
+    "D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/patcher.js"() {
       import_provider_contract = __toESM(require_provider_contract());
     }
   });
 
-  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/adapter.js
+  // D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/adapter.js
   function createDisplayAdapter({ locale, display = {}, expectedKeys, onMissing = () => {
   } }) {
     if (Object.keys(locale).length !== expectedKeys) throw new Error("\u7E41\u9AD4\u4E2D\u6587\u8CC7\u6599\u4E0D\u5B8C\u6574");
@@ -317,13 +624,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var CJK, FONT;
   var init_adapter = __esm({
-    "../board-foxy-fighter-expansion-wt100/public/board-fighting/adapter.js"() {
+    "D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/adapter.js"() {
       CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
       FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
     }
   });
 
-  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/engine-session.js
+  // D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/engine-session.js
   function applyCharacterPresentationTitles(roster) {
     const character = roster.find((entry) => entry.id === "caribou");
     if (!character) return () => {
@@ -760,7 +1067,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   var MODES, ROLES, PRIVATE_ROOM, REQUIRED_SCENES, presentationTitles;
   var init_engine_session = __esm({
-    "../board-foxy-fighter-expansion-wt100/public/board-fighting/engine-session.js"() {
+    "D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/engine-session.js"() {
       MODES = /* @__PURE__ */ new Set(["local", "versusCpu", "cpuVsCpu", "online"]);
       ROLES = /* @__PURE__ */ new Set(["host", "guest", "spectator"]);
       PRIVATE_ROOM = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -769,9 +1076,10 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
-  // ../board-foxy-fighter-expansion-wt100/public/board-fighting/bootstrap.js
+  // D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
-    "../board-foxy-fighter-expansion-wt100/public/board-fighting/bootstrap.js"() {
+    "D:/Codex_QA/board-foxy-signature-effects-20261202/candidate/public/board-fighting/bootstrap.js"() {
+      init_signature_effects();
       init_patcher();
       init_adapter();
       init_engine_session();
@@ -1310,7 +1618,20 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731" }
           };
         }
-        if (manifest.viewerBuild !== "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        if (manifest.viewerBuild !== "a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377") throw new Error("\u683C\u9B25\u63A5\u5165\u525B\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u65B0\u9032\u5165\u3002");
+        const prior62 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.93f4c138";
+        if (request.providerVersion === prior62) {
+          const pack = "one-piexel-848d-6945f204695781f6", prefix = new URL("./vendor/" + pack + "/", featureBase);
+          const engine = import_provider_contract2.default.SELFHOST_ENGINE;
+          manifest = {
+            ...currentManifest,
+            version: prior62,
+            viewerBuild: "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e",
+            entry: new URL(engine.entry.path, prefix).href,
+            modules: Object.fromEntries(Object.entries(engine.modules).map(([role, row]) => [role, new URL(row.path, prefix).href])),
+            selfHost: { schema: 1, pack, manifest: prefix.pathname + "manifest.json", manifestSha256: "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d" }
+          };
+        }
         const prior56 = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cb787515";
         if (request.providerVersion === prior56) {
           const pack = "one-piexel-848d-c401417ca10919ff", prefix = new URL("./vendor/" + pack + "/", featureBase);
@@ -1593,6 +1914,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               modules[names[index]] = result.value;
             });
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
+            if (manifest.selfHost.pack === "one-piexel-848d-05f818462466d60b") installSignatureEffects(app, practiceRoster);
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;

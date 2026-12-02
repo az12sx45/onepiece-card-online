@@ -10,8 +10,8 @@ const legacyCompatibilityPins={
   'engine-session.js':'f264b123135200fb0ab0df7c576f394d0d6e3828c6096438130090a613b83f6a',
   'adapter.js':'40937f44128ee642465ed23806b832325478dc24f2dfa7eb35e6f883d666f740',
   'patcher.js':'968afabb7cef2f44c75f0e172a7ac1baaa2c10501f5bd032e4e32a48233f107a',
-  'provider-contract.js':'0a073d3dbba2b33c7f020f3760f6a8ab5696b2350e7b9f944548a8639b4b2d4f',
-  'roster.json':'37a3e837eeb924260ba5966154a935b0548e9cef33641f0012707fb1e92d3e38',
+  'provider-contract.js':'5a2272b9567f28b1fa65789568ffdee22bfd507e1f1710a2256eae70ffe68b1e',
+  'roster.json':'d15226d72aad6e18c539dfd5afa8de166e0c71f1d1debf84c84a4a4f595d3e3f',
   'zh-TW.json':'ba887565a4ca2de06d4a1434a1286c9388777062ca85cc76d556c0b2ab7c94f6',
   'display.json':'2b07a7a1cff4527512e20f9bdf10147d272fb7bb5922cbe7fceb4b5176cea8f9',
 };
@@ -19,7 +19,7 @@ for(const [name,expected] of Object.entries(legacyCompatibilityPins)){
   const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(folder,name))).digest('hex');
   if(actual!==expected)throw new Error('Legacy provider compatibility audit input changed: '+name);
 }
-const inputs=['index.html','bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
+const inputs=['index.html','signature-effects.js','bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
 const digest=crypto.createHash('sha256');
 for(const name of inputs)digest.update(name+'\0').update(fs.readFileSync(path.join(folder,name)));
 const build=digest.digest('hex');

@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import {tuneFoxyFighters} from './foxy-fighter-identities.mjs';
+const [input,output]=process.argv.slice(2);
+const source=fs.readFileSync(input,'utf8');
+assert.equal(crypto.createHash('sha256').update(source).digest('hex'),'7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb');
+const entries=[...source.matchAll(/for\(const fighter of (\[.*?\])\)\{if\(Q\.some/gs)];
+assert.equal(entries.length,3);
+const groups=entries.map(e=>JSON.parse(e[1]));
+assert.equal(groups.flat().length,9);
+tuneFoxyFighters(groups.flat());
+let result=source;
+entries.forEach((e,i)=>{result=result.replace(e[1],()=>JSON.stringify(groups[i]));});
+fs.writeFileSync(output,result);

@@ -1,3 +1,4 @@
+import {installSignatureEffects} from './signature-effects.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
@@ -454,6 +455,14 @@ async function initialize() {
       selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731'}};
   }
   if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__) throw new Error('格鬥接入剛更新，請返回航程重新進入。');
+  const prior62='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.93f4c138';
+  if(request.providerVersion===prior62){
+    const pack='one-piexel-848d-6945f204695781f6',prefix=new URL('./vendor/'+pack+'/',featureBase);
+    const engine=contractTools.SELFHOST_ENGINE;
+    manifest={...currentManifest,version:prior62,viewerBuild:'93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e',
+      entry:new URL(engine.entry.path,prefix).href,modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
+      selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d'}};
+  }
   const prior56='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.cb787515';
   if(request.providerVersion===prior56){
     const pack='one-piexel-848d-c401417ca10919ff',prefix=new URL('./vendor/'+pack+'/',featureBase);
@@ -697,6 +706,7 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
+      if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b')installSignatureEffects(app,practiceRoster);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;

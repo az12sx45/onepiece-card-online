@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "build": "93f4c138b7687df9aa1836e45760609309318c12b5bdd8301576fd4a1a4ad15e",
+  "build": "a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377",
   "inputs": [
     "index.html",
+    "signature-effects.js",
     "bootstrap.js",
     "adapter.js",
     "patcher.js",
@@ -12,5 +13,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "7493fa47b24c217e9f82a8709830fb9470b89cb87974ccd475378c7eb7d370a7"
+  "bundleSha256": "2727b5085fa6936ffcdcf4daa15abacae0914988f43b8218d05f8097cd1741d9"
 }

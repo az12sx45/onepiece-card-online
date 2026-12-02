@@ -2779,3 +2779,8 @@ build-cp0-character-module.mjs 接受第一批的定版 registry；輸出新增�
 ### 弗克西派對世界人氣角色第三批
 
 scripts/build-wt100-character-module.mjs 組裝名冊。public/board-fighting/fighters 下的四份 fighter.mjs 定義武打動作，normal-techniques.mjs 製作普通技資料。
+
+
+### 2026-12-02 弗克西派對角色戰鬥特色
+
+scripts/foxy-fighter-identities.mjs 定義九人能力與實際判定，build-foxy-fighter-identities.mjs 產出引擎名冊。public/board-fighting/signature-effects.js 在原戰鬥攝影機與 HUD 之間繪製各角色特效。
