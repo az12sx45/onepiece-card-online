@@ -2784,3 +2784,8 @@ scripts/build-wt100-character-module.mjs 組裝名冊。public/board-fighting/fi
 ### 2026-12-02 弗克西派對角色戰鬥特色
 
 scripts/foxy-fighter-identities.mjs 定義九人能力與實際判定，build-foxy-fighter-identities.mjs 產出引擎名冊。public/board-fighting/signature-effects.js 在原戰鬥攝影機與 HUD 之間繪製各角色特效。
+
+
+## 2026-12-02　九人攻擊繪製
+
+public/board-fighting/attack-art 的九張 WebP 由 painted-attacks.js 依實際動作框、命中事件和投射物位置繪製。scripts/build-board-fighting.cjs 將圖集納入 viewer 身分及 bundle。

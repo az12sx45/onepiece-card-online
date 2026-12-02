@@ -19,11 +19,11 @@ for(const [name,expected] of Object.entries(legacyCompatibilityPins)){
   const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(folder,name))).digest('hex');
   if(actual!==expected)throw new Error('Legacy provider compatibility audit input changed: '+name);
 }
-const inputs=['index.html','signature-effects.js','bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
+const inputs=['index.html','signature-effects.js','painted-attacks.js',...fs.readdirSync(path.join(folder,'attack-art')).sort().map(name=>'attack-art/'+name),'bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
 const digest=crypto.createHash('sha256');
 for(const name of inputs)digest.update(name+'\0').update(fs.readFileSync(path.join(folder,name)));
 const build=digest.digest('hex');
-require('esbuild').buildSync({entryPoints:[path.join(folder,'bootstrap.js')],outfile:path.join(folder,'bootstrap.bundle.js'),bundle:true,format:'iife',platform:'browser',target:['chrome90','safari16.4'],define:{__PO_FIGHTING_BUILD__:JSON.stringify(build)},minify:false,sourcemap:false,legalComments:'none'});
+require('esbuild').buildSync({entryPoints:[path.join(folder,'bootstrap.js')],outfile:path.join(folder,'bootstrap.bundle.js'),bundle:true,loader:{'.webp':'base64'},format:'iife',platform:'browser',target:['chrome90','safari16.4'],define:{__PO_FIGHTING_BUILD__:JSON.stringify(build)},minify:false,sourcemap:false,legalComments:'none'});
 const bundle=fs.readFileSync(path.join(folder,'bootstrap.bundle.js'));
 fs.writeFileSync(path.join(folder,'viewer-build.json'),JSON.stringify({schema:1,build,inputs,bundleSha256:crypto.createHash('sha256').update(bundle).digest('hex')},null,2)+'\n');
 console.log(JSON.stringify({status:'BUILT_OWNED_VIEWER',build,originalGameAssetsBundled:false}));

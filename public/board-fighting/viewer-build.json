@@ -1,9 +1,19 @@
 {
   "schema": 1,
-  "build": "a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377",
+  "build": "df65e08e978f20532af26a2bbd8020ec4a27e201ca64c193fbec9580364cd13f",
   "inputs": [
     "index.html",
     "signature-effects.js",
+    "painted-attacks.js",
+    "attack-art/carrot.webp",
+    "attack-art/corazon.webp",
+    "attack-art/loki.webp",
+    "attack-art/lucci-cp0.webp",
+    "attack-art/luffy-newworld.webp",
+    "attack-art/rocks.webp",
+    "attack-art/sabo.webp",
+    "attack-art/uta.webp",
+    "attack-art/yamato.webp",
     "bootstrap.js",
     "adapter.js",
     "patcher.js",
@@ -13,5 +23,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "2727b5085fa6936ffcdcf4daa15abacae0914988f43b8218d05f8097cd1741d9"
+  "bundleSha256": "91031060fda85f09f03b610d24e99a2e0b22918132c3fc4000d3e922c35822bd"
 }

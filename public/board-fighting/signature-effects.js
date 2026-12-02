@@ -1,3 +1,4 @@
+import {createPaintedAttacks} from './painted-attacks.js';
 // Draw in the engine's world layer so zoom, facing, shake and HUD remain in sync.
 const TAU = Math.PI * 2;
 const colors = {
@@ -151,7 +152,7 @@ export function installSignatureEffects(app,roster){
   function attach(scene){
     const view=scene?.view;
     if(!view?.vfx?.draw||!view.state?.fighters||seen.has(view))return;
-    seen.add(view);const impacts=[], oldDraw=view.vfx.draw,oldHandle=view.handle;
+    seen.add(view);const painted=createPaintedAttacks(view,defs);const impacts=[], oldDraw=view.vfx.draw,oldHandle=view.handle;
     // Only the sound of combat inside Rosinante's field is suppressed.
     // System controls, music, and sounds outside this scene retain their own volume.
     const play=view.play;
@@ -166,17 +167,24 @@ export function installSignatureEffects(app,roster){
         const fighter=view.state.fighters[ev.attacker];
         if(!fighter||!styles[fighter.char])continue;
         const key=ev.move??fighter.move;
-        if(typeof key!=='string'||!(/special|ultimate/i.test(key)))continue;
-        impacts.push({id:fighter.char,x:ev.x/256,y:158-ev.y/256,facing:fighter.facing,tick:view.state.tick});
+        if(typeof key!=='string')continue;
+        impacts.push({slot:key,id:fighter.char,x:ev.x/256,y:158-ev.y/256,facing:fighter.facing,tick:view.state.tick});
         if(impacts.length>12)impacts.shift();
       }
       return oldHandle.call(this,events);
     };
     view.vfx.draw=function(c){
       oldDraw.call(this,c);
-      for(const f of view.state.fighters)if(styles[f.char])drawFighter(c,f,defs.get(f.char));
+      for(const f of view.state.fighters){
+        if(!styles[f.char])continue;
+        // Directional specials retain the character's silence field, bolts, notes or weapon path.
+        if(f.move && /special/i.test(f.move))drawFighter(c,f,defs.get(f.char));
+        const drew=painted.fighter(c,f);
+        if(!drew && f.move?.startsWith('ultimate'))drawFighter(c,f,defs.get(f.char));
+      }
+      painted.projectiles(c);
       for(let i=impacts.length-1;i>=0;i--){const age=view.state.tick-impacts[i].tick;
-        if(age<0||age>=13)impacts.splice(i,1);else paintImpact(c,impacts[i],age);}
+        if(age<0||age>=13)impacts.splice(i,1);else if(!painted.impact(c,impacts[i],age))paintImpact(c,impacts[i],age);}
     };
   }
   app.overlays.push({tick:attach,draw(){}});

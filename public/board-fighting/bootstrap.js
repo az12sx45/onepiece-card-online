@@ -455,6 +455,12 @@ async function initialize() {
       selfHost:{schema:1,pack,manifest:prefix.pathname+'manifest.json',manifestSha256:'2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731'}};
   }
   if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__) throw new Error('格鬥接入剛更新，請返回航程重新進入。');
+  const prior20='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.a7fddda3';
+  if(request.providerVersion===prior20 && manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b'
+    && manifest.selfHost.manifestSha256==='14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4'
+    && manifest.version.slice(0,-8)===prior20.slice(0,-8)){
+    manifest={...manifest,version:prior20,viewerBuild:'a7fddda329b2888a0a39fa091683e3e2eac171bdc0eaa9a15d04f6f56e41b377'};
+  }
   const prior62='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.93f4c138';
   if(request.providerVersion===prior62){
     const pack='one-piexel-848d-6945f204695781f6',prefix=new URL('./vendor/'+pack+'/',featureBase);

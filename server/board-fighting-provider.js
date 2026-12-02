@@ -4,10 +4,32 @@ const path = require('node:path');
 const { createSelfHost, bounded, fingerprint, hash, OWN_ORIGIN, PREFIX, ENTRY_SHA } = require('./board-fighting-self-host');
 const { createBoardFightingIceService } = require('./board-fighting-ice');
 const FEATURE_NAMES = ['index.html','bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
+const PAINTED_ATLASES = Object.freeze([
+  'attack-art/carrot.webp',
+  'attack-art/corazon.webp',
+  'attack-art/loki.webp',
+  'attack-art/lucci-cp0.webp',
+  'attack-art/luffy-newworld.webp',
+  'attack-art/rocks.webp',
+  'attack-art/sabo.webp',
+  'attack-art/uta.webp',
+  'attack-art/yamato.webp',
+]);
+const VIEWER_INPUT_MAX_BYTES = 2 * 1024 * 1024;
+const PAINTED_SOURCE_MAX_BYTES = 64 * 1024;
+const PAINTED_ATLAS_MAX_BYTES = 512 * 1024;
+const PAINTED_BUNDLE_MAX_BYTES = 6 * 1024 * 1024;
 const CACHE_TTL_MS = 60000, FAILURE_COOLDOWN_MS = 5000;
 function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
-  const featureNames = options.signature ? [FEATURE_NAMES[0], 'signature-effects.js', ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
+  check(!options.painted || options.signature, 'PAINTED_PACK');
+  const paintedInputs = options.painted ? ['painted-attacks.js', ...PAINTED_ATLASES] : [];
+  const featureNames = options.signature ? [FEATURE_NAMES[0], 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
+  function featureLimit(name) {
+    if (PAINTED_ATLASES.includes(name)) return PAINTED_ATLAS_MAX_BYTES;
+    if (name === 'painted-attacks.js') return PAINTED_SOURCE_MAX_BYTES;
+    return VIEWER_INPUT_MAX_BYTES;
+  }
   const featureRoot = options.featureRoot || path.join(__dirname, '../public/board-fighting');
   const host = createSelfHost(options);
   const legacy = (options.expansion||options.batch3||options.signature) ? createSelfHost(options.legacyOptions) : null
@@ -20,9 +42,18 @@ function createProvider(options = {}) {
     const pack = host.load();
     const statKey = pack.signature + ':' + fingerprint([...featureNames,'viewer-build.json','bootstrap.bundle.js'].map(n=>path.join(featureRoot,n)));
     if (featureCache?.statKey === statKey) return featureCache.value;
-    const files = Object.fromEntries(featureNames.map(n => [n, bounded(path.join(featureRoot,n), 2*1024*1024)]));
+    const files = Object.fromEntries(featureNames.map(n => [n, bounded(path.join(featureRoot,n), featureLimit(n))]));
     const viewer = JSON.parse(bounded(path.join(featureRoot,'viewer-build.json'),65536));
-    const bundle = bounded(path.join(featureRoot,'bootstrap.bundle.js'),2*1024*1024);
+    const bundle = bounded(path.join(featureRoot,'bootstrap.bundle.js'),options.painted?PAINTED_BUNDLE_MAX_BYTES:VIEWER_INPUT_MAX_BYTES);
+    if(options.painted){
+      check(Array.isArray(viewer.inputs)&&viewer.inputs.length===featureNames.length
+        &&featureNames.every((name,index)=>viewer.inputs[index]===name),'OWNED_INPUT_ORDER');
+      for(const atlas of PAINTED_ATLASES){
+        const bytes=files[atlas];
+        check(bytes.length>=20&&bytes.toString('ascii',0,4)==='RIFF'
+          &&bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)===bytes.length-8,'OWNED_WEBP');
+      }
+    }
     const crypto = require('node:crypto'), own = crypto.createHash('sha256');
     for (const name of featureNames) own.update(name+'\0').update(files[name]);
     check(viewer.schema === 1 && /^[a-f0-9]{64}$/.test(viewer.build) && own.digest('hex') === viewer.build && hash(bundle) === viewer.bundleSha256, 'OWNED_BUILD');
@@ -110,5 +141,5 @@ function createProvider(options = {}) {
   }
   return { resolveProvider, getProviderSnapshot, registerProviderRoutes };
 }
-const defaultProvider = createProvider({ signature:true });
+const defaultProvider = createProvider({ signature:true, painted:true });
 module.exports = { ...defaultProvider, createProvider };
