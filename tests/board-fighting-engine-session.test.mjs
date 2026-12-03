@@ -510,7 +510,7 @@ test('guest awaiting a room does not mistake an existing boot title for cancella
 test('the locked numeric engine result is accepted after the actual schema2 Board draw/lock contract', () => {
   const require = createRequire(import.meta.url);
   const fighting = require('./fixtures/board-fighting-schema2.js');
-  const fighters = require('../public/board-fighting/roster.json').fighters;
+  const fighters = require('./fixtures/board-fighting-provider-848.json').fighters;
   assert.equal(fighters.length, 53);
   let game = {
     seed: 'adapter-board-contract', phase: 'main', round: 1, currentPlayerIndex: 0,

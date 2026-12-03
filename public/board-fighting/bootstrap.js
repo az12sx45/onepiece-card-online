@@ -104,6 +104,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174","count":114,"pack":"one-piexel-848d-da7173153e701232","manifest":"dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4","count":114,"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce","count":53,"pack":"one-piexel-848d-7cc20484d6f219cc","manifest":"2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731","rosterHash":"06973b3a36bd5ef8f67ec0234eca438fe3422d6305e2783fe66f73fb7fadbd69"},
   {
@@ -625,14 +626,14 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-da7173153e701232' ||
-      currentManifest.selfHost.manifestSha256 !== 'dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92' ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-df04861983a083e8' ||
+      currentManifest.selfHost.manifestSha256 !== 'c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba' ||
       await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
   const prefixVersion='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.';
   let historic=historicTournaments.find(row=>request.providerVersion===prefixVersion+row.build.slice(0,8));
-  if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic=historicTournaments[0];
+  if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic=historicTournaments.find(row=>row.pack==='one-piexel-848d-7cc20484d6f219cc');
   if(historic){
     if(request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
     const fighters=historic.count===currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
@@ -667,6 +668,8 @@ async function initialize() {
   const guideRows = guideDialog.querySelector('tbody');
   const moveInputs = {
   "lightA": "普攻",
+  "lightFwd": "前 ＋ 普攻",
+  "lightBack": "後 ＋ 普攻",
   "lightB": "普攻 ×2",
   "lightC": "普攻 ×3",
   "lightUp": "↑ ＋ 普攻",
@@ -693,6 +696,35 @@ async function initialize() {
   "ultimate": "必殺・1 格氣",
   "ultimate2": "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。"
 };
+  const quickGrid = document.createElement('table');
+  quickGrid.className = 'command-grid';
+  quickGrid.hidden = true;
+  guideRows.closest('table').before(quickGrid);
+  let gridAvailable = false;
+  const localized = name => display[name] || name;
+  function showGroundInputs(fighter, actor) {
+    quickGrid.replaceChildren();
+    gridAvailable = !!fighter.moves.lightFwd;
+    if (!gridAvailable) return;
+    const head = quickGrid.createTHead().insertRow();
+    for (const label of ['方向','普攻','重擊','招式']) {
+      const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; head.append(th);
+    }
+    const body = quickGrid.createTBody();
+    const form = actor?.voyageForm && fighter.voyageForm;
+    const names = form ? form.moves : {};
+    for (const [direction,code,light,heavy,special] of [
+      ['原地',5,'lightA','heavy','specialN'],['前',6,'lightFwd','heavyFwd','specialF'],
+      ['後',4,'lightBack','heavyBack','specialB'],['下',2,'crouchLight','crouchHeavy','specialD']]) {
+      const row = body.insertRow();
+      const th = document.createElement('th'); th.scope='row'; th.textContent=direction; row.append(th);
+      for (let slot of [light,(!form && fighter.voyageStrengths?.['ground'+code]) || heavy,special]) {
+        if (actor?.voyageGearActive) slot = fighter.voyageGear?.slots[slot] || slot;
+        const move = fighter.moves[names[slot] || slot];
+        row.insertCell().textContent = move ? localized(move.name) : '—';
+      }
+    }
+  }
   let guideScene, previousPause, guideOpener;
   function closeGuide() {
     if (guideDialog.hidden) return;
@@ -703,14 +735,15 @@ async function initialize() {
     guideOpener?.focus();
   }
   function showGuidePage(page) {
-    const rows = [...guideRows.rows], count = 1 + Math.ceil(rows.length / 4);
+    const rows = [...guideRows.rows], firstMovePage = gridAvailable ? 2 : 1, count = firstMovePage + Math.ceil(rows.length / 4);
     page = Math.max(0, Math.min(page, count - 1));
     guideDialog.dataset.page = String(page);
-    for (const node of guideDialog.querySelectorAll('.guide-radar,.guide-scroll > p')) node.hidden = page !== 0;
-    guideRows.closest('table').hidden = page === 0;
-    rows.forEach((row, i) => row.hidden = Math.floor(i / 4) + 1 !== page);
+    quickGrid.hidden = !gridAvailable || page !== 0;
+    for (const node of guideDialog.querySelectorAll('.guide-radar,.guide-scroll > p')) node.hidden = page !== firstMovePage - 1;
+    guideRows.closest('table').hidden = page < firstMovePage;
+    rows.forEach((row, i) => row.hidden = Math.floor(i / 4) + firstMovePage !== page);
     const nav = guideDialog.querySelector('.guide-pages');
-    nav.querySelector('output').textContent = page === 0 ? '能力圖' : page + ' / ' + (count-1);
+    nav.querySelector('output').textContent = page < firstMovePage ? (gridAvailable && page === 0 ? '地面方向招' : '能力圖') : (page-firstMovePage+1)+' / '+(count-firstMovePage);
     nav.querySelector('[data-delta="-1"]').disabled = page === 0;
     nav.querySelector('[data-delta="1"]').disabled = page === count - 1;
   }
@@ -725,6 +758,7 @@ async function initialize() {
     const selectedRadar = guideDialog.querySelector('.guide-radar');
     const ranges = openGuide.ranges;
     selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health,fighter.moves.lightA.hits[0].damage,fighter.walk,fighter.dash,fighter.back,fighter.jump[1]], ranges) : '';
+    showGroundInputs(fighter,scene?.state?.fighters?.[0]);
     guideRows.replaceChildren();
     for (const [slot, input] of Object.entries(moveInputs)) {
       const move = fighter.moves[slot];
@@ -930,7 +964,27 @@ async function initialize() {
         if (type === 'match-result' || type === 'error' || type === 'closed') { closeGuide(); guideButton.hidden = true; }
         post(type,data);
       },signal:abortController.signal});
-      if (startRequest.eventId.startsWith('practice:') && startRequest.mode === 'versusCpu') installPracticeSelection(app,practiceRoster);
+      if (startRequest.eventId.startsWith('practice:') && startRequest.mode === 'versusCpu') {
+        installPracticeSelection(app,practiceRoster);
+        const readout=document.getElementById('practice-move');
+        let previousMove=null, lastTick=-1, until=0;
+        function displayPracticeMove(now) {
+          const state=app.current?.state, actor=state?.fighters?.[0];
+          if (actor && state.phase==='fight' && actor.move) {
+            if(actor.move!==previousMove || actor.t<lastTick){
+              const fighter=rosterById.get(actor.char);
+              const formMove=actor.voyageForm && fighter?.voyageForm?.moves[actor.move];
+              const move=fighter?.moves[formMove || actor.move];
+              if(move){readout.textContent=localized(move.name); until=now+850;}
+            }
+            lastTick=actor.t;
+          }
+          previousMove=actor?.move;
+          readout.hidden=!(now<until && state?.phase==='fight' && guideDialog.hidden);
+          if(!abortController.signal.aborted) requestAnimationFrame(displayPracticeMove);
+        }
+        requestAnimationFrame(displayPracticeMove);
+      }
       if(pendingRoomCode)session.updateRoom?.(pendingRoomCode);
     } catch(error){fail(error);}
   };

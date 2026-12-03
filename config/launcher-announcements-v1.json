@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 144,
+  "revision": 145,
   "announcements": [
+    {
+      "id": "board-20261203-foxy-direction-update23",
+      "status": "published",
+      "publishedAt": "2026-12-03T04:24:20.668Z",
+      "scope": "board",
+      "category": "update",
+      "version": "佛克西方向招式／iOS v072 Update 23",
+      "title": "新世界航海錄｜佛克西方向招式更新",
+      "summary": "114 個角色版本可搭配地面方向與三種攻擊鍵，使用各自的招式。",
+      "body": [
+        "原地、前、後、下可各搭配普攻、重擊或招式，選角的招式表可查看當前型態的十二個動作。",
+        "iOS 請在原 v072 App 下載管理更新至 Update 23，再完全關閉並重開。Windows 重開格鬥畫面即可。",
+        "目前仍有 28 個角色版本的專屬必殺待補。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-9c45fe38dbe5ba9d"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261203-foxy-control-update22",
       "status": "published",
@@ -2297,29 +2320,6 @@
         "在自己的角色生活基地點水族箱，可查看漁獲收藏和每尾魚的用途。選擇可料理的魚、指定已擁有的夥伴，做成餐點送出，提升該角色親密度。",
         "也可把漁獲出售，金幣直接進入現有的商城錢包，接著可用於佛朗基釣竿工房的改裝。售價與料理資格由伺服器決定；金幣不足以全額入帳或角色親密度已滿時，魚會留在收藏中。",
         "料理與出售都會消耗該尾漁獲，正在水族箱展示的魚也會即時從缸中移除。好友參觀仍只能觀賞，不能操作你的收藏。重新啟動啟動器即可取得簽署內容差分更新，不必重新安裝。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r12-fishing-flick-assist",
-      "status": "published",
-      "publishedAt": "2026-10-04T16:35:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r12",
-      "title": "海釣甩竿更有回報｜方向機會與短暫助力",
-      "summary": "左、右、上甩竿機會更常出現；按對後短暫更容易把魚收近，甩竿也有獨立的揮動聲。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "千陽號上釣魚的航海王主題插圖，海面有魚造成的水花"
-      },
-      "body": [
-        "搏魚時左、右、上方向提示更常出現。看準魚勢按方向鍵或在海面拖甩；按對後會獲得短暫收線助力，畫面顯示剩餘秒數，這段時間魚較難把線拉走，也較容易被捲近。",
-        "甩動釣竿加入有方向感的揮動聲，命中與失誤仍各有回饋聲。線輪耐壓與魚距仍以伺服器數值為準，錯向或錯過提示依原規則受罰。",
-        "重新啟動啟動器即可取得簽署內容差分更新；釣魚不用重新安裝。魚種、魚餌、釣點、漁獲收藏、釣竿改裝、商城金幣與三款桌遊規則維持原樣。"
       ],
       "requiredRelease": {
         "kind": "launcher",

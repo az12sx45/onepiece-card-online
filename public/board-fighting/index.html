@@ -124,6 +124,10 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
 .practice-pages button,.guide-pages button{min-height:40px;font-size:14px;padding:3px 9px}.practice-pages output,.guide-pages output{min-width:4em;text-align:center}
 #practice-guide:not([hidden]){display:flex;flex-direction:column;overflow:hidden}#practice-guide .guide-scroll{flex:1;min-height:0;overflow:hidden}
 #practice-guide .guide-radar{height:calc(100% - 48px)}#practice-guide .guide-radar svg{height:100%;width:100%}
+#practice-move{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 44px));left:50%;transform:translateX(-50%);pointer-events:none;z-index:23;padding:4px 14px;border-radius:4px;background:#091a27dc;color:#ffe6a7;font-weight:700;max-width:55%;text-align:center}
+#practice-guide .command-grid{table-layout:fixed;margin:4px 0;font-size:clamp(11px,2.8vmin,18px)}
+#practice-guide .command-grid th:first-child{width:13%}
+#practice-guide .command-grid td,#practice-guide .command-grid th{padding:clamp(3px,1vmin,8px) 5px;line-height:1.15}
 #practice-guide td,#practice-guide th{padding:3px 8px}#practice-guide p{margin:3px 0}
 .practice-roster [hidden],.guide-scroll [hidden]{display:none!important}
 #touch-move-hint{position:absolute;z-index:26;bottom:18%;left:50%;transform:translateX(-50%);max-width:68%;padding:.45em .85em;background:#101a2ae8;border-radius:.5em;color:#ffe4a9;text-align:center;font-size:clamp(12px,2.8vh,17px);pointer-events:none}
@@ -133,6 +137,7 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
   <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><nav class="practice-pages" aria-label="角色頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
   <button type="button" hidden id="practice-guide-button">招式表</button>
+  <output hidden id="practice-move"></output>
   <section hidden id="practice-guide" role="dialog" aria-modal="true" aria-labelledby="practice-guide-title"><header><h2 id="practice-guide-title">招式表</h2><button type="button">返回</button></header><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><nav class="guide-pages" aria-label="招式頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="guide-scroll"><div class="guide-radar"></div><p>六軸依本期角色同項最低至最高繪製。輕擊首段為站立輕攻擊第一段傷害，起跳為垂直初速。</p><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
   <div id="identity"></div>
   <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>

@@ -2837,3 +2837,7 @@ scripts/opfa/check-air-confirms.mjs 使用地面起跳後的實際命中事件�
 ## 2026-12-03　佛克西新角色操作修正
 
 public/board-fighting/bootstrap.js 管理搖桿方向、必殺鍵、操作提示與練習招式表。scripts/opfa/build-control-pack.py 從 R44 逐檔核對並建立輸入修正版，scripts/opfa/check-control-slots.mjs 比較實際出招。scripts/opfa/update-control-runtime.py 更新手機已簽遊戲程式的原始候選檔。server/board-fighting-self-host.js 與 board-fighting-provider.js 路由新舊對戰資源，config 下的 -opfa-r44.json 兩檔保留舊場次。
+
+## 2026-12-03　地面方向攻擊與角色招式表
+
+scripts/opfa/directional-techniques.mjs 定義補上的動作、逐角色用名與命中效果。build-directional-pack.mjs 從前一正式包衍生角色和戰鬥模組，check-directional-moves.mjs 用雙方朝向與三種型態驗證實際出手。public/board-fighting/bootstrap.js 依角色和型態製作方向招表，config/board-fighting-pack-opfa-u22.json 與對應 vendor manifest 保存舊場的資源。

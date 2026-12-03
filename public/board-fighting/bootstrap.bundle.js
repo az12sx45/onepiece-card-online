@@ -594,7 +594,7 @@
       Object.freeze(SELFHOST_ENGINE.entry);
       for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
       Object.freeze(SELFHOST_ENGINE.modules);
-      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-694696f300817447": { "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-da7173153e701232": { "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" } });
+      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-df04861983a083e8": { "manifest": "c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba", "characters": "4483a058cfd3b57550095cc39533b2a38033f36f103862ad77919c0c8dcb4656" }, "one-piexel-848d-694696f300817447": { "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-da7173153e701232": { "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" } });
       var HASH = /^[a-f0-9]{64}$/;
       var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
       function selfHostError() {
@@ -1389,6 +1389,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174", "count": 114, "pack": "one-piexel-848d-da7173153e701232", "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4", "count": 114, "pack": "one-piexel-848d-694696f300817447", "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce", "count": 53, "pack": "one-piexel-848d-7cc20484d6f219cc", "manifest": "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731", "rosterHash": "06973b3a36bd5ef8f67ec0234eca438fe3422d6305e2783fe66f73fb7fadbd69" },
         {
@@ -1994,12 +1995,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-da7173153e701232" || currentManifest.selfHost.manifestSha256 !== "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-df04861983a083e8" || currentManifest.selfHost.manifestSha256 !== "c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
         let historic = historicTournaments.find((row) => request.providerVersion === prefixVersion + row.build.slice(0, 8));
-        if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic = historicTournaments[0];
+        if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic = historicTournaments.find((row) => row.pack === "one-piexel-848d-7cc20484d6f219cc");
         if (historic) {
           if (request.eventId.startsWith("practice:")) throw new Error("\u7DF4\u7FD2\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u91CD\u65B0\u9078\u89D2\u3002");
           const fighters = historic.count === currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0, 53).concat(retiredFighters.slice(0, historic.count - 53));
@@ -2035,6 +2036,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         const guideRows = guideDialog.querySelector("tbody");
         const moveInputs = {
           "lightA": "\u666E\u653B",
+          "lightFwd": "\u524D \uFF0B \u666E\u653B",
+          "lightBack": "\u5F8C \uFF0B \u666E\u653B",
           "lightB": "\u666E\u653B \xD72",
           "lightC": "\u666E\u653B \xD73",
           "lightUp": "\u2191 \uFF0B \u666E\u653B",
@@ -2061,6 +2064,45 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           "ultimate": "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
           "ultimate2": "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002"
         };
+        const quickGrid = document.createElement("table");
+        quickGrid.className = "command-grid";
+        quickGrid.hidden = true;
+        guideRows.closest("table").before(quickGrid);
+        let gridAvailable = false;
+        const localized = (name) => display[name] || name;
+        function showGroundInputs(fighter, actor) {
+          var _a4, _b2;
+          quickGrid.replaceChildren();
+          gridAvailable = !!fighter.moves.lightFwd;
+          if (!gridAvailable) return;
+          const head = quickGrid.createTHead().insertRow();
+          for (const label of ["\u65B9\u5411", "\u666E\u653B", "\u91CD\u64CA", "\u62DB\u5F0F"]) {
+            const th = document.createElement("th");
+            th.scope = "col";
+            th.textContent = label;
+            head.append(th);
+          }
+          const body = quickGrid.createTBody();
+          const form = (actor == null ? void 0 : actor.voyageForm) && fighter.voyageForm;
+          const names = form ? form.moves : {};
+          for (const [direction, code, light, heavy, special] of [
+            ["\u539F\u5730", 5, "lightA", "heavy", "specialN"],
+            ["\u524D", 6, "lightFwd", "heavyFwd", "specialF"],
+            ["\u5F8C", 4, "lightBack", "heavyBack", "specialB"],
+            ["\u4E0B", 2, "crouchLight", "crouchHeavy", "specialD"]
+          ]) {
+            const row = body.insertRow();
+            const th = document.createElement("th");
+            th.scope = "row";
+            th.textContent = direction;
+            row.append(th);
+            for (let slot of [light, !form && ((_a4 = fighter.voyageStrengths) == null ? void 0 : _a4["ground" + code]) || heavy, special]) {
+              if (actor == null ? void 0 : actor.voyageGearActive) slot = ((_b2 = fighter.voyageGear) == null ? void 0 : _b2.slots[slot]) || slot;
+              const move = fighter.moves[names[slot] || slot];
+              row.insertCell().textContent = move ? localized(move.name) : "\u2014";
+            }
+          }
+        }
         let guideScene, previousPause, guideOpener;
         function closeGuide() {
           if (guideDialog.hidden) return;
@@ -2071,14 +2113,15 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           guideOpener == null ? void 0 : guideOpener.focus();
         }
         function showGuidePage(page) {
-          const rows = [...guideRows.rows], count = 1 + Math.ceil(rows.length / 4);
+          const rows = [...guideRows.rows], firstMovePage = gridAvailable ? 2 : 1, count = firstMovePage + Math.ceil(rows.length / 4);
           page = Math.max(0, Math.min(page, count - 1));
           guideDialog.dataset.page = String(page);
-          for (const node of guideDialog.querySelectorAll(".guide-radar,.guide-scroll > p")) node.hidden = page !== 0;
-          guideRows.closest("table").hidden = page === 0;
-          rows.forEach((row, i) => row.hidden = Math.floor(i / 4) + 1 !== page);
+          quickGrid.hidden = !gridAvailable || page !== 0;
+          for (const node of guideDialog.querySelectorAll(".guide-radar,.guide-scroll > p")) node.hidden = page !== firstMovePage - 1;
+          guideRows.closest("table").hidden = page < firstMovePage;
+          rows.forEach((row, i) => row.hidden = Math.floor(i / 4) + firstMovePage !== page);
           const nav = guideDialog.querySelector(".guide-pages");
-          nav.querySelector("output").textContent = page === 0 ? "\u80FD\u529B\u5716" : page + " / " + (count - 1);
+          nav.querySelector("output").textContent = page < firstMovePage ? gridAvailable && page === 0 ? "\u5730\u9762\u65B9\u5411\u62DB" : "\u80FD\u529B\u5716" : page - firstMovePage + 1 + " / " + (count - firstMovePage);
           nav.querySelector('[data-delta="-1"]').disabled = page === 0;
           nav.querySelector('[data-delta="1"]').disabled = page === count - 1;
         }
@@ -2087,13 +2130,14 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
         });
         function openGuide(fighter, opener, scene) {
-          var _a4, _b2, _c2, _d2;
+          var _a4, _b2, _c2, _d2, _e2, _f;
           if (!fighter || !guideDialog.hidden) return;
           guideOpener = opener;
           guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
           const selectedRadar = guideDialog.querySelector(".guide-radar");
           const ranges = openGuide.ranges;
           selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health, fighter.moves.lightA.hits[0].damage, fighter.walk, fighter.dash, fighter.back, fighter.jump[1]], ranges) : "";
+          showGroundInputs(fighter, (_c2 = (_b2 = scene == null ? void 0 : scene.state) == null ? void 0 : _b2.fighters) == null ? void 0 : _c2[0]);
           guideRows.replaceChildren();
           for (const [slot, input] of Object.entries(moveInputs)) {
             const move = fighter.moves[slot];
@@ -2121,7 +2165,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               extra.push([fighter.moves[slot].name, (cmd.startsWith("air") ? "\u7A7A\u4E2D" : "\u5730\u9762") + dir[cmd.slice(-1)] + "\uFF0B\u91CD\u64CA"]);
             for (const [button, route] of Object.entries(fighter.voyageRunningAttacks || {}))
               extra.push([fighter.moves[route.slot].name, "\u9023\u63A8\u5169\u6B21\u524D\u65B9\u5411\uFF0C\u885D\u523A" + (route.after ? "\u6EFF " + route.after + " \u5E40\u5F8C" : "\u4E2D") + "\u6309" + (button === "light" ? "\u666E\u653B" : "\u91CD\u64CA")]);
-            for (const [slot, key] of Object.entries(((_b2 = fighter.voyageForm) == null ? void 0 : _b2.moves) || {}))
+            for (const [slot, key] of Object.entries(((_d2 = fighter.voyageForm) == null ? void 0 : _d2.moves) || {}))
               extra.push([fighter.moves[key].name, fighter.voyageForm.name + "\u578B\u614B\u30FB" + label(slot)]);
             for (const move of Object.values(fighter.moves)) {
               const hold = move.voyageHold;
@@ -2132,13 +2176,13 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
                 if (hold.middleAt) extra.push([fighter.moves[hold.middle].name, "\u6309\u4F4F" + btn + "\uFF0C\u5728\u7B2C " + hold.middleAt + "\uFF5E" + (hold.strongAt - 1) + " \u5E40\u653E\u958B"]);
                 extra.push([fighter.moves[hold.strong].name, "\u6309\u4F4F" + btn + "\u81F3\u5C11 " + hold.strongAt + " \u5E40\u518D\u653E\u958B"]);
               }
-              for (const [slot, key] of Object.entries(((_c2 = move.voyageFollow) == null ? void 0 : _c2.inputs) || {}))
+              for (const [slot, key] of Object.entries(((_e2 = move.voyageFollow) == null ? void 0 : _e2.inputs) || {}))
                 extra.push([fighter.moves[key].name, move.name + "\u547D\u4E2D\u5F8C\uFF0B" + label(slot)]);
               for (const route of move.voyageCancels || [])
                 extra.push([fighter.moves[route.to].name, move.name + (route.hitOnly ? "\u547D\u4E2D" : "\u547D\u4E2D\u6216\u88AB\u64CB") + "\u5F8C\uFF0B" + label(route.input)]);
               if (move.voyageJumpConfirm) extra.push([move.name + "\u30FB\u8DF3\u8E8D\u53D6\u6D88", (move.voyageJumpTargetAir ? "\u64CA\u98DB\u5C0D\u624B" : "\u547D\u4E2D") + "\u5F8C\u6309\u4E0A\u6216\u659C\u4E0A"]);
             }
-            if (!fighter.moves.airSpecial) extra.push([((_d2 = fighter.moves.airHeavy) == null ? void 0 : _d2.name) || fighter.moves.airLight.name, "\u7A7A\u4E2D\u6309\u62DB\u5F0F\uFF0C\u6C92\u6709\u5C0D\u61C9\u7684\u7A7A\u4E2D\u7279\u6280\u6642\u4F7F\u51FA"]);
+            if (!fighter.moves.airSpecial) extra.push([((_f = fighter.moves.airHeavy) == null ? void 0 : _f.name) || fighter.moves.airLight.name, "\u7A7A\u4E2D\u6309\u62DB\u5F0F\uFF0C\u6C92\u6709\u5C0D\u61C9\u7684\u7A7A\u4E2D\u7279\u6280\u6642\u4F7F\u51FA"]);
             const seen = new Set([...guideRows.rows].map((row) => JSON.stringify([...row.cells].map((cell) => cell.textContent))));
             for (const [name, input] of extra) {
               const key = JSON.stringify([name, input]);
@@ -2336,7 +2380,31 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               }
               post(type, data);
             }, signal: abortController.signal });
-            if (startRequest.eventId.startsWith("practice:") && startRequest.mode === "versusCpu") installPracticeSelection(app, practiceRoster);
+            if (startRequest.eventId.startsWith("practice:") && startRequest.mode === "versusCpu") {
+              let displayPracticeMove = function(now) {
+                var _a5, _b3, _c3;
+                const state = (_a5 = app.current) == null ? void 0 : _a5.state, actor = (_b3 = state == null ? void 0 : state.fighters) == null ? void 0 : _b3[0];
+                if (actor && state.phase === "fight" && actor.move) {
+                  if (actor.move !== previousMove || actor.t < lastTick) {
+                    const fighter = rosterById.get(actor.char);
+                    const formMove = actor.voyageForm && ((_c3 = fighter == null ? void 0 : fighter.voyageForm) == null ? void 0 : _c3.moves[actor.move]);
+                    const move = fighter == null ? void 0 : fighter.moves[formMove || actor.move];
+                    if (move) {
+                      readout.textContent = localized(move.name);
+                      until = now + 850;
+                    }
+                  }
+                  lastTick = actor.t;
+                }
+                previousMove = actor == null ? void 0 : actor.move;
+                readout.hidden = !(now < until && (state == null ? void 0 : state.phase) === "fight" && guideDialog.hidden);
+                if (!abortController.signal.aborted) requestAnimationFrame(displayPracticeMove);
+              };
+              installPracticeSelection(app, practiceRoster);
+              const readout = document.getElementById("practice-move");
+              let previousMove = null, lastTick = -1, until = 0;
+              requestAnimationFrame(displayPracticeMove);
+            }
             if (pendingRoomCode) (_d2 = session.updateRoom) == null ? void 0 : _d2.call(session, pendingRoomCode);
           } catch (error) {
             fail(error);

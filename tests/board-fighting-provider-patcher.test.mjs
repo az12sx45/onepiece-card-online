@@ -196,16 +196,19 @@ test('Chinese wrapping measures per character, respects scale/newlines, and reta
 test('all 53 audited fighter labels align while the scoped Caribou title leaves Franky and non-label data intact', async () => {
   const roster = JSON.parse(await readFile(new URL('../public/board-fighting/roster.json', import.meta.url), 'utf8'));
   const display = JSON.parse(await readFile(new URL('../public/board-fighting/display.json', import.meta.url), 'utf8'));
-  assert.equal(roster.source.sha256, '1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c');
+  const pack = JSON.parse(await readFile(new URL('../config/board-fighting-vendor-manifest-opfa.json', import.meta.url),'utf8'));
+  const charModule = pack.files.find(row=>row.path==='assets/characters-C7Id31YV.js');
+  assert.equal(roster.source.sha256,charModule.sha256);
+  const originalHash='1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c';
   const remote=await readFile(new URL('./fixtures/selfhost-characters-848.js',import.meta.url),'utf8');
-  assert.equal(createHash('sha256').update(remote).digest('hex'), roster.source.sha256, 'unknown provider data requires a fresh audit');
+  assert.equal(createHash('sha256').update(remote).digest('hex'), originalHash, 'unknown provider data requires a fresh audit');
   // Only the current character data module runs in a memory-only metadata VM.
   // No original source, image, simulation, or compiled mirror is written.
   const metadata = remote.replace(/^import\{n as e\}from[^;]+;/, '').replace(/export\{[^}]+\};?$/, ';globalThis.roster=Q;');
   const context = vm.createContext({ e: object => Object.defineProperties({}, Object.fromEntries(Object.entries(object).map(([key, get]) => [key, { get, enumerable: true }]))) });
   vm.runInContext(metadata, context, { timeout: 10000 });
   const original = context.roster;
-  assert.equal(original.length, 53); assert.equal(roster.fighters.length, 53); assert.equal(new Set(roster.fighters.map(row => row.id)).size, 53);
+  assert.equal(original.length, 53); assert.equal(roster.fighters.filter(row=>!row.id.startsWith('opfa-')).length,53); assert.equal(new Set(roster.fighters.map(row => row.id)).size,roster.fighters.length);
   for (const character of original) {
     const local = roster.fighters.find(row => row.id === character.id); assert(local);
     assert.equal(local.originalName, character.name); assert.equal(display[character.name], local.name);
