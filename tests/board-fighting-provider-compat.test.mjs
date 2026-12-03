@@ -18,7 +18,7 @@ const resolveIdentity=Function('sha256',source.slice(policyStart,policyEnd)+'\nr
 const legacy='one-piexel-zh-v1:fda4580ee88fae5c.74442613.2b07a7a1.4f91e9c7';
 const locale=JSON.parse(fs.readFileSync(path.join(folder,'zh-TW.json'),'utf8'));
 const displayText=fs.readFileSync(path.join(folder,'display.json'),'utf8'),display=JSON.parse(displayText);
-const roster=JSON.parse(fs.readFileSync(path.join(folder,'roster.json'),'utf8'));
+const roster=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/board-fighting-provider-848.json'),'utf8'));
 const viewer=JSON.parse(fs.readFileSync(path.join(folder,'viewer-build.json'),'utf8'));
 function manifest() {
   return reversion({protocol:1,available:true,entry:'https://www.one-piexel.gg/assets/index-BZY8ZNc4.js',
@@ -91,7 +91,7 @@ test('bootstrap freezes the resolved identity before starting the unchanged engi
   const freezeAt=source.indexOf('request = Object.freeze({...request,providerVersion:providerIdentity})',resolveAt);
   const startAt=source.indexOf('session=await startEngineSession',freezeAt);
   assert.ok(resolveAt>=0&&freezeAt>resolveAt&&startAt>freezeAt);
-  assert.ok(source.includes("if (manifest.viewerBuild !== __PO_FIGHTING_BUILD__)"));
+  assert.ok(source.includes("if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||"));
   assert.match(source,/await verifySelfHostCode\(resources,/);
   assert.ok(source.includes('const source=verifiedCode.get(resources.entry)'));
   assert(source.indexOf('await verifySelfHostCode(resources,')<source.indexOf('const source=verifiedCode.get(resources.entry)'));

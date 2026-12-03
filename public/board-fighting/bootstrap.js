@@ -104,6 +104,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4","count":114,"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce","count":53,"pack":"one-piexel-848d-7cc20484d6f219cc","manifest":"2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731","rosterHash":"06973b3a36bd5ef8f67ec0234eca438fe3422d6305e2783fe66f73fb7fadbd69"},
   {
     "build": "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
@@ -357,6 +358,82 @@ function createTouchControls(root) {
     target.addEventListener(type, callback, options);
     removers.push(() => target.removeEventListener(type, callback, options));
   };
+  // Logical buttons belong to the HUD. The engine may have different key bindings.
+  let readFighter = () => null, bindings = null;
+  const defaultCodes = [
+    {KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyC:'light',KeyV:'heavy',KeyB:'special',KeyF:'throwKey',KeyG:'ultimate',KeyH:'ultimate2'},
+    {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyJ:'light',KeyK:'heavy',KeyL:'special',KeyU:'throwKey',KeyI:'ultimate',KeyO:'ultimate2'}
+  ];
+  const emitted = new Map();
+  function sendKey(code, down) {
+    if (down) {
+      const side = Object.hasOwn(defaultCodes[1],code) ? 1 : 0;
+      const mapped = bindings?.[side]?.[defaultCodes[side][code]]?.[0] || code;
+      const alreadyDown = [...emitted.values()].includes(mapped);
+      emitted.set(code,mapped);
+      if (!alreadyDown) press(mapped,true);
+    } else {
+      const mapped = emitted.get(code);
+      emitted.delete(code);
+      if (mapped && ![...emitted.values()].includes(mapped)) press(mapped,false);
+    }
+  }
+  const hint = document.getElementById('touch-move-hint');
+  let hintTimer;
+  function showHint(message) {
+    if (!hint) return;
+    clearTimeout(hintTimer);
+    hint.textContent = message;
+    hint.hidden = false;
+    hintTimer = setTimeout(() => {hint.hidden = true;},1800);
+  }
+  function finisher(stick) {
+    const codes = pointers.get(stick.pointerId)?.codes;
+    const side = stick.element.closest('[data-control-side]').dataset.controlSide === 'p2' ? 1 : 0;
+    const ctx = readFighter(side);
+    const directional = !!codes?.size;
+    if (!ctx?.definition?.id.startsWith('opfa-')) return {super:directional,label:directional?'超必':'必殺'};
+    const {definition, actor, state} = ctx;
+    const axis = stick.element.dataset;
+    const h = (Number(!!codes?.has(axis.right)) - Number(!!codes?.has(axis.left))) * actor.facing;
+    const v = Number(!!codes?.has(axis.up)) - Number(!!codes?.has(axis.down));
+    const dir = 5 + h + 3*v;
+    const variant = actor.y === 0 && definition.voyageUltimateInputs?.[dir];
+    const base = definition.moves;
+    const forms = actor.voyageForm && definition.voyageForm;
+    function moveFor(slot) {
+      if (!forms) return base[slot];
+      const key = (actor.voyageShortHop && forms.shortHopMoves?.[slot]) || forms.moves[slot];
+      return base[key || (slot==='team_call' ? slot : '')];
+    }
+    const useSuper = !variant && directional && !!moveFor('ultimate2');
+    const slot = variant || (useSuper?'ultimate2':'ultimate');
+    const move = moveFor(slot);
+    if (!move) {
+      const directions = Object.keys(definition.voyageUltimateInputs || {});
+      return {label:directions.length?'方向技':'未收錄',hint:directions.length
+        ? '方向技：'+directions.map(n=>({'2':'下','4':'後','6':'前'}[n] || n)+'＋必殺').join('、')
+        : '這個角色版本目前沒有收錄此必殺技。'};
+    }
+    const label = variant ? (slot==='team_call'?'搭檔':slot==='ultimate2'?'超必':'必殺') : (useSuper?'超必':'必殺');
+    let reason = '';
+    if (move.cost && !(state.training && state.fullMeter!==false) && actor.meter<move.cost)
+      reason = move.name+'需要 '+move.cost+' 氣力，目前 '+actor.meter+'。';
+    else if (slot==='gearSecond' && (actor.voyageGearActive || actor.voyageGearCharge!==definition.voyageGear?.capacity))
+      reason = actor.voyageGearActive?'二檔已啟動。':'二檔尚在恢復中。';
+    else if (slot==='team_call' && (actor.voyageReserveHP<=0 || (definition.voyageCrew?.baseOnly && actor.voyageForm)))
+      reason = actor.voyageReserveHP<=0?'搭檔體力不足。':'請先回到基本型態，再呼叫搭檔。';
+    return {super:useSuper,label,hint:reason};
+  }
+  function refreshLabels() {
+    for (const [index,stick] of sticks.entries()) {
+      const command = finisher(stick);
+      stick.finisher.textContent = command.label;
+      const ctx = readFighter(index);
+      const grab = stick.element.closest('[data-control-side]').querySelector('.throw');
+      if (grab) grab.textContent = ctx?.definition?.id.startsWith('opfa-') && !ctx.definition.moves.throw ? '無投技' : '投技';
+    }
+  }
   const isHeldByOther = (code, pointerId) => [...pointers.entries()].some(([id, pointer]) => id !== pointerId && pointer.codes.has(code));
   function setCodes(pointerId, codes) {
     const pointer = pointers.get(pointerId);
@@ -364,9 +441,9 @@ function createTouchControls(root) {
     const previous = pointer.codes;
     pointer.codes = new Set(codes);
     const stick = sticks.find(entry => entry.element === pointer.element);
-    if (stick) stick.finisher.textContent = codes.length ? '超必' : '必殺';
-    for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) press(code, false);
-    for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) press(code, true);
+    if (stick) refreshLabels();
+    for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, false);
+    for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, true);
   }
   function releasePointer(pointerId) {
     const pointer = pointers.get(pointerId);
@@ -436,9 +513,21 @@ function createTouchControls(root) {
     on(button,'pointerdown',event => {
       if (!capture(button,event)) return;
       const stick = button.dataset.superCode && sticks.find(entry => entry.finisher === button);
-      const directional = stick && pointers.get(stick.pointerId)?.codes.size > 0;
+      const command = stick ? finisher(stick) : null;
+      if (command) {
+        stick.finisher.textContent = command.label;
+        if (command.hint) showHint(command.hint);
+        if (command.super === undefined) return;
+      } else if (button.classList.contains('throw')) {
+        const side = button.closest('[data-control-side]').dataset.controlSide === 'p2' ? 1 : 0;
+        const ctx = readFighter(side);
+        if (ctx?.definition?.id.startsWith('opfa-') && !ctx.definition.moves.throw) {
+          showHint('這個角色版本目前沒有收錄投技。');
+          return;
+        }
+      }
       // Latch the action until this finger lifts, even when the stick returns to neutral.
-      setCodes(event.pointerId,[directional ? button.dataset.superCode : button.dataset.code]);
+      setCodes(event.pointerId,[command?.super ? button.dataset.superCode : button.dataset.code]);
     });
     for (const type of ['pointerup','pointercancel','lostpointercapture']) on(button,type,event => releasePointer(event.pointerId));
   });
@@ -449,13 +538,19 @@ function createTouchControls(root) {
   function setPhase(phase) {
     releaseAll();
     document.body.dataset.fightingPhase = phase;
+    if (hint) hint.hidden = true;
+    refreshLabels();
   }
   const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
   const playable = host?.request?.role !== 'spectator' && host?.request?.mode !== 'cpuVsCpu';
   document.body.classList.toggle('touch-mode',touch);
   root.hidden = !touch || !playable;
   setPhase('menu');
-  return { releaseAll, setPhase, dispose() { if (disposed) return; releaseAll(); disposed=true; removers.forEach(remove=>remove()); } };
+  return { releaseAll, setPhase, configure(getFighter, keys) {
+    readFighter = getFighter;
+    bindings = keys;
+    refreshLabels();
+  }, dispose() { if (disposed) return; releaseAll(); disposed=true; clearTimeout(hintTimer); removers.forEach(remove=>remove()); } };
 }
 function fitViewport() {
   const viewport = window.visualViewport;
@@ -530,8 +625,8 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-694696f300817447' ||
-      currentManifest.selfHost.manifestSha256 !== '585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60' ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-da7173153e701232' ||
+      currentManifest.selfHost.manifestSha256 !== 'dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92' ||
       await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
@@ -540,7 +635,7 @@ async function initialize() {
   if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic=historicTournaments[0];
   if(historic){
     if(request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
-    const fighters=currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
+    const fighters=historic.count===currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
     if(await sha256(JSON.stringify(fighters))!==historic.rosterHash)throw new Error('舊賽事名冊驗證失敗。');
     const prefix=new URL('./vendor/'+historic.pack+'/',featureBase);
     const engine=contractTools.SELFHOST_ENGINE;
@@ -596,7 +691,7 @@ async function initialize() {
   "throw": "近身・投技",
   "throwBack": "近身・後 ＋ 投技",
   "ultimate": "必殺・1 格氣",
-  "ultimate2": "超必・2 格氣"
+  "ultimate2": "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。"
 };
   let guideScene, previousPause, guideOpener;
   function closeGuide() {
@@ -637,6 +732,50 @@ async function initialize() {
       const row = guideRows.insertRow();
       row.insertCell().textContent = display[move.name] || move.name;
       row.insertCell().textContent = input;
+    }
+    if (fighter.id.startsWith('opfa-')) {
+      const label = (slot) => moveInputs[slot] || ({crouchHeavyFwd:'斜前下＋重擊'}[slot]) || slot;
+      const dir = {'1':'斜後下','2':'下','3':'斜前下','4':'後','6':'前'};
+      const extra = [...(fighter.voyageGuide || [])];
+      for (const [key,slot] of Object.entries(fighter.voyageUltimateInputs || {})) {
+        const move = fighter.moves[slot];
+        const meter = move.cost ? '，需 '+move.cost+' 氣力' : '';
+        const ally = slot==='team_call' && practiceRoster.find(row=>row.id===fighter.voyageCrew?.ally);
+        const title = ally ? move.name+'・搭檔 '+ally.name : move.name;
+        const condition = ally ? '；搭檔可出場，首擊命中後接續。' : '';
+        extra.push([title,'地面'+dir[key]+'＋必殺'+meter+condition]);
+      }
+      for (const [cmd,slot] of Object.entries(fighter.voyageStrengths || {}))
+        extra.push([fighter.moves[slot].name,(cmd.startsWith('air')?'空中':'地面')+dir[cmd.slice(-1)]+'＋重擊']);
+      for (const [button,route] of Object.entries(fighter.voyageRunningAttacks || {}))
+        extra.push([fighter.moves[route.slot].name,'連推兩次前方向，衝刺'+(route.after?'滿 '+route.after+' 幀後':'中')+'按'+(button==='light'?'普攻':'重擊')]);
+      for (const [slot,key] of Object.entries(fighter.voyageForm?.moves || {}))
+        extra.push([fighter.moves[key].name,fighter.voyageForm.name+'型態・'+label(slot)]);
+      for (const move of Object.values(fighter.moves)) {
+        const hold = move.voyageHold;
+        if (hold && hold.tap !== hold.strong) {
+          const btn = {16:'普攻',32:'重擊',64:'招式'}[hold.button];
+          const first = hold.middleAt ?? hold.strongAt;
+          extra.push([fighter.moves[hold.tap].name,move.name+'時按住'+btn+'，在第 '+first+' 幀前放開']);
+          if (hold.middleAt) extra.push([fighter.moves[hold.middle].name,'按住'+btn+'，在第 '+hold.middleAt+'～'+(hold.strongAt-1)+' 幀放開']);
+          extra.push([fighter.moves[hold.strong].name,'按住'+btn+'至少 '+hold.strongAt+' 幀再放開']);
+        }
+        for (const [slot,key] of Object.entries(move.voyageFollow?.inputs || {}))
+          extra.push([fighter.moves[key].name,move.name+'命中後＋'+label(slot)]);
+        for (const route of move.voyageCancels || [])
+          extra.push([fighter.moves[route.to].name,move.name+(route.hitOnly?'命中':'命中或被擋')+'後＋'+label(route.input)]);
+        if (move.voyageJumpConfirm) extra.push([move.name+'・跳躍取消',(move.voyageJumpTargetAir?'擊飛對手':'命中')+'後按上或斜上']);
+      }
+      if (!fighter.moves.airSpecial) extra.push([fighter.moves.airHeavy?.name || fighter.moves.airLight.name,'空中按招式，沒有對應的空中特技時使出']);
+      const seen = new Set([...guideRows.rows].map(row=>JSON.stringify([...row.cells].map(cell=>cell.textContent))));
+      for (const [name,input] of extra) {
+        const key = JSON.stringify([name,input]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const row = guideRows.insertRow();
+        row.insertCell().textContent = name;
+        row.insertCell().textContent = input;
+      }
     }
     releaseInputs();
     if (scene) { previousPause = scene.paused; scene.paused = true; }
@@ -777,6 +916,14 @@ async function initialize() {
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
       if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b')installSignatureEffects(app,practiceRoster);
+      const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
+      touchControls.configure(side=>{
+        const scene=app.current ?? app.scene;
+        const state=scene?.rb?.state ?? scene?.state;
+        const localSide=request.mode==='online' ? (scene?.session?.side ?? (request.role==='guest'?1:0)) : side;
+        const actor=state?.fighters?.[localSide];
+        return actor && {actor,state,definition:rosterById.get(actor.char)};
+      },modules.app?.g);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;

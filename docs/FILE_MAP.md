@@ -2832,3 +2832,8 @@ scripts/opfa/source_melee.py 讀取蹲重擊兩個依前一動作而互斥的判
 scripts/opfa/cpu-confirm.js 依角色目前動作、朝向與接觸狀態送出 CPU 按鍵。crew_attacks.py 將其接進既有 CPU 模組。form-route.js 在空中取消視窗辨認空中輕擊與重擊。check-jet-charge.mjs 驗魯夫二檔的三段蓄力與回放，check-contact-inputs.mjs 會把空中起手放在實際離地高度。build_presentation.py 把蓄力的按鈕和放開時間寫入兩端招式表。逐角結果位於 D:/Codex_QA/board-opfa-foxy-20261203/roster-wide/61個角色與招式驗收-r44.csv。
 
 scripts/opfa/check-air-confirms.mjs 使用地面起跳後的實際命中事件與按鍵重播，核對 10 個角色的空中追擊。
+
+
+## 2026-12-03　佛克西新角色操作修正
+
+public/board-fighting/bootstrap.js 管理搖桿方向、必殺鍵、操作提示與練習招式表。scripts/opfa/build-control-pack.py 從 R44 逐檔核對並建立輸入修正版，scripts/opfa/check-control-slots.mjs 比較實際出招。scripts/opfa/update-control-runtime.py 更新手機已簽遊戲程式的原始候選檔。server/board-fighting-self-host.js 與 board-fighting-provider.js 路由新舊對戰資源，config 下的 -opfa-r44.json 兩檔保留舊場次。

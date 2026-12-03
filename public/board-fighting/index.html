@@ -126,7 +126,8 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
 #practice-guide .guide-radar{height:calc(100% - 48px)}#practice-guide .guide-radar svg{height:100%;width:100%}
 #practice-guide td,#practice-guide th{padding:3px 8px}#practice-guide p{margin:3px 0}
 .practice-roster [hidden],.guide-scroll [hidden]{display:none!important}
-</style>
+#touch-move-hint{position:absolute;z-index:26;bottom:18%;left:50%;transform:translateX(-50%);max-width:68%;padding:.45em .85em;background:#101a2ae8;border-radius:.5em;color:#ffe4a9;text-align:center;font-size:clamp(12px,2.8vh,17px);pointer-events:none}
+  </style>
 </head>
 <body>
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
@@ -136,6 +137,7 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
   <div id="identity"></div>
   <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>
   <section id="status" aria-live="polite"><h1>海賊格鬥祭</h1><p id="status-text">正在準備對戰…</p><button id="begin" type="button" hidden>準備上場</button></section>
+  <output id="touch-move-hint" role="status" hidden></output>
   <div id="touch" hidden aria-label="手機格鬥操控">
     <div class="player-controls" data-control-side="p1">
       <div class="joystick" data-joystick data-up="KeyW" data-down="KeyS" data-left="KeyA" data-right="KeyD" role="group" aria-label="玩家一方向搖桿"><span class="joystick-thumb" aria-hidden="true"></span></div>

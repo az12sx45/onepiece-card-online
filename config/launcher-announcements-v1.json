@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 143,
+  "revision": 144,
   "announcements": [
+    {
+      "id": "board-20261203-foxy-control-update22",
+      "status": "published",
+      "publishedAt": "2026-12-03T03:50:46.717Z",
+      "scope": "board",
+      "category": "update",
+      "version": "佛克西操作修正／iOS v072 Update 22",
+      "title": "新世界航海錄｜佛克西新角色操作修正",
+      "summary": "修正部分新角色按方向與招式鍵時無法出招。",
+      "body": [
+        "已修正喬茲前＋招式、魯夫下＋必殺變二檔、卡古前＋必殺的搭檔技等輸入。",
+        "iOS 請在原 v072 App 下載管理更新至 Update 22，再完全關閉並重開。Windows 關閉並重開格鬥畫面即可。",
+        "仍有 28 個角色版本缺少已實作的必殺，遊戲內招式表會標示。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-9c45fe38dbe5ba9d"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261203-foxy-r44-ios-playtest",
       "status": "published",
@@ -2297,29 +2320,6 @@
         "搏魚時左、右、上方向提示更常出現。看準魚勢按方向鍵或在海面拖甩；按對後會獲得短暫收線助力，畫面顯示剩餘秒數，這段時間魚較難把線拉走，也較容易被捲近。",
         "甩動釣竿加入有方向感的揮動聲，命中與失誤仍各有回饋聲。線輪耐壓與魚距仍以伺服器數值為準，錯向或錯過提示依原規則受罰。",
         "重新啟動啟動器即可取得簽署內容差分更新；釣魚不用重新安裝。魚種、魚餌、釣點、漁獲收藏、釣竿改裝、商城金幣與三款桌遊規則維持原樣。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r11-fishing-audio-continuity",
-      "status": "published",
-      "publishedAt": "2026-10-04T00:55:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r11",
-      "title": "海釣線輪聲更連續｜方向提示與甩竿回饋",
-      "summary": "收線、魚拉走線改為連續的線輪聲；左、右、上有不同合成提示，命中與失誤也聽得出來。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "千陽號上釣魚的航海王主題插圖，海面有魚造成的水花"
-      },
-      "body": [
-        "搏魚收線和魚把線拉走時，原有兩段線輪音效改為可連續播放的版本，跟著魚線方向與速度變化；換向時舊聲淡出、新聲淡入，停下來便收束。",
-        "魚勢出現左、右或上甩竿機會時，各方向以本作合成音做出可辨別的提示；甩竿後命中與失誤也有不同的合成短音。判斷時機仍以畫面的魚勢提示與線輪耐壓讀數為準，聲音不會改變釣魚判定。",
-        "這次參考了你提供的 APK 釣魚事件分層與觸發時機；公開版仍只使用可作為遊戲內容使用的 Pixabay 節選及本作合成音，沒有放入 APK 原音檔。重新啟動啟動器取得簽署內容差分更新；魚種、釣點、漁獲、釣竿改裝、金幣與三款桌遊規則不變。"
       ],
       "requiredRelease": {
         "kind": "launcher",

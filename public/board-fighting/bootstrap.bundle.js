@@ -594,7 +594,7 @@
       Object.freeze(SELFHOST_ENGINE.entry);
       for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
       Object.freeze(SELFHOST_ENGINE.modules);
-      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-694696f300817447": { "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" } });
+      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-694696f300817447": { "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-da7173153e701232": { "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" } });
       var HASH = /^[a-f0-9]{64}$/;
       var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
       function selfHostError() {
@@ -1389,6 +1389,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4", "count": 114, "pack": "one-piexel-848d-694696f300817447", "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce", "count": 53, "pack": "one-piexel-848d-7cc20484d6f219cc", "manifest": "2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731", "rosterHash": "06973b3a36bd5ef8f67ec0234eca438fe3422d6305e2783fe66f73fb7fadbd69" },
         {
           "build": "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
@@ -1678,6 +1679,85 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           target.addEventListener(type, callback, options);
           removers.push(() => target.removeEventListener(type, callback, options));
         };
+        let readFighter = () => null, bindings = null;
+        const defaultCodes = [
+          { KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right", KeyC: "light", KeyV: "heavy", KeyB: "special", KeyF: "throwKey", KeyG: "ultimate", KeyH: "ultimate2" },
+          { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyJ: "light", KeyK: "heavy", KeyL: "special", KeyU: "throwKey", KeyI: "ultimate", KeyO: "ultimate2" }
+        ];
+        const emitted = /* @__PURE__ */ new Map();
+        function sendKey(code, down) {
+          var _a4, _b2;
+          if (down) {
+            const side = Object.hasOwn(defaultCodes[1], code) ? 1 : 0;
+            const mapped = ((_b2 = (_a4 = bindings == null ? void 0 : bindings[side]) == null ? void 0 : _a4[defaultCodes[side][code]]) == null ? void 0 : _b2[0]) || code;
+            const alreadyDown = [...emitted.values()].includes(mapped);
+            emitted.set(code, mapped);
+            if (!alreadyDown) press(mapped, true);
+          } else {
+            const mapped = emitted.get(code);
+            emitted.delete(code);
+            if (mapped && ![...emitted.values()].includes(mapped)) press(mapped, false);
+          }
+        }
+        const hint = document.getElementById("touch-move-hint");
+        let hintTimer;
+        function showHint(message) {
+          if (!hint) return;
+          clearTimeout(hintTimer);
+          hint.textContent = message;
+          hint.hidden = false;
+          hintTimer = setTimeout(() => {
+            hint.hidden = true;
+          }, 1800);
+        }
+        function finisher2(stick) {
+          var _a4, _b2, _c2, _d, _e;
+          const codes = (_a4 = pointers.get(stick.pointerId)) == null ? void 0 : _a4.codes;
+          const side = stick.element.closest("[data-control-side]").dataset.controlSide === "p2" ? 1 : 0;
+          const ctx = readFighter(side);
+          const directional = !!(codes == null ? void 0 : codes.size);
+          if (!((_b2 = ctx == null ? void 0 : ctx.definition) == null ? void 0 : _b2.id.startsWith("opfa-"))) return { super: directional, label: directional ? "\u8D85\u5FC5" : "\u5FC5\u6BBA" };
+          const { definition, actor, state } = ctx;
+          const axis = stick.element.dataset;
+          const h = (Number(!!(codes == null ? void 0 : codes.has(axis.right))) - Number(!!(codes == null ? void 0 : codes.has(axis.left)))) * actor.facing;
+          const v = Number(!!(codes == null ? void 0 : codes.has(axis.up))) - Number(!!(codes == null ? void 0 : codes.has(axis.down)));
+          const dir = 5 + h + 3 * v;
+          const variant = actor.y === 0 && ((_c2 = definition.voyageUltimateInputs) == null ? void 0 : _c2[dir]);
+          const base = definition.moves;
+          const forms = actor.voyageForm && definition.voyageForm;
+          function moveFor(slot2) {
+            var _a5;
+            if (!forms) return base[slot2];
+            const key = actor.voyageShortHop && ((_a5 = forms.shortHopMoves) == null ? void 0 : _a5[slot2]) || forms.moves[slot2];
+            return base[key || (slot2 === "team_call" ? slot2 : "")];
+          }
+          const useSuper = !variant && directional && !!moveFor("ultimate2");
+          const slot = variant || (useSuper ? "ultimate2" : "ultimate");
+          const move = moveFor(slot);
+          if (!move) {
+            const directions = Object.keys(definition.voyageUltimateInputs || {});
+            return { label: directions.length ? "\u65B9\u5411\u6280" : "\u672A\u6536\u9304", hint: directions.length ? "\u65B9\u5411\u6280\uFF1A" + directions.map((n) => ({ "2": "\u4E0B", "4": "\u5F8C", "6": "\u524D" }[n] || n) + "\uFF0B\u5FC5\u6BBA").join("\u3001") : "\u9019\u500B\u89D2\u8272\u7248\u672C\u76EE\u524D\u6C92\u6709\u6536\u9304\u6B64\u5FC5\u6BBA\u6280\u3002" };
+          }
+          const label = variant ? slot === "team_call" ? "\u642D\u6A94" : slot === "ultimate2" ? "\u8D85\u5FC5" : "\u5FC5\u6BBA" : useSuper ? "\u8D85\u5FC5" : "\u5FC5\u6BBA";
+          let reason = "";
+          if (move.cost && !(state.training && state.fullMeter !== false) && actor.meter < move.cost)
+            reason = move.name + "\u9700\u8981 " + move.cost + " \u6C23\u529B\uFF0C\u76EE\u524D " + actor.meter + "\u3002";
+          else if (slot === "gearSecond" && (actor.voyageGearActive || actor.voyageGearCharge !== ((_d = definition.voyageGear) == null ? void 0 : _d.capacity)))
+            reason = actor.voyageGearActive ? "\u4E8C\u6A94\u5DF2\u555F\u52D5\u3002" : "\u4E8C\u6A94\u5C1A\u5728\u6062\u5FA9\u4E2D\u3002";
+          else if (slot === "team_call" && (actor.voyageReserveHP <= 0 || ((_e = definition.voyageCrew) == null ? void 0 : _e.baseOnly) && actor.voyageForm))
+            reason = actor.voyageReserveHP <= 0 ? "\u642D\u6A94\u9AD4\u529B\u4E0D\u8DB3\u3002" : "\u8ACB\u5148\u56DE\u5230\u57FA\u672C\u578B\u614B\uFF0C\u518D\u547C\u53EB\u642D\u6A94\u3002";
+          return { super: useSuper, label, hint: reason };
+        }
+        function refreshLabels() {
+          var _a4;
+          for (const [index, stick] of sticks.entries()) {
+            const command = finisher2(stick);
+            stick.finisher.textContent = command.label;
+            const ctx = readFighter(index);
+            const grab = stick.element.closest("[data-control-side]").querySelector(".throw");
+            if (grab) grab.textContent = ((_a4 = ctx == null ? void 0 : ctx.definition) == null ? void 0 : _a4.id.startsWith("opfa-")) && !ctx.definition.moves.throw ? "\u7121\u6295\u6280" : "\u6295\u6280";
+          }
+        }
         const isHeldByOther = (code, pointerId) => [...pointers.entries()].some(([id, pointer]) => id !== pointerId && pointer.codes.has(code));
         function setCodes(pointerId, codes) {
           const pointer = pointers.get(pointerId);
@@ -1685,9 +1765,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const previous = pointer.codes;
           pointer.codes = new Set(codes);
           const stick = sticks.find((entry) => entry.element === pointer.element);
-          if (stick) stick.finisher.textContent = codes.length ? "\u8D85\u5FC5" : "\u5FC5\u6BBA";
-          for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) press(code, false);
-          for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) press(code, true);
+          if (stick) refreshLabels();
+          for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, false);
+          for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, true);
         }
         function releasePointer(pointerId) {
           var _a4, _b2;
@@ -1772,8 +1852,20 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             var _a4;
             if (!capture(button, event)) return;
             const stick = button.dataset.superCode && sticks.find((entry) => entry.finisher === button);
-            const directional = stick && ((_a4 = pointers.get(stick.pointerId)) == null ? void 0 : _a4.codes.size) > 0;
-            setCodes(event.pointerId, [directional ? button.dataset.superCode : button.dataset.code]);
+            const command = stick ? finisher2(stick) : null;
+            if (command) {
+              stick.finisher.textContent = command.label;
+              if (command.hint) showHint(command.hint);
+              if (command.super === void 0) return;
+            } else if (button.classList.contains("throw")) {
+              const side = button.closest("[data-control-side]").dataset.controlSide === "p2" ? 1 : 0;
+              const ctx = readFighter(side);
+              if (((_a4 = ctx == null ? void 0 : ctx.definition) == null ? void 0 : _a4.id.startsWith("opfa-")) && !ctx.definition.moves.throw) {
+                showHint("\u9019\u500B\u89D2\u8272\u7248\u672C\u76EE\u524D\u6C92\u6709\u6536\u9304\u6295\u6280\u3002");
+                return;
+              }
+            }
+            setCodes(event.pointerId, [(command == null ? void 0 : command.super) ? button.dataset.superCode : button.dataset.code]);
           });
           for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) on(button, type, (event) => releasePointer(event.pointerId));
         });
@@ -1784,16 +1876,23 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         function setPhase(phase) {
           releaseAll();
           document.body.dataset.fightingPhase = phase;
+          if (hint) hint.hidden = true;
+          refreshLabels();
         }
         const touch = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0;
         const playable = ((_b = host == null ? void 0 : host.request) == null ? void 0 : _b.role) !== "spectator" && ((_c = host == null ? void 0 : host.request) == null ? void 0 : _c.mode) !== "cpuVsCpu";
         document.body.classList.toggle("touch-mode", touch);
         root.hidden = !touch || !playable;
         setPhase("menu");
-        return { releaseAll, setPhase, dispose() {
+        return { releaseAll, setPhase, configure(getFighter, keys) {
+          readFighter = getFighter;
+          bindings = keys;
+          refreshLabels();
+        }, dispose() {
           if (disposed) return;
           releaseAll();
           disposed = true;
+          clearTimeout(hintTimer);
           removers.forEach((remove) => remove());
         } };
       }
@@ -1895,7 +1994,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-694696f300817447" || currentManifest.selfHost.manifestSha256 !== "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-da7173153e701232" || currentManifest.selfHost.manifestSha256 !== "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -1903,7 +2002,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic = historicTournaments[0];
         if (historic) {
           if (request.eventId.startsWith("practice:")) throw new Error("\u7DF4\u7FD2\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u91CD\u65B0\u9078\u89D2\u3002");
-          const fighters = currentManifest.fighters.slice(0, 53).concat(retiredFighters.slice(0, historic.count - 53));
+          const fighters = historic.count === currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0, 53).concat(retiredFighters.slice(0, historic.count - 53));
           if (await sha256(JSON.stringify(fighters)) !== historic.rosterHash) throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
           const prefix = new URL("./vendor/" + historic.pack + "/", featureBase);
           const engine = import_provider_contract2.default.SELFHOST_ENGINE;
@@ -1960,7 +2059,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           "throw": "\u8FD1\u8EAB\u30FB\u6295\u6280",
           "throwBack": "\u8FD1\u8EAB\u30FB\u5F8C \uFF0B \u6295\u6280",
           "ultimate": "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
-          "ultimate2": "\u8D85\u5FC5\u30FB2 \u683C\u6C23"
+          "ultimate2": "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002"
         };
         let guideScene, previousPause, guideOpener;
         function closeGuide() {
@@ -1988,7 +2087,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
         });
         function openGuide(fighter, opener, scene) {
-          var _a4;
+          var _a4, _b2, _c2, _d2;
           if (!fighter || !guideDialog.hidden) return;
           guideOpener = opener;
           guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
@@ -2002,6 +2101,53 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             const row = guideRows.insertRow();
             row.insertCell().textContent = display[move.name] || move.name;
             row.insertCell().textContent = input;
+          }
+          if (fighter.id.startsWith("opfa-")) {
+            const label = (slot) => moveInputs[slot] || { crouchHeavyFwd: "\u659C\u524D\u4E0B\uFF0B\u91CD\u64CA" }[slot] || slot;
+            const dir = { "1": "\u659C\u5F8C\u4E0B", "2": "\u4E0B", "3": "\u659C\u524D\u4E0B", "4": "\u5F8C", "6": "\u524D" };
+            const extra = [...fighter.voyageGuide || []];
+            for (const [key, slot] of Object.entries(fighter.voyageUltimateInputs || {})) {
+              const move = fighter.moves[slot];
+              const meter = move.cost ? "\uFF0C\u9700 " + move.cost + " \u6C23\u529B" : "";
+              const ally = slot === "team_call" && practiceRoster.find((row) => {
+                var _a5;
+                return row.id === ((_a5 = fighter.voyageCrew) == null ? void 0 : _a5.ally);
+              });
+              const title = ally ? move.name + "\u30FB\u642D\u6A94 " + ally.name : move.name;
+              const condition = ally ? "\uFF1B\u642D\u6A94\u53EF\u51FA\u5834\uFF0C\u9996\u64CA\u547D\u4E2D\u5F8C\u63A5\u7E8C\u3002" : "";
+              extra.push([title, "\u5730\u9762" + dir[key] + "\uFF0B\u5FC5\u6BBA" + meter + condition]);
+            }
+            for (const [cmd, slot] of Object.entries(fighter.voyageStrengths || {}))
+              extra.push([fighter.moves[slot].name, (cmd.startsWith("air") ? "\u7A7A\u4E2D" : "\u5730\u9762") + dir[cmd.slice(-1)] + "\uFF0B\u91CD\u64CA"]);
+            for (const [button, route] of Object.entries(fighter.voyageRunningAttacks || {}))
+              extra.push([fighter.moves[route.slot].name, "\u9023\u63A8\u5169\u6B21\u524D\u65B9\u5411\uFF0C\u885D\u523A" + (route.after ? "\u6EFF " + route.after + " \u5E40\u5F8C" : "\u4E2D") + "\u6309" + (button === "light" ? "\u666E\u653B" : "\u91CD\u64CA")]);
+            for (const [slot, key] of Object.entries(((_b2 = fighter.voyageForm) == null ? void 0 : _b2.moves) || {}))
+              extra.push([fighter.moves[key].name, fighter.voyageForm.name + "\u578B\u614B\u30FB" + label(slot)]);
+            for (const move of Object.values(fighter.moves)) {
+              const hold = move.voyageHold;
+              if (hold && hold.tap !== hold.strong) {
+                const btn = { 16: "\u666E\u653B", 32: "\u91CD\u64CA", 64: "\u62DB\u5F0F" }[hold.button];
+                const first = hold.middleAt ?? hold.strongAt;
+                extra.push([fighter.moves[hold.tap].name, move.name + "\u6642\u6309\u4F4F" + btn + "\uFF0C\u5728\u7B2C " + first + " \u5E40\u524D\u653E\u958B"]);
+                if (hold.middleAt) extra.push([fighter.moves[hold.middle].name, "\u6309\u4F4F" + btn + "\uFF0C\u5728\u7B2C " + hold.middleAt + "\uFF5E" + (hold.strongAt - 1) + " \u5E40\u653E\u958B"]);
+                extra.push([fighter.moves[hold.strong].name, "\u6309\u4F4F" + btn + "\u81F3\u5C11 " + hold.strongAt + " \u5E40\u518D\u653E\u958B"]);
+              }
+              for (const [slot, key] of Object.entries(((_c2 = move.voyageFollow) == null ? void 0 : _c2.inputs) || {}))
+                extra.push([fighter.moves[key].name, move.name + "\u547D\u4E2D\u5F8C\uFF0B" + label(slot)]);
+              for (const route of move.voyageCancels || [])
+                extra.push([fighter.moves[route.to].name, move.name + (route.hitOnly ? "\u547D\u4E2D" : "\u547D\u4E2D\u6216\u88AB\u64CB") + "\u5F8C\uFF0B" + label(route.input)]);
+              if (move.voyageJumpConfirm) extra.push([move.name + "\u30FB\u8DF3\u8E8D\u53D6\u6D88", (move.voyageJumpTargetAir ? "\u64CA\u98DB\u5C0D\u624B" : "\u547D\u4E2D") + "\u5F8C\u6309\u4E0A\u6216\u659C\u4E0A"]);
+            }
+            if (!fighter.moves.airSpecial) extra.push([((_d2 = fighter.moves.airHeavy) == null ? void 0 : _d2.name) || fighter.moves.airLight.name, "\u7A7A\u4E2D\u6309\u62DB\u5F0F\uFF0C\u6C92\u6709\u5C0D\u61C9\u7684\u7A7A\u4E2D\u7279\u6280\u6642\u4F7F\u51FA"]);
+            const seen = new Set([...guideRows.rows].map((row) => JSON.stringify([...row.cells].map((cell) => cell.textContent))));
+            for (const [name, input] of extra) {
+              const key = JSON.stringify([name, input]);
+              if (seen.has(key)) continue;
+              seen.add(key);
+              const row = guideRows.insertRow();
+              row.insertCell().textContent = name;
+              row.insertCell().textContent = input;
+            }
           }
           releaseInputs();
           if (scene) {
@@ -2158,7 +2304,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
         let modulePromise;
         const onApp = async (app) => {
-          var _a4, _b2, _c2;
+          var _a4, _b2, _c2, _d2;
           if (capturedApp) return;
           capturedApp = app;
           document.documentElement.lang = "zh-Hant";
@@ -2172,6 +2318,15 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             });
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
             if (manifest.selfHost.pack === "one-piexel-848d-05f818462466d60b") installSignatureEffects(app, practiceRoster);
+            const rosterById = new Map(practiceRoster.map((fighter) => [fighter.id, fighter]));
+            touchControls.configure((side) => {
+              var _a5, _b3, _c3;
+              const scene = app.current ?? app.scene;
+              const state = ((_a5 = scene == null ? void 0 : scene.rb) == null ? void 0 : _a5.state) ?? (scene == null ? void 0 : scene.state);
+              const localSide = request.mode === "online" ? ((_b3 = scene == null ? void 0 : scene.session) == null ? void 0 : _b3.side) ?? (request.role === "guest" ? 1 : 0) : side;
+              const actor = (_c3 = state == null ? void 0 : state.fighters) == null ? void 0 : _c3[localSide];
+              return actor && { actor, state, definition: rosterById.get(actor.char) };
+            }, (_c2 = modules.app) == null ? void 0 : _c2.g);
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
@@ -2182,7 +2337,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               post(type, data);
             }, signal: abortController.signal });
             if (startRequest.eventId.startsWith("practice:") && startRequest.mode === "versusCpu") installPracticeSelection(app, practiceRoster);
-            if (pendingRoomCode) (_c2 = session.updateRoom) == null ? void 0 : _c2.call(session, pendingRoomCode);
+            if (pendingRoomCode) (_d2 = session.updateRoom) == null ? void 0 : _d2.call(session, pendingRoomCode);
           } catch (error) {
             fail(error);
           }

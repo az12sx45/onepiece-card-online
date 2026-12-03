@@ -195,3 +195,48 @@ test('one finisher latches neutral or directional action at touch-down',()=>{
  f.dispatch(b,'pointerup',62);f.dispatch(b,'pointerdown',63);assert.deepEqual(sorted(f.active),['KeyG']);
  }finally{f.dispose();}
 });
+
+test('edition finishers use the actor facing and preserve the current keyboard binding until the finger lifts',()=>{
+  const f=harness();
+  try {
+    const definition={id:'opfa-kaku',moves:{team_call:{name:'六式聯擊',cost:134},ultimate2:{name:'超必',cost:200}},
+      voyageUltimateInputs:{6:'team_call'},voyageCrew:{ally:'opfa-jabura'}};
+    const actor={facing:-1,y:0,meter:200,voyageReserveHP:50};
+    const keys=[{ultimate:['KeyQ'],ultimate2:['KeyT'],left:['KeyZ']}];
+    f.handle.controls.configure(()=>({definition,actor,state:{}}),keys);
+    f.dispatch(f.sticks[0],'pointerdown',1,40,260);
+    assert.equal(f.button('KeyG').textContent,'搭檔');
+    f.dispatch(f.button('KeyG'),'pointerdown',2);
+    assert.deepEqual(sorted(f.active),['KeyQ','KeyZ']);
+    keys[0].ultimate=['KeyX'];
+    f.dispatch(f.sticks[0],'pointermove',1,120,260);
+    f.dispatch(f.button('KeyG'),'pointerup',2);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.dispatch(f.button('KeyG'),'pointerdown',3);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyT']);
+    f.handle.releaseInputs();
+    assert.equal(f.active.size,0);
+  } finally {f.dispose();}
+});
+test('neutral unavailable, low meter, down finisher and missing grapple have specific feedback',()=>{
+  const f=harness();
+  try {
+    const actor={facing:1,y:0,meter:20};
+    const definition={id:'opfa-test',moves:{gear:{name:'變身',cost:67}},voyageUltimateInputs:{2:'gear'}};
+    f.handle.controls.configure(()=>({actor,definition,state:{}}),null);
+    const hint=f.document.getElementById('touch-move-hint');
+    f.dispatch(f.button('KeyG'),'pointerdown',2);
+    assert.match(hint.textContent,/下＋必殺/);assert.equal(f.active.size,0);
+    f.dispatch(f.button('KeyG'),'pointerup',2);
+    f.dispatch(f.sticks[0],'pointerdown',1,80,300);
+    f.dispatch(f.button('KeyG'),'pointerdown',3);
+    assert.deepEqual(sorted(f.active),['KeyG','KeyS']);assert.match(hint.textContent,/需要 67 氣力，目前 20/);
+    f.handle.releaseInputs();
+    f.dispatch(f.button('KeyF'),'pointerdown',4);
+    assert.match(hint.textContent,/沒有收錄投技/);assert.equal(f.active.size,0);
+    f.handle.releaseInputs();
+    delete definition.voyageUltimateInputs;
+    f.dispatch(f.button('KeyG'),'pointerdown',5);
+    assert.match(hint.textContent,/沒有收錄此必殺技/);assert.equal(f.active.size,0);
+  } finally {f.dispose();}
+});
