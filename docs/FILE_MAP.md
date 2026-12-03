@@ -2794,3 +2794,41 @@ public/board-fighting/attack-art 的九張 WebP 由 painted-attacks.js 依實際
 ## 2026-12-02　撤下九位擴充角色
 
 public/board-fighting/roster.json 恢復原 53 人版。bootstrap.js 在接到明確舊賽事版本時才重建當期名冊並載入對應封存資源包。
+
+
+## 弗克西挑戰角色展示候選 · 2026-12-03
+
+角色原畫與署名在 `art/foxy-party/`。`scripts/opfa/build_body_pack.py` 匯出獨立人物圖集、五種展示圖與已實作的動作。`scripts/opfa/build_presentation.py` 將角色資料接到桌面與手機選角、海格抽角及賽程縮圖，並為 Godot 打包可離線解碼的頭像。`check-match.mjs` 驗證實際引擎資料及輸入，`check-sea-draw.cjs` 驗證抽角到鎖定與顯示圖的網址。
+
+scripts/opfa/fighter_proportions.py 集中記錄頭頂、鞋底、立繪標記和站姿／蹲姿受擊範圍。角色圖集與動作共用縮放和地面基準。
+
+
+## 2026-12-03　全名冊體型與第二批對戰接線（本機）
+
+scripts/opfa/definition_roster.py 依角色定義檔讀取 86 份設定、動作依賴與站姿幾何。retained_pose_bank.py 按透明度、可見像素和可逆的色盤轉換辨識可直接引用的航海錄原圖。command_coverage.py 把各版本來源指令、條件分支與實際已接的招式對照；條件相符仍須實戰驗證。assemble_pack.py 對應獨立人物 ID、六個圖檔與資料包指紋。ground_specials.py、attached_strike.py 和 held_strikes.py 分別處理定時攻擊、與身體分離的攻擊和分段蓄力。
+
+retained_clips.py 讀取經逐像素核對的航海錄自有圖集，依角色版本輸出獨立圖集、舞台座標、每幀命中框及原始動作時序。每個動作都必須有完整影格才能輸出。
+
+### OPFA 角色狀態與素材（2026-12-03 本機候選）
+
+`scripts/opfa/forms.py` 與 `form-route.js` 處理同一選角身分下的型態切換、追擊與落地。`contact_routes.py` 讀取已能執行的接觸取消條件，`check-contact-inputs.mjs` 從左右兩側測按鍵。`voyage_editions.py` 驗證克比和騙人布圖集的擁有者及雜湊，為新版本輸出獨立圖集。`armored_captain.py` 將克利克新繪的動作和六種武器效果接入同一格鬥引擎。原畫及其來源在 `art/foxy-party/opfa-donkrieg/`。
+
+### OPFA 角色整合進度（49 個候選版本）
+
+scripts/opfa/source_melee.py 從角色自己的 CMD 按鍵條件、CNS 命中設定與 AIR 時序編譯普通技與追加。surge_and_sword.py 處理電光穿身、鬼哭連擊與兩種指令投，crew_attacks.py 處理搭檔角色的出場、動畫及 CPU。build_presentation.py 同步桌面與手機招式表，並將格鬥名冊容量提高到 114。
+
+
+### 2026-12-03　佛克西挑戰與派對的 61 個候選角色版本
+
+scripts/opfa/grapples.py 讀取個別角色的擒拿範圍、抓住後各時點的位置及拋投速度。running_attacks.py、contact_routes.py 把衝刺攻擊與命中／格擋取消連回原有按鍵。gear_second.py 定義魯夫二檔的蓄力、連擊與各段攻擊幀，form-route.js 與 held_strikes.py 接入對戰引擎。crew_attacks.py 維護各搭檔自己的攻擊與出場圖格。command_coverage.py 以精確 DEF 對應載入的 CMD、CNS 與角色招式表。
+
+新增的艦砲落點與命中狀態在 scripts/opfa/captain-helpers.js；scripts/opfa/broadside-fx.js 繪製專用的彈道與震波。兩者透過 held_strikes.py 接進原格鬥更新與繪製迴圈。
+
+scripts/opfa/source_melee.py 讀取蹲重擊兩個依前一動作而互斥的判定；check-crouch-branches.mjs 以實際輸入核對其傷害。角色、來源 DEF、體型、海格抽中以及尚缺招式的逐角表位於 D:/Codex_QA/board-opfa-foxy-20261203/roster-wide/61個角色與招式驗收-r41.csv。
+
+
+### 2026-12-03　空中追擊與蓄力輸入（本機 R44）
+
+scripts/opfa/cpu-confirm.js 依角色目前動作、朝向與接觸狀態送出 CPU 按鍵。crew_attacks.py 將其接進既有 CPU 模組。form-route.js 在空中取消視窗辨認空中輕擊與重擊。check-jet-charge.mjs 驗魯夫二檔的三段蓄力與回放，check-contact-inputs.mjs 會把空中起手放在實際離地高度。build_presentation.py 把蓄力的按鈕和放開時間寫入兩端招式表。逐角結果位於 D:/Codex_QA/board-opfa-foxy-20261203/roster-wide/61個角色與招式驗收-r44.csv。
+
+scripts/opfa/check-air-confirms.mjs 使用地面起跳後的實際命中事件與按鍵重播，核對 10 個角色的空中追擊。

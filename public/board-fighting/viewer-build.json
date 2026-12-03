@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "build": "dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce",
+  "build": "bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4",
   "inputs": [
     "index.html",
     "signature-effects.js",
@@ -23,5 +23,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "74e24bf652e12d080c8909079d452e87810bbc8ca697d542e0ed56261dd6eaa9"
+  "bundleSha256": "3cf8dcb0032d751ef555bd95606d08335da8be8120c4b289e816356094d610cf"
 }

@@ -188,7 +188,8 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         } catch (error) { return callback?.({ ok: false, error: String(error.code || error.message || "fighting_failed") }); }
         try {
           provider = await resolveProvider();
-          if (provider?.available !== true || provider.version !== message.providerVersion || ![53, 56, 62].includes(provider.fighters?.length)) return callback?.({ ok: false, error: "fighting_provider_unavailable" });
+          if (provider?.available !== true || provider.version !== message.providerVersion || ![53, 56, 62, 114].includes(provider.fighters?.length)) return callback?.({ ok: false, error: "fighting_provider_unavailable" });
+          if (provider.fighters.length === 114 && (provider.selfHost?.pack !== 'one-piexel-848d-694696f300817447' || provider.selfHost.manifestSha256 !== '585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60')) return callback?.({ ok:false, error:'fighting_provider_unavailable' });
           if (provider.fighters.length === 56 && (provider.selfHost?.pack !== "one-piexel-848d-c401417ca10919ff"
               || provider.selfHost.manifestSha256 !== "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa"))
             return callback?.({ ok: false, error: "fighting_provider_unavailable" });

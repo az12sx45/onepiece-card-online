@@ -19,8 +19,9 @@ const LEGACY = Object.freeze({pack:PACK, manifest:MANIFEST_SHA, config:CONFIG_SH
 const EXPANSION = Object.freeze({"pack":"one-piexel-848d-c401417ca10919ff","manifest":"3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa","config":"388f33adda6ab1b73960136580c6092b7761e72b066ee3335fa38549df168e55","assetSet":"c401417ca10919ffbe23e54d779fa6f74b46932a2cf58806c3c17520094bdcb1","files":1179,"bytes":55299238,"fighters":56});
 const FINAL_PACK=Object.freeze({"pack":"one-piexel-848d-6945f204695781f6","manifest":"6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d","config":"b66cf810677a9b0d81109105f982051a3aa661f642adc0b4283932d9bb04da36","assetSet":"6945f204695781f6b4fb50af83560b123f440991f7165762c44c4db5ea6f925c","files":1215,"bytes":56957903,"fighters":62});
 const SIGNATURE_PACK=Object.freeze({"pack":"one-piexel-848d-05f818462466d60b","manifest":"14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4","config":"30156a49f7cb071bff355e457d3ad01852619c7f5ff93d2b43d12db4b48e387e","assetSet":"05f818462466d60bd6b88bc9b79c5b528741f7c2aba99f68956fe484602bbf41","files":1215,"bytes":56958610,"fighters":62});
-function packPin(options) { return options.signature === true ? SIGNATURE_PACK : options.batch3 === true ? FINAL_PACK : options.expansion === true ? EXPANSION : LEGACY; }
-function suffix(options) { return options.signature ? '-signature' : options.batch3 ? '-batch3' : options.expansion ? '-batch1' : ''; }
+const OPFA_PACK = Object.freeze({"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","config":"e24893ca1e5098701dad7e46336dacae60a5ac1744cbacbf64cfc52f6f94e7af","assetSet":"694696f3008174472517fe2699537daa23eecea4e29528d9b61e44007d5aa06b","files":1527,"bytes":84797394,"fighters":114});
+function packPin(options) { return options.opfa ? OPFA_PACK : options.signature === true ? SIGNATURE_PACK : options.batch3 === true ? FINAL_PACK : options.expansion === true ? EXPANSION : LEGACY; }
+function suffix(options) { return options.opfa ? '-opfa' : options.signature ? '-signature' : options.batch3 ? '-batch3' : options.expansion ? '-batch1' : ''; }
 function configFile(options) { return options.configPath || path.join(__dirname, '../config/board-fighting-pack'+suffix(options)+'.json'); }
 function manifestFile(options) { return options.manifestPath || path.join(__dirname, '../config/board-fighting-vendor-manifest'+suffix(options)+'.json'); }
 const MIME = { '.js': 'text/javascript', '.png': 'image/png', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
@@ -102,7 +103,7 @@ function createSelfHost(options = {}) {
     // Expansion paths with identical immutable body metadata reuse the legacy
     // storage key. The public pack path and its manifest stay independent.
     let sourceUrl=storageBase+row.path;
-    if((options.expansion||options.batch3||options.signature)&&storageBase===defaultStorage){
+    if((options.opfa||options.expansion||options.batch3||options.signature)&&storageBase===defaultStorage){
       legacyRows ||= loadPack().rows;
       const old=legacyRows.get(row.path);
       if(old?.sha256===row.sha256&&old.bytes===row.bytes&&old.contentType===row.contentType)sourceUrl=STORAGE_BASE+row.path;

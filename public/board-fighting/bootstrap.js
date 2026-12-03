@@ -104,6 +104,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce","count":53,"pack":"one-piexel-848d-7cc20484d6f219cc","manifest":"2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731","rosterHash":"06973b3a36bd5ef8f67ec0234eca438fe3422d6305e2783fe66f73fb7fadbd69"},
   {
     "build": "cb7875156ea26484b332fbe5be803788542635494420f4af593e921c8ebe5622",
     "count": 56,
@@ -529,20 +530,21 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-7cc20484d6f219cc' ||
-      currentManifest.selfHost.manifestSha256 !== '2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731' ||
-      await sha256(JSON.stringify(currentManifest.fighters)) !== LEGACY_PROVIDER_COMPATIBILITY.fightersSha256)
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-694696f300817447' ||
+      currentManifest.selfHost.manifestSha256 !== '585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60' ||
+      await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
   const prefixVersion='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.';
-  const historic=historicTournaments.find(row=>request.providerVersion===prefixVersion+row.build.slice(0,8));
+  let historic=historicTournaments.find(row=>request.providerVersion===prefixVersion+row.build.slice(0,8));
+  if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic=historicTournaments[0];
   if(historic){
     if(request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
-    const fighters=currentManifest.fighters.concat(retiredFighters.slice(0,historic.count-53));
+    const fighters=currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
     if(await sha256(JSON.stringify(fighters))!==historic.rosterHash)throw new Error('舊賽事名冊驗證失敗。');
     const prefix=new URL('./vendor/'+historic.pack+'/',featureBase);
     const engine=contractTools.SELFHOST_ENGINE;
-    manifest={...currentManifest,fighters,version:request.providerVersion,viewerBuild:historic.build,
+    manifest={...currentManifest,fighters,version:prefixVersion+historic.build.slice(0,8),viewerBuild:historic.build,
       entry:new URL(engine.entry.path,prefix).href,
       modules:Object.fromEntries(Object.entries(engine.modules).map(([role,row])=>[role,new URL(row.path,prefix).href])),
       selfHost:{schema:1,pack:historic.pack,manifest:prefix.pathname+'manifest.json',manifestSha256:historic.manifest}};
@@ -703,7 +705,12 @@ async function initialize() {
       showRosterPage(Math.floor(next / 8));
       const fighter = roster[index], label = entries.get(fighter.id);
       for (const [i,button] of Array.from(grid.children).entries()) button.setAttribute('aria-pressed',String(i === index));
-      art.src = new URL(fighter.id + '-art.png',base).href;
+      const other = roster[scene.cursors[1-step].index];
+      const portraitPair = fighter.id.startsWith('opfa-') || other.id.startsWith('opfa-');
+      panel.toggleAttribute('data-portrait-pair', portraitPair);
+      const previewUrl = id => new URL(id + (portraitPair ? '-portrait.png' : '-art.png'),base).href;
+      art.src = previewUrl(fighter.id);
+      rival.querySelector('img').src = previewUrl(other.id);
       name.textContent = label?.name || fighter.name;
       title.textContent = label?.title || '';
       panel.querySelector('.picker-stats').innerHTML = radarMarkup(allStats[next],ranges);
@@ -732,7 +739,6 @@ async function initialize() {
           scene = next; step = scene.picking; panel.hidden = false;
           panel.dataset.step = String(step);
           const other = roster[scene.cursors[1-step].index];
-          rival.querySelector('img').src = new URL(other.id+'-art.png',base).href;
           rival.querySelector('strong').textContent = entries.get(other.id)?.name || other.name;
           rival.querySelector('small').textContent = step ? '出戰・已選定' : '陪練・待選';
 

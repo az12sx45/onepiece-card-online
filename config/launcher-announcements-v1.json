@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 142,
+  "revision": 143,
   "announcements": [
+    {
+      "id": "board-20261203-foxy-r44-ios-playtest",
+      "status": "published",
+      "publishedAt": "2026-12-03T02:54:21.567Z",
+      "scope": "board",
+      "category": "update",
+      "version": "佛克西 R44 先行版／iOS v072 Update 21",
+      "title": "新世界航海錄｜佛克西挑戰與派對先行版",
+      "summary": "先行開放 61 個新增角色版本，合計 114 個可用版本。",
+      "body": [
+        "iOS 請從 v072 原 App 的下載管理安裝 Update 21，再完全關閉並重開。Windows 請由啟動器更新。",
+        "每個版本已接好的招式可在遊戲內查閱。魯夫持續三檔、卡普與克比搭檔等內容仍待補。",
+        "對戰人物圖依 OPFA 作者署名保留，ONE PIECE 原作為尾田榮一郎。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-9c45fe38dbe5ba9d"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261202-foxy-signature-update20",
       "status": "published",
@@ -2297,29 +2320,6 @@
         "搏魚收線和魚把線拉走時，原有兩段線輪音效改為可連續播放的版本，跟著魚線方向與速度變化；換向時舊聲淡出、新聲淡入，停下來便收束。",
         "魚勢出現左、右或上甩竿機會時，各方向以本作合成音做出可辨別的提示；甩竿後命中與失誤也有不同的合成短音。判斷時機仍以畫面的魚勢提示與線輪耐壓讀數為準，聲音不會改變釣魚判定。",
         "這次參考了你提供的 APK 釣魚事件分層與觸發時機；公開版仍只使用可作為遊戲內容使用的 Pixabay 節選及本作合成音，沒有放入 APK 原音檔。重新啟動啟動器取得簽署內容差分更新；魚種、釣點、漁獲、釣竿改裝、金幣與三款桌遊規則不變。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r10-pixabay-fishing-reel",
-      "status": "published",
-      "publishedAt": "2026-10-03T17:00:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r10",
-      "title": "海釣收線更有力｜線輪與拉扯音效更新",
-      "summary": "收線、魚拉走線和魚線吃力時，會聽到各自的機械與繃緊聲；音效跟著搏魚動作變化。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "千陽號上釣魚的航海王主題插圖，海面有魚造成的水花"
-      },
-      "body": [
-        "海釣收線改用線輪快速回收的短音；魚把線拉走時改用另一段逆向拖線聲。線輪手把照實際收線或被拉走的方向與速度轉動，聲音也跟著當下操作出現。",
-        "魚線耐壓吃緊或魚突然發力時，增加短促的繃線聲。判斷是否快斷線仍請看線輪外圈的耐壓顏色與剩餘讀數；聲音是操作提示，不改伺服器的釣魚結果。",
-        "蓄力、拋竿、落水、咬餌、抽竿、甩竿與上岸仍有原本的短音。這次透過簽署內容差分更新取得新音效，重新開啟啟動器即可下載；魚種、漁獲收藏、釣竿改裝、金幣與三款桌遊規則不變。"
       ],
       "requiredRelease": {
         "kind": "launcher",
