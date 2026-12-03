@@ -189,7 +189,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         try {
           provider = await resolveProvider();
           if (provider?.available !== true || provider.version !== message.providerVersion || ![53, 56, 62, 114].includes(provider.fighters?.length)) return callback?.({ ok: false, error: "fighting_provider_unavailable" });
-          if (provider.fighters.length === 114 && (provider.selfHost?.pack !== 'one-piexel-848d-df04861983a083e8' || provider.selfHost.manifestSha256 !== 'c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba')) return callback?.({ ok:false, error:'fighting_provider_unavailable' });
+          if (provider.fighters.length === 114 && (provider.selfHost?.pack !== 'one-piexel-848d-bb205d4e8450fd64' || provider.selfHost.manifestSha256 !== '09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a')) return callback?.({ ok:false, error:'fighting_provider_unavailable' });
           if (provider.fighters.length === 56 && (provider.selfHost?.pack !== "one-piexel-848d-c401417ca10919ff"
               || provider.selfHost.manifestSha256 !== "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa"))
             return callback?.({ ok: false, error: "fighting_provider_unavailable" });

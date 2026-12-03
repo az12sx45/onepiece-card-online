@@ -104,6 +104,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92","count":114,"pack":"one-piexel-848d-df04861983a083e8","manifest":"c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174","count":114,"pack":"one-piexel-848d-da7173153e701232","manifest":"dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4","count":114,"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"dc1920ac5deddf287d71df08e3710dd536713c3b52c45f4f8baee35f60b0e0ce","count":53,"pack":"one-piexel-848d-7cc20484d6f219cc","manifest":"2ca34bdf09286d59930ef831def645ea05d9a13c75c4307ad86567739fbac731","rosterHash":"06973b3a36bd5ef8f67ec0234eca438fe3422d6305e2783fe66f73fb7fadbd69"},
@@ -626,8 +627,8 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-df04861983a083e8' ||
-      currentManifest.selfHost.manifestSha256 !== 'c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba' ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-bb205d4e8450fd64' ||
+      currentManifest.selfHost.manifestSha256 !== '09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a' ||
       await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
@@ -706,6 +707,10 @@ async function initialize() {
     quickGrid.replaceChildren();
     gridAvailable = !!fighter.moves.lightFwd;
     if (!gridAvailable) return;
+    if (fighter.voyageSignature) {
+      const sig=fighter.voyageSignature;
+      quickGrid.createCaption().textContent='下＋必殺　'+sig.name+'　'+(sig.cost/100)+' 格氣';
+    }
     const head = quickGrid.createTHead().insertRow();
     for (const label of ['方向','普攻','重擊','招式']) {
       const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; head.append(th);
@@ -765,7 +770,7 @@ async function initialize() {
       if (!move) continue;
       const row = guideRows.insertRow();
       row.insertCell().textContent = display[move.name] || move.name;
-      row.insertCell().textContent = input;
+      row.insertCell().textContent = fighter.voyageSignature && slot==='ultimate' ? '地面下＋必殺（鍵盤 S＋G），需 '+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
     }
     if (fighter.id.startsWith('opfa-')) {
       const label = (slot) => moveInputs[slot] || ({crouchHeavyFwd:'斜前下＋重擊'}[slot]) || slot;

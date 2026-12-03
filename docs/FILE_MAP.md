@@ -2841,3 +2841,8 @@ public/board-fighting/bootstrap.js 管理搖桿方向、必殺鍵、操作提示
 ## 2026-12-03　地面方向攻擊與角色招式表
 
 scripts/opfa/directional-techniques.mjs 定義補上的動作、逐角色用名與命中效果。build-directional-pack.mjs 從前一正式包衍生角色和戰鬥模組，check-directional-moves.mjs 用雙方朝向與三種型態驗證實際出手。public/board-fighting/bootstrap.js 依角色和型態製作方向招表，config/board-fighting-pack-opfa-u22.json 與對應 vendor manifest 保存舊場的資源。
+
+
+## 2026-12-03　佛克西格鬥專屬必殺（bb205d4e8450fd64）
+
+scripts/opfa/signature-finisher-designs.json 記錄角色版本、來源 DEF、動作、招式名稱、消耗和命中設計。signature-finishers.mjs 建構角色與變身招式；signature-finisher-effects.mjs 在施放、飛行和命中時繪製各招。build-signature-finishers.mjs 從 Update23 的固定包產生新 pack，check-signature-finishers.mjs 檢查對戰與前版招式。update-finisher-guide.py 共用於桌面和手機賽前招式表。build-android-fighting-markup.py 將擴充立繪表保存在 Android original-core.js，由原本的選角載入器按角色取回。

@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 145,
+  "revision": 146,
   "announcements": [
+    {
+      "id": "board-20261203-foxy-signature-finishers",
+      "status": "published",
+      "publishedAt": "2026-12-03T05:09:42.789Z",
+      "scope": "board",
+      "category": "update",
+      "version": "佛克西專屬必殺／Android Update 21、iOS Update 24",
+      "title": "新世界航海錄｜28 個角色專屬必殺",
+      "summary": "新增 28 招專屬必殺。在地面按住下，再按必殺鍵。",
+      "body": [
+        "21 招消耗一格氣力，7 招消耗兩格。選角時的招式表會顯示角色與所需氣力。",
+        "已開打的舊賽事按當時版本續玩。",
+        "原 v072 App 的下載管理可更新遊戲，Android 請選 Update 21，iOS 請選 Update 24。更新後完全關閉 App 再重開。Windows 從啟動器更新。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-66c2df67ea7cc6c0"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261203-foxy-direction-update23",
       "status": "published",
@@ -2297,29 +2320,6 @@
         "在自己的房間點水族箱，選一尾漁獲送給已擁有的夥伴做料理，或出售換商城金幣；佛朗基改裝釣竿也能使用售魚所得。交易成功後，魚會從收藏與展示缸同步移除。",
         "釣竿每升一級，順勢收線更快、收線時耐壓損耗更少，鬆開收線時耐壓恢復更快、魚也較難把線拖遠。釣竿不能取代看魚勢與正確控竿；魚種、咬鉤機率不受等級影響。",
         "重新啟動啟動器即可取得簽署內容差分更新，不需重新安裝。好友參觀仍只能觀看你公開展示的漁獲。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r13-aquarium-catch-management",
-      "status": "published",
-      "publishedAt": "2026-10-04T17:30:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r13",
-      "title": "水族箱漁獲管理｜料理夥伴或出售改裝釣竿",
-      "summary": "點開水族箱查看收藏，將適合料理的漁獲做成餐點送給夥伴，或出售換取佛朗基改裝釣竿使用的金幣。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-life-fishing-1.2.15.webp",
-        "alt": "千陽號甲板上的水族箱、漁獲與釣竿"
-      },
-      "body": [
-        "在自己的角色生活基地點水族箱，可查看漁獲收藏和每尾魚的用途。選擇可料理的魚、指定已擁有的夥伴，做成餐點送出，提升該角色親密度。",
-        "也可把漁獲出售，金幣直接進入現有的商城錢包，接著可用於佛朗基釣竿工房的改裝。售價與料理資格由伺服器決定；金幣不足以全額入帳或角色親密度已滿時，魚會留在收藏中。",
-        "料理與出售都會消耗該尾漁獲，正在水族箱展示的魚也會即時從缸中移除。好友參觀仍只能觀賞，不能操作你的收藏。重新啟動啟動器即可取得簽署內容差分更新，不必重新安裝。"
       ],
       "requiredRelease": {
         "kind": "launcher",
