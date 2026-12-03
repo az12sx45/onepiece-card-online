@@ -190,3 +190,21 @@ export function installSignatureEffects(app,roster){
   app.overlays.push({tick:attach,draw(){}});
   attach(app.current);
 }
+
+// Signature projectiles render their own flight and hit art. The stock expiry
+// animation reuses the shooter's full-body motion strip for these projectiles.
+export function installSignatureProjectileEnds(app, resolveProjectile) {
+  const prepared = new WeakSet();
+  function attach(scene) {
+    const view = scene?.view;
+    if (!view || typeof view.handle !== 'function' || prepared.has(view)) return;
+    prepared.add(view);
+    const handle = view.handle;
+    view.handle = function(events, ...args) {
+      const retained = events.filter(event => event.type !== 'shotEnd' || !resolveProjectile(event)?.signatureMotif);
+      return handle.call(this, retained, ...args);
+    };
+  }
+  app.overlays.push({tick:attach, draw(){}});
+  attach(app.current);
+}

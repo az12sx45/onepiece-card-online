@@ -1,4 +1,4 @@
-import {installSignatureEffects} from './signature-effects.js';
+import {installSignatureEffects,installSignatureProjectileEnds} from './signature-effects.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
@@ -955,6 +955,7 @@ async function initialize() {
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
       if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b')installSignatureEffects(app,practiceRoster);
+      if (manifest.selfHost.pack==='one-piexel-848d-bb205d4e8450fd64') installSignatureProjectileEnds(app,modules.characters.i);
       const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
       touchControls.configure(side=>{
         const scene=app.current ?? app.scene;

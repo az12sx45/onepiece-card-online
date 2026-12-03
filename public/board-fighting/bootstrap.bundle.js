@@ -455,6 +455,25 @@
     } });
     attach(app.current);
   }
+  function installSignatureProjectileEnds(app, resolveProjectile) {
+    const prepared = /* @__PURE__ */ new WeakSet();
+    function attach(scene) {
+      const view = scene == null ? void 0 : scene.view;
+      if (!view || typeof view.handle !== "function" || prepared.has(view)) return;
+      prepared.add(view);
+      const handle = view.handle;
+      view.handle = function(events, ...args) {
+        const retained = events.filter((event) => {
+          var _a;
+          return event.type !== "shotEnd" || !((_a = resolveProjectile(event)) == null ? void 0 : _a.signatureMotif);
+        });
+        return handle.call(this, retained, ...args);
+      };
+    }
+    app.overlays.push({ tick: attach, draw() {
+    } });
+    attach(app.current);
+  }
   var TAU, colors, styles;
   var init_signature_effects = __esm({
     "public/board-fighting/signature-effects.js"() {
@@ -1996,7 +2015,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "5a186b715b6537b46b9d22cf7d8f6430bfb500b677a825efcca4de5293164387" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-bb205d4e8450fd64" || currentManifest.selfHost.manifestSha256 !== "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-bb205d4e8450fd64" || currentManifest.selfHost.manifestSha256 !== "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2367,6 +2386,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             });
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
             if (manifest.selfHost.pack === "one-piexel-848d-05f818462466d60b") installSignatureEffects(app, practiceRoster);
+            if (manifest.selfHost.pack === "one-piexel-848d-bb205d4e8450fd64") installSignatureProjectileEnds(app, modules.characters.i);
             const rosterById = new Map(practiceRoster.map((fighter) => [fighter.id, fighter]));
             touchControls.configure((side) => {
               var _a5, _b3, _c3;
