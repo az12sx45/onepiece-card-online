@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 146,
+  "revision": 147,
   "announcements": [
+    {
+      "id": "board-20261204-foxy-combo-fix",
+      "status": "published",
+      "publishedAt": "2026-12-04T04:21:48.261Z",
+      "scope": "board",
+      "category": "update",
+      "version": "佛克西連段修正／Android Update 22、iOS Update 25",
+      "title": "新世界航海錄｜普通連段及型態招式表修正",
+      "summary": "修正部分角色的普通連段、空中追擊及型態招式表。",
+      "body": [
+        "修正部分角色的地面連段、空中追加、特定招式的命中與收尾。招式表會顯示當前型態。",
+        "已開打的舊賽事按當時版本續玩。這次更新涵蓋已驗收的招式。",
+        "原 v072 App 的下載管理可更新遊戲，Android 請選 Update 22，iOS 請選 Update 25。更新後完全關閉 App 再重開。Windows 重開格鬥畫面即可。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-66c2df67ea7cc6c0"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261203-foxy-signature-finishers",
       "status": "published",
@@ -2297,29 +2320,6 @@
         "海釣的收線與魚拉線使用重新處理的遊戲音效，配合實際線輪速度與方向播放；線吃緊時有較柔和的提醒。拋竿、咬餌、甩竿與上岸的合成聲也重新平衡，減少刺耳與重複的感覺。",
         "魚線現在畫在釣竿後方，仍跟著竿尖連到浮標或水花；等待咬餌、搏魚和左右甩竿時都保持正確層級。",
         "重新啟動啟動器即可取得簽署內容差分更新，不必重新安裝。魚種、魚勢、釣竿數值、漁獲和商城金幣規則不變。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r14-aquarium-actions-rod-effects",
-      "status": "published",
-      "publishedAt": "2026-10-05T04:25:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r14",
-      "title": "水族箱料理與售魚修復｜釣竿改裝真正影響搏魚",
-      "summary": "修復料理、出售及佛朗基改裝請求被已安裝啟動器擋下的問題；各級釣竿改裝的收線與耐壓效果現在對應實際海釣數值。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-life-fishing-1.2.15.webp",
-        "alt": "千陽號甲板上的水族箱、漁獲與釣竿"
-      },
-      "body": [
-        "在自己的房間點水族箱，選一尾漁獲送給已擁有的夥伴做料理，或出售換商城金幣；佛朗基改裝釣竿也能使用售魚所得。交易成功後，魚會從收藏與展示缸同步移除。",
-        "釣竿每升一級，順勢收線更快、收線時耐壓損耗更少，鬆開收線時耐壓恢復更快、魚也較難把線拖遠。釣竿不能取代看魚勢與正確控竿；魚種、咬鉤機率不受等級影響。",
-        "重新啟動啟動器即可取得簽署內容差分更新，不需重新安裝。好友參觀仍只能觀看你公開展示的漁獲。"
       ],
       "requiredRelease": {
         "kind": "launcher",
