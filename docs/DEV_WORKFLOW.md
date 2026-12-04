@@ -10120,3 +10120,18 @@ source-contact-runtime.js支援原作空中命中後一次減速／升空、按�
 ### 2026-12-04 格鬥頁直接開場
 
 公網記錄發現模組驗證後會再下載角色程式，選角前又等待片頭示範與大型選單圖集。bootstrap 與 roster-art 現沿用已驗證的 JS，讓包好的遊戲直接進入指定模式。對比 sprites/common.png 的獨立檔和圖集裁切，兩者透明度與所有可見像素相同，開場只需 13040 bytes 的獨立圖。實際公網角色包的 Chromium／WebKit 測試由選角到喬茲的下＋必殺命中 158，進場時無 JS 重抓。71 項輸入、模組、版本及對戰流程測試通過。D:/Codex_QA/board-active-form-inputs-20261204/net-webkit-1796362152706.json、net-chromium-1796362163619.json 為候選 viewer 與正式素材的測試紀錄。
+
+
+### 2026-12-04 格鬥舊場次與入口下載縮減
+
+隔離分支 fix/board-fighting-legacy-coldboot-20261204 以正式 34df55f8 為基底，只調整 owned viewer 載圖與開場。roster-art.mjs 以 manifest、entry 和 sprites 模組完整 SHA／長度，限定 old53、r44、bb205、r4 四個已發布包，沿用已驗證 JS blob graph、內嵌模式直接開場及原圖片角色佇列。未知包不套用快速開場。bootstrap 新增已發布 43bb 精確歷史列，保留既有 db5／c17／9beb 身分與 ready／match／result 契約。
+
+151 個 menu-atlas 原區塊與各自原 PNG 的尺寸、alpha、可見 RGB 及四版 manifest SHA／長度相同；另含不同色彩 metadata 的 7 圖在 Chromium／WebKit 真 canvas 解碼後亦逐像素相同。因此只對精確白名單原 PNG 繞過大型 atlas，沒有改圖。Pillow 與瀏覽器重跑工具及收據在 scripts/opfa/verify-individual-menu-pngs.py、check-individual-menu-colors.cjs、individual-menu-png-proof.json。
+
+painted-attacks.js 移除九張 WEBP 的 static base64 imports，保留原圖與繪圖計算。舊 05f818 只按需取得出戰兩位角色原 URL，驗 bytes／SHA 後解碼；原 native fetch、featureBase、去重、12 秒下載／解碼上限、3 秒失敗冷卻、重入、取消和晚到 bitmap 回收均測試。失敗保留原向量回退，後續繪圖重試，開場不 await 裝飾圖。現行 r4 不載入這九圖。bundle 從 3,086,868 降為 178,407 bytes（約94.22%）；原 builder／server 指紋清單仍有效，immutable pack、資料與物理均未改。
+
+112 項相關測試通過，含 painted 13 項及 Chrome／WebKit 九張原 WEBP 真解碼／原繪圖等價；151 PNG 原生像素相同。r4、bb205 各 26 JS／95 static imports 完整驗證與連結。真回環 HTTPS gateway 無 page.route、PNG 延遲180ms、並發2，七案涵蓋正式43bb baseline、候選 Chrome／WebKit 後頁選角及 db5／c17／9beb／43bb 四個鎖定場次。四歷史場經真按鍵 KO 到結算保持原身分；候選無 menu-atlas、閒置 WEBP 或重複 vendor JS GET。npm start 隔離12761埠成功讀回入口／bundle／viewer，DB故意設定不可連線的本機QA位址。
+
+QA在 D:/Codex_QA/board-fighting-lazy-cards-20261204/legacy-extension。首次額外 provider-snapshot 舊夾具8項失敗：其VM將cache探針注入現為createProvider閉包的來源，仍期待舊遠端首頁解析；provider與該測試皆與34df逐byte相同，本批未修改，紀錄保留。151白名單首輪144／151不一致及gateway首輪未等待artOf佇列的夾具錯誤已修正，最終 final／r2 證據另存。
+
+本機候選未正式發布；公網無攔截雙引擎進場／按鍵仍是發布閘門。old53／r44僅exact來源與相容guard靜態核對，未稱本批完整實玩；實體iPhone及61角色全招未驗。

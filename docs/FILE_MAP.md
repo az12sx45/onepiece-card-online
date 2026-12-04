@@ -2869,3 +2869,14 @@ public/board-fighting/roster-art.mjs 管理格鬥名冊的圖片請求與佇列�
 ### 2026-12-04 格鬥頁直接開場
 
 public/board-fighting/roster-art.mjs 將已驗證的 JS 對應至當次頁面的模組，並調整內嵌對戰的啟動順序。bootstrap.js 在選角轉場期間繼續遮住底層選單。
+
+
+### 2026-12-04 格鬥開場原圖證據
+
+- public/board-fighting/roster-art.mjs：四個exact pack／manifest／原模組guard、151原PNG白名單。
+- public/board-fighting/painted-attacks.js：九張原WEBP的所選角色載入、SHA驗證、解碼、取消及重試，保留原繪圖計算。
+- public/board-fighting/bootstrap.js：native fetch／featureBase／signal及已發布歷史身分。
+- scripts/opfa/individual-menu-png-proof.json、verify-individual-menu-pngs.py、check-individual-menu-colors.cjs：Pillow與真Chrome／WebKit原圖像素核對。
+- scripts/opfa/check-verified-boot-graph.cjs：完整JS bytes／SHA及patched import graph。
+- scripts/opfa/check-legacy-coldboot-http.cjs：真回環HTTPS、無route攔截的選角／舊場次／結算與請求驗收。
+- tests/board-fighting-roster-art.test.mjs、board-fighting-painted-art.test.mjs：圖片佇列、錯誤、真圖解碼與原繪圖等價。

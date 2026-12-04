@@ -1,22 +1,125 @@
-// The bundle contains only our painted sheets. Decode the two fighters in this scene.
-import sheet0 from './attack-art/loki.webp';
-import sheet1 from './attack-art/corazon.webp';
-import sheet2 from './attack-art/sabo.webp';
-import sheet3 from './attack-art/uta.webp';
-import sheet4 from './attack-art/carrot.webp';
-import sheet5 from './attack-art/rocks.webp';
-import sheet6 from './attack-art/yamato.webp';
-import sheet7 from './attack-art/lucci-cp0.webp';
-import sheet8 from './attack-art/luffy-newworld.webp';
-const sheets = {"loki":sheet0, "corazon":sheet1, "sabo":sheet2, "uta":sheet3, "carrot":sheet4, "rocks":sheet5, "yamato":sheet6, "lucci-cp0":sheet7, "luffy-newworld":sheet8};
+// Only the two selected fighters load painted art. URLs are owned by the caller's feature base.
+const sheets = Object.freeze({
+  'loki': {bytes:310540,sha256:'880c702e2ac21f4a43d13439add0e0b36a3da9219f22206378686719f6b31ddd'},
+  'corazon': {bytes:201366,sha256:'95dab601b72724304d7c9c42821f297e7da72972c082bede9881f6fa9b8ba689'},
+  'sabo': {bytes:277006,sha256:'2701e41e9932e597f451a772e3a522cf9b6790f2114bce42dabf5f34dbef04b3'},
+  'uta': {bytes:217650,sha256:'72905fbb3b66b5cad1bb43d3248c7c8655e5835c030f330b07a95fa6dadc35c2'},
+  'carrot': {bytes:243418,sha256:'e76469ee1978a41a02b780f5fb1029ce15b5a7a3856db157e1e973fe48b31c33'},
+  'rocks': {bytes:179702,sha256:'87147db88098079eefbde837ecf179ef74f88b89683e0c05784af4289f2ed1b1'},
+  'yamato': {bytes:309932,sha256:'20fccc513ecaaa2fcc6f593c2f3e57bb6faabf96385ae49ddd251b0472d6e31f'},
+  'lucci-cp0': {bytes:213756,sha256:'6f2da8f2f9ad8628e0f85bc50a55f1ec265dcb9d55e339b7fbca799dff0b1044'},
+  'luffy-newworld': {bytes:246790,sha256:'3dc3a808600a992644a08053861e1ce79a83e21f7d4e3c13922d5427c250e0ab'}
+});
 const decoded = new Map();
+const pending = new Map();
+const retryAt = new Map();
+const timeoutMs=12000, retryMs=3000;
+let configuration;
+
+function release(config) {
+  config.controller.abort();
+  config.detach?.();
+  if (configuration!==config) return;
+  configuration=undefined;
+  pending.clear();
+  retryAt.clear();
+  for (const bitmap of decoded.values()) bitmap.close?.();
+  decoded.clear();
+}
+
+// Pass the captured native fetch: the self-host provider fetch intentionally rejects owned WebP URLs.
+export function configurePaintedArt({baseUrl,fetch:fetcher,signal}={}) {
+  const base=new URL(baseUrl);
+  if (!/^https?:$/.test(base.protocol)||base.username||base.password||base.search||base.hash)
+    throw new TypeError('Painted art requires an absolute HTTP(S) feature base');
+  if (typeof fetcher!=='function') throw new TypeError('Painted art requires an explicit fetch');
+  if (signal!=null && (typeof signal.addEventListener!=='function'||typeof signal.removeEventListener!=='function'))
+    throw new TypeError('Painted art signal must be an AbortSignal');
+  if (!base.pathname.endsWith('/')) base.pathname+='/';
+  if (configuration) release(configuration);
+  const config={base:base.href,fetcher,controller:new AbortController()};
+  configuration=config;
+  if (signal) {
+    const abort=()=>release(config);
+    config.detach=()=>signal.removeEventListener('abort',abort);
+    signal.addEventListener('abort',abort,{once:true});
+    if (signal.aborted) abort();
+  }
+}
+
+function requireCurrent(config,request) {
+  if (configuration!==config||config.controller.signal.aborted||request?.signal.aborted)
+    throw new DOMException('Painted art session ended','AbortError');
+}
+
 function prepare(id) {
-  if (!Object.hasOwn(sheets,id) || decoded.has(id)) return;
-  decoded.set(id,null);
-  const raw=atob(sheets[id]), bytes=new Uint8Array(raw.length);
-  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-  createImageBitmap(new Blob([bytes],{type:'image/webp'}))
-    .then(bitmap=>decoded.set(id,bitmap)).catch(()=>decoded.delete(id));
+  if (!Object.hasOwn(sheets,id)) return Promise.resolve();
+  if (decoded.has(id)) return Promise.resolve(decoded.get(id));
+  if (pending.has(id)) return pending.get(id);
+  const config=configuration;
+  if (!config) return Promise.reject(new Error('Painted art is not configured'));
+  if (Date.now()<(retryAt.get(id)||0)) return Promise.reject(new Error(`Painted art ${id}: retry cooling down`));
+  const request=new AbortController();
+  const abortRequest=()=>request.abort();
+  config.controller.signal.addEventListener('abort',abortRequest,{once:true});
+  let timer,abortDeadline,timeoutError;
+  const deadline=new Promise((resolve,reject)=>{
+    abortDeadline=()=>reject(timeoutError||new DOMException('Painted art session ended','AbortError'));
+    request.signal.addEventListener('abort',abortDeadline,{once:true});
+    timer=setTimeout(()=>{
+      timeoutError=new Error(`Painted art ${id}: timed out after ${timeoutMs}ms`);
+      request.abort();
+    },timeoutMs);
+  });
+  const work=Promise.resolve().then(async()=>{
+    requireCurrent(config,request);
+    const response=await config.fetcher(new URL(`attack-art/${id}.webp`,config.base).href,
+      {signal:request.signal,credentials:'same-origin'});
+    if (!response.ok) throw new Error(`Painted art ${id}: HTTP ${response.status}`);
+    const bytes=await response.arrayBuffer();
+    requireCurrent(config,request);
+    if (bytes.byteLength!==sheets[id].bytes) throw new Error(`Painted art ${id}: byte length mismatch`);
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    if (sha256!==sheets[id].sha256) throw new Error(`Painted art ${id}: SHA-256 mismatch`);
+    requireCurrent(config,request);
+    const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
+    try { requireCurrent(config,request); }
+    catch (error) { bitmap.close?.(); throw error; }
+    decoded.set(id,bitmap);
+    return bitmap;
+  });
+  const job=Promise.race([work,deadline]);
+  pending.set(id,job);
+  const finish=()=>{
+    clearTimeout(timer);
+    request.signal.removeEventListener('abort',abortDeadline);
+    config.controller.signal.removeEventListener('abort',abortRequest);
+    if (pending.get(id)===job) pending.delete(id);
+  };
+  job.then(()=>{finish();if (configuration===config) retryAt.delete(id);},()=>{
+    finish();
+    if (configuration===config&&!config.controller.signal.aborted) retryAt.set(id,Date.now()+retryMs);
+  });
+  return job;
+}
+
+function requestPaintedArt(id) {
+  if (configuration&&Object.hasOwn(sheets,id)&&!decoded.has(id)&&!pending.has(id)&&Date.now()>=(retryAt.get(id)||0))
+    prepare(id).catch(()=>{});
+}
+
+export function isPaintedArtReady(id) { return decoded.has(id); }
+
+// A failed request/decode is reported, then cleared so the next call can retry it.
+export async function preparePaintedArt(ids=[]) {
+  const ready=[],failed=[],unsupported=[];
+  await Promise.all([...new Set(typeof ids==='string'?[ids]:ids)].map(async id=>{
+    if (!Object.hasOwn(sheets,id)) { unsupported.push(id); return; }
+    try { await prepare(id); ready.push(id); }
+    catch (error) { failed.push({id,error:String(error?.message||error)}); }
+  }));
+  return {ready,failed,unsupported};
 }
 
 const trajectory = {
@@ -39,9 +142,10 @@ function sprite(c,image,row,column,x,y,w,h,angle,facing,opacity=1) {
   } finally { c.restore(); }
 }
 export function createPaintedAttacks(view,defs) {
-  for(const fighter of view.state.fighters)prepare(fighter.char);
+  for(const fighter of view.state.fighters)requestPaintedArt(fighter.char);
   function fighter(c,f) {
     const image=decoded.get(f.char), move=defs.get(f.char)?.moves?.[f.move];
+    if(!image)requestPaintedArt(f.char);
     if(!image||!move?.durations?.length)return false;
     const row=rowFor(f.move),hits=move.hits||[],index=f.frame;
     // Align each anticipation, active drawing and dissipating trace to live attack frames.

@@ -1,6 +1,7 @@
-import {createRosterArt,patchRosterArtModule,spritePath,spriteSha,useVerifiedImports,skipTitleDemo} from './roster-art.mjs';
+import {createRosterArt,patchRosterArtModule,spritePath,spriteSha,useVerifiedImports,skipTitleDemo,supportsVerifiedHostedBoot} from './roster-art.mjs';
 import {combatMoveKey,guideMoveKey} from './combat-links.mjs';
 import {installSignatureEffects,installSignatureProjectileEnds} from './signature-effects.js';
+import {configurePaintedArt,preparePaintedArt} from './painted-attacks.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
@@ -106,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"43bbcc814b4d20b39a29545acb01875030449d2aa3de66402eab87eca3ea72a9","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e","count":114,"pack":"one-piexel-848d-bb205d4e8450fd64","manifest":"09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -665,6 +667,7 @@ async function initialize() {
   }
   const ownSource=contractTools.validateSelfHostProvider(manifest,featureBase);
   const nativeFetch=window.fetch.bind(window);
+  configurePaintedArt({baseUrl:featureBase,fetch:nativeFetch,signal:abortController.signal});
   const indexResponse=await nativeFetch(ownSource.manifestUrl,{credentials:'omit',redirect:'error',signal:abortController.signal});
   if(!indexResponse.ok)throw new Error('格鬥自架資源清單無法載入。');
   const indexText=await indexResponse.text();
@@ -1031,7 +1034,10 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
-      if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b')installSignatureEffects(app,practiceRoster);
+      if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b') {
+        void preparePaintedArt([request.p1?.character,request.p2?.character].filter(Boolean));
+        installSignatureEffects(app,practiceRoster);
+      }
       if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
       const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
       touchControls.configure(side=>{
@@ -1071,7 +1077,7 @@ async function initialize() {
     } catch(error){fail(error);}
   };
   globalThis.__PO_ONE_PIEXEL__={...displayAdapter,captureApp:app=>{queueMicrotask(()=>onApp(app));},bootFailed:fail};
-  const hostedBoot = manifest.selfHost.pack === 'one-piexel-848d-5c0f360f10a83772';
+  const hostedBoot = supportsVerifiedHostedBoot(manifest,resources);
   let patched = patchProviderEntry(source,manifest,resources);
   if (hostedBoot && (request.mode !== 'online' || request.role === 'host' || request.roomCode))
     patched = skipTitleDemo(patched);

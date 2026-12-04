@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setImmediate as tick} from 'node:timers/promises';
-import {createRosterArt, patchRosterArtModule, useVerifiedImports, skipTitleDemo} from '../public/board-fighting/roster-art.mjs';
+import {createRosterArt, patchRosterArtModule, useVerifiedImports, skipTitleDemo, supportsVerifiedHostedBoot, individualPngPaths} from '../public/board-fighting/roster-art.mjs';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 
 function record(id) {
   return {images: {},manifest: {id,images: {face: {src: id + '-face.png'}}}};
@@ -94,4 +96,34 @@ test('module aliases reuse verified dependency bytes, also across a cycle', () =
 });
 test('standalone title adapter rejects an unknown entry',()=>{
   assert.throws(()=>skipTitleDemo('start()'),/開場版本不符/);
+});
+
+const cohorts=['board-fighting-vendor-manifest.json','board-fighting-vendor-manifest-opfa-r44.json','board-fighting-vendor-manifest-opfa-u24.json','board-fighting-vendor-manifest-opfa.json'];
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+test('only exact four preserved pack and source pins enable verified direct boot',()=>{
+  for(const file of cohorts){
+    const raw=fs.readFileSync(new URL('../config/'+file,import.meta.url));const pack=JSON.parse(raw);
+    const resources={files:new Map(pack.files.map(file=>[file.path,file]))};
+    const manifest={selfHost:{pack:pack.pack,manifestSha256:hash(raw)}};
+    assert.equal(supportsVerifiedHostedBoot(manifest,resources),true);
+    assert.throws(()=>supportsVerifiedHostedBoot({selfHost:{...manifest.selfHost,manifestSha256:'0'.repeat(64)}},resources),/來源版本不符/);
+    resources.files.set('assets/sprites-DmqNRs57.js',{...resources.files.get('assets/sprites-DmqNRs57.js'),sha256:'0'.repeat(64)});
+    assert.throws(()=>supportsVerifiedHostedBoot(manifest,resources),/來源版本不符/);
+  }
+  assert.equal(supportsVerifiedHostedBoot({selfHost:{pack:'unverified-pack'}},{files:new Map()}),false);
+});
+
+test('151 direct original PNGs match every preserved manifest and proven native colors',()=>{
+  const proof=JSON.parse(fs.readFileSync(new URL('../scripts/opfa/individual-menu-png-proof.json',import.meta.url)));
+  assert.equal(proof.summary.mappedPaths,151);assert.equal(proof.summary.pixelOrDimensionMismatch,0);
+  for(const file of cohorts){
+    const pack=JSON.parse(fs.readFileSync(new URL('../config/'+file,import.meta.url)));
+    const resources={files:new Map(pack.files.map(file=>[file.path,file]))};
+    const paths=individualPngPaths(resources);assert.equal(paths.length,151);
+    assert.deepEqual(paths.sort(),Object.keys(proof.allowlist).sort());
+    assert(paths.includes('sprites/luffy-face.png'));assert(paths.includes('sprites/common.png'));
+    for(const name of ['sprites/usopp-art.png','sprites/garp-face.png','sprites/garp-portrait.png','sprites/mihawk-face.png','sprites/mihawk-portrait.png','sprites/zoro-face.png','sprites/zoro-portrait.png'])assert(paths.includes(name));
+    resources.files.set('sprites/luffy-face.png',{...resources.files.get('sprites/luffy-face.png'),sha256:'0'.repeat(64)});
+    assert(!individualPngPaths(resources).includes('sprites/luffy-face.png'));
+  }
 });
