@@ -19,7 +19,7 @@ for(const [name,expected] of Object.entries(legacyCompatibilityPins)){
   const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(folder,name))).digest('hex');
   if(actual!==expected)throw new Error('Legacy provider compatibility audit input changed: '+name);
 }
-const inputs=['index.html','combat-links.mjs','signature-effects.js','painted-attacks.js',...fs.readdirSync(path.join(folder,'attack-art')).sort().map(name=>'attack-art/'+name),'bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
+const inputs=['index.html','combat-links.mjs','roster-art.mjs','signature-effects.js','painted-attacks.js',...fs.readdirSync(path.join(folder,'attack-art')).sort().map(name=>'attack-art/'+name),'bootstrap.js','adapter.js','patcher.js','provider-contract.js','engine-session.js','zh-TW.json','display.json','roster.json'];
 const digest=crypto.createHash('sha256');
 for(const name of inputs)digest.update(name+'\0').update(fs.readFileSync(path.join(folder,name)));
 const build=digest.digest('hex');

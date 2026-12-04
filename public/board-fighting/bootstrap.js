@@ -1,3 +1,4 @@
+import {createRosterArt,patchRosterArtModule,spritePath,spriteSha} from './roster-art.mjs';
 import {combatMoveKey,guideMoveKey} from './combat-links.mjs';
 import {installSignatureEffects,installSignatureProjectileEnds} from './signature-effects.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
@@ -889,6 +890,7 @@ async function initialize() {
     closeGuide();
   },{once:true});
   let practiceRoster = [];
+  let rosterArt;
   let capturedApp;
   function installPracticeSelection(app, roster) {
     const panel = document.getElementById('practice-picker');
@@ -917,7 +919,12 @@ async function initialize() {
       pages.querySelector('output').textContent = (page+1) + ' / ' + count;
       pages.querySelector('[data-delta="-1"]').disabled = page === 0;
       pages.querySelector('[data-delta="1"]').disabled = page === count-1;
-      [...grid.children].forEach((button,i) => button.hidden = Math.floor(i/8) !== page);
+      [...grid.children].forEach((button,i) => {
+        button.hidden = Math.floor(i/8) !== page;
+        if (button.hidden) return;
+        const image = button.querySelector('img');
+        if (!image.hasAttribute('src')) image.src = image.dataset.src;
+      });
     }
     pages.addEventListener('click', e => {
       const button = e.target.closest('[data-delta]');
@@ -943,7 +950,8 @@ async function initialize() {
       const button = document.createElement('button'), portrait = document.createElement('img'), caption = document.createElement('span');
       button.type = 'button';
       portrait.alt = ''; portrait.loading = 'lazy';
-      portrait.src = new URL(fighter.id + '-face.png',base).href;
+      button.dataset.fighterId = fighter.id;
+      portrait.dataset.src = new URL(fighter.id + '-face.png',base).href;
       caption.textContent = entries.get(fighter.id)?.name || fighter.name;
       button.append(portrait,caption); grid.append(button);
       button.addEventListener('click',()=>preview(i));
@@ -960,6 +968,7 @@ async function initialize() {
       if (next?.mode === 'training' && Array.isArray(next.cursors) && typeof next.finish === 'function') {
         if (scene !== next || step !== next.picking) {
           scene = next; step = scene.picking; panel.hidden = false;
+          rosterArt?.setCovered(true);
           panel.dataset.step = String(step);
           const other = roster[scene.cursors[1-step].index];
           rival.querySelector('strong').textContent = entries.get(other.id)?.name || other.name;
@@ -968,7 +977,10 @@ async function initialize() {
           heading.textContent = step === 1 ? '選擇陪練角色' : '選擇出戰角色';
           preview(scene.cursors[step].index);
         }
-      } else if (scene) { panel.hidden = true; scene = null; }
+      } else if (scene) {
+        panel.hidden = true; scene = null;
+        rosterArt?.setCovered(false);
+      }
     }
     function pickerKey(event) {
       if (panel.hidden || !guideDialog.hidden) return;
@@ -1041,12 +1053,23 @@ async function initialize() {
   globalThis.__PO_ONE_PIEXEL__={...displayAdapter,captureApp:app=>{queueMicrotask(()=>onApp(app));},bootFailed:fail};
   const patched=patchProviderEntry(source,manifest,resources);
   const blobUrl=URL.createObjectURL(new Blob([patched],{type:'application/javascript'}));
-  const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports:{[manifest.entry]:blobUrl}});document.head.append(map);
+  const imports = {[manifest.entry]:blobUrl};
+  const spriteUrl = new URL(spritePath,resources.prefix).href;
+  const spriteRow = resources.files.get(spritePath);
+  if (spriteRow?.sha256 === spriteSha) {
+    const spriteCode = verifiedCode.get(spriteUrl);
+    if (!spriteCode) throw Error('格鬥角色圖片模組尚未驗證。');
+    rosterArt = createRosterArt(abortController.signal);
+    globalThis.__PO_ONE_PIEXEL__.rosterArt = rosterArt;
+    const patchedSprites = patchRosterArtModule(spriteCode,resources,spriteUrl);
+    imports[spriteUrl] = URL.createObjectURL(new Blob([patchedSprites],{type:'application/javascript'}));
+  }
+  const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports});document.head.append(map);
   // This owned control layer replaces the original no-touch gate, not its
   // physics/input system. Remove only that gate after original initialization.
   const observer=new MutationObserver(()=>document.getElementById('touch-gate')?.remove());
   observer.observe(document.body,{childList:true});
-  abortController.signal.addEventListener('abort',()=>{observer.disconnect();URL.revokeObjectURL(blobUrl);},{once:true});
+  abortController.signal.addEventListener('abort',()=>{observer.disconnect();for(const url of Object.values(imports))URL.revokeObjectURL(url);},{once:true});
   post('ready',{providerVersion:manifest.version,locale:'zh-TW'});
   begin.hidden=false;
   statusText.textContent=request.role==='spectator'?'準備觀看這場格鬥賽。':request.p1?.character&&request.p2?.character?'本場使用已抽中並鎖定的角色。左側搖桿移動，右側按鈕出招。':'選擇船員後開始對戰。左側搖桿移動，右側按鈕出招。';

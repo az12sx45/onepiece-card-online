@@ -24,7 +24,7 @@ function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
   check(!options.painted || options.signature || options.restoreOriginal, 'PAINTED_PACK');
   const paintedInputs = options.painted ? ['painted-attacks.js', ...PAINTED_ATLASES] : [];
-  const featureNames = (options.signature||options.restoreOriginal) ? [FEATURE_NAMES[0], ...(options.opfa ? ['combat-links.mjs'] : []), 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
+  const featureNames = (options.signature||options.restoreOriginal) ? [FEATURE_NAMES[0], ...(options.opfa ? ['combat-links.mjs','roster-art.mjs'] : []), 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
   function featureLimit(name) {
     if (PAINTED_ATLASES.includes(name)) return PAINTED_ATLAS_MAX_BYTES;
     if (name === 'painted-attacks.js') return PAINTED_SOURCE_MAX_BYTES;

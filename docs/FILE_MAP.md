@@ -2861,3 +2861,7 @@ scripts/opfa/signature-finisher-designs.json 記錄角色版本、來源 DEF、�
 ### 2026-12-04 格鬥操作面板
 
 public/board-fighting/bootstrap.js 負責觸控鍵與招式表；public/board-fighting/combat-links.mjs 解析型態可用招式。tests/board-fighting-touch-controls.test.mjs 檢查按住方向時換邊和變身後的輸入。scripts/opfa/check-active-form-guide.mjs 將追加提示與當前資源包內的出招幀對照。
+
+### 2026-12-04 格鬥選角冷啟動
+
+public/board-fighting/roster-art.mjs 管理格鬥名冊的圖片請求與佇列。bootstrap.js 安裝已驗證模組並控制選角頁，scripts/build-board-fighting.cjs 與 server/board-fighting-provider.js 同步將新檔納入版本計算。tests/board-fighting-roster-art.test.mjs 驗證並發、去重、取消與錯誤處理。

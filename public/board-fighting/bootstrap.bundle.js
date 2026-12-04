@@ -37,6 +37,84 @@
     mod
   ));
 
+  // public/board-fighting/roster-art.mjs
+  function createRosterArt(signal) {
+    const requests = /* @__PURE__ */ new WeakMap();
+    const queue = [];
+    let loading = 0;
+    let covered = false;
+    function clearPending() {
+      for (const { states, key } of queue) states.delete(key);
+      queue.length = 0;
+    }
+    function drain() {
+      while (!signal.aborted && loading < 4 && queue.length) {
+        const { record, key, src, load, states } = queue.shift();
+        loading++;
+        Promise.resolve().then(() => load(src)).then((image) => {
+          if (!signal.aborted) record.images[key] = image;
+          states.delete(key);
+        }, () => states.set(key, Date.now() + 5e3)).finally(() => {
+          loading--;
+          drain();
+        });
+      }
+    }
+    signal.addEventListener("abort", clearPending, { once: true });
+    return {
+      shouldDefer(id, key) {
+        return id !== "common" && menuKeys.has(key);
+      },
+      // The HTML practice picker supplies its own visible cards. Its underlying
+      // canvas scene can keep ticking without fetching the hidden roster.
+      setCovered(value) {
+        covered = value;
+        if (covered) clearPending();
+      },
+      get(record, key, load) {
+        var _a, _b;
+        const current = record == null ? void 0 : record.images[key];
+        if (current || !record || signal.aborted || covered || !menuKeys.has(key)) return current;
+        const src = (_b = (_a = record.manifest.images) == null ? void 0 : _a[key]) == null ? void 0 : _b.src;
+        if (!src) return;
+        let states = requests.get(record);
+        if (!states) {
+          states = /* @__PURE__ */ new Map();
+          requests.set(record, states);
+        }
+        if ((states.get(key) || 0) > Date.now()) return;
+        states.set(key, Infinity);
+        queue.push({ record, key, src, load, states });
+        drain();
+      }
+    };
+  }
+  function patchRosterArtModule(source, resources, moduleUrl) {
+    function replaceOne(before, after) {
+      const pos = source.indexOf(before);
+      if (pos < 0 || source.indexOf(before, pos + before.length) >= 0) throw Error("\u683C\u9B25\u89D2\u8272\u5716\u7247\u8F09\u5165\u5668\u7248\u672C\u4E0D\u7B26\u3002");
+      source = source.slice(0, pos) + after + source.slice(pos + before.length);
+    }
+    replaceOne(
+      "Object.entries(e.images??{}).filter(([e])=>!j.has(e))",
+      "Object.entries(e.images??{}).filter(([key])=>!j.has(key)&&!globalThis.__PO_ONE_PIEXEL__.rosterArt.shouldDefer(e.id,key))"
+    );
+    replaceOne("return T.get(e)?.images[t]", "return globalThis.__PO_ONE_PIEXEL__.rosterArt.get(T.get(e),t,A)");
+    return source.replace(/from"([.][/][^"]+[.]js)"/g, (all, specifier) => {
+      const { file, url } = resources.resolve(new URL(specifier, moduleUrl).href);
+      if (!file.path.endsWith(".js")) throw Error("\u683C\u9B25\u89D2\u8272\u5716\u7247\u6A21\u7D44\u8DEF\u5F91\u4E0D\u7B26\u3002");
+      return "from" + JSON.stringify(url);
+    });
+  }
+  var menuKeys, spritePath, spriteSha;
+  var init_roster_art = __esm({
+    "public/board-fighting/roster-art.mjs"() {
+      menuKeys = /* @__PURE__ */ new Set(["face", "art", "portrait"]);
+      spritePath = "assets/sprites-DmqNRs57.js";
+      spriteSha = "9773ee260c5e1dc4d4afbb9bb066ab133b51f8ed8180275a47494cf60173ff14";
+    }
+  });
+
   // public/board-fighting/combat-links.mjs
   function combatMoveKey(fighter, actor, slot) {
     var _a, _b, _c, _d;
@@ -1343,6 +1421,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   // public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
     "public/board-fighting/bootstrap.js"() {
+      init_roster_art();
       init_combat_links();
       init_signature_effects();
       init_patcher();
@@ -2067,7 +2146,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "6478f280ce095324713a12c0ba382dc60d09b2c8283753a606444a6112f324c0" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2329,6 +2408,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           closeGuide();
         }, { once: true });
         let practiceRoster = [];
+        let rosterArt;
         let capturedApp;
         function installPracticeSelection(app, roster) {
           const panel = document.getElementById("practice-picker");
@@ -2360,7 +2440,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             pages.querySelector("output").textContent = page + 1 + " / " + count;
             pages.querySelector('[data-delta="-1"]').disabled = page === 0;
             pages.querySelector('[data-delta="1"]').disabled = page === count - 1;
-            [...grid.children].forEach((button, i) => button.hidden = Math.floor(i / 8) !== page);
+            [...grid.children].forEach((button, i) => {
+              button.hidden = Math.floor(i / 8) !== page;
+              if (button.hidden) return;
+              const image = button.querySelector("img");
+              if (!image.hasAttribute("src")) image.src = image.dataset.src;
+            });
           }
           pages.addEventListener("click", (e) => {
             const button = e.target.closest("[data-delta]");
@@ -2388,7 +2473,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             button.type = "button";
             portrait.alt = "";
             portrait.loading = "lazy";
-            portrait.src = new URL(fighter.id + "-face.png", base).href;
+            button.dataset.fighterId = fighter.id;
+            portrait.dataset.src = new URL(fighter.id + "-face.png", base).href;
             caption.textContent = ((_a4 = entries.get(fighter.id)) == null ? void 0 : _a4.name) || fighter.name;
             button.append(portrait, caption);
             grid.append(button);
@@ -2409,6 +2495,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
                 scene = next;
                 step = scene.picking;
                 panel.hidden = false;
+                rosterArt == null ? void 0 : rosterArt.setCovered(true);
                 panel.dataset.step = String(step);
                 const other = roster[scene.cursors[1 - step].index];
                 rival.querySelector("strong").textContent = ((_a4 = entries.get(other.id)) == null ? void 0 : _a4.name) || other.name;
@@ -2419,6 +2506,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             } else if (scene) {
               panel.hidden = true;
               scene = null;
+              rosterArt == null ? void 0 : rosterArt.setCovered(false);
             }
           }
           function pickerKey(event) {
@@ -2519,9 +2607,20 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }, bootFailed: fail };
         const patched = patchProviderEntry(source, manifest, resources);
         const blobUrl = URL.createObjectURL(new Blob([patched], { type: "application/javascript" }));
+        const imports = { [manifest.entry]: blobUrl };
+        const spriteUrl = new URL(spritePath, resources.prefix).href;
+        const spriteRow = resources.files.get(spritePath);
+        if ((spriteRow == null ? void 0 : spriteRow.sha256) === spriteSha) {
+          const spriteCode = verifiedCode.get(spriteUrl);
+          if (!spriteCode) throw Error("\u683C\u9B25\u89D2\u8272\u5716\u7247\u6A21\u7D44\u5C1A\u672A\u9A57\u8B49\u3002");
+          rosterArt = createRosterArt(abortController.signal);
+          globalThis.__PO_ONE_PIEXEL__.rosterArt = rosterArt;
+          const patchedSprites = patchRosterArtModule(spriteCode, resources, spriteUrl);
+          imports[spriteUrl] = URL.createObjectURL(new Blob([patchedSprites], { type: "application/javascript" }));
+        }
         const map = document.createElement("script");
         map.type = "importmap";
-        map.textContent = JSON.stringify({ imports: { [manifest.entry]: blobUrl } });
+        map.textContent = JSON.stringify({ imports });
         document.head.append(map);
         const observer = new MutationObserver(() => {
           var _a4;
@@ -2530,7 +2629,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         observer.observe(document.body, { childList: true });
         abortController.signal.addEventListener("abort", () => {
           observer.disconnect();
-          URL.revokeObjectURL(blobUrl);
+          for (const url of Object.values(imports)) URL.revokeObjectURL(url);
         }, { once: true });
         post("ready", { providerVersion: manifest.version, locale: "zh-TW" });
         begin.hidden = false;

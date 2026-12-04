@@ -1,9 +1,10 @@
 {
   "schema": 1,
-  "build": "6478f280ce095324713a12c0ba382dc60d09b2c8283753a606444a6112f324c0",
+  "build": "9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d",
   "inputs": [
     "index.html",
     "combat-links.mjs",
+    "roster-art.mjs",
     "signature-effects.js",
     "painted-attacks.js",
     "attack-art/carrot.webp",
@@ -24,5 +25,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "1df0f3a4622fea2da26838eb55f2ee0d2a0d77f50e56473c6324a60020c507db"
+  "bundleSha256": "454c50c9f62afbb5172c74ff6618b42df13d2382ddd157ce1e3a8cba5b8bcaf1"
 }

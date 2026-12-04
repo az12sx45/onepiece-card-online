@@ -10112,3 +10112,7 @@ source-contact-runtime.js支援原作空中命中後一次減速／升空、按�
 ### 2026-12-04 格鬥觸控鍵與招式表
 
 從 a7dd8dc4 分支修正 bootstrap.js 中的型態投技、搭檔限制與幀數說明，並重建 bootstrap.bundle.js 和 viewer-build.json。修正觸控單元測試沒有載入 combatMoveKey 的夾具問題；20 項通過。現役資源包驗證涵蓋 7 組招式表、66 次型態出招與 28 位角色的 124 次必殺測試。在 Chromium 鍵盤、WebKit 橫向觸控事件測試中，以後＋招式變身後實際輸入普攻、重擊、招式並退形。隔離 npm start 讀回格鬥入口和 114 人名冊。既有賽事使用其記錄的角色包和對戰版本；資料來源為 D:/Codex_QA/board-active-form-inputs-20261204。
+
+### 2026-12-04 格鬥選角冷啟動
+
+格鬥入口先登記角色，再按選角畫面需要取得圖片。覆蓋層驗證已封版的圖片模組與兩個替換位置，沿用原資源位置和圖集裁切。新佇列含並發、取消與錯誤後重試。選角、觸控及版本相容測試共 37 項通過。使用正式網路角色包、候選 viewer 與對應 provider 資料的冷啟動測試中，Chromium 和 WebKit 均能顯示頭像，選賈布拉並在變身後命中。重新進入 c17 舊賽事的魯夫近身連段也通過。測試環境與階段耗時在 D:/Codex_QA/board-active-form-inputs-20261204/cold-*-public-pack-9beb5144.json。
