@@ -2880,3 +2880,8 @@ public/board-fighting/roster-art.mjs 將已驗證的 JS 對應至當次頁面的
 - scripts/opfa/check-verified-boot-graph.cjs：完整JS bytes／SHA及patched import graph。
 - scripts/opfa/check-legacy-coldboot-http.cjs：真回環HTTPS、無route攔截的選角／舊場次／結算與請求驗收。
 - tests/board-fighting-roster-art.test.mjs、board-fighting-painted-art.test.mjs：圖片佇列、錯誤、真圖解碼與原繪圖等價。
+
+
+### 2026-12-04　格鬥練習招式表
+
+public/board-fighting/combat-links.mjs 解析角色型態及中立普攻追加條件。public/board-fighting/bootstrap.js 負責顯示當下型態、每段操作與翻頁。tests/board-fighting-repeated-light.test.mjs 驗證連段順序、條件、缺失的招式與迴圈終止。

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "build": "b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c",
+  "build": "771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052",
   "inputs": [
     "index.html",
     "combat-links.mjs",
@@ -25,5 +25,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "30a1b959b1a4632ad6807b606eb1d18374c16e032541c94376c1ca0d9886c1a0"
+  "bundleSha256": "b851bb132dde24c7a264972cc458f438037c155f2f1a3fc1a5820769ced3fd43"
 }

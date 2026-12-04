@@ -11,20 +11,57 @@ export function combatMoveKey(fighter, actor, slot) {
   return (actor?.voyageShortHop && fighter.voyageShortHopMoves?.[active]) || active;
 }
 
-export function repeatedLightMoves(fighter, actor) {
-  const result = [], seen = new Set();
-  let key = combatMoveKey(fighter, actor, 'lightA');
-  while (key && !seen.has(key) && result.length < 3) {
-    const move = fighter.moves[key];
-    if (!move) break;
-    result.push(key); seen.add(key);
-    const route = move.voyageCancels?.find(r => r.input === 'lightA' &&
-      (!r.baseFormOnly || !actor?.voyageForm) && (!r.requiresSecondGear || actor?.voyageGearActive));
-    const next = route?.to || move.voyageFreeInputs?.lightA?.[1] ||
-      move.chain?.find(slot => slot.startsWith('light'));
-    key = next && combatMoveKey(fighter, actor, next);
+// Use neutral light on each press. A held button, a directional attack and a
+// second press after a hit are separate inputs in the combat runtime.
+function nextLightStep(move, actor) {
+  const free = move.voyageFreeInputs?.lightA;
+  if (free) return { key:free[1], condition:'free', firstTick:free[0] };
+
+  const routes = move.voyageCancels?.filter(route => route.input === 'lightA') || [];
+  const route = routes.find(option => (!option.baseFormOnly || !actor?.voyageForm) &&
+    (!option.requiresSecondGear || actor?.voyageGearActive));
+  if (route) {
+    return { key:route.to, condition:route.hitOnly ? 'hit' : 'contact', firstTick:route.firstTick,
+      contactWindow:route.sourceContactMode === 'contactEquals1' };
   }
-  return result;
+  const follow = move.voyageFollow;
+  if (follow?.inputs?.lightA) return { key:follow.inputs.lightA, condition:'hit', firstTick:follow.firstTick };
+
+  // The native chain handler defers to an explicit cancel even when its gate
+  // is closed. When available it prefers the exact button before a light alias.
+  if (routes.length || !move.chain) return undefined;
+  const key = move.chain.includes('lightA') ? 'lightA' : move.chain.find(slot => slot.startsWith('light'));
+  return key && { key, condition:'chain' };
+}
+
+export function repeatedLightSteps(fighter, actor) {
+  const steps = [], seen = new Set();
+  let step = { key:'lightA' };
+  while (step) {
+    const key = combatMoveKey(fighter, actor, step.key);
+    const move = fighter?.moves[key];
+    if (!move || seen.has(key)) break;
+    steps.push({...step, key}); seen.add(key);
+    step = nextLightStep(move, actor);
+  }
+  return steps;
+}
+
+export function lightStepHint(step, number) {
+  if (number === 1) return '普攻';
+  const press = '普攻第 ' + number + ' 下';
+  const timing = step.firstTick ? '上一招滿 ' + step.firstTick + ' 幀' : '上一招出手後';
+  if (step.condition === 'free') return press + '。' + timing + '再按，揮空也可接。';
+  if (step.condition === 'hit') return press + '。須命中，' + timing + '再按。';
+  if (step.condition === 'contact') {
+    const window = step.contactWindow ? '，抓接觸當下再按。' : '再按。';
+    return press + '。命中或被擋，' + timing + window;
+  }
+  return press;
+}
+
+export function repeatedLightMoves(fighter, actor) {
+  return repeatedLightSteps(fighter, actor).map(step => step.key);
 }
 
 export function guideMoveKey(fighter, actor, slot) {

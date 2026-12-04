@@ -177,25 +177,50 @@
     const active = (actor == null ? void 0 : actor.voyageGearActive) && ((_c = fighter.voyageGear) == null ? void 0 : _c.slots[slot]) || slot;
     return (actor == null ? void 0 : actor.voyageShortHop) && ((_d = fighter.voyageShortHopMoves) == null ? void 0 : _d[active]) || active;
   }
-  function repeatedLightMoves(fighter, actor) {
-    var _a, _b, _c, _d;
-    const result = [], seen = /* @__PURE__ */ new Set();
-    let key = combatMoveKey(fighter, actor, "lightA");
-    while (key && !seen.has(key) && result.length < 3) {
-      const move = fighter.moves[key];
-      if (!move) break;
-      result.push(key);
-      seen.add(key);
-      const route = (_a = move.voyageCancels) == null ? void 0 : _a.find((r) => r.input === "lightA" && (!r.baseFormOnly || !(actor == null ? void 0 : actor.voyageForm)) && (!r.requiresSecondGear || (actor == null ? void 0 : actor.voyageGearActive)));
-      const next = (route == null ? void 0 : route.to) || ((_c = (_b = move.voyageFreeInputs) == null ? void 0 : _b.lightA) == null ? void 0 : _c[1]) || ((_d = move.chain) == null ? void 0 : _d.find((slot) => slot.startsWith("light")));
-      key = next && combatMoveKey(fighter, actor, next);
+  function nextLightStep(move, actor) {
+    var _a, _b, _c;
+    const free = (_a = move.voyageFreeInputs) == null ? void 0 : _a.lightA;
+    if (free) return { key: free[1], condition: "free", firstTick: free[0] };
+    const routes = ((_b = move.voyageCancels) == null ? void 0 : _b.filter((route2) => route2.input === "lightA")) || [];
+    const route = routes.find((option) => (!option.baseFormOnly || !(actor == null ? void 0 : actor.voyageForm)) && (!option.requiresSecondGear || (actor == null ? void 0 : actor.voyageGearActive)));
+    if (route) {
+      return {
+        key: route.to,
+        condition: route.hitOnly ? "hit" : "contact",
+        firstTick: route.firstTick,
+        contactWindow: route.sourceContactMode === "contactEquals1"
+      };
     }
-    return result;
+    const follow = move.voyageFollow;
+    if ((_c = follow == null ? void 0 : follow.inputs) == null ? void 0 : _c.lightA) return { key: follow.inputs.lightA, condition: "hit", firstTick: follow.firstTick };
+    if (routes.length || !move.chain) return void 0;
+    const key = move.chain.includes("lightA") ? "lightA" : move.chain.find((slot) => slot.startsWith("light"));
+    return key && { key, condition: "chain" };
   }
-  function guideMoveKey(fighter, actor, slot) {
-    if (slot === "lightB" || slot === "lightC")
-      return repeatedLightMoves(fighter, actor)[slot === "lightB" ? 1 : 2];
-    return combatMoveKey(fighter, actor, slot);
+  function repeatedLightSteps(fighter, actor) {
+    const steps = [], seen = /* @__PURE__ */ new Set();
+    let step = { key: "lightA" };
+    while (step) {
+      const key = combatMoveKey(fighter, actor, step.key);
+      const move = fighter == null ? void 0 : fighter.moves[key];
+      if (!move || seen.has(key)) break;
+      steps.push({ ...step, key });
+      seen.add(key);
+      step = nextLightStep(move, actor);
+    }
+    return steps;
+  }
+  function lightStepHint(step, number) {
+    if (number === 1) return "\u666E\u653B";
+    const press = "\u666E\u653B\u7B2C " + number + " \u4E0B";
+    const timing = step.firstTick ? "\u4E0A\u4E00\u62DB\u6EFF " + step.firstTick + " \u5E40" : "\u4E0A\u4E00\u62DB\u51FA\u624B\u5F8C";
+    if (step.condition === "free") return press + "\u3002" + timing + "\u518D\u6309\uFF0C\u63EE\u7A7A\u4E5F\u53EF\u63A5\u3002";
+    if (step.condition === "hit") return press + "\u3002\u9808\u547D\u4E2D\uFF0C" + timing + "\u518D\u6309\u3002";
+    if (step.condition === "contact") {
+      const window2 = step.contactWindow ? "\uFF0C\u6293\u63A5\u89F8\u7576\u4E0B\u518D\u6309\u3002" : "\u518D\u6309\u3002";
+      return press + "\u3002\u547D\u4E2D\u6216\u88AB\u64CB\uFF0C" + timing + window2;
+    }
+    return press;
   }
   var init_combat_links = __esm({
     "public/board-fighting/combat-links.mjs"() {
@@ -1618,6 +1643,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "43bbcc814b4d20b39a29545acb01875030449d2aa3de66402eab87eca3ea72a9", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -2240,7 +2266,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2304,6 +2330,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           "specialU": "\u2191 \uFF0B \u62DB\u5F0F",
           "specialUF": "\u659C\u4E0A\u524D \uFF0B \u62DB\u5F0F",
           "specialD": "\u2193 \uFF0B \u62DB\u5F0F",
+          "specialDB": "\u659C\u5F8C\u4E0B \uFF0B \u62DB\u5F0F",
           "specialB": "\u5F8C \uFF0B \u62DB\u5F0F",
           "throw": "\u8FD1\u8EAB\u30FB\u6295\u6280",
           "throwBack": "\u8FD1\u8EAB\u30FB\u5F8C \uFF0B \u6295\u6280",
@@ -2316,13 +2343,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         guideRows.closest("table").before(quickGrid);
         let gridAvailable = false;
         const localized = (name) => display[name] || name;
-        function showGroundInputs(fighter, actor) {
-          var _a4, _b2, _c2;
+        function showGroundInputs(fighter, actor, stateName) {
+          var _a4, _b2;
           quickGrid.replaceChildren();
           gridAvailable = !!fighter.moves.lightFwd;
           if (!gridAvailable) return;
-          const stateName = (actor == null ? void 0 : actor.voyageForm) ? (_a4 = fighter.voyageForm) == null ? void 0 : _a4.name : (actor == null ? void 0 : actor.voyageGearActive) ? "\u4E8C\u6A94" : "";
-          const sigMove = fighter.moves[combatMoveKey(fighter, actor, ((_b2 = fighter.voyageUltimateInputs) == null ? void 0 : _b2[2]) || "ultimate")];
+          const sigMove = fighter.moves[combatMoveKey(fighter, actor, ((_a4 = fighter.voyageUltimateInputs) == null ? void 0 : _a4[2]) || "ultimate")];
           if (stateName || fighter.voyageSignature) {
             const caption = [];
             if (stateName) caption.push("\u76EE\u524D\u578B\u614B\u3000" + stateName);
@@ -2349,7 +2375,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             th.scope = "row";
             th.textContent = direction;
             row.append(th);
-            for (let slot of [light, !form && ((_c2 = fighter.voyageStrengths) == null ? void 0 : _c2["ground" + code]) || heavy, special]) {
+            for (let slot of [light, !form && ((_b2 = fighter.voyageStrengths) == null ? void 0 : _b2["ground" + code]) || heavy, special]) {
               const move = fighter.moves[combatMoveKey(fighter, actor, slot)];
               row.insertCell().textContent = move ? localized(move.name) : "\u2014";
             }
@@ -2382,24 +2408,35 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
         });
         function openGuide(fighter, opener, scene) {
-          var _a4, _b2, _c2, _d2, _e2, _f2, _g;
+          var _a4, _b2, _c2, _d2, _e2, _f2;
           if (!fighter || !guideDialog.hidden) return;
           guideOpener = opener;
-          guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
+          const actor = (_b2 = (_a4 = scene == null ? void 0 : scene.state) == null ? void 0 : _a4.fighters) == null ? void 0 : _b2[0];
+          const stateName = (actor == null ? void 0 : actor.voyageForm) ? (_c2 = fighter.voyageForm) == null ? void 0 : _c2.name : (actor == null ? void 0 : actor.voyageGearActive) ? "\u4E8C\u6A94" : "";
+          const name = ((_d2 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _d2.name) || fighter.name;
+          guideDialog.querySelector("h2").textContent = [name, stateName, "\u62DB\u5F0F\u8868"].filter(Boolean).join("\u30FB");
           const selectedRadar = guideDialog.querySelector(".guide-radar");
           const ranges = openGuide.ranges;
           selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health, fighter.moves.lightA.hits[0].damage, fighter.walk, fighter.dash, fighter.back, fighter.jump[1]], ranges) : "";
-          showGroundInputs(fighter, (_c2 = (_b2 = scene == null ? void 0 : scene.state) == null ? void 0 : _b2.fighters) == null ? void 0 : _c2[0]);
+          showGroundInputs(fighter, actor, stateName);
           guideRows.replaceChildren();
-          const actor = (_e2 = (_d2 = scene == null ? void 0 : scene.state) == null ? void 0 : _d2.fighters) == null ? void 0 : _e2[0];
           const activeForm = (actor == null ? void 0 : actor.voyageForm) && fighter.voyageForm;
           const currentKey = (slot) => combatMoveKey(fighter, actor, slot);
-          for (const [slot, input] of Object.entries(moveInputs)) {
-            const move = fighter.moves[guideMoveKey(fighter, actor, slot)];
-            if (!move) continue;
+          function addMoveRow(move, input) {
             const row = guideRows.insertRow();
             row.insertCell().textContent = display[move.name] || move.name;
-            row.insertCell().textContent = fighter.voyageSignature && slot === "ultimate" ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
+            row.insertCell().textContent = input;
+          }
+          for (const [slot, input] of Object.entries(moveInputs)) {
+            if (slot === "lightA") {
+              repeatedLightSteps(fighter, actor).forEach((step, i) => addMoveRow(fighter.moves[step.key], lightStepHint(step, i + 1)));
+              continue;
+            }
+            if (slot === "lightB" || slot === "lightC") continue;
+            const move = fighter.moves[currentKey(slot)];
+            if (!move) continue;
+            const hint = fighter.voyageSignature && slot === "ultimate" ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
+            addMoveRow(move, hint);
           }
           if (fighter.id.startsWith("opfa-")) {
             const label = (slot) => moveInputs[slot] || { crouchHeavyFwd: "\u659C\u524D\u4E0B\uFF0B\u91CD\u64CA" }[slot] || slot;
@@ -2434,7 +2471,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             for (const [button, route] of Object.entries(!activeForm && fighter.voyageRunningAttacks || {}))
               extra.push([fighter.moves[route.slot].name, "\u9023\u63A8\u5169\u6B21\u524D\u65B9\u5411\uFF0C\u885D\u523A" + (route.after ? "\u6EFF " + route.after + " \u5E40\u5F8C" : "\u4E2D") + "\u6309" + (button === "light" ? "\u666E\u653B" : "\u91CD\u64CA")]);
             if (!activeForm && !(actor == null ? void 0 : actor.voyageGearActive)) {
-              for (const [slot, key] of Object.entries(((_f2 = fighter.voyageForm) == null ? void 0 : _f2.moves) || {}))
+              for (const [slot, key] of Object.entries(((_e2 = fighter.voyageForm) == null ? void 0 : _e2.moves) || {}))
                 if (moveInputs[slot] && key !== slot) extra.push([fighter.moves[key].name, fighter.voyageForm.name + "\u578B\u614B\u30FB" + label(slot)]);
             }
             const activeMoves = activeForm ? [...new Set(Object.values({ ...activeForm.moves, ...actor.voyageShortHop && activeForm.shortHopMoves }))].map((key) => fighter.moves[key]) : Object.entries(fighter.moves).filter(([key]) => !key.startsWith("form_") && (!(actor == null ? void 0 : actor.voyageGearActive) || currentKey(key) === key)).map(([, m]) => m);
@@ -2447,7 +2484,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
                 if (hold.middleAt) extra.push([fighter.moves[hold.middle].name, "\u6309\u4F4F" + btn + "\uFF0C\u5728\u7B2C " + hold.middleAt + "\uFF5E" + (hold.strongAt - 1) + " \u5E40\u653E\u958B"]);
                 extra.push([fighter.moves[hold.strong].name, "\u6309\u4F4F" + btn + "\u81F3\u5C11 " + hold.strongAt + " \u5E40\u518D\u653E\u958B"]);
               }
-              for (const [slot, key] of Object.entries(((_g = move.voyageFollow) == null ? void 0 : _g.inputs) || {}))
+              for (const [slot, key] of Object.entries(((_f2 = move.voyageFollow) == null ? void 0 : _f2.inputs) || {}))
                 extra.push([fighter.moves[key].name, move.name + "\u547D\u4E2D\u5F8C\uFF0B" + label(slot)]);
               for (const route of move.voyageCancels || [])
                 if ((!route.baseFormOnly || !activeForm) && (!route.requiresSecondGear || (actor == null ? void 0 : actor.voyageGearActive)) && fighter.moves[currentKey(route.to)])
@@ -2462,12 +2499,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               if (fallback) extra.push([fallback.name, "\u7A7A\u4E2D\u6309\u62DB\u5F0F\uFF0C\u6C92\u6709\u5C0D\u61C9\u7684\u7A7A\u4E2D\u7279\u6280\u6642\u4F7F\u51FA"]);
             }
             const seen = new Set([...guideRows.rows].map((row) => JSON.stringify([...row.cells].map((cell) => cell.textContent))));
-            for (const [name, input] of extra) {
-              const key = JSON.stringify([name, input]);
+            for (const [name2, input] of extra) {
+              const key = JSON.stringify([name2, input]);
               if (seen.has(key)) continue;
               seen.add(key);
               const row = guideRows.insertRow();
-              row.insertCell().textContent = name;
+              row.insertCell().textContent = name2;
               row.insertCell().textContent = input;
             }
           }

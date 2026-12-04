@@ -10135,3 +10135,10 @@ painted-attacks.js 移除九張 WEBP 的 static base64 imports，保留原圖與
 QA在 D:/Codex_QA/board-fighting-lazy-cards-20261204/legacy-extension。首次額外 provider-snapshot 舊夾具8項失敗：其VM將cache探針注入現為createProvider閉包的來源，仍期待舊遠端首頁解析；provider與該測試皆與34df逐byte相同，本批未修改，紀錄保留。151白名單首輪144／151不一致及gateway首輪未等待artOf佇列的夾具錯誤已修正，最終 final／r2 證據另存。
 
 本機候選未正式發布；公網無攔截雙引擎進場／按鍵仍是發布閘門。old53／r44僅exact來源與相容guard靜態核對，未稱本批完整實玩；實體iPhone及61角色全招未驗。
+
+
+### 2026-12-04　格鬥練習的普攻連段說明
+
+在 public/board-fighting/combat-links.mjs 依角色目前型態、招式的追加條件和輸入順序列出中立普攻。bootstrap.js 在原招式表每頁四列的版面顯示完整段數、命中或接觸條件，以及實際設定的最早追加幀。歷史 viewer b0d1a305 的賽事沿用原資源包。tests/board-fighting-repeated-light.test.mjs 涵蓋五段、揮空追加、型態限制與循環。
+
+本機 Chromium 鍵盤與 852×393 WebKit 觸控各用同一顆普攻鍵實打魯夫二檔至第五段，終擊命中。原型態顯示兩段，二檔顯示五段。場景固定陪練距離與氣力。四份 Node 套件共 27 項通過，隔離 npm start 最後五條 HTTP 路徑回 200。稀疏檢出初測缺既有檔案，補回同提交依賴後成功。另一次 provider 回 503，重啟測試後五條均通過。證據在 D:/Codex_QA/board-form-guide-inputs-20261204。實體手機及公開發布狀態另由正式通道核對。

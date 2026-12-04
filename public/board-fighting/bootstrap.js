@@ -1,5 +1,5 @@
 import {createRosterArt,patchRosterArtModule,spritePath,spriteSha,useVerifiedImports,skipTitleDemo,supportsVerifiedHostedBoot} from './roster-art.mjs';
-import {combatMoveKey,guideMoveKey} from './combat-links.mjs';
+import {combatMoveKey,repeatedLightSteps,lightStepHint} from './combat-links.mjs';
 import {installSignatureEffects,installSignatureProjectileEnds} from './signature-effects.js';
 import {configurePaintedArt,preparePaintedArt} from './painted-attacks.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
@@ -107,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"43bbcc814b4d20b39a29545acb01875030449d2aa3de66402eab87eca3ea72a9","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -711,6 +712,7 @@ async function initialize() {
   "specialU": "↑ ＋ 招式",
   "specialUF": "斜上前 ＋ 招式",
   "specialD": "↓ ＋ 招式",
+  "specialDB": "斜後下 ＋ 招式",
   "specialB": "後 ＋ 招式",
   "throw": "近身・投技",
   "throwBack": "近身・後 ＋ 投技",
@@ -723,11 +725,10 @@ async function initialize() {
   guideRows.closest('table').before(quickGrid);
   let gridAvailable = false;
   const localized = name => display[name] || name;
-  function showGroundInputs(fighter, actor) {
+  function showGroundInputs(fighter, actor, stateName) {
     quickGrid.replaceChildren();
     gridAvailable = !!fighter.moves.lightFwd;
     if (!gridAvailable) return;
-    const stateName=actor?.voyageForm ? fighter.voyageForm?.name : actor?.voyageGearActive ? '二檔' : '';
     const sigMove=fighter.moves[combatMoveKey(fighter,actor,fighter.voyageUltimateInputs?.[2] || 'ultimate')];
     if (stateName || fighter.voyageSignature) {
       const caption=[];
@@ -781,21 +782,34 @@ async function initialize() {
   function openGuide(fighter, opener, scene) {
     if (!fighter || !guideDialog.hidden) return;
     guideOpener = opener;
-    guideDialog.querySelector('h2').textContent = (manifest.fighters.find(row => row.id === fighter.id)?.name || fighter.name) + '・招式表';
+    const actor = scene?.state?.fighters?.[0];
+    const stateName = actor?.voyageForm ? fighter.voyageForm?.name : actor?.voyageGearActive ? '二檔' : '';
+    const name = manifest.fighters.find(row => row.id === fighter.id)?.name || fighter.name;
+    guideDialog.querySelector('h2').textContent = [name, stateName, '招式表'].filter(Boolean).join('・');
     const selectedRadar = guideDialog.querySelector('.guide-radar');
     const ranges = openGuide.ranges;
     selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health,fighter.moves.lightA.hits[0].damage,fighter.walk,fighter.dash,fighter.back,fighter.jump[1]], ranges) : '';
-    showGroundInputs(fighter,scene?.state?.fighters?.[0]);
+    showGroundInputs(fighter,actor,stateName);
     guideRows.replaceChildren();
-    const actor = scene?.state?.fighters?.[0];
     const activeForm = actor?.voyageForm && fighter.voyageForm;
     const currentKey = slot => combatMoveKey(fighter,actor,slot);
-    for (const [slot, input] of Object.entries(moveInputs)) {
-      const move = fighter.moves[guideMoveKey(fighter,actor,slot)];
-      if (!move) continue;
+    function addMoveRow(move,input) {
       const row = guideRows.insertRow();
       row.insertCell().textContent = display[move.name] || move.name;
-      row.insertCell().textContent = fighter.voyageSignature && slot==='ultimate' ? '地面下＋必殺（鍵盤 S＋G），需 '+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
+      row.insertCell().textContent = input;
+    }
+    for (const [slot, input] of Object.entries(moveInputs)) {
+      if (slot === 'lightA') {
+        repeatedLightSteps(fighter,actor).forEach((step,i) =>
+          addMoveRow(fighter.moves[step.key],lightStepHint(step,i+1)));
+        continue;
+      }
+      if (slot === 'lightB' || slot === 'lightC') continue;
+      const move = fighter.moves[currentKey(slot)];
+      if (!move) continue;
+      const hint = fighter.voyageSignature && slot==='ultimate'
+        ? '地面下＋必殺（鍵盤 S＋G），需 '+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
+      addMoveRow(move,hint);
     }
     if (fighter.id.startsWith('opfa-')) {
       const label = (slot) => moveInputs[slot] || ({crouchHeavyFwd:'斜前下＋重擊'}[slot]) || slot;
