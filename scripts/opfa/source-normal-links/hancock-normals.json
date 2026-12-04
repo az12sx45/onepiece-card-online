@@ -1,0 +1,2571 @@
+{
+  "schemaVersion": 1,
+  "id": "opfa-boahancock",
+  "sourceProfile": "BoaHancock",
+  "atlasMode": "supplemental-local-coordinates; append below base sheet then add base.height to every anim frame y",
+  "moves": {
+    "source_normal_200": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            4,
+            4
+          ],
+          "box": [
+            2,
+            17,
+            48,
+            26
+          ],
+          "frameBoxes": [
+            [
+              2,
+              17,
+              48,
+              26
+            ]
+          ],
+          "damage": 10,
+          "hitstun": 15,
+          "blockstun": 12,
+          "guard": "mid",
+          "push": 3.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        1,
+        1,
+        2,
+        1,
+        4,
+        6,
+        5
+      ],
+      "voyageVelocity": [
+        [
+          6,
+          2.5
+        ]
+      ],
+      "voyageDrag": 0.85,
+      "voyageDragFrom": 7,
+      "name": "鞭腿",
+      "anim": "source_normal_air200",
+      "voyageSourceState": 200,
+      "voyageSourceAction": 200,
+      "voyageSourceProfile": "BoaHancock",
+      "sourcePoweradd": "0"
+    },
+    "source_normal_201": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            2,
+            3
+          ],
+          "box": [
+            5,
+            13,
+            32,
+            29
+          ],
+          "frameBoxes": [
+            [
+              5,
+              13,
+              32,
+              29
+            ],
+            [
+              5,
+              13,
+              32,
+              29
+            ]
+          ],
+          "damage": 20,
+          "hitstun": 16,
+          "blockstun": 12,
+          "guard": "mid",
+          "push": 4.0,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        3,
+        3,
+        3,
+        2,
+        6,
+        5
+      ],
+      "name": "鞭腿・追擊",
+      "anim": "source_normal_air201",
+      "voyageSourceState": 201,
+      "voyageSourceAction": 201,
+      "voyageSourceProfile": "BoaHancock",
+      "sourcePoweradd": "0"
+    },
+    "source_normal_202": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            4,
+            4
+          ],
+          "box": [
+            10,
+            12,
+            39,
+            56
+          ],
+          "frameBoxes": [
+            [
+              10,
+              12,
+              39,
+              56
+            ]
+          ],
+          "damage": 30,
+          "hitstun": 20,
+          "blockstun": 10,
+          "guard": "mid",
+          "push": 0.5,
+          "hitstop": 10,
+          "spark": "heavy",
+          "launch": [
+            0.5,
+            7.5
+          ]
+        }
+      ],
+      "durations": [
+        2,
+        2,
+        2,
+        1,
+        5,
+        9,
+        3,
+        4
+      ],
+      "name": "上挑追擊",
+      "anim": "source_normal_air202",
+      "voyageSourceState": 202,
+      "voyageSourceAction": 202,
+      "voyageSourceProfile": "BoaHancock",
+      "sourcePoweradd": "0"
+    }
+  },
+  "anims": {
+    "source_normal_air200": {
+      "frames": [
+        [
+          0,
+          0,
+          27,
+          70,
+          15,
+          70,
+          0
+        ],
+        [
+          28,
+          0,
+          31,
+          70,
+          15,
+          70,
+          0
+        ],
+        [
+          60,
+          0,
+          31,
+          70,
+          15,
+          70,
+          0
+        ],
+        [
+          92,
+          0,
+          68,
+          69,
+          19,
+          69,
+          0
+        ],
+        [
+          161,
+          0,
+          76,
+          65,
+          27,
+          65,
+          0
+        ],
+        [
+          238,
+          0,
+          67,
+          68,
+          23,
+          68,
+          0
+        ],
+        [
+          306,
+          0,
+          32,
+          70,
+          13,
+          70,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air201": {
+      "frames": [
+        [
+          339,
+          0,
+          37,
+          72,
+          19,
+          72,
+          0
+        ],
+        [
+          377,
+          0,
+          23,
+          71,
+          12,
+          71,
+          0
+        ],
+        [
+          401,
+          0,
+          50,
+          71,
+          15,
+          71,
+          0
+        ],
+        [
+          452,
+          0,
+          50,
+          71,
+          16,
+          71,
+          0
+        ],
+        [
+          503,
+          0,
+          44,
+          71,
+          22,
+          71,
+          0
+        ],
+        [
+          548,
+          0,
+          27,
+          71,
+          9,
+          71,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air202": {
+      "frames": [
+        [
+          576,
+          0,
+          30,
+          67,
+          16,
+          67,
+          0
+        ],
+        [
+          607,
+          0,
+          43,
+          51,
+          15,
+          51,
+          0
+        ],
+        [
+          651,
+          0,
+          42,
+          48,
+          17,
+          47,
+          0
+        ],
+        [
+          694,
+          0,
+          71,
+          81,
+          11,
+          80,
+          0
+        ],
+        [
+          766,
+          0,
+          60,
+          71,
+          11,
+          70,
+          0
+        ],
+        [
+          766,
+          0,
+          60,
+          71,
+          11,
+          70,
+          0
+        ],
+        [
+          827,
+          0,
+          52,
+          56,
+          16,
+          55,
+          0
+        ],
+        [
+          880,
+          0,
+          30,
+          67,
+          16,
+          67,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    }
+  },
+  "timelines": {
+    "source_normal_air200": {
+      "durations": [
+        1,
+        1,
+        2,
+        1,
+        4,
+        6,
+        5
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [],
+        [
+          [
+            2,
+            17,
+            48,
+            26
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air201": {
+      "durations": [
+        3,
+        3,
+        3,
+        2,
+        6,
+        5
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [
+          [
+            5,
+            13,
+            32,
+            29
+          ]
+        ],
+        [
+          [
+            5,
+            13,
+            32,
+            29
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air202": {
+      "durations": [
+        2,
+        2,
+        2,
+        1,
+        5,
+        9,
+        3,
+        4
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [],
+        [
+          [
+            10,
+            23,
+            16,
+            20
+          ],
+          [
+            35,
+            12,
+            14,
+            56
+          ],
+          [
+            24,
+            12,
+            13,
+            45
+          ]
+        ],
+        [],
+        [],
+        []
+      ]
+    }
+  },
+  "png": {
+    "path": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\hancock-normals.png",
+    "bytes": 22323,
+    "sha256": "28a52e50071fa1e0275b0e1c22d9ee416531b322f721b370e68e619160f126e2",
+    "width": 1024,
+    "height": 81
+  },
+  "source": {
+    "folder": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\BoaHancock",
+    "sff": {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\BoaHancock\\BoaHancock.sff",
+      "bytes": 17031426,
+      "sha256": "7a0e7ea88c20548b40673aa842ec995f1d4ac065d3303722de1ad75ef7a96d58"
+    },
+    "palette": {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\BoaHancock\\BoaHancock_01.act",
+      "bytes": 768,
+      "sha256": "f5be5da20f826872e8e12e47aa53cb3c76d02bc6a056617c55a3d499af211dfb"
+    },
+    "fit": {
+      "source_height": 69,
+      "stage_height": 71,
+      "sole_offset": 2,
+      "half_width": 10,
+      "standing_hurt_height": 67,
+      "crouching_hurt_height": 43,
+      "neck": 57,
+      "card_crown": null,
+      "card_sole": null
+    },
+    "renderer": "exact SFF sprites + original AIR offsets/flags; no pose substitution"
+  },
+  "spriteRefs": [
+    {
+      "group": 200,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        27,
+        69
+      ],
+      "sourceAxis": [
+        16,
+        67
+      ],
+      "sourceCropSize": [
+        26,
+        68
+      ],
+      "rect": [
+        0,
+        0,
+        27,
+        70
+      ]
+    },
+    {
+      "group": 200,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        31,
+        69
+      ],
+      "sourceAxis": [
+        16,
+        67
+      ],
+      "sourceCropSize": [
+        30,
+        68
+      ],
+      "rect": [
+        28,
+        0,
+        31,
+        70
+      ]
+    },
+    {
+      "group": 200,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        31,
+        69
+      ],
+      "sourceAxis": [
+        16,
+        67
+      ],
+      "sourceCropSize": [
+        30,
+        68
+      ],
+      "rect": [
+        60,
+        0,
+        31,
+        70
+      ]
+    },
+    {
+      "group": 200,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        67,
+        68
+      ],
+      "sourceAxis": [
+        19,
+        66
+      ],
+      "sourceCropSize": [
+        66,
+        67
+      ],
+      "rect": [
+        92,
+        0,
+        68,
+        69
+      ]
+    },
+    {
+      "group": 200,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        75,
+        64
+      ],
+      "sourceAxis": [
+        27,
+        62
+      ],
+      "sourceCropSize": [
+        74,
+        63
+      ],
+      "rect": [
+        161,
+        0,
+        76,
+        65
+      ]
+    },
+    {
+      "group": 200,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        66,
+        67
+      ],
+      "sourceAxis": [
+        23,
+        65
+      ],
+      "sourceCropSize": [
+        65,
+        66
+      ],
+      "rect": [
+        238,
+        0,
+        67,
+        68
+      ]
+    },
+    {
+      "group": 200,
+      "image": 6,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        32,
+        69
+      ],
+      "sourceAxis": [
+        14,
+        67
+      ],
+      "sourceCropSize": [
+        31,
+        68
+      ],
+      "rect": [
+        306,
+        0,
+        32,
+        70
+      ]
+    },
+    {
+      "group": 20,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        37,
+        71
+      ],
+      "sourceAxis": [
+        19,
+        69
+      ],
+      "sourceCropSize": [
+        36,
+        70
+      ],
+      "rect": [
+        339,
+        0,
+        37,
+        72
+      ]
+    },
+    {
+      "group": 201,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        23,
+        70
+      ],
+      "sourceAxis": [
+        13,
+        68
+      ],
+      "sourceCropSize": [
+        22,
+        69
+      ],
+      "rect": [
+        377,
+        0,
+        23,
+        71
+      ]
+    },
+    {
+      "group": 201,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        50,
+        70
+      ],
+      "sourceAxis": [
+        16,
+        68
+      ],
+      "sourceCropSize": [
+        49,
+        69
+      ],
+      "rect": [
+        401,
+        0,
+        50,
+        71
+      ]
+    },
+    {
+      "group": 201,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        50,
+        70
+      ],
+      "sourceAxis": [
+        17,
+        68
+      ],
+      "sourceCropSize": [
+        49,
+        69
+      ],
+      "rect": [
+        452,
+        0,
+        50,
+        71
+      ]
+    },
+    {
+      "group": 201,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        44,
+        70
+      ],
+      "sourceAxis": [
+        22,
+        68
+      ],
+      "sourceCropSize": [
+        43,
+        69
+      ],
+      "rect": [
+        503,
+        0,
+        44,
+        71
+      ]
+    },
+    {
+      "group": 201,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        27,
+        70
+      ],
+      "sourceAxis": [
+        10,
+        68
+      ],
+      "sourceCropSize": [
+        26,
+        69
+      ],
+      "rect": [
+        548,
+        0,
+        27,
+        71
+      ]
+    },
+    {
+      "group": 202,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        2,
+        1,
+        31,
+        66
+      ],
+      "sourceAxis": [
+        18,
+        64
+      ],
+      "sourceCropSize": [
+        29,
+        65
+      ],
+      "rect": [
+        576,
+        0,
+        30,
+        67
+      ]
+    },
+    {
+      "group": 202,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        43,
+        51
+      ],
+      "sourceAxis": [
+        26,
+        49
+      ],
+      "sourceCropSize": [
+        42,
+        50
+      ],
+      "rect": [
+        607,
+        0,
+        43,
+        51
+      ]
+    },
+    {
+      "group": 202,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        2,
+        1,
+        43,
+        48
+      ],
+      "sourceAxis": [
+        29,
+        45
+      ],
+      "sourceCropSize": [
+        41,
+        47
+      ],
+      "rect": [
+        651,
+        0,
+        42,
+        48
+      ]
+    },
+    {
+      "group": 202,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        0,
+        70,
+        79
+      ],
+      "sourceAxis": [
+        22,
+        76
+      ],
+      "sourceCropSize": [
+        69,
+        79
+      ],
+      "rect": [
+        694,
+        0,
+        71,
+        81
+      ]
+    },
+    {
+      "group": 202,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        59,
+        70
+      ],
+      "sourceAxis": [
+        22,
+        67
+      ],
+      "sourceCropSize": [
+        58,
+        69
+      ],
+      "rect": [
+        766,
+        0,
+        60,
+        71
+      ]
+    },
+    {
+      "group": 202,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        1,
+        0,
+        52,
+        54
+      ],
+      "sourceAxis": [
+        27,
+        51
+      ],
+      "sourceCropSize": [
+        51,
+        54
+      ],
+      "rect": [
+        827,
+        0,
+        52,
+        56
+      ]
+    },
+    {
+      "group": 202,
+      "image": 6,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        30,
+        66
+      ],
+      "sourceAxis": [
+        17,
+        64
+      ],
+      "sourceCropSize": [
+        29,
+        65
+      ],
+      "rect": [
+        880,
+        0,
+        30,
+        67
+      ]
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "state": 200,
+      "action": 200,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "state": 200,
+        "line": 562,
+        "endLine": 713,
+        "sha256": "c3356d01c382363d25005e9be9e4b54474999fe01b4cb24549968b786b38b896",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.compile_move",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 572,
+          "endLine": 593,
+          "section": "[State 60, Explod atras]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "trigger1": [
+              "time = 6"
+            ],
+            "anim": [
+              "f7102"
+            ],
+            "id": [
+              "7102"
+            ],
+            "pos": [
+              "0,5"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "vfacing": [
+              "1"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "pausemove": [
+              "1"
+            ],
+            "scale": [
+              "0.4, 0.4"
+            ],
+            "sprpriority": [
+              "1"
+            ],
+            "ontop": [
+              "0"
+            ],
+            "shadow": [
+              "0,0,0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "removeongethit": [
+              "0"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 60, Explod atras]\ntype = Explod\ntrigger1 = time = 6\nanim = F7102\nID =  7102\npos = 0,5\npostype = p1  ;p2,front,back,left,right\nfacing = 1\nvfacing = 1\nbindtime = 1\nremovetime = -2\nsupermove = 1\npausemove =1\nscale = 0.4, 0.4\nsprpriority = 1\nontop = 0\nshadow = 0,0,0\nownpal = 1\nremoveongethit = 0\nignorehitpause = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 594,
+          "endLine": 597,
+          "section": "[State 0, VelSet]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 6"
+            ],
+            "x": [
+              "2.5"
+            ]
+          },
+          "raw": "[State 0, VelSet]\ntype = VelSet\ntrigger1 = time = 6\nx = 2.5"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 598,
+          "endLine": 604,
+          "section": "[State 0, VelMul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "trigger1": [
+              "time > 6"
+            ],
+            "x": [
+              "0.85"
+            ]
+          },
+          "raw": "[State 0, VelMul]\ntype = VelMul\ntrigger1 = time > 6\nx = 0.85\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 605,
+          "endLine": 633,
+          "section": "[State 210, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "light"
+            ],
+            "getpower": [
+              "20*fvar(19),10*fvar(19)"
+            ],
+            "damage": [
+              "10"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-25"
+            ],
+            "hitsound": [
+              "s0,6"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "15"
+            ],
+            "ground.hittime": [
+              "15"
+            ],
+            "ground.velocity": [
+              "-3,0"
+            ],
+            "air.velocity": [
+              "-0.5,-2.5"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "guard.slidetime": [
+              "12"
+            ],
+            "guard.hittime": [
+              "12"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = animelem = 5\nattr = S, NA\nanimtype  = Light\ngetpower = 20*fvar(19),10*fvar(19)\ndamage    = 10\nguardflag = MA\npausetime = 8,10\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -8,-25\nhitsound   = S0,6\nguardsound = S0,8\nground.type = High\nground.slidetime = 15\nground.hittime  = 15\nground.velocity = -3,0\nair.velocity = -0.5,-2.5\nguard.velocity = -4\nairguard.velocity = -1,-2\nguard.slidetime = 12\nguard.hittime = 12\nground.cornerpush.veloff = -4\nair.cornerpush.veloff = -4\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 634,
+          "endLine": 641,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 10"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 10\nmovetype = I\n\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 642,
+          "endLine": 661,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7001) = 0"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7001"
+            ],
+            "id": [
+              "7001"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "40,-30"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7001) = 0\ntrigger1 = Movehit = 1\nanim = F7001\nID = 7001\npostype = P1\npos = 40,-30\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 662,
+          "endLine": 667,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "0, 1"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 0, 1\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 668,
+          "endLine": 673,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "4, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 4, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 674,
+          "endLine": 680,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"a\""
+            ],
+            "value": [
+              "201"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 5\ntrigger1 = command = \"a\"\nvalue = 201\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 681,
+          "endLine": 688,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"holddown\"",
+              "command = \"b\""
+            ],
+            "value": [
+              "215"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = time > 5\ntrigger1 = command = \"holddown\"\ntrigger1 = command = \"b\"\nvalue = 215\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 689,
+          "endLine": 696,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "210"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 5\ntrigger1 = command = \"b\"\nvalue = 210\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 697,
+          "endLine": 703,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"c\""
+            ],
+            "value": [
+              "220"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 5\ntrigger1 = command = \"c\"\nvalue = 220\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 704,
+          "endLine": 713,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 0\nctrl = 1\n\n\n;===============================================================================\n; Stand Light Atack 2\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 201,
+      "action": 201,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "state": 201,
+        "line": 714,
+        "endLine": 848,
+        "sha256": "3d2b689fca5450b336c85805fad08c7621610f3d3eee78205bd2a1f27f81ea67",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 734,
+          "endLine": 738,
+          "section": "[State 0, posadd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "animelem = 1 || animelem = 2"
+            ],
+            "x": [
+              "ifelse(prevstateno = 200,12,7)"
+            ]
+          },
+          "raw": "[State 0, posadd]\ntype = posadd\ntrigger1 = animelem = 1 || animelem = 2\nx = ifelse(prevstateno = 200,12,7)\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 739,
+          "endLine": 768,
+          "section": "[State 210, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 3"
+            ],
+            "trigger2": [
+              "animelem = 4"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "light"
+            ],
+            "getpower": [
+              "20*fvar(19),10*fvar(19)"
+            ],
+            "damage": [
+              "20"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "10,12"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-25"
+            ],
+            "hitsound": [
+              "s0,6"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "16"
+            ],
+            "ground.hittime": [
+              "16"
+            ],
+            "ground.velocity": [
+              "-4,0"
+            ],
+            "air.velocity": [
+              "-0.5,-3"
+            ],
+            "guard.velocity": [
+              "-6"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "guard.slidetime": [
+              "12"
+            ],
+            "guard.hittime": [
+              "12"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = animelem = 3\ntrigger2 = animelem = 4\nattr = S, NA\nanimtype  = Light\ngetpower = 20*fvar(19),10*fvar(19)\ndamage    = 20\nguardflag = MA\npausetime = 10,12\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -8,-25\nhitsound   = S0,6\nguardsound = S0,8\nground.type = High\nground.slidetime = 16\nground.hittime  = 16\nground.velocity = -4,0\nair.velocity = -0.5,-3\nguard.velocity = -6\nairguard.velocity = -1,-2\nguard.slidetime = 12\nguard.hittime = 12\nground.cornerpush.veloff = -4\nair.cornerpush.veloff = -4\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 769,
+          "endLine": 774,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 12"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 12\nmovetype = I\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 775,
+          "endLine": 794,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7002) = 0"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7002"
+            ],
+            "id": [
+              "7002"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "45,-30"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7002) = 0\ntrigger1 = Movehit = 1\nanim = F7002\nID = 7002\npostype = P1\npos = 45,-30\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 795,
+          "endLine": 800,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "0, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 0, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 801,
+          "endLine": 806,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "4, 1"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 4, 1\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 807,
+          "endLine": 815,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 6"
+            ],
+            "trigger1": [
+              "command = \"holddown\"",
+              "command = \"holdfwd\"",
+              "command = \"a\""
+            ],
+            "value": [
+              "202"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 6\ntrigger1 = command = \"holddown\"\ntrigger1 = command = \"holdfwd\"\ntrigger1 = command = \"a\"\nvalue = 202\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 816,
+          "endLine": 823,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 6"
+            ],
+            "trigger1": [
+              "command = \"holddown\"",
+              "command = \"b\""
+            ],
+            "value": [
+              "215"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = time > 6\ntrigger1 = command = \"holddown\"\ntrigger1 = command = \"b\"\nvalue = 215\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 824,
+          "endLine": 831,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 6"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "210"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 6\ntrigger1 = command = \"b\"\nvalue = 210\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 832,
+          "endLine": 838,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 6"
+            ],
+            "trigger1": [
+              "command = \"c\""
+            ],
+            "value": [
+              "220"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 6\ntrigger1 = command = \"c\"\nvalue = 220\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 839,
+          "endLine": 848,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 0\nctrl = 1\n\n\n;===============================================================================\n; Stand Light Atack 3\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 202,
+      "action": 202,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "state": 202,
+        "line": 849,
+        "endLine": 993,
+        "sha256": "e1a7c9585cfc7659949df42c55862bc7126d40f9fe94f2329a761c69d9e3ad42",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 860,
+          "endLine": 864,
+          "section": "[State 0, posadd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "animelem = 1 || animelem = 2 || animelem = 3"
+            ],
+            "x": [
+              "ifelse((prevstateno = [205,215]),10,7)"
+            ]
+          },
+          "raw": "[State 0, posadd]\ntype = posadd\ntrigger1 = animelem = 1 || animelem = 2 || animelem = 3\nx = ifelse((prevstateno = [205,215]),10,7)\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 865,
+          "endLine": 894,
+          "section": "[State 210, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "light"
+            ],
+            "getpower": [
+              "20*fvar(19),10*fvar(19)"
+            ],
+            "damage": [
+              "30"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "10,12"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-25"
+            ],
+            "hitsound": [
+              "s0,7"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "20"
+            ],
+            "ground.hittime": [
+              "20"
+            ],
+            "ground.velocity": [
+              "-0.5,-7.5"
+            ],
+            "air.velocity": [
+              "-0.5,-6"
+            ],
+            "guard.velocity": [
+              "-8"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "fall": [
+              "1"
+            ],
+            "guard.slidetime": [
+              "10"
+            ],
+            "guard.hittime": [
+              "10"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = animelem = 5\nattr = S, NA\nanimtype  = Light\ngetpower = 20*fvar(19),10*fvar(19)\ndamage    = 30\nguardflag = MA\npausetime = 10,12\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -8,-25\nhitsound   = S0,7\nguardsound = S0,8\nground.type = High\nground.slidetime = 20\nground.hittime  = 20\nground.velocity = -0.5,-7.5\nair.velocity = -0.5,-6\nguard.velocity = -8\nairguard.velocity = -1,-2\nfall = 1\nguard.slidetime = 10\nguard.hittime = 10\nground.cornerpush.veloff = -4\nair.cornerpush.veloff = -4\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 895,
+          "endLine": 899,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 12"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 12\nmovetype = I\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 900,
+          "endLine": 919,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7003) = 0"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7003"
+            ],
+            "id": [
+              "7003"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "55,-55"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7003) = 0\ntrigger1 = Movehit = 1\nanim = F7003\nID = 7003\npostype = P1\npos = 55,-55\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 920,
+          "endLine": 925,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "0, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 0, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 926,
+          "endLine": 932,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "4, 1"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 4, 1\nvolume = 10\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 933,
+          "endLine": 939,
+          "section": "[State 200, Jump Cancel]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "p2statetype = a",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"hyper hop\""
+            ],
+            "value": [
+              "62"
+            ]
+          },
+          "raw": "[State 200, Jump Cancel]\ntype = ChangeState\ntriggerall = hitcount >= 1\ntriggerall = p2statetype = A\ntriggerall = time > 7\ntrigger1 = command = \"Hyper Hop\"\nvalue = 62"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 940,
+          "endLine": 947,
+          "section": "[State 200, Jump Cancel]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "p2statetype = a",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"super jump\""
+            ],
+            "value": [
+              "60"
+            ]
+          },
+          "raw": "[State 200, Jump Cancel]\ntype = ChangeState\ntriggerall = hitcount >= 1\ntriggerall = p2statetype = A\ntriggerall = time > 7\ntrigger1 = command = \"Super Jump\"\nvalue = 60\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 948,
+          "endLine": 957,
+          "section": "[State 200, Jump Cancel]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "p2statetype = a",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"up\""
+            ],
+            "trigger2": [
+              "command = \"holdup\""
+            ],
+            "value": [
+              "40"
+            ]
+          },
+          "raw": "[State 200, Jump Cancel]\ntype = ChangeState\ntriggerall = hitcount >= 1\ntriggerall = p2statetype = A\ntriggerall = time > 7\ntrigger1 = command = \"up\"\ntrigger2 = command = \"holdup\"\nvalue = 40\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 958,
+          "endLine": 965,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"holddown\"",
+              "command = \"b\""
+            ],
+            "value": [
+              "215"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = time > 7\ntrigger1 = command = \"holddown\"\ntrigger1 = command = \"b\"\nvalue = 215\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 966,
+          "endLine": 973,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "210"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = time > 7\ntrigger1 = command = \"b\"\nvalue = 210\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 974,
+          "endLine": 980,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"c\""
+            ],
+            "value": [
+              "220"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = Movecontact = 1\ntriggerall = time > 7\ntrigger1 = command = \"c\"\nvalue = 220\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 981,
+          "endLine": 993,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 0\nctrl = 1\n\n\n\n\n\n;===============================================================================\n; Crouching Light Attack\n;==============================================================================="
+        }
+      ]
+    }
+  ],
+  "sourceButtonLinks": [
+    {
+      "fromState": 200,
+      "toState": 201,
+      "button": "a",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command = \"a\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 674
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 200,
+      "toState": 215,
+      "button": "b",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command = \"holddown\"",
+          "command = \"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 681
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 200,
+      "toState": 210,
+      "button": "b",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command = \"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 689
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 200,
+      "toState": 220,
+      "button": "c",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command = \"c\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 697
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 201,
+      "toState": 202,
+      "button": "a",
+      "firstTick": 7,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 6"
+        ],
+        "trigger1": [
+          "command = \"holddown\"",
+          "command = \"holdfwd\"",
+          "command = \"a\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 807
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 201,
+      "toState": 215,
+      "button": "b",
+      "firstTick": 7,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 6"
+        ],
+        "trigger1": [
+          "command = \"holddown\"",
+          "command = \"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 816
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 201,
+      "toState": 210,
+      "button": "b",
+      "firstTick": 7,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 6"
+        ],
+        "trigger1": [
+          "command = \"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 824
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 201,
+      "toState": 220,
+      "button": "c",
+      "firstTick": 7,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 6"
+        ],
+        "trigger1": [
+          "command = \"c\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 832
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 202,
+      "toState": 215,
+      "button": "b",
+      "firstTick": 8,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 7"
+        ],
+        "trigger1": [
+          "command = \"holddown\"",
+          "command = \"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 958
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 202,
+      "toState": 210,
+      "button": "b",
+      "firstTick": 8,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 7"
+        ],
+        "trigger1": [
+          "command = \"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 966
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 202,
+      "toState": 220,
+      "button": "c",
+      "firstTick": 8,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 7"
+        ],
+        "trigger1": [
+          "command = \"c\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "line": 974
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    }
+  ],
+  "runtimeRequirements": [
+    {
+      "state": 201,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 734,
+          "endLine": 738,
+          "section": "[State 0, posadd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "animelem = 1 || animelem = 2"
+            ],
+            "x": [
+              "ifelse(prevstateno = 200,12,7)"
+            ]
+          },
+          "raw": "[State 0, posadd]\ntype = posadd\ntrigger1 = animelem = 1 || animelem = 2\nx = ifelse(prevstateno = 200,12,7)\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    },
+    {
+      "state": 202,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+          "line": 860,
+          "endLine": 864,
+          "section": "[State 0, posadd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "animelem = 1 || animelem = 2 || animelem = 3"
+            ],
+            "x": [
+              "ifelse((prevstateno = [205,215]),10,7)"
+            ]
+          },
+          "raw": "[State 0, posadd]\ntype = posadd\ntrigger1 = animelem = 1 || animelem = 2 || animelem = 3\nx = ifelse((prevstateno = [205,215]),10,7)\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    }
+  ],
+  "fallbackFrames": 0,
+  "sourceFiles": [
+    {
+      "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.def",
+      "bytes": 879,
+      "sha256": "9f9b4fa48b588997761f849e5814c8e994324099240cf9a7b303af34f30075d0"
+    },
+    {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\BoaHancock\\BoaHancock.air",
+      "bytes": 145764,
+      "sha256": "e433357d6671a3897c079c7067bf80fd0a94a4b43e9d2974464677dbd9102c50"
+    },
+    {
+      "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+      "bytes": 148546,
+      "sha256": "cebe2dc6fa0229b34b41900b4bbbeb0468c1d93b3b06b99016d75e8c5eef5103"
+    }
+  ]
+}

@@ -37,6 +37,44 @@
     mod
   ));
 
+  // public/board-fighting/combat-links.mjs
+  function combatMoveKey(fighter, actor, slot) {
+    var _a, _b, _c, _d;
+    if (!fighter) return void 0;
+    const form = (actor == null ? void 0 : actor.voyageForm) && fighter.voyageForm;
+    if (form) {
+      if (slot.startsWith("team_") && ((_a = fighter.voyageCrew) == null ? void 0 : _a.baseOnly)) return void 0;
+      const mapped = actor.voyageShortHop && ((_b = form.shortHopMoves) == null ? void 0 : _b[slot]) || form.moves[slot];
+      return mapped || (/^(form_|team_)/.test(slot) ? slot : void 0);
+    }
+    const active = (actor == null ? void 0 : actor.voyageGearActive) && ((_c = fighter.voyageGear) == null ? void 0 : _c.slots[slot]) || slot;
+    return (actor == null ? void 0 : actor.voyageShortHop) && ((_d = fighter.voyageShortHopMoves) == null ? void 0 : _d[active]) || active;
+  }
+  function repeatedLightMoves(fighter, actor) {
+    var _a, _b, _c, _d;
+    const result = [], seen = /* @__PURE__ */ new Set();
+    let key = combatMoveKey(fighter, actor, "lightA");
+    while (key && !seen.has(key) && result.length < 3) {
+      const move = fighter.moves[key];
+      if (!move) break;
+      result.push(key);
+      seen.add(key);
+      const route = (_a = move.voyageCancels) == null ? void 0 : _a.find((r) => r.input === "lightA" && (!r.baseFormOnly || !(actor == null ? void 0 : actor.voyageForm)) && (!r.requiresSecondGear || (actor == null ? void 0 : actor.voyageGearActive)));
+      const next = (route == null ? void 0 : route.to) || ((_c = (_b = move.voyageFreeInputs) == null ? void 0 : _b.lightA) == null ? void 0 : _c[1]) || ((_d = move.chain) == null ? void 0 : _d.find((slot) => slot.startsWith("light")));
+      key = next && combatMoveKey(fighter, actor, next);
+    }
+    return result;
+  }
+  function guideMoveKey(fighter, actor, slot) {
+    if (slot === "lightB" || slot === "lightC")
+      return repeatedLightMoves(fighter, actor)[slot === "lightB" ? 1 : 2];
+    return combatMoveKey(fighter, actor, slot);
+  }
+  var init_combat_links = __esm({
+    "public/board-fighting/combat-links.mjs"() {
+    }
+  });
+
   // public/board-fighting/attack-art/loki.webp
   var loki_default;
   var init_loki = __esm({
@@ -613,7 +651,7 @@
       Object.freeze(SELFHOST_ENGINE.entry);
       for (const module2 of Object.values(SELFHOST_ENGINE.modules)) Object.freeze(module2);
       Object.freeze(SELFHOST_ENGINE.modules);
-      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-bb205d4e8450fd64": { "manifest": "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a", "characters": "e177f1c71d0d34cacfacc6633d2adc55d5d4af24dcc7443311ad0b01d9b4b3f3" }, "one-piexel-848d-df04861983a083e8": { "manifest": "c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba", "characters": "4483a058cfd3b57550095cc39533b2a38033f36f103862ad77919c0c8dcb4656" }, "one-piexel-848d-694696f300817447": { "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-da7173153e701232": { "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" } });
+      var QA_EXPANSION = Object.freeze({ "one-piexel-848d-bb205d4e8450fd64": { "manifest": "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a", "characters": "e177f1c71d0d34cacfacc6633d2adc55d5d4af24dcc7443311ad0b01d9b4b3f3" }, "one-piexel-848d-df04861983a083e8": { "manifest": "c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba", "characters": "4483a058cfd3b57550095cc39533b2a38033f36f103862ad77919c0c8dcb4656" }, "one-piexel-848d-694696f300817447": { "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-da7173153e701232": { "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "characters": "d8abe4541a2b0e3c10d24a0ad7c2caed935dcb1f336e135709d0c10f34cbaf12" }, "one-piexel-848d-c401417ca10919ff": { "manifest": "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa", "characters": "477fa682f6c94e8d38d828f88e46e56aa04395838ec33f06e039b24f76bcb4bd" }, "one-piexel-848d-d36b38638733da5a": { "manifest": "6da15cec18be514883433cc28e13a6f7e248852cc4ec2916c502f800f45a547b", "characters": "130c80189c8232371f3f9b555d4055a8eb3de2bc15d45ee5dc76db75a97cfeb7" }, "one-piexel-848d-6945f204695781f6": { "manifest": "6fc5da2191f5b1c028968bcde516ec376f49385246fec9e0d3023b9cfbcc923d", "characters": "7edb9ef01c0bce01797d4f8e8f4fac926834f7fd744df0fae236aff9b160e2eb" }, "one-piexel-848d-05f818462466d60b": { "manifest": "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4", "characters": "eb4bced410e33c46918207d6503d92a6f4300a2e561f14ab4e1d220fc605e264" }, "one-piexel-848d-5c0f360f10a83772": { "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "characters": "787af4be99076588a4ca8032ed71d086975fb87e7d38faeee07de65afda0e005" } });
       var HASH = /^[a-f0-9]{64}$/;
       var ownKeys = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
       function selfHostError() {
@@ -1305,6 +1343,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   // public/board-fighting/bootstrap.js
   var require_bootstrap = __commonJS({
     "public/board-fighting/bootstrap.js"() {
+      init_combat_links();
       init_signature_effects();
       init_patcher();
       init_adapter();
@@ -1408,6 +1447,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e", "count": 114, "pack": "one-piexel-848d-bb205d4e8450fd64", "manifest": "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92", "count": 114, "pack": "one-piexel-848d-df04861983a083e8", "manifest": "c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174", "count": 114, "pack": "one-piexel-848d-da7173153e701232", "manifest": "dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4", "count": 114, "pack": "one-piexel-848d-694696f300817447", "manifest": "585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -1746,12 +1786,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const variant = actor.y === 0 && ((_c2 = definition.voyageUltimateInputs) == null ? void 0 : _c2[dir]);
           const base = definition.moves;
           const forms = actor.voyageForm && definition.voyageForm;
-          function moveFor(slot2) {
-            var _a5;
-            if (!forms) return base[slot2];
-            const key = actor.voyageShortHop && ((_a5 = forms.shortHopMoves) == null ? void 0 : _a5[slot2]) || forms.moves[slot2];
-            return base[key || (slot2 === "team_call" ? slot2 : "")];
-          }
+          const moveFor = (slot2) => base[combatMoveKey(definition, actor, slot2)];
           const useSuper = !variant && directional && !!moveFor("ultimate2");
           const slot = variant || (useSuper ? "ultimate2" : "ultimate");
           const move = moveFor(slot);
@@ -1759,7 +1794,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             const directions = Object.keys(definition.voyageUltimateInputs || {});
             return { label: directions.length ? "\u65B9\u5411\u6280" : "\u672A\u6536\u9304", hint: directions.length ? "\u65B9\u5411\u6280\uFF1A" + directions.map((n) => ({ "2": "\u4E0B", "4": "\u5F8C", "6": "\u524D" }[n] || n) + "\uFF0B\u5FC5\u6BBA").join("\u3001") : "\u9019\u500B\u89D2\u8272\u7248\u672C\u76EE\u524D\u6C92\u6709\u6536\u9304\u6B64\u5FC5\u6BBA\u6280\u3002" };
           }
-          const label = variant ? slot === "team_call" ? "\u642D\u6A94" : slot === "ultimate2" ? "\u8D85\u5FC5" : "\u5FC5\u6BBA" : useSuper ? "\u8D85\u5FC5" : "\u5FC5\u6BBA";
+          const label = slot === "stanceSwitch" && !actor.voyageGearActive ? forms ? "\u9000\u5F62" : "\u8B8A\u8EAB" : variant ? slot === "team_call" ? "\u642D\u6A94" : slot === "ultimate2" ? "\u8D85\u5FC5" : "\u5FC5\u6BBA" : useSuper ? "\u8D85\u5FC5" : "\u5FC5\u6BBA";
           let reason = "";
           if (move.cost && !(state.training && state.fullMeter !== false) && actor.meter < move.cost)
             reason = move.name + "\u9700\u8981 " + move.cost + " \u6C23\u529B\uFF0C\u76EE\u524D " + actor.meter + "\u3002";
@@ -2015,7 +2050,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-bb205d4e8450fd64" || currentManifest.selfHost.manifestSha256 !== "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2091,13 +2126,17 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         let gridAvailable = false;
         const localized = (name) => display[name] || name;
         function showGroundInputs(fighter, actor) {
-          var _a4, _b2;
+          var _a4, _b2, _c2;
           quickGrid.replaceChildren();
           gridAvailable = !!fighter.moves.lightFwd;
           if (!gridAvailable) return;
-          if (fighter.voyageSignature) {
-            const sig = fighter.voyageSignature;
-            quickGrid.createCaption().textContent = "\u4E0B\uFF0B\u5FC5\u6BBA\u3000" + sig.name + "\u3000" + sig.cost / 100 + " \u683C\u6C23";
+          const stateName = (actor == null ? void 0 : actor.voyageForm) ? (_a4 = fighter.voyageForm) == null ? void 0 : _a4.name : (actor == null ? void 0 : actor.voyageGearActive) ? "\u4E8C\u6A94" : "";
+          const sigMove = fighter.moves[combatMoveKey(fighter, actor, ((_b2 = fighter.voyageUltimateInputs) == null ? void 0 : _b2[2]) || "ultimate")];
+          if (stateName || fighter.voyageSignature) {
+            const caption = [];
+            if (stateName) caption.push("\u76EE\u524D\u578B\u614B\u3000" + stateName);
+            if (fighter.voyageSignature && sigMove) caption.push("\u4E0B\uFF0B\u5FC5\u6BBA\u3000" + sigMove.name + "\u3000" + sigMove.cost / 100 + " \u683C\u6C23");
+            quickGrid.createCaption().textContent = caption.join("\u3000\uFF0F\u3000");
           }
           const head = quickGrid.createTHead().insertRow();
           for (const label of ["\u65B9\u5411", "\u666E\u653B", "\u91CD\u64CA", "\u62DB\u5F0F"]) {
@@ -2108,7 +2147,6 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           }
           const body = quickGrid.createTBody();
           const form = (actor == null ? void 0 : actor.voyageForm) && fighter.voyageForm;
-          const names = form ? form.moves : {};
           for (const [direction, code, light, heavy, special] of [
             ["\u539F\u5730", 5, "lightA", "heavy", "specialN"],
             ["\u524D", 6, "lightFwd", "heavyFwd", "specialF"],
@@ -2120,9 +2158,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             th.scope = "row";
             th.textContent = direction;
             row.append(th);
-            for (let slot of [light, !form && ((_a4 = fighter.voyageStrengths) == null ? void 0 : _a4["ground" + code]) || heavy, special]) {
-              if (actor == null ? void 0 : actor.voyageGearActive) slot = ((_b2 = fighter.voyageGear) == null ? void 0 : _b2.slots[slot]) || slot;
-              const move = fighter.moves[names[slot] || slot];
+            for (let slot of [light, !form && ((_c2 = fighter.voyageStrengths) == null ? void 0 : _c2["ground" + code]) || heavy, special]) {
+              const move = fighter.moves[combatMoveKey(fighter, actor, slot)];
               row.insertCell().textContent = move ? localized(move.name) : "\u2014";
             }
           }
@@ -2154,7 +2191,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
         });
         function openGuide(fighter, opener, scene) {
-          var _a4, _b2, _c2, _d2, _e2, _f;
+          var _a4, _b2, _c2, _d2, _e2, _f, _g;
           if (!fighter || !guideDialog.hidden) return;
           guideOpener = opener;
           guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
@@ -2163,8 +2200,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health, fighter.moves.lightA.hits[0].damage, fighter.walk, fighter.dash, fighter.back, fighter.jump[1]], ranges) : "";
           showGroundInputs(fighter, (_c2 = (_b2 = scene == null ? void 0 : scene.state) == null ? void 0 : _b2.fighters) == null ? void 0 : _c2[0]);
           guideRows.replaceChildren();
+          const actor = (_e2 = (_d2 = scene == null ? void 0 : scene.state) == null ? void 0 : _d2.fighters) == null ? void 0 : _e2[0];
+          const activeForm = (actor == null ? void 0 : actor.voyageForm) && fighter.voyageForm;
+          const currentKey = (slot) => combatMoveKey(fighter, actor, slot);
           for (const [slot, input] of Object.entries(moveInputs)) {
-            const move = fighter.moves[slot];
+            const move = fighter.moves[guideMoveKey(fighter, actor, slot)];
             if (!move) continue;
             const row = guideRows.insertRow();
             row.insertCell().textContent = display[move.name] || move.name;
@@ -2173,9 +2213,15 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (fighter.id.startsWith("opfa-")) {
             const label = (slot) => moveInputs[slot] || { crouchHeavyFwd: "\u659C\u524D\u4E0B\uFF0B\u91CD\u64CA" }[slot] || slot;
             const dir = { "1": "\u659C\u5F8C\u4E0B", "2": "\u4E0B", "3": "\u659C\u524D\u4E0B", "4": "\u5F8C", "6": "\u524D" };
-            const extra = [...fighter.voyageGuide || []];
+            const extra = (fighter.voyageGuide || []).filter(([title]) => {
+              var _a5;
+              if (!activeForm) return true;
+              const key = Object.keys(fighter.moves).find((k) => fighter.moves[k].name === title);
+              return !key || ((_a5 = fighter.moves[currentKey(key)]) == null ? void 0 : _a5.name) === title;
+            });
             for (const [key, slot] of Object.entries(fighter.voyageUltimateInputs || {})) {
-              const move = fighter.moves[slot];
+              const move = fighter.moves[currentKey(slot)];
+              if (!move) continue;
               const meter = move.cost ? "\uFF0C\u9700 " + move.cost + " \u6C23\u529B" : "";
               const ally = slot === "team_call" && practiceRoster.find((row) => {
                 var _a5;
@@ -2185,13 +2231,16 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               const condition = ally ? "\uFF1B\u642D\u6A94\u53EF\u51FA\u5834\uFF0C\u9996\u64CA\u547D\u4E2D\u5F8C\u63A5\u7E8C\u3002" : "";
               extra.push([title, "\u5730\u9762" + dir[key] + "\uFF0B\u5FC5\u6BBA" + meter + condition]);
             }
-            for (const [cmd, slot] of Object.entries(fighter.voyageStrengths || {}))
+            for (const [cmd, slot] of Object.entries(!activeForm && fighter.voyageStrengths || {}))
               extra.push([fighter.moves[slot].name, (cmd.startsWith("air") ? "\u7A7A\u4E2D" : "\u5730\u9762") + dir[cmd.slice(-1)] + "\uFF0B\u91CD\u64CA"]);
-            for (const [button, route] of Object.entries(fighter.voyageRunningAttacks || {}))
+            for (const [button, route] of Object.entries(!activeForm && fighter.voyageRunningAttacks || {}))
               extra.push([fighter.moves[route.slot].name, "\u9023\u63A8\u5169\u6B21\u524D\u65B9\u5411\uFF0C\u885D\u523A" + (route.after ? "\u6EFF " + route.after + " \u5E40\u5F8C" : "\u4E2D") + "\u6309" + (button === "light" ? "\u666E\u653B" : "\u91CD\u64CA")]);
-            for (const [slot, key] of Object.entries(((_d2 = fighter.voyageForm) == null ? void 0 : _d2.moves) || {}))
-              extra.push([fighter.moves[key].name, fighter.voyageForm.name + "\u578B\u614B\u30FB" + label(slot)]);
-            for (const move of Object.values(fighter.moves)) {
+            if (!activeForm && !(actor == null ? void 0 : actor.voyageGearActive)) {
+              for (const [slot, key] of Object.entries(((_f = fighter.voyageForm) == null ? void 0 : _f.moves) || {}))
+                if (moveInputs[slot] && key !== slot) extra.push([fighter.moves[key].name, fighter.voyageForm.name + "\u578B\u614B\u30FB" + label(slot)]);
+            }
+            const activeMoves = activeForm ? [...new Set(Object.values({ ...activeForm.moves, ...actor.voyageShortHop && activeForm.shortHopMoves }))].map((key) => fighter.moves[key]) : Object.entries(fighter.moves).filter(([key]) => !key.startsWith("form_") && (!(actor == null ? void 0 : actor.voyageGearActive) || currentKey(key) === key)).map(([, m]) => m);
+            for (const move of activeMoves) {
               const hold = move.voyageHold;
               if (hold && hold.tap !== hold.strong) {
                 const btn = { 16: "\u666E\u653B", 32: "\u91CD\u64CA", 64: "\u62DB\u5F0F" }[hold.button];
@@ -2200,13 +2249,20 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
                 if (hold.middleAt) extra.push([fighter.moves[hold.middle].name, "\u6309\u4F4F" + btn + "\uFF0C\u5728\u7B2C " + hold.middleAt + "\uFF5E" + (hold.strongAt - 1) + " \u5E40\u653E\u958B"]);
                 extra.push([fighter.moves[hold.strong].name, "\u6309\u4F4F" + btn + "\u81F3\u5C11 " + hold.strongAt + " \u5E40\u518D\u653E\u958B"]);
               }
-              for (const [slot, key] of Object.entries(((_e2 = move.voyageFollow) == null ? void 0 : _e2.inputs) || {}))
+              for (const [slot, key] of Object.entries(((_g = move.voyageFollow) == null ? void 0 : _g.inputs) || {}))
                 extra.push([fighter.moves[key].name, move.name + "\u547D\u4E2D\u5F8C\uFF0B" + label(slot)]);
               for (const route of move.voyageCancels || [])
-                extra.push([fighter.moves[route.to].name, move.name + (route.hitOnly ? "\u547D\u4E2D" : "\u547D\u4E2D\u6216\u88AB\u64CB") + "\u5F8C\uFF0B" + label(route.input)]);
+                if ((!route.baseFormOnly || !activeForm) && (!route.requiresSecondGear || (actor == null ? void 0 : actor.voyageGearActive)) && fighter.moves[currentKey(route.to)])
+                  extra.push([fighter.moves[currentKey(route.to)].name, move.name + (route.hitOnly ? "\u547D\u4E2D" : "\u547D\u4E2D\u6216\u88AB\u64CB") + "\u5F8C\uFF0B" + label(route.input)]);
+              for (const [slot, route] of Object.entries(move.voyageFreeInputs || {}))
+                if (fighter.moves[currentKey(route[1])])
+                  extra.push([fighter.moves[currentKey(route[1])].name, move.name + "\u51FA\u62DB\u5F8C\uFF0B" + label(slot)]);
               if (move.voyageJumpConfirm) extra.push([move.name + "\u30FB\u8DF3\u8E8D\u53D6\u6D88", (move.voyageJumpTargetAir ? "\u64CA\u98DB\u5C0D\u624B" : "\u547D\u4E2D") + "\u5F8C\u6309\u4E0A\u6216\u659C\u4E0A"]);
             }
-            if (!fighter.moves.airSpecial) extra.push([((_f = fighter.moves.airHeavy) == null ? void 0 : _f.name) || fighter.moves.airLight.name, "\u7A7A\u4E2D\u6309\u62DB\u5F0F\uFF0C\u6C92\u6709\u5C0D\u61C9\u7684\u7A7A\u4E2D\u7279\u6280\u6642\u4F7F\u51FA"]);
+            if (!fighter.moves[currentKey("airSpecial")]) {
+              const fallback = fighter.moves[currentKey("airHeavy")] || fighter.moves[currentKey("airLight")];
+              if (fallback) extra.push([fallback.name, "\u7A7A\u4E2D\u6309\u62DB\u5F0F\uFF0C\u6C92\u6709\u5C0D\u61C9\u7684\u7A7A\u4E2D\u7279\u6280\u6642\u4F7F\u51FA"]);
+            }
             const seen = new Set([...guideRows.rows].map((row) => JSON.stringify([...row.cells].map((cell) => cell.textContent))));
             for (const [name, input] of extra) {
               const key = JSON.stringify([name, input]);
@@ -2386,7 +2442,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             });
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
             if (manifest.selfHost.pack === "one-piexel-848d-05f818462466d60b") installSignatureEffects(app, practiceRoster);
-            if (manifest.selfHost.pack === "one-piexel-848d-bb205d4e8450fd64") installSignatureProjectileEnds(app, modules.characters.i);
+            if (["one-piexel-848d-bb205d4e8450fd64", "one-piexel-848d-5c0f360f10a83772"].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app, modules.characters.i);
             const rosterById = new Map(practiceRoster.map((fighter) => [fighter.id, fighter]));
             touchControls.configure((side) => {
               var _a5, _b3, _c3;
@@ -2407,13 +2463,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             }, signal: abortController.signal });
             if (startRequest.eventId.startsWith("practice:") && startRequest.mode === "versusCpu") {
               let displayPracticeMove = function(now) {
-                var _a5, _b3, _c3;
+                var _a5, _b3;
                 const state = (_a5 = app.current) == null ? void 0 : _a5.state, actor = (_b3 = state == null ? void 0 : state.fighters) == null ? void 0 : _b3[0];
                 if (actor && state.phase === "fight" && actor.move) {
                   if (actor.move !== previousMove || actor.t < lastTick) {
                     const fighter = rosterById.get(actor.char);
-                    const formMove = actor.voyageForm && ((_c3 = fighter == null ? void 0 : fighter.voyageForm) == null ? void 0 : _c3.moves[actor.move]);
-                    const move = fighter == null ? void 0 : fighter.moves[formMove || actor.move];
+                    const move = fighter == null ? void 0 : fighter.moves[combatMoveKey(fighter, actor, actor.move) || actor.move];
                     if (move) {
                       readout.textContent = localized(move.name);
                       until = now + 850;

@@ -1,0 +1,67 @@
+{
+  "characters": [
+    {
+      "id": "opfa-luffy-v2",
+      "json": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\luffy-v2-normals.json",
+      "png": {
+        "path": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\luffy-v2-normals.png",
+        "bytes": 42071,
+        "sha256": "d55eed69802b767c2adb03a89860dd0074bda842e3fd247687e1c2473504ba53",
+        "width": 1024,
+        "height": 224
+      },
+      "states": [
+        200,
+        201,
+        600,
+        601,
+        610,
+        620,
+        1050
+      ],
+      "conditionalStateCount": 5,
+      "fallbackFrames": 0
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "json": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\luffy-eastblue-normals.json",
+      "png": {
+        "path": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\luffy-eastblue-normals.png",
+        "bytes": 42071,
+        "sha256": "d55eed69802b767c2adb03a89860dd0074bda842e3fd247687e1c2473504ba53",
+        "width": 1024,
+        "height": 224
+      },
+      "states": [
+        200,
+        201,
+        600,
+        601,
+        610,
+        620,
+        1050
+      ],
+      "conditionalStateCount": 5,
+      "fallbackFrames": 0
+    },
+    {
+      "id": "opfa-boahancock",
+      "json": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\hancock-normals.json",
+      "png": {
+        "path": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\hancock-normals.png",
+        "bytes": 22323,
+        "sha256": "28a52e50071fa1e0275b0e1c22d9ee416531b322f721b370e68e619160f126e2",
+        "width": 1024,
+        "height": 81
+      },
+      "states": [
+        200,
+        201,
+        202
+      ],
+      "conditionalStateCount": 2,
+      "fallbackFrames": 0
+    }
+  ],
+  "fallbackFrames": 0
+}

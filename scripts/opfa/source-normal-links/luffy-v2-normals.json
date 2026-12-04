@@ -1,0 +1,6509 @@
+{
+  "schemaVersion": 1,
+  "id": "opfa-luffy-v2",
+  "sourceProfile": "Luffy_v2",
+  "atlasMode": "supplemental-local-coordinates; append below base sheet then add base.height to every anim frame y",
+  "moves": {
+    "source_normal_200": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            8,
+            35,
+            40,
+            9
+          ],
+          "frameBoxes": [
+            [
+              8,
+              35,
+              40,
+              9
+            ]
+          ],
+          "damage": 10,
+          "hitstun": 12,
+          "blockstun": 10,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        1,
+        3,
+        1,
+        4,
+        2,
+        6
+      ],
+      "name": "橡膠拳",
+      "anim": "source_normal_air200",
+      "voyageSourceState": 200,
+      "voyageSourceAction": 200,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null
+    },
+    "source_normal_201": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            2,
+            2
+          ],
+          "box": [
+            9,
+            30,
+            36,
+            15
+          ],
+          "frameBoxes": [
+            [
+              9,
+              30,
+              36,
+              15
+            ]
+          ],
+          "damage": 10,
+          "hitstun": 12,
+          "blockstun": 9,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        1,
+        4,
+        3,
+        8
+      ],
+      "name": "橡膠拳・第二段",
+      "anim": "source_normal_air201",
+      "voyageSourceState": 201,
+      "voyageSourceAction": 201,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null
+    },
+    "source_normal_600": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            6,
+            -6,
+            37,
+            37
+          ],
+          "frameBoxes": [
+            [
+              6,
+              -6,
+              37,
+              37
+            ]
+          ],
+          "damage": 15,
+          "hitstun": 12,
+          "blockstun": 8,
+          "guard": "mid",
+          "push": 1.5,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        3,
+        1,
+        4,
+        10
+      ],
+      "name": "空中橡膠拳",
+      "anim": "source_normal_air600",
+      "voyageSourceState": 600,
+      "voyageSourceAction": 600,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null
+    },
+    "source_normal_601": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            2,
+            3
+          ],
+          "box": [
+            4,
+            15,
+            32,
+            25
+          ],
+          "frameBoxes": [
+            [
+              4,
+              15,
+              32,
+              25
+            ],
+            [
+              4,
+              15,
+              32,
+              25
+            ]
+          ],
+          "damage": 15,
+          "hitstun": 12,
+          "blockstun": 8,
+          "guard": "mid",
+          "push": 2.5,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        4,
+        2,
+        4,
+        4,
+        10
+      ],
+      "name": "空中橡膠拳・第二段",
+      "anim": "source_normal_air601",
+      "voyageSourceState": 601,
+      "voyageSourceAction": 601,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null
+    },
+    "source_normal_610": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            -19,
+            1,
+            69,
+            21
+          ],
+          "frameBoxes": [
+            [
+              -19,
+              1,
+              69,
+              21
+            ]
+          ],
+          "damage": 30,
+          "hitstun": 17,
+          "blockstun": 12,
+          "guard": "mid",
+          "push": 1.5,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        3,
+        2,
+        4,
+        4,
+        9
+      ],
+      "name": "空中橡膠踢",
+      "anim": "source_normal_air610",
+      "voyageSourceState": 610,
+      "voyageSourceAction": 610,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null
+    },
+    "source_normal_620": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            6,
+            10
+          ],
+          "box": [
+            2,
+            -12,
+            82,
+            36
+          ],
+          "frameBoxes": [
+            [
+              2,
+              -12,
+              82,
+              36
+            ],
+            [
+              3,
+              -46,
+              103,
+              67
+            ],
+            [
+              3,
+              -46,
+              78,
+              67
+            ],
+            [
+              2,
+              -44,
+              37,
+              56
+            ],
+            [
+              -21,
+              -28,
+              32,
+              40
+            ]
+          ],
+          "damage": 40,
+          "hitstun": 22,
+          "blockstun": 18,
+          "guard": "mid",
+          "push": 1.0,
+          "hitstop": 10,
+          "spark": "heavy",
+          "launch": [
+            1.0,
+            5.0
+          ]
+        }
+      ],
+      "durations": [
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        4,
+        9
+      ],
+      "name": "空中橡膠火箭",
+      "anim": "source_normal_air620",
+      "voyageSourceState": 620,
+      "voyageSourceAction": 620,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null
+    },
+    "source_normal_1050": {
+      "kind": "special",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            2,
+            2
+          ],
+          "box": [
+            13,
+            12,
+            55,
+            42
+          ],
+          "frameBoxes": [
+            [
+              13,
+              12,
+              55,
+              42
+            ]
+          ],
+          "damage": 5,
+          "hitstun": 12,
+          "blockstun": 2,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 6,
+          "spark": "heavy"
+        },
+        {
+          "frames": [
+            4,
+            4
+          ],
+          "box": [
+            7,
+            3,
+            47,
+            47
+          ],
+          "frameBoxes": [
+            [
+              7,
+              3,
+              47,
+              47
+            ]
+          ],
+          "damage": 5,
+          "hitstun": 12,
+          "blockstun": 2,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 6,
+          "spark": "heavy"
+        },
+        {
+          "frames": [
+            6,
+            6
+          ],
+          "box": [
+            13,
+            -18,
+            49,
+            52
+          ],
+          "frameBoxes": [
+            [
+              13,
+              -18,
+              49,
+              52
+            ]
+          ],
+          "damage": 5,
+          "hitstun": 12,
+          "blockstun": 2,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 6,
+          "spark": "heavy"
+        },
+        {
+          "frames": [
+            8,
+            8
+          ],
+          "box": [
+            8,
+            -13,
+            48,
+            51
+          ],
+          "frameBoxes": [
+            [
+              8,
+              -13,
+              48,
+              51
+            ]
+          ],
+          "damage": 5,
+          "hitstun": 12,
+          "blockstun": 2,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 6,
+          "spark": "heavy"
+        },
+        {
+          "frames": [
+            10,
+            10
+          ],
+          "box": [
+            10,
+            -17,
+            48,
+            52
+          ],
+          "frameBoxes": [
+            [
+              10,
+              -17,
+              48,
+              52
+            ]
+          ],
+          "damage": 5,
+          "hitstun": 12,
+          "blockstun": 2,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 6,
+          "spark": "heavy"
+        },
+        {
+          "frames": [
+            12,
+            12
+          ],
+          "box": [
+            7,
+            -27,
+            48,
+            52
+          ],
+          "frameBoxes": [
+            [
+              7,
+              -27,
+              48,
+              52
+            ]
+          ],
+          "damage": 5,
+          "hitstun": 12,
+          "blockstun": 2,
+          "guard": "mid",
+          "push": 2.0,
+          "hitstop": 6,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        3,
+        5,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "name": "空中橡膠機關槍",
+      "anim": "source_normal_air1050",
+      "voyageSourceState": 1050,
+      "voyageSourceAction": 1050,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": "80*fvar(19)"
+    },
+    "source_normal_600_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            6,
+            -6,
+            37,
+            37
+          ],
+          "frameBoxes": [
+            [
+              6,
+              -6,
+              37,
+              37
+            ]
+          ],
+          "damage": 15,
+          "hitstun": 8,
+          "blockstun": 4,
+          "guard": "mid",
+          "push": 4.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        3,
+        1,
+        4,
+        10
+      ],
+      "name": "空中橡膠拳",
+      "anim": "source_normal_air600",
+      "voyageSourceState": 600,
+      "voyageSourceAction": 600,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null,
+      "voyageSourceShortHop": true
+    },
+    "source_normal_601_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            2,
+            3
+          ],
+          "box": [
+            4,
+            15,
+            32,
+            25
+          ],
+          "frameBoxes": [
+            [
+              4,
+              15,
+              32,
+              25
+            ],
+            [
+              4,
+              15,
+              32,
+              25
+            ]
+          ],
+          "damage": 15,
+          "hitstun": 10,
+          "blockstun": 4,
+          "guard": "mid",
+          "push": 5.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        4,
+        2,
+        4,
+        4,
+        10
+      ],
+      "name": "空中橡膠拳・第二段",
+      "anim": "source_normal_air601",
+      "voyageSourceState": 601,
+      "voyageSourceAction": 601,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null,
+      "voyageSourceShortHop": true
+    },
+    "source_normal_610_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            -19,
+            1,
+            69,
+            21
+          ],
+          "frameBoxes": [
+            [
+              -19,
+              1,
+              69,
+              21
+            ]
+          ],
+          "damage": 30,
+          "hitstun": 14,
+          "blockstun": 7,
+          "guard": "mid",
+          "push": 8.0,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        3,
+        2,
+        4,
+        4,
+        9
+      ],
+      "name": "空中橡膠踢",
+      "anim": "source_normal_air610",
+      "voyageSourceState": 610,
+      "voyageSourceAction": 610,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null,
+      "voyageSourceShortHop": true
+    },
+    "source_normal_620_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            6,
+            10
+          ],
+          "box": [
+            2,
+            -12,
+            82,
+            36
+          ],
+          "frameBoxes": [
+            [
+              2,
+              -12,
+              82,
+              36
+            ],
+            [
+              3,
+              -46,
+              103,
+              67
+            ],
+            [
+              3,
+              -46,
+              78,
+              67
+            ],
+            [
+              2,
+              -44,
+              37,
+              56
+            ],
+            [
+              -21,
+              -28,
+              32,
+              40
+            ]
+          ],
+          "damage": 40,
+          "hitstun": 17,
+          "blockstun": 12,
+          "guard": "mid",
+          "push": 2.5,
+          "hitstop": 10,
+          "spark": "heavy",
+          "launch": [
+            2.5,
+            5.0
+          ]
+        }
+      ],
+      "durations": [
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        4,
+        9
+      ],
+      "name": "空中橡膠火箭",
+      "anim": "source_normal_air620",
+      "voyageSourceState": 620,
+      "voyageSourceAction": 620,
+      "voyageSourceProfile": "Luffy_v2",
+      "sourcePoweradd": null,
+      "voyageSourceShortHop": true
+    }
+  },
+  "anims": {
+    "source_normal_air200": {
+      "frames": [
+        [
+          0,
+          0,
+          45,
+          63,
+          21,
+          63,
+          0
+        ],
+        [
+          46,
+          0,
+          45,
+          56,
+          21,
+          56,
+          0
+        ],
+        [
+          92,
+          0,
+          71,
+          56,
+          22,
+          56,
+          0
+        ],
+        [
+          164,
+          0,
+          65,
+          56,
+          22,
+          56,
+          0
+        ],
+        [
+          164,
+          0,
+          65,
+          56,
+          22,
+          56,
+          0
+        ],
+        [
+          230,
+          0,
+          45,
+          57,
+          21,
+          57,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air201": {
+      "frames": [
+        [
+          276,
+          0,
+          44,
+          56,
+          19,
+          56,
+          0
+        ],
+        [
+          321,
+          0,
+          63,
+          55,
+          20,
+          55,
+          0
+        ],
+        [
+          385,
+          0,
+          65,
+          54,
+          20,
+          54,
+          0
+        ],
+        [
+          385,
+          0,
+          65,
+          54,
+          20,
+          54,
+          0
+        ],
+        [
+          0,
+          0,
+          45,
+          63,
+          21,
+          63,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air600": {
+      "frames": [
+        [
+          451,
+          0,
+          38,
+          59,
+          22,
+          58,
+          0
+        ],
+        [
+          490,
+          0,
+          46,
+          59,
+          29,
+          58,
+          0
+        ],
+        [
+          537,
+          0,
+          67,
+          54,
+          27,
+          50,
+          0
+        ],
+        [
+          605,
+          0,
+          64,
+          50,
+          27,
+          46,
+          0
+        ],
+        [
+          670,
+          0,
+          46,
+          52,
+          22,
+          51,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air601": {
+      "frames": [
+        [
+          717,
+          0,
+          43,
+          58,
+          15,
+          58,
+          0
+        ],
+        [
+          670,
+          0,
+          46,
+          52,
+          22,
+          51,
+          0
+        ],
+        [
+          761,
+          0,
+          56,
+          55,
+          20,
+          53,
+          0
+        ],
+        [
+          818,
+          0,
+          52,
+          55,
+          16,
+          53,
+          0
+        ],
+        [
+          451,
+          0,
+          38,
+          59,
+          22,
+          58,
+          0
+        ],
+        [
+          717,
+          0,
+          43,
+          58,
+          15,
+          58,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air610": {
+      "frames": [
+        [
+          871,
+          0,
+          53,
+          50,
+          27,
+          46,
+          0
+        ],
+        [
+          925,
+          0,
+          72,
+          44,
+          37,
+          44,
+          0
+        ],
+        [
+          0,
+          64,
+          84,
+          55,
+          25,
+          46,
+          0
+        ],
+        [
+          85,
+          64,
+          80,
+          45,
+          28,
+          51,
+          0
+        ],
+        [
+          166,
+          64,
+          52,
+          50,
+          22,
+          51,
+          0
+        ],
+        [
+          670,
+          0,
+          46,
+          52,
+          22,
+          51,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air620": {
+      "frames": [
+        [
+          670,
+          0,
+          46,
+          52,
+          22,
+          51,
+          0
+        ],
+        [
+          219,
+          64,
+          49,
+          69,
+          19,
+          60,
+          0
+        ],
+        [
+          269,
+          64,
+          47,
+          72,
+          29,
+          60,
+          0
+        ],
+        [
+          317,
+          64,
+          47,
+          69,
+          27,
+          57,
+          0
+        ],
+        [
+          365,
+          64,
+          41,
+          67,
+          25,
+          58,
+          0
+        ],
+        [
+          407,
+          64,
+          109,
+          49,
+          37,
+          47,
+          0
+        ],
+        [
+          517,
+          64,
+          113,
+          60,
+          28,
+          44,
+          0
+        ],
+        [
+          631,
+          64,
+          128,
+          97,
+          19,
+          48,
+          0
+        ],
+        [
+          760,
+          64,
+          101,
+          96,
+          19,
+          48,
+          0
+        ],
+        [
+          862,
+          64,
+          66,
+          90,
+          25,
+          45,
+          0
+        ],
+        [
+          929,
+          64,
+          37,
+          74,
+          25,
+          45,
+          0
+        ],
+        [
+          967,
+          64,
+          52,
+          67,
+          37,
+          45,
+          0
+        ],
+        [
+          0,
+          162,
+          37,
+          55,
+          24,
+          46,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "source_normal_air1050": {
+      "frames": [
+        [
+          717,
+          0,
+          43,
+          58,
+          15,
+          59,
+          0
+        ],
+        [
+          451,
+          0,
+          38,
+          59,
+          22,
+          58,
+          0
+        ],
+        [
+          38,
+          162,
+          103,
+          56,
+          27,
+          55,
+          0
+        ],
+        [
+          38,
+          162,
+          103,
+          56,
+          27,
+          55,
+          0
+        ],
+        [
+          142,
+          162,
+          84,
+          59,
+          25,
+          57,
+          0
+        ],
+        [
+          142,
+          162,
+          84,
+          59,
+          25,
+          57,
+          0
+        ],
+        [
+          227,
+          162,
+          103,
+          50,
+          34,
+          52,
+          0
+        ],
+        [
+          227,
+          162,
+          103,
+          50,
+          34,
+          52,
+          0
+        ],
+        [
+          331,
+          162,
+          80,
+          62,
+          20,
+          60,
+          0
+        ],
+        [
+          331,
+          162,
+          80,
+          62,
+          20,
+          60,
+          0
+        ],
+        [
+          412,
+          162,
+          96,
+          58,
+          29,
+          57,
+          0
+        ],
+        [
+          412,
+          162,
+          96,
+          58,
+          29,
+          57,
+          0
+        ],
+        [
+          509,
+          162,
+          104,
+          54,
+          31,
+          54,
+          0
+        ],
+        [
+          509,
+          162,
+          104,
+          54,
+          31,
+          54,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    }
+  },
+  "timelines": {
+    "source_normal_air200": {
+      "durations": [
+        1,
+        3,
+        1,
+        4,
+        2,
+        6
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [
+          [
+            8,
+            35,
+            40,
+            9
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air201": {
+      "durations": [
+        2,
+        1,
+        4,
+        3,
+        8
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [
+          [
+            9,
+            30,
+            36,
+            15
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air600": {
+      "durations": [
+        2,
+        3,
+        1,
+        4,
+        10
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [
+          [
+            6,
+            12,
+            18,
+            19
+          ],
+          [
+            19,
+            -6,
+            24,
+            24
+          ]
+        ],
+        []
+      ]
+    },
+    "source_normal_air601": {
+      "durations": [
+        2,
+        4,
+        2,
+        4,
+        4,
+        10
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [
+          [
+            16,
+            15,
+            20,
+            20
+          ],
+          [
+            4,
+            20,
+            21,
+            20
+          ]
+        ],
+        [
+          [
+            16,
+            15,
+            20,
+            20
+          ],
+          [
+            4,
+            20,
+            21,
+            20
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air610": {
+      "durations": [
+        2,
+        3,
+        2,
+        4,
+        4,
+        9
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [
+          [
+            -19,
+            1,
+            69,
+            21
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air620": {
+      "durations": [
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        4,
+        9
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          [
+            2,
+            7,
+            41,
+            17
+          ],
+          [
+            35,
+            -12,
+            49,
+            25
+          ]
+        ],
+        [
+          [
+            3,
+            2,
+            28,
+            19
+          ],
+          [
+            29,
+            -18,
+            34,
+            25
+          ],
+          [
+            62,
+            -46,
+            44,
+            37
+          ]
+        ],
+        [
+          [
+            3,
+            6,
+            23,
+            15
+          ],
+          [
+            21,
+            -7,
+            24,
+            16
+          ],
+          [
+            43,
+            -22,
+            24,
+            16
+          ],
+          [
+            60,
+            -46,
+            21,
+            29
+          ]
+        ],
+        [
+          [
+            2,
+            -12,
+            20,
+            24
+          ],
+          [
+            16,
+            -44,
+            23,
+            35
+          ]
+        ],
+        [
+          [
+            -21,
+            -28,
+            32,
+            40
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "source_normal_air1050": {
+      "durations": [
+        3,
+        5,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [
+          [
+            13,
+            12,
+            55,
+            42
+          ]
+        ],
+        [],
+        [
+          [
+            7,
+            3,
+            47,
+            47
+          ]
+        ],
+        [],
+        [
+          [
+            13,
+            -18,
+            49,
+            52
+          ]
+        ],
+        [],
+        [
+          [
+            8,
+            -13,
+            48,
+            51
+          ]
+        ],
+        [],
+        [
+          [
+            10,
+            -17,
+            48,
+            52
+          ]
+        ],
+        [],
+        [
+          [
+            7,
+            -27,
+            48,
+            52
+          ]
+        ],
+        []
+      ]
+    }
+  },
+  "png": {
+    "path": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\luffy-v2-normals.png",
+    "bytes": 42071,
+    "sha256": "d55eed69802b767c2adb03a89860dd0074bda842e3fd247687e1c2473504ba53",
+    "width": 1024,
+    "height": 224
+  },
+  "source": {
+    "folder": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Luffy_v2",
+    "sff": {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Luffy_v2\\Luffy_v2.sff",
+      "bytes": 18397950,
+      "sha256": "dc30e42536489f660ea5c2943cb55eb84c2f7b362afabac46619b539c50a085e"
+    },
+    "palette": {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Luffy_v2\\Luffy_v2_01.act",
+      "bytes": 768,
+      "sha256": "afb9e96953ca8fde761e7ad82dbccfed5f5eff3f99f34e0acc3dc38030f10a98"
+    },
+    "fit": {
+      "source_height": 50,
+      "stage_height": 56,
+      "sole_offset": 2,
+      "half_width": 11,
+      "standing_hurt_height": 52,
+      "crouching_hurt_height": 34,
+      "neck": 43,
+      "card_crown": null,
+      "card_sole": null
+    },
+    "renderer": "exact SFF sprites + original AIR offsets/flags; no pose substitution"
+  },
+  "spriteRefs": [
+    {
+      "group": 200,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        41,
+        57
+      ],
+      "sourceAxis": [
+        20,
+        55
+      ],
+      "sourceCropSize": [
+        40,
+        56
+      ],
+      "rect": [
+        0,
+        0,
+        45,
+        63
+      ]
+    },
+    {
+      "group": 200,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        41,
+        51
+      ],
+      "sourceAxis": [
+        20,
+        49
+      ],
+      "sourceCropSize": [
+        40,
+        50
+      ],
+      "rect": [
+        46,
+        0,
+        45,
+        56
+      ]
+    },
+    {
+      "group": 200,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        64,
+        51
+      ],
+      "sourceAxis": [
+        21,
+        49
+      ],
+      "sourceCropSize": [
+        63,
+        50
+      ],
+      "rect": [
+        92,
+        0,
+        71,
+        56
+      ]
+    },
+    {
+      "group": 200,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        59,
+        51
+      ],
+      "sourceAxis": [
+        21,
+        49
+      ],
+      "sourceCropSize": [
+        58,
+        50
+      ],
+      "rect": [
+        164,
+        0,
+        65,
+        56
+      ]
+    },
+    {
+      "group": 200,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        41,
+        52
+      ],
+      "sourceAxis": [
+        20,
+        50
+      ],
+      "sourceCropSize": [
+        40,
+        51
+      ],
+      "rect": [
+        230,
+        0,
+        45,
+        57
+      ]
+    },
+    {
+      "group": 201,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        40,
+        51
+      ],
+      "sourceAxis": [
+        18,
+        49
+      ],
+      "sourceCropSize": [
+        39,
+        50
+      ],
+      "rect": [
+        276,
+        0,
+        44,
+        56
+      ]
+    },
+    {
+      "group": 201,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        57,
+        50
+      ],
+      "sourceAxis": [
+        19,
+        48
+      ],
+      "sourceCropSize": [
+        56,
+        49
+      ],
+      "rect": [
+        321,
+        0,
+        63,
+        55
+      ]
+    },
+    {
+      "group": 201,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        59,
+        49
+      ],
+      "sourceAxis": [
+        19,
+        47
+      ],
+      "sourceCropSize": [
+        58,
+        48
+      ],
+      "rect": [
+        385,
+        0,
+        65,
+        54
+      ]
+    },
+    {
+      "group": 600,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        35,
+        54
+      ],
+      "sourceAxis": [
+        21,
+        51
+      ],
+      "sourceCropSize": [
+        34,
+        53
+      ],
+      "rect": [
+        451,
+        0,
+        38,
+        59
+      ]
+    },
+    {
+      "group": 600,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        42,
+        54
+      ],
+      "sourceAxis": [
+        27,
+        51
+      ],
+      "sourceCropSize": [
+        41,
+        53
+      ],
+      "rect": [
+        490,
+        0,
+        46,
+        59
+      ]
+    },
+    {
+      "group": 600,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        61,
+        49
+      ],
+      "sourceAxis": [
+        25,
+        43
+      ],
+      "sourceCropSize": [
+        60,
+        48
+      ],
+      "rect": [
+        537,
+        0,
+        67,
+        54
+      ]
+    },
+    {
+      "group": 600,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        58,
+        46
+      ],
+      "sourceAxis": [
+        25,
+        40
+      ],
+      "sourceCropSize": [
+        57,
+        45
+      ],
+      "rect": [
+        605,
+        0,
+        64,
+        50
+      ]
+    },
+    {
+      "group": 600,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        42,
+        47
+      ],
+      "sourceAxis": [
+        21,
+        44
+      ],
+      "sourceCropSize": [
+        41,
+        46
+      ],
+      "rect": [
+        670,
+        0,
+        46,
+        52
+      ]
+    },
+    {
+      "group": 600,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        39,
+        53
+      ],
+      "sourceAxis": [
+        14,
+        51
+      ],
+      "sourceCropSize": [
+        38,
+        52
+      ],
+      "rect": [
+        717,
+        0,
+        43,
+        58
+      ]
+    },
+    {
+      "group": 601,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        2,
+        51,
+        51
+      ],
+      "sourceAxis": [
+        19,
+        47
+      ],
+      "sourceCropSize": [
+        50,
+        49
+      ],
+      "rect": [
+        761,
+        0,
+        56,
+        55
+      ]
+    },
+    {
+      "group": 601,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        47,
+        50
+      ],
+      "sourceAxis": [
+        15,
+        46
+      ],
+      "sourceCropSize": [
+        46,
+        49
+      ],
+      "rect": [
+        818,
+        0,
+        52,
+        55
+      ]
+    },
+    {
+      "group": 610,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        48,
+        46
+      ],
+      "sourceAxis": [
+        25,
+        40
+      ],
+      "sourceCropSize": [
+        47,
+        45
+      ],
+      "rect": [
+        871,
+        0,
+        53,
+        50
+      ]
+    },
+    {
+      "group": 610,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        65,
+        40
+      ],
+      "sourceAxis": [
+        34,
+        38
+      ],
+      "sourceCropSize": [
+        64,
+        39
+      ],
+      "rect": [
+        925,
+        0,
+        72,
+        44
+      ]
+    },
+    {
+      "group": 610,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        76,
+        50
+      ],
+      "sourceAxis": [
+        23,
+        40
+      ],
+      "sourceCropSize": [
+        75,
+        49
+      ],
+      "rect": [
+        0,
+        64,
+        84,
+        55
+      ]
+    },
+    {
+      "group": 610,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        72,
+        41
+      ],
+      "sourceAxis": [
+        26,
+        44
+      ],
+      "sourceCropSize": [
+        71,
+        40
+      ],
+      "rect": [
+        85,
+        64,
+        80,
+        45
+      ]
+    },
+    {
+      "group": 610,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        47,
+        46
+      ],
+      "sourceAxis": [
+        21,
+        45
+      ],
+      "sourceCropSize": [
+        46,
+        45
+      ],
+      "rect": [
+        166,
+        64,
+        52,
+        50
+      ]
+    },
+    {
+      "group": 620,
+      "image": 0,
+      "flags": "H",
+      "crop": [
+        1,
+        1,
+        45,
+        63
+      ],
+      "sourceAxis": [
+        18,
+        53
+      ],
+      "sourceCropSize": [
+        44,
+        62
+      ],
+      "rect": [
+        219,
+        64,
+        49,
+        69
+      ]
+    },
+    {
+      "group": 620,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        43,
+        65
+      ],
+      "sourceAxis": [
+        27,
+        52
+      ],
+      "sourceCropSize": [
+        42,
+        64
+      ],
+      "rect": [
+        269,
+        64,
+        47,
+        72
+      ]
+    },
+    {
+      "group": 620,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        43,
+        63
+      ],
+      "sourceAxis": [
+        25,
+        50
+      ],
+      "sourceCropSize": [
+        42,
+        62
+      ],
+      "rect": [
+        317,
+        64,
+        47,
+        69
+      ]
+    },
+    {
+      "group": 620,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        38,
+        61
+      ],
+      "sourceAxis": [
+        23,
+        51
+      ],
+      "sourceCropSize": [
+        37,
+        60
+      ],
+      "rect": [
+        365,
+        64,
+        41,
+        67
+      ]
+    },
+    {
+      "group": 620,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        98,
+        45
+      ],
+      "sourceAxis": [
+        34,
+        41
+      ],
+      "sourceCropSize": [
+        97,
+        44
+      ],
+      "rect": [
+        407,
+        64,
+        109,
+        49
+      ]
+    },
+    {
+      "group": 620,
+      "image": 6,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        102,
+        55
+      ],
+      "sourceAxis": [
+        26,
+        39
+      ],
+      "sourceCropSize": [
+        101,
+        54
+      ],
+      "rect": [
+        517,
+        64,
+        113,
+        60
+      ]
+    },
+    {
+      "group": 620,
+      "image": 7,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        115,
+        88
+      ],
+      "sourceAxis": [
+        18,
+        42
+      ],
+      "sourceCropSize": [
+        114,
+        87
+      ],
+      "rect": [
+        631,
+        64,
+        128,
+        97
+      ]
+    },
+    {
+      "group": 620,
+      "image": 8,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        91,
+        87
+      ],
+      "sourceAxis": [
+        18,
+        42
+      ],
+      "sourceCropSize": [
+        90,
+        86
+      ],
+      "rect": [
+        760,
+        64,
+        101,
+        96
+      ]
+    },
+    {
+      "group": 620,
+      "image": 9,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        60,
+        81
+      ],
+      "sourceAxis": [
+        23,
+        39
+      ],
+      "sourceCropSize": [
+        59,
+        80
+      ],
+      "rect": [
+        862,
+        64,
+        66,
+        90
+      ]
+    },
+    {
+      "group": 620,
+      "image": 10,
+      "flags": "",
+      "crop": [
+        1,
+        2,
+        34,
+        68
+      ],
+      "sourceAxis": [
+        23,
+        40
+      ],
+      "sourceCropSize": [
+        33,
+        66
+      ],
+      "rect": [
+        929,
+        64,
+        37,
+        74
+      ]
+    },
+    {
+      "group": 620,
+      "image": 11,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        47,
+        61
+      ],
+      "sourceAxis": [
+        34,
+        39
+      ],
+      "sourceCropSize": [
+        46,
+        60
+      ],
+      "rect": [
+        967,
+        64,
+        52,
+        67
+      ]
+    },
+    {
+      "group": 620,
+      "image": 12,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        34,
+        50
+      ],
+      "sourceAxis": [
+        22,
+        40
+      ],
+      "sourceCropSize": [
+        33,
+        49
+      ],
+      "rect": [
+        0,
+        162,
+        37,
+        55
+      ]
+    },
+    {
+      "group": 1050,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        1,
+        2,
+        93,
+        52
+      ],
+      "sourceAxis": [
+        25,
+        49
+      ],
+      "sourceCropSize": [
+        92,
+        50
+      ],
+      "rect": [
+        38,
+        162,
+        103,
+        56
+      ]
+    },
+    {
+      "group": 1050,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        76,
+        54
+      ],
+      "sourceAxis": [
+        23,
+        50
+      ],
+      "sourceCropSize": [
+        75,
+        53
+      ],
+      "rect": [
+        142,
+        162,
+        84,
+        59
+      ]
+    },
+    {
+      "group": 1050,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        93,
+        46
+      ],
+      "sourceAxis": [
+        31,
+        46
+      ],
+      "sourceCropSize": [
+        92,
+        45
+      ],
+      "rect": [
+        227,
+        162,
+        103,
+        50
+      ]
+    },
+    {
+      "group": 1050,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        1,
+        2,
+        72,
+        57
+      ],
+      "sourceAxis": [
+        19,
+        53
+      ],
+      "sourceCropSize": [
+        71,
+        55
+      ],
+      "rect": [
+        331,
+        162,
+        80,
+        62
+      ]
+    },
+    {
+      "group": 1050,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        1,
+        1,
+        87,
+        53
+      ],
+      "sourceAxis": [
+        27,
+        50
+      ],
+      "sourceCropSize": [
+        86,
+        52
+      ],
+      "rect": [
+        412,
+        162,
+        96,
+        58
+      ]
+    },
+    {
+      "group": 1050,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        1,
+        3,
+        94,
+        51
+      ],
+      "sourceAxis": [
+        29,
+        49
+      ],
+      "sourceCropSize": [
+        93,
+        48
+      ],
+      "rect": [
+        509,
+        162,
+        104,
+        54
+      ]
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "state": 200,
+      "action": 200,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 200,
+        "line": 824,
+        "endLine": 915,
+        "sha256": "c6081a5e1da458e664f216e3b8e5b838974ebc04d892a04b1d8917448b3aff14",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.compile_move",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 834,
+          "endLine": 862,
+          "section": "[State 210, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 4"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "light"
+            ],
+            "getpower": [
+              "40*fvar(19),20*fvar(19)"
+            ],
+            "damage": [
+              "10"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-25"
+            ],
+            "hitsound": [
+              "s0,5"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "12"
+            ],
+            "ground.hittime": [
+              "12"
+            ],
+            "ground.velocity": [
+              "-2,0"
+            ],
+            "air.velocity": [
+              "-1,-2"
+            ],
+            "guard.slidetime": [
+              "10"
+            ],
+            "guard.hittime": [
+              "10"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "ground.cornerpush.veloff": [
+              "-3"
+            ],
+            "air.cornerpush.veloff": [
+              "-3"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = AnimElem = 4\nattr = S, NA\nanimtype  = Light\ngetpower = 40*fvar(19),20*fvar(19)\ndamage    = 10\nguardflag = MA\npausetime = 8,10\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -8,-25\nhitsound   = S0,5\nguardsound = S0,8\nground.type = High\nground.slidetime = 12\nground.hittime  = 12\nground.velocity = -2,0\nair.velocity = -1,-2\nguard.slidetime = 10\nguard.hittime = 10\nguard.velocity = -4\nairguard.velocity = -1,-2\nground.cornerpush.veloff = -3\nair.cornerpush.veloff = -3\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 863,
+          "endLine": 871,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 9"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 9\nmovetype = I\n\n\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 872,
+          "endLine": 892,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7001) = 0"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7001"
+            ],
+            "id": [
+              "7001"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "30,-30"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7001) = 0\ntrigger1 = Movehit = 1\nanim = F7001\nID = 7001\npostype = P1\npos = 30,-30\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 893,
+          "endLine": 898,
+          "section": "[State 200, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 1"
+            ],
+            "value": [
+              "0, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 200, 2]\ntype = PlaySnd\ntrigger1 = Time = 1\nvalue = 0, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 899,
+          "endLine": 906,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"a\""
+            ],
+            "value": [
+              "201"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntriggerall = movecontact\ntriggerall = time > 5\ntrigger1 = command = \"a\"\nvalue = 201\nctrl = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 907,
+          "endLine": 915,
+          "section": "[State 200, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 0\nctrl = 1\n\n;===============================================================================\n; Stand Light Atack - 2nd hit\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 201,
+      "action": 201,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 201,
+        "line": 916,
+        "endLine": 1011,
+        "sha256": "8a0b39ccd7e383a1ccaa9b56cda499e4a7ba1b3dbb2ed83ec1f5bb22dbddd444",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.compile_move",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 926,
+          "endLine": 954,
+          "section": "[State 210, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 3"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "medium"
+            ],
+            "getpower": [
+              "40*fvar(19),20*fvar(19)"
+            ],
+            "damage": [
+              "10"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-20"
+            ],
+            "hitsound": [
+              "s0,5"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "12"
+            ],
+            "ground.hittime": [
+              "12"
+            ],
+            "guard.slidetime": [
+              "9"
+            ],
+            "guard.hittime": [
+              "9"
+            ],
+            "ground.velocity": [
+              "-2,0"
+            ],
+            "air.velocity": [
+              "-1,-2"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "ground.cornerpush.veloff": [
+              "-3"
+            ],
+            "air.cornerpush.veloff": [
+              "-3"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = AnimElem = 3\nattr = S, NA\nanimtype  = Medium\ngetpower = 40*fvar(19),20*fvar(19)\ndamage    = 10\nguardflag = MA\npausetime = 8,10\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -8,-20\nhitsound   = S0,5\nguardsound = S0,8\nground.type = High\nground.slidetime = 12\nground.hittime  = 12\nguard.slidetime = 9\nguard.hittime = 9\nground.velocity = -2,0\nair.velocity = -1,-2\nguard.velocity = -4\nairguard.velocity = -1,-2\nground.cornerpush.veloff = -3\nair.cornerpush.veloff = -3\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 955,
+          "endLine": 959,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 7"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 7\nmovetype = I\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 960,
+          "endLine": 980,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7002) = 0"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7002"
+            ],
+            "id": [
+              "7002"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "30,-30"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7002) = 0\ntrigger1 = Movehit = 1\nanim = F7002\nID = 7002\npostype = P1\npos = 30,-30\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 981,
+          "endLine": 986,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "0, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 0, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 987,
+          "endLine": 992,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "4, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 4, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 993,
+          "endLine": 1000,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "4, 1"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 4, 1\nvolume = 10\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 1001,
+          "endLine": 1011,
+          "section": "[State 210, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 0\nctrl = 1\n\n\n\n;===============================================================================\n; Jab Low\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 600,
+      "action": 600,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 600,
+        "line": 2181,
+        "endLine": 2342,
+        "sha256": "b8c8ca2d33ec12d069e70f3a3dbce4481cdd7d7e3316f37617feb1bf159e475c",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2190,
+          "endLine": 2196,
+          "section": "[State 0, PosAdd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          },
+          "raw": "[State 0, PosAdd]\ntype = PosAdd\ntriggerall = prevstateno = 3111\ntrigger1 = time = 0\ny = -50\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2197,
+          "endLine": 2205,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2206,
+          "endLine": 2214,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -1.5\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2215,
+          "endLine": 2244,
+          "section": "[State 600, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 4"
+            ],
+            "trigger2": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "40*fvar(19),20*fvar(19)"
+            ],
+            "damage": [
+              "15"
+            ],
+            "guardflag": [
+              "ha"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-15,-35"
+            ],
+            "hitsound": [
+              "s0,6"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 8,12)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 8,12)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -4,-1.5)"
+            ],
+            "air.velocity": [
+              "-0.5,-0.5"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1.5,-2"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "ground.cornerpush.veloff": [
+              "-3"
+            ],
+            "air.cornerpush.veloff": [
+              "-3"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 600, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = AnimElem = 4\ntrigger2 = AnimElem = 5\nattr = A, NA\ngetpower = 40*fvar(19),20*fvar(19)\ndamage = 15\nguardflag = HA\npriority = 3\npausetime = 8,10\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -15,-35\nhitsound   = S0,6\nguardsound = S0,8\nground.type = High\nground.slidetime = ifelse((var(4) = 1), 8,12)\nground.hittime  = ifelse((var(4) = 1), 8,12)\nground.velocity = ifelse((var(4) = 1), -4,-1.5)\nair.velocity = -0.5,-0.5\nguard.velocity = -4\nairguard.velocity = -1.5,-2\nguard.slidetime = ifelse((var(4) = 1), 4,8)\nguard.hittime = ifelse((var(4) = 1), 4,8)\nground.cornerpush.veloff = -3\nair.cornerpush.veloff = -3\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2245,
+          "endLine": 2250,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 11"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 11\nmovetype = I\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2251,
+          "endLine": 2271,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7004) < 2"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7004"
+            ],
+            "id": [
+              "7004"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "30,0"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7004) < 2\ntrigger1 = Movehit = 1\nanim = F7004\nID = 7004\npostype = P1\npos = 30,0\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2272,
+          "endLine": 2277,
+          "section": "[State 600, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "0, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 600, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 0, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2278,
+          "endLine": 2283,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "4, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 4, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2284,
+          "endLine": 2306,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2307,
+          "endLine": 2314,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command =\"a\""
+            ],
+            "value": [
+              "601"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = Time > 5\ntrigger1 = command =\"a\"\nvalue = 601\nctrl = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2315,
+          "endLine": 2323,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command =\"b\""
+            ],
+            "value": [
+              "610"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = Time > 5\ntrigger1 = command =\"b\"\nvalue = 610\nctrl = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2324,
+          "endLine": 2332,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command =\"c\""
+            ],
+            "value": [
+              "620"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = Time > 5\ntrigger1 = command =\"c\"\nvalue = 620\nctrl = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2333,
+          "endLine": 2342,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 50\nctrl = ifelse((var(4) = 1), 0,1)\n\n\n;===============================================================================\n;Jump Light Atack  2\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 601,
+      "action": 601,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 601,
+        "line": 2343,
+        "endLine": 2499,
+        "sha256": "8f6b9cd3f99a991d5335859bec2097f24980b3a8a447435381cbc3010070c69e",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2353,
+          "endLine": 2360,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2361,
+          "endLine": 2370,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -1.5\npersistent = 0\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2371,
+          "endLine": 2400,
+          "section": "[State 600, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 3"
+            ],
+            "trigger2": [
+              "animelem = 4"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "40*fvar(19),20*fvar(19)"
+            ],
+            "damage": [
+              "15"
+            ],
+            "guardflag": [
+              "ha"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-15,-35"
+            ],
+            "hitsound": [
+              "s0,6"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 10,12)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 10,12)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -5,-2.5)"
+            ],
+            "air.velocity": [
+              "-0.5,-0.5"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1.5,-2"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "ground.cornerpush.veloff": [
+              "-2"
+            ],
+            "air.cornerpush.veloff": [
+              "-2"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 600, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = AnimElem = 3\ntrigger2 = AnimElem = 4\nattr = A, NA\ngetpower = 40*fvar(19),20*fvar(19)\ndamage = 15\nguardflag = HA\npriority = 3\npausetime = 8,10\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -15,-35\nhitsound   = S0,6\nguardsound = S0,8\nground.type = High\nground.slidetime = ifelse((var(4) = 1), 10,12)\nground.hittime  = ifelse((var(4) = 1), 10,12)\nground.velocity = ifelse((var(4) = 1), -5,-2.5)\nair.velocity = -0.5,-0.5\nguard.velocity = -4\nairguard.velocity = -1.5,-2\nguard.slidetime = ifelse((var(4) = 1), 4,8)\nguard.hittime = ifelse((var(4) = 1), 4,8)\nground.cornerpush.veloff = -2\nair.cornerpush.veloff = -2\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2401,
+          "endLine": 2406,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 12"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 12\nmovetype = I\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2407,
+          "endLine": 2427,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7001) < 2"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7001"
+            ],
+            "id": [
+              "7001"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "pos": [
+              "30,0"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7001) < 2\ntrigger1 = Movehit = 1\nanim = F7001\nID = 7001\npostype = P1\npos = 30,0\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2428,
+          "endLine": 2433,
+          "section": "[State 600, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "0, 0"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 600, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 0, 0\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2434,
+          "endLine": 2439,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "4, 1"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 4, 1\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2440,
+          "endLine": 2462,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2463,
+          "endLine": 2469,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "time > 6"
+            ],
+            "trigger1": [
+              "command =\"a\""
+            ],
+            "value": [
+              "1050"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = Time > 6\ntrigger1 = command =\"a\"\nvalue = 1050\nctrl = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2470,
+          "endLine": 2479,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movecontact = 1",
+              "time > 6"
+            ],
+            "trigger1": [
+              "command =\"b\""
+            ],
+            "value": [
+              "610"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = command != \"holddown\"\ntriggerall = movecontact = 1\ntriggerall = Time > 6\ntrigger1 = command =\"b\"\nvalue = 610\nctrl = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2480,
+          "endLine": 2490,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movecontact = 1",
+              "time > 6"
+            ],
+            "trigger1": [
+              "command =\"c\""
+            ],
+            "value": [
+              "620"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = command != \"holddown\"\ntriggerall = movecontact = 1\ntriggerall = Time > 6\ntrigger1 = command =\"c\"\nvalue = 620\nctrl = 0\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2491,
+          "endLine": 2499,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 50\nctrl = ifelse((var(4) = 1), 0,1)\n\n;===============================================================================\n;Jump Strong Atack\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 610,
+      "action": 610,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 610,
+        "line": 2500,
+        "endLine": 2652,
+        "sha256": "0fd4d3da664c81a73aec1f59e4abce1eafceb48806bd50996480f4c0f9aa800a",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2509,
+          "endLine": 2515,
+          "section": "[State 0, PosAdd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          },
+          "raw": "[State 0, PosAdd]\ntype = PosAdd\ntriggerall = prevstateno = 3111\ntrigger1 = time = 0\ny = -50\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2516,
+          "endLine": 2524,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2525,
+          "endLine": 2534,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -2\npersistent = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2535,
+          "endLine": 2542,
+          "section": "[State 0, PlayerPush]",
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, PlayerPush] ;Short Hop - Cross up\ntype = PlayerPush\ntriggerall = p2statetype = C\ntriggerall = Var(4) = 1\ntrigger1 = time >= 0\nvalue = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2543,
+          "endLine": 2571,
+          "section": "[State 610, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 4"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "60*fvar(19),30*fvar(19)"
+            ],
+            "damage": [
+              "30"
+            ],
+            "guardflag": [
+              "ha"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "10,12"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-15,-35"
+            ],
+            "hitsound": [
+              "s0,7"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 14,17)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 14,17)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -8,-1.5)"
+            ],
+            "air.velocity": [
+              "-2.5,-1.5"
+            ],
+            "guard.velocity": [
+              "-6"
+            ],
+            "airguard.velocity": [
+              "-2.5,-2.5"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 7,12)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 7,12)"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 610, 1]\ntype = HitDef\ntriggerall = !movecontact\ntrigger1 = AnimElem = 4\nattr = A, NA\ngetpower = 60*fvar(19),30*fvar(19)\ndamage = 30\nguardflag = HA\npriority = 3\npausetime = 10,12\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -15,-35\nhitsound   = S0,7\nguardsound = S0,8\nground.type = High\nground.slidetime = ifelse((var(4) = 1), 14,17)\nground.hittime  = ifelse((var(4) = 1), 14,17)\nground.velocity = ifelse((var(4) = 1), -8,-1.5)\nair.velocity = -2.5,-1.5\nguard.velocity = -6\nairguard.velocity = -2.5,-2.5\nguard.slidetime = ifelse((var(4) = 1), 7,12)\nguard.hittime = ifelse((var(4) = 1), 7,12)\nground.cornerpush.veloff = -4\nair.cornerpush.veloff = -4\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2572,
+          "endLine": 2578,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 11"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 11\nmovetype = I\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2579,
+          "endLine": 2599,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7003) < 2"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7003"
+            ],
+            "id": [
+              "7003"
+            ],
+            "postype": [
+              "p2"
+            ],
+            "pos": [
+              "0,-40"
+            ],
+            "facing": [
+              "1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7003) < 2\ntrigger1 = Movehit = 1\nanim = F7003\nID = 7003\npostype = P2\npos = 0,-40\nfacing = 1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2600,
+          "endLine": 2605,
+          "section": "[State 610, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "0, 3"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 610, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 0, 3\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2606,
+          "endLine": 2611,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "4, 2"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = 4, 2\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2612,
+          "endLine": 2635,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2636,
+          "endLine": 2643,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command =\"c\""
+            ],
+            "value": [
+              "620"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntriggerall = movecontact = 1\ntriggerall = Time > 5\ntrigger1 = command =\"c\"\nvalue = 620\nctrl = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2644,
+          "endLine": 2652,
+          "section": "[State 600, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "raw": "[State 600, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 50\nctrl = ifelse((var(4) = 1), 0,1)\n\n;===============================================================================\n;Jump Whip\n;==============================================================================="
+        }
+      ]
+    },
+    {
+      "state": 620,
+      "action": 620,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 620,
+        "line": 2653,
+        "endLine": 2794,
+        "sha256": "8bf5ee1a068d561dabfb58c79d35a9a999328098bee8cc8f0412036caacde846",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2663,
+          "endLine": 2668,
+          "section": "[State 0, PosAdd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          },
+          "raw": "[State 0, PosAdd]\ntype = PosAdd\ntriggerall = prevstateno = 3111\ntrigger1 = time = 0\ny = -50\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2669,
+          "endLine": 2677,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = prevstateno != 105\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2678,
+          "endLine": 2687,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = prevstateno != 105\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -2\npersistent = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2688,
+          "endLine": 2695,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno = 105"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "x": [
+              "-2"
+            ],
+            "y": [
+              "-4"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = prevstateno = 105\ntrigger1 = Time = 0\nx = -2\ny = -4\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2696,
+          "endLine": 2729,
+          "section": "[State 630, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 6"
+            ],
+            "trigger2": [
+              "animelem = 7"
+            ],
+            "trigger3": [
+              "animelem = 8"
+            ],
+            "trigger4": [
+              "animelem = 9"
+            ],
+            "trigger5": [
+              "animelem = 10"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "80*fvar(19),40*fvar(19)"
+            ],
+            "damage": [
+              "40"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "10,12"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-20,-10"
+            ],
+            "hitsound": [
+              "s0,7"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 17,22)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 17,22)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -2.5,-1),-5"
+            ],
+            "air.velocity": [
+              "-2,-1.5"
+            ],
+            "fall": [
+              "1"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 12,18)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 12,18)"
+            ],
+            "guard.velocity": [
+              "-8"
+            ],
+            "airguard.velocity": [
+              "-3.5,-3"
+            ],
+            "ground.cornerpush.veloff": [
+              "-6"
+            ],
+            "air.cornerpush.veloff": [
+              "-6"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 630, 1]\ntype = HitDef\nTriggerall = !movecontact\ntrigger1 = animelem = 6\ntrigger2 = animelem = 7\ntrigger3 = animelem = 8\ntrigger4 = animelem = 9\ntrigger5 = animelem = 10\nattr = A, NA\ngetpower = 80*fvar(19),40*fvar(19)\ndamage = 40\nguardflag = MA\npriority = 3\npausetime = 10,12\nsparkno = -1;s6000\nguard.sparkno = s7000\nsparkxy = -20,-10\nhitsound   = S0,7\nguardsound = S0,8\nground.type = High\nground.slidetime = ifelse((var(4) = 1), 17,22)\nground.hittime  = ifelse((var(4) = 1), 17,22)\nground.velocity = ifelse((var(4) = 1), -2.5,-1),-5\nair.velocity = -2,-1.5\nfall = 1\nguard.slidetime = ifelse((var(4) = 1), 12,18)\nguard.hittime = ifelse((var(4) = 1), 12,18)\nguard.velocity = -8\nairguard.velocity = -3.5,-3\nground.cornerpush.veloff = -6\nair.cornerpush.veloff = -6\nP2facing = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2730,
+          "endLine": 2736,
+          "section": "[State 0, StateTypeSet]",
+          "type": "statetypeset",
+          "fields": {
+            "type": [
+              "statetypeset"
+            ],
+            "trigger1": [
+              "time > 20"
+            ],
+            "movetype": [
+              "i"
+            ]
+          },
+          "raw": "[State 0, StateTypeSet]\ntype = StateTypeSet\ntrigger1 = time > 20\nmovetype = I\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2737,
+          "endLine": 2757,
+          "section": "[State 200, Spark CVS]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7004) < 2"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7004"
+            ],
+            "id": [
+              "7004"
+            ],
+            "postype": [
+              "p2"
+            ],
+            "pos": [
+              "10,-40"
+            ],
+            "facing": [
+              "1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.3,0.3"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 200, Spark CVS]\ntype = Explod\ntriggerall = Numexplod(7004) < 2\ntrigger1 = Movehit = 1\nanim = F7004\nID = 7004\npostype = P2\npos = 10,-40\nfacing = 1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.3,0.3\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2758,
+          "endLine": 2763,
+          "section": "[State 210, 2]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 10"
+            ],
+            "value": [
+              "4, 5"
+            ],
+            "volume": [
+              "10"
+            ]
+          },
+          "raw": "[State 210, 2]\ntype = PlaySnd\ntrigger1 = Time = 10\nvalue = 4, 5\nvolume = 10\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2764,
+          "endLine": 2786,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2787,
+          "endLine": 2794,
+          "section": "[State 630, End]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 630, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 50\nctrl = 0\n\n;----------------------------------------------------------------------------\n;Short Hop Gatlings - Cold Down"
+        }
+      ]
+    },
+    {
+      "state": 1050,
+      "action": 1050,
+      "sourceRef": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+        "state": 1050,
+        "line": 611,
+        "endLine": 803,
+        "sha256": "d65b537fac60930042268e828f450df0f860b3717891cc6e5bd53d1422ddcd32",
+        "originalBackup": true
+      },
+      "compiler": "source_melee.source_contacts + preserved conditional controllers",
+      "hitDefNormalizations": [
+        {
+          "original": "animelem = 3 || animelem = 5 || animelem = 7 || animelem = 9 || animelem = 11 || animelem = 13",
+          "equivalentAlternatives": [
+            "animelem = 3",
+            "animelem = 5",
+            "animelem = 7",
+            "animelem = 9",
+            "animelem = 11",
+            "animelem = 13"
+          ]
+        }
+      ],
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 620,
+          "endLine": 625,
+          "section": "[State 2701, VelMul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "trigger1": [
+              "!time"
+            ],
+            "x": [
+              ".6"
+            ]
+          },
+          "raw": "[State 2701, VelMul]\ntype = VelMul\ntrigger1 = !Time\nx = .6\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 626,
+          "endLine": 631,
+          "section": "[State 0, VelSet]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-1.5"
+            ]
+          },
+          "raw": "[State 0, VelSet]\ntype = VelSet\ntrigger1 = time = 0\ny = -1.5\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 632,
+          "endLine": 636,
+          "section": "[State 0, VelMul]",
+          "type": "veladd",
+          "fields": {
+            "type": [
+              "veladd"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "y": [
+              "0.15"
+            ]
+          },
+          "raw": "[State 0, VelMul]\ntype = Veladd\ntrigger1 = Time >= 0\ny = 0.15\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 637,
+          "endLine": 642,
+          "section": "[State 0, VarSet]",
+          "type": "varset",
+          "fields": {
+            "type": [
+              "varset"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "fv": [
+              "10"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, VarSet]\ntype = VarSet\ntrigger1 = time = 0\nfv = 10\nvalue = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 643,
+          "endLine": 648,
+          "section": "[State 0, VarAdd]",
+          "type": "varadd",
+          "fields": {
+            "type": [
+              "varadd"
+            ],
+            "trigger1": [
+              "time > 12"
+            ],
+            "fv": [
+              "10"
+            ],
+            "value": [
+              "-0.5"
+            ]
+          },
+          "raw": "[State 0, VarAdd]\ntype = VarAdd\ntrigger1 = time > 12\nfv = 10\nvalue = -0.5\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 649,
+          "endLine": 655,
+          "section": "[State 0, AngleDraw]",
+          "type": "angledraw",
+          "fields": {
+            "type": [
+              "angledraw"
+            ],
+            "trigger1": [
+              "time > 0"
+            ],
+            "value": [
+              "fvar(10)"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 0, AngleDraw]\ntype = AngleDraw\ntrigger1 = time > 0\nvalue = fvar(10)\nignorehitpause = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 656,
+          "endLine": 662,
+          "section": "[State 0, PlaySnd]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "value": [
+              "s4,9"
+            ],
+            "volume": [
+              "50"
+            ]
+          },
+          "raw": "[State 0, PlaySnd]\ntype = PlaySnd\ntrigger1 = time = 0\nvalue = S4,9\nvolume = 50\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 663,
+          "endLine": 668,
+          "section": "[State 0, PlaySnd]",
+          "type": "playsnd",
+          "fields": {
+            "type": [
+              "playsnd"
+            ],
+            "trigger1": [
+              "animelem = 4 ||  animelem = 7 || animelem = 11"
+            ],
+            "value": [
+              "s0,0"
+            ],
+            "volume": [
+              "50"
+            ]
+          },
+          "raw": "[State 0, PlaySnd]\ntype = PlaySnd\ntrigger1 = AnimElem = 4 ||  AnimElem = 7 || AnimElem = 11\nvalue = S0,0\nvolume = 50\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 669,
+          "endLine": 698,
+          "section": "[State 210, 1]",
+          "type": "hitdef",
+          "fields": {
+            "type": [
+              "hitdef"
+            ],
+            "trigger1": [
+              "animelem = 3 || animelem = 5 || animelem = 7 || animelem = 9 || animelem = 11 || animelem = 13"
+            ],
+            "attr": [
+              "s, sa"
+            ],
+            "animtype": [
+              "high"
+            ],
+            "getpower": [
+              "0,0"
+            ],
+            "damage": [
+              "5,2"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "6,5"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-30-(random%40),-50+(random%40)"
+            ],
+            "hitsound": [
+              "s0,5"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "12"
+            ],
+            "ground.hittime": [
+              "12"
+            ],
+            "guard.slidetime": [
+              "2"
+            ],
+            "guard.hittime": [
+              "2"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "ground.cornerpush.veloff": [
+              "-3"
+            ],
+            "air.cornerpush.veloff": [
+              "-3"
+            ],
+            "ground.velocity": [
+              "-2"
+            ],
+            "air.velocity": [
+              "-2,-2"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "raw": "[State 210, 1]\ntype = HitDef\ntrigger1 = AnimElem = 3 || AnimElem = 5 || AnimElem = 7 || AnimElem = 9 || AnimElem = 11 || AnimElem = 13\nattr = S, SA\nanimtype  = high\ngetpower = 0,0\ndamage    = 5,2\nguardflag = MA\npausetime = 6,5\nsparkno = -1\nguard.sparkno = s7000\nsparkxy = -30-(random%40),-50+(random%40)\nhitsound   = S0,5\nguardsound = S0,8\nground.type = High\nground.slidetime = 12\nground.hittime  = 12\nguard.slidetime = 2\nguard.hittime = 2\nguard.velocity = -4\nairguard.velocity = -1,-2\nground.cornerpush.veloff = -3\nair.cornerpush.veloff = -3\nground.velocity = -2\nair.velocity = -2,-2\nP2facing = 1\n\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 699,
+          "endLine": 718,
+          "section": "[State 1000, Spark]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7001) = 0",
+              "hitcount = 1 || hitcount = 5 || hitcount = 9"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7001"
+            ],
+            "id": [
+              "7001"
+            ],
+            "pos": [
+              "30+(random%30),-50+(random%40)"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.2,0.2"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 1000, Spark]\ntype = Explod\ntriggerall = NumExplod(7001) = 0\ntriggerall = hitcount = 1 || hitcount = 5 || hitcount = 9\ntrigger1 = movehit = 1\nanim = F7001\nID = 7001\npos = 30+(random%30),-50+(random%40)\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.2,0.2\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 719,
+          "endLine": 738,
+          "section": "[State 1000, Spark]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7002) = 0",
+              "hitcount = 2 || hitcount = 6 || hitcount = 10"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7002"
+            ],
+            "id": [
+              "7002"
+            ],
+            "pos": [
+              "30+(random%30),-50+(random%40)"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.2,0.2"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 1000, Spark]\ntype = Explod\ntriggerall = NumExplod(7002) = 0\ntriggerall = hitcount = 2 || hitcount = 6 || hitcount = 10\ntrigger1 = movehit = 1\nanim = F7002\nID = 7002\npos = 30+(random%30),-50+(random%40)\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.2,0.2\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 739,
+          "endLine": 758,
+          "section": "[State 1000, Spark]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7003) = 0",
+              "hitcount = 3 || hitcount = 7 || hitcount = 11"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7003"
+            ],
+            "id": [
+              "7003"
+            ],
+            "pos": [
+              "30+(random%30),-50+(random%40)"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.2,0.2"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 1000, Spark]\ntype = Explod\ntriggerall = NumExplod(7003) = 0\ntriggerall = hitcount = 3 || hitcount = 7 || hitcount = 11\ntrigger1 = movehit = 1\nanim = F7003\nID = 7003\npos = 30+(random%30),-50+(random%40)\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.2,0.2\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 759,
+          "endLine": 779,
+          "section": "[State 1000, Spark]",
+          "type": "explod",
+          "fields": {
+            "type": [
+              "explod"
+            ],
+            "triggerall": [
+              "numexplod(7004) = 0",
+              "hitcount = 4 || hitcount = 8 || hitcount = 12"
+            ],
+            "trigger1": [
+              "movehit = 1"
+            ],
+            "anim": [
+              "f7004"
+            ],
+            "id": [
+              "7004"
+            ],
+            "pos": [
+              "30+(random%30),-50+(random%40)"
+            ],
+            "facing": [
+              "-1"
+            ],
+            "sprpriority": [
+              "2"
+            ],
+            "supermove": [
+              "1"
+            ],
+            "removetime": [
+              "-2"
+            ],
+            "bindtime": [
+              "1"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "scale": [
+              "0.2,0.2"
+            ],
+            "removeongethit": [
+              "1"
+            ],
+            "ontop": [
+              "1"
+            ],
+            "supermovetime": [
+              "999"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 1000, Spark]\ntype = Explod\ntriggerall = NumExplod(7004) = 0\ntriggerall = hitcount = 4 || hitcount = 8 || hitcount = 12\ntrigger1 = movehit = 1\nanim = F7004\nID = 7004\npos = 30+(random%30),-50+(random%40)\nfacing = -1\nsprpriority = 2\nsupermove = 1\nremovetime = -2\nbindtime = 1\nownpal = 1\nscale = 0.2,0.2\nremoveongethit = 1\nontop = 1\nsupermovetime \t= 999\nignorehitpause  = 1\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 780,
+          "endLine": 786,
+          "section": "[State 0, ChangeState]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount = 0"
+            ],
+            "trigger1": [
+              "pos y >= -5"
+            ],
+            "value": [
+              "1251"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, ChangeState]\ntype = ChangeState\ntriggerall = hitcount = 0\ntrigger1 = pos y >= -5\nvalue = 1251\nctrl = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 787,
+          "endLine": 793,
+          "section": "[State 0, ChangeState]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1"
+            ],
+            "trigger1": [
+              "pos y >= -5"
+            ],
+            "value": [
+              "52"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, ChangeState]\ntype = ChangeState\ntriggerall = hitcount >= 1\ntrigger1 = pos y >= -5\nvalue = 52\nctrl = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 794,
+          "endLine": 803,
+          "section": "[State 0, ChangeState]",
+          "type": "changestate",
+          "fields": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "time = 48"
+            ],
+            "value": [
+              "1051"
+            ],
+            "ctrl": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, ChangeState]\ntype = ChangeState\ntrigger1 = time = 48\nvalue = 1051\nctrl = 0\n\n\n\n;--------------------------------\n; Gatoringu - - FINISH"
+        }
+      ]
+    }
+  ],
+  "sourceButtonLinks": [
+    {
+      "fromState": 200,
+      "toState": 201,
+      "button": "a",
+      "firstTick": 6,
+      "contactMode": "contact",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command = \"a\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 899
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 600,
+      "toState": 601,
+      "button": "a",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command =\"a\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2307
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 600,
+      "toState": 610,
+      "button": "b",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command =\"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2315
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 600,
+      "toState": 620,
+      "button": "c",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command =\"c\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2324
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 601,
+      "toState": 1050,
+      "button": "a",
+      "firstTick": 7,
+      "contactMode": "none",
+      "sourceConditions": {
+        "triggerall": [
+          "time > 6"
+        ],
+        "trigger1": [
+          "command =\"a\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2463
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 601,
+      "toState": 610,
+      "button": "b",
+      "firstTick": 7,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "command != \"holddown\"",
+          "movecontact = 1",
+          "time > 6"
+        ],
+        "trigger1": [
+          "command =\"b\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2470
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 601,
+      "toState": 620,
+      "button": "c",
+      "firstTick": 7,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "command != \"holddown\"",
+          "movecontact = 1",
+          "time > 6"
+        ],
+        "trigger1": [
+          "command =\"c\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2480
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    },
+    {
+      "fromState": 610,
+      "toState": 620,
+      "button": "c",
+      "firstTick": 6,
+      "contactMode": "contactEquals1",
+      "sourceConditions": {
+        "triggerall": [
+          "movecontact = 1",
+          "time > 5"
+        ],
+        "trigger1": [
+          "command =\"c\""
+        ]
+      },
+      "sourceRef": {
+        "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "line": 2636
+      },
+      "note": "Original alternatives and order remain authoritative; CMD can provide additional cancel alternatives."
+    }
+  ],
+  "runtimeRequirements": [
+    {
+      "state": 600,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2190,
+          "endLine": 2196,
+          "section": "[State 0, PosAdd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          },
+          "raw": "[State 0, PosAdd]\ntype = PosAdd\ntriggerall = prevstateno = 3111\ntrigger1 = time = 0\ny = -50\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2197,
+          "endLine": 2205,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2206,
+          "endLine": 2214,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -1.5\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2284,
+          "endLine": 2306,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    },
+    {
+      "state": 601,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2353,
+          "endLine": 2360,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2361,
+          "endLine": 2370,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -1.5\npersistent = 0\n\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2440,
+          "endLine": 2462,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    },
+    {
+      "state": 610,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2509,
+          "endLine": 2515,
+          "section": "[State 0, PosAdd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          },
+          "raw": "[State 0, PosAdd]\ntype = PosAdd\ntriggerall = prevstateno = 3111\ntrigger1 = time = 0\ny = -50\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2516,
+          "endLine": 2524,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2525,
+          "endLine": 2534,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = command != \"holddown\"\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -2\npersistent = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2535,
+          "endLine": 2542,
+          "section": "[State 0, PlayerPush]",
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, PlayerPush] ;Short Hop - Cross up\ntype = PlayerPush\ntriggerall = p2statetype = C\ntriggerall = Var(4) = 1\ntrigger1 = time >= 0\nvalue = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2612,
+          "endLine": 2635,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    },
+    {
+      "state": 620,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2663,
+          "endLine": 2668,
+          "section": "[State 0, PosAdd]",
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          },
+          "raw": "[State 0, PosAdd]\ntype = PosAdd\ntriggerall = prevstateno = 3111\ntrigger1 = time = 0\ny = -50\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2669,
+          "endLine": 2677,
+          "section": "[State 0, Velmul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velmul]\ntype = Velmul\ntriggerall = prevstateno != 105\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\nX = 0.8\npersistent = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2678,
+          "endLine": 2687,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = prevstateno != 105\ntriggerall = movehit = 1\ntriggerall = p2statetype = A\ntrigger1 = 1\ny = -2\npersistent = 0\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2688,
+          "endLine": 2695,
+          "section": "[State 0, Velset]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno = 105"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "x": [
+              "-2"
+            ],
+            "y": [
+              "-4"
+            ]
+          },
+          "raw": "[State 0, Velset]\ntype = Velset\ntriggerall = prevstateno = 105\ntrigger1 = Time = 0\nx = -2\ny = -4\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+          "line": 2764,
+          "endLine": 2786,
+          "section": "[State 690: Short Hop Gatlings - Cold Down]",
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "raw": "[State 690: Short Hop Gatlings - Cold Down]\ntype\t\t= Helper\ntriggerall = Numhelper(690) = 0\ntriggerall = P2statetype != A\ntriggerall = var(4) = 1\ntrigger1 =  movecontact >= 1\nhelpertype\t= Normal\nname\t\t= \"Short Hop Gatlings - Cold Down\"\nid\t\t= 690\npos\t\t= 0,0\npostype\t\t= p1\nfacing\t\t= 1\nstateno\t\t= 690\nkeyctrl\t\t= 0\nownpal\t\t= 1\nsupermovetime\t= 0\npausemovetime\t= 0\nsize.xscale     = 1\nsize.yscale     = 1\nignorehitpause  = 1\npersistent      = 0\n\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    },
+    {
+      "state": 1050,
+      "status": "RUNTIME_CONDITIONAL_CONTROLLERS_REQUIRED",
+      "controllers": [
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 620,
+          "endLine": 625,
+          "section": "[State 2701, VelMul]",
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "trigger1": [
+              "!time"
+            ],
+            "x": [
+              ".6"
+            ]
+          },
+          "raw": "[State 2701, VelMul]\ntype = VelMul\ntrigger1 = !Time\nx = .6\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 626,
+          "endLine": 631,
+          "section": "[State 0, VelSet]",
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-1.5"
+            ]
+          },
+          "raw": "[State 0, VelSet]\ntype = VelSet\ntrigger1 = time = 0\ny = -1.5\n\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 632,
+          "endLine": 636,
+          "section": "[State 0, VelMul]",
+          "type": "veladd",
+          "fields": {
+            "type": [
+              "veladd"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "y": [
+              "0.15"
+            ]
+          },
+          "raw": "[State 0, VelMul]\ntype = Veladd\ntrigger1 = Time >= 0\ny = 0.15\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 637,
+          "endLine": 642,
+          "section": "[State 0, VarSet]",
+          "type": "varset",
+          "fields": {
+            "type": [
+              "varset"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "fv": [
+              "10"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "raw": "[State 0, VarSet]\ntype = VarSet\ntrigger1 = time = 0\nfv = 10\nvalue = 0\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 643,
+          "endLine": 648,
+          "section": "[State 0, VarAdd]",
+          "type": "varadd",
+          "fields": {
+            "type": [
+              "varadd"
+            ],
+            "trigger1": [
+              "time > 12"
+            ],
+            "fv": [
+              "10"
+            ],
+            "value": [
+              "-0.5"
+            ]
+          },
+          "raw": "[State 0, VarAdd]\ntype = VarAdd\ntrigger1 = time > 12\nfv = 10\nvalue = -0.5\n"
+        },
+        {
+          "file": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+          "line": 649,
+          "endLine": 655,
+          "section": "[State 0, AngleDraw]",
+          "type": "angledraw",
+          "fields": {
+            "type": [
+              "angledraw"
+            ],
+            "trigger1": [
+              "time > 0"
+            ],
+            "value": [
+              "fvar(10)"
+            ],
+            "ignorehitpause": [
+              "1"
+            ]
+          },
+          "raw": "[State 0, AngleDraw]\ntype = AngleDraw\ntrigger1 = time > 0\nvalue = fvar(10)\nignorehitpause = 1\n\n"
+        }
+      ],
+      "note": "HitDef and exact frames are compiled; do not claim full state/physics reproduction until these conditional controllers are adapted."
+    }
+  ],
+  "fallbackFrames": 0,
+  "sourceFiles": [
+    {
+      "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.def",
+      "bytes": 1014,
+      "sha256": "4d3182f53254d9e757e87275c7a2ca7a355f564f58264af071feeb68046dbb19"
+    },
+    {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Luffy_v2\\Luffy_v2.air",
+      "bytes": 188804,
+      "sha256": "eb871701eb3671784219d2195b9a690eb8ad6fa8ce941d99634e6461b4d0413c"
+    },
+    {
+      "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+      "bytes": 130257,
+      "sha256": "41dc0a9b59ac7874daf4a368f7c1d783b8208511bb7014ce195ad2835af21914"
+    },
+    {
+      "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+      "bytes": 107913,
+      "sha256": "a4ca8498f2a5147ad676a81625bbaf3dd30d08f1c8fe95f124374fe1778f8cd8"
+    }
+  ]
+}

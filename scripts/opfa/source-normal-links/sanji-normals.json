@@ -1,0 +1,6287 @@
+{
+  "schemaVersion": 1,
+  "id": "opfa-sanji",
+  "profile": "Sanji",
+  "status": "EXACT_SFF_AIR_HITDEF_AND_SHORT_HOP_VARIANTS_READY_RUNTIME_CONDITIONS_EXPLICIT",
+  "moves": {
+    "source_normal_200": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            -2,
+            6,
+            39,
+            29
+          ],
+          "frameBoxes": [
+            [
+              -2,
+              6,
+              39,
+              29
+            ]
+          ],
+          "damage": 20,
+          "hitstun": 15,
+          "blockstun": 12,
+          "guard": "mid",
+          "push": 3.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        3,
+        4
+      ],
+      "voyageSteps": [
+        [
+          0,
+          16
+        ]
+      ],
+      "name": "站立輕踢第一段",
+      "anim": "sanji-source-air200",
+      "voyageSourceState": 200
+    },
+    "source_normal_201": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            1,
+            30,
+            45,
+            26
+          ],
+          "frameBoxes": [
+            [
+              1,
+              30,
+              45,
+              26
+            ]
+          ],
+          "damage": 15,
+          "hitstun": 12,
+          "blockstun": 10,
+          "guard": "mid",
+          "push": 3.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        3,
+        2,
+        3,
+        3,
+        3,
+        6
+      ],
+      "voyageVelocity": [
+        [
+          5,
+          5.0
+        ]
+      ],
+      "name": "站立輕踢第二段",
+      "anim": "sanji-source-air201",
+      "voyageSourceState": 201
+    },
+    "source_air_600": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "durations": [
+        5,
+        2,
+        3,
+        3,
+        4,
+        3,
+        3
+      ],
+      "hits": [
+        {
+          "frames": [
+            2,
+            3
+          ],
+          "box": [
+            -23,
+            12,
+            69,
+            13
+          ],
+          "frameBoxes": [
+            [
+              -23,
+              12,
+              69,
+              13
+            ],
+            [
+              0,
+              14,
+              52,
+              13
+            ]
+          ],
+          "damage": 25,
+          "hitstun": 12,
+          "blockstun": 8,
+          "guard": "mid",
+          "push": 2.5,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "name": "空中輕踢第一段",
+      "anim": "sanji-source-air600",
+      "voyageSourceState": 600
+    },
+    "source_air_601": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "durations": [
+        3,
+        3,
+        2,
+        2,
+        3,
+        6
+      ],
+      "hits": [
+        {
+          "frames": [
+            4,
+            4
+          ],
+          "box": [
+            -4,
+            1,
+            43,
+            25
+          ],
+          "frameBoxes": [
+            [
+              -4,
+              1,
+              43,
+              25
+            ]
+          ],
+          "damage": 25,
+          "hitstun": 14,
+          "blockstun": 8,
+          "guard": "mid",
+          "push": 3.5,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "name": "空中輕踢第二段",
+      "anim": "sanji-source-air601",
+      "voyageSourceState": 601
+    },
+    "source_air_610": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "durations": [
+        5,
+        2,
+        2,
+        2,
+        8,
+        8
+      ],
+      "hits": [
+        {
+          "frames": [
+            3,
+            4
+          ],
+          "box": [
+            1,
+            10,
+            44,
+            34
+          ],
+          "frameBoxes": [
+            [
+              1,
+              10,
+              44,
+              34
+            ],
+            [
+              0,
+              10,
+              32,
+              52
+            ]
+          ],
+          "damage": 40,
+          "hitstun": 18,
+          "blockstun": 14,
+          "guard": "mid",
+          "push": 3.5,
+          "hitstop": 12,
+          "spark": "heavy"
+        }
+      ],
+      "name": "空中強踢",
+      "anim": "sanji-source-air610",
+      "voyageSourceState": 610
+    },
+    "source_air_600_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "durations": [
+        5,
+        2,
+        3,
+        3,
+        4,
+        3,
+        3
+      ],
+      "hits": [
+        {
+          "frames": [
+            2,
+            3
+          ],
+          "box": [
+            -23,
+            12,
+            69,
+            13
+          ],
+          "frameBoxes": [
+            [
+              -23,
+              12,
+              69,
+              13
+            ],
+            [
+              0,
+              14,
+              52,
+              13
+            ]
+          ],
+          "damage": 25,
+          "hitstun": 10,
+          "blockstun": 4,
+          "guard": "mid",
+          "push": 5.0,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "name": "空中輕踢第一段（短跳）",
+      "anim": "sanji-source-air600",
+      "voyageSourceState": 600
+    },
+    "source_air_601_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "durations": [
+        3,
+        3,
+        2,
+        2,
+        3,
+        6
+      ],
+      "hits": [
+        {
+          "frames": [
+            4,
+            4
+          ],
+          "box": [
+            -4,
+            1,
+            43,
+            25
+          ],
+          "frameBoxes": [
+            [
+              -4,
+              1,
+              43,
+              25
+            ]
+          ],
+          "damage": 25,
+          "hitstun": 12,
+          "blockstun": 4,
+          "guard": "mid",
+          "push": 7.0,
+          "hitstop": 10,
+          "spark": "heavy"
+        }
+      ],
+      "name": "空中輕踢第二段（短跳）",
+      "anim": "sanji-source-air601",
+      "voyageSourceState": 601
+    },
+    "source_air_610_short": {
+      "kind": "normal",
+      "stance": "air",
+      "sfx": "swing",
+      "durations": [
+        5,
+        2,
+        2,
+        2,
+        8,
+        8
+      ],
+      "hits": [
+        {
+          "frames": [
+            3,
+            4
+          ],
+          "box": [
+            1,
+            10,
+            44,
+            34
+          ],
+          "frameBoxes": [
+            [
+              1,
+              10,
+              44,
+              34
+            ],
+            [
+              0,
+              10,
+              32,
+              52
+            ]
+          ],
+          "damage": 40,
+          "hitstun": 14,
+          "blockstun": 10,
+          "guard": "mid",
+          "push": 7.0,
+          "hitstop": 12,
+          "spark": "heavy"
+        }
+      ],
+      "name": "空中強踢（短跳）",
+      "anim": "sanji-source-air610",
+      "voyageSourceState": 610
+    }
+  },
+  "anims": {
+    "sanji-source-air200": {
+      "frames": [
+        [
+          0,
+          0,
+          21,
+          65,
+          10,
+          65,
+          0
+        ],
+        [
+          22,
+          0,
+          26,
+          56,
+          13,
+          56,
+          0
+        ],
+        [
+          49,
+          0,
+          59,
+          65,
+          33,
+          65,
+          0
+        ],
+        [
+          109,
+          0,
+          63,
+          67,
+          23,
+          67,
+          0
+        ],
+        [
+          173,
+          0,
+          63,
+          67,
+          23,
+          67,
+          0
+        ],
+        [
+          237,
+          0,
+          37,
+          61,
+          14,
+          61,
+          0
+        ],
+        [
+          275,
+          0,
+          19,
+          65,
+          7,
+          65,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "sanji-source-air201": {
+      "frames": [
+        [
+          295,
+          0,
+          28,
+          62,
+          15,
+          62,
+          0
+        ],
+        [
+          324,
+          0,
+          37,
+          64,
+          9,
+          64,
+          0
+        ],
+        [
+          362,
+          0,
+          47,
+          72,
+          25,
+          72,
+          0
+        ],
+        [
+          410,
+          0,
+          64,
+          72,
+          18,
+          72,
+          0
+        ],
+        [
+          475,
+          0,
+          62,
+          64,
+          20,
+          64,
+          0
+        ],
+        [
+          538,
+          0,
+          49,
+          64,
+          19,
+          64,
+          0
+        ],
+        [
+          588,
+          0,
+          32,
+          64,
+          13,
+          64,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "sanji-source-air600": {
+      "frames": [
+        [
+          621,
+          0,
+          55,
+          53,
+          32,
+          53,
+          0
+        ],
+        [
+          677,
+          0,
+          48,
+          53,
+          21,
+          53,
+          0
+        ],
+        [
+          726,
+          0,
+          77,
+          56,
+          29,
+          56,
+          0
+        ],
+        [
+          804,
+          0,
+          70,
+          55,
+          12,
+          54,
+          0
+        ],
+        [
+          875,
+          0,
+          54,
+          46,
+          29,
+          46,
+          0
+        ],
+        [
+          930,
+          0,
+          51,
+          55,
+          17,
+          50,
+          0
+        ],
+        [
+          982,
+          0,
+          35,
+          56,
+          12,
+          56,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "sanji-source-air601": {
+      "frames": [
+        [
+          0,
+          73,
+          37,
+          68,
+          20,
+          62,
+          0
+        ],
+        [
+          38,
+          73,
+          55,
+          52,
+          32,
+          49,
+          0
+        ],
+        [
+          94,
+          73,
+          48,
+          76,
+          28,
+          69,
+          0
+        ],
+        [
+          143,
+          73,
+          61,
+          54,
+          23,
+          54,
+          0
+        ],
+        [
+          205,
+          73,
+          61,
+          43,
+          23,
+          43,
+          0
+        ],
+        [
+          267,
+          73,
+          29,
+          59,
+          12,
+          53,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    },
+    "sanji-source-air610": {
+      "frames": [
+        [
+          297,
+          73,
+          42,
+          70,
+          18,
+          64,
+          0
+        ],
+        [
+          677,
+          0,
+          48,
+          53,
+          21,
+          53,
+          0
+        ],
+        [
+          340,
+          73,
+          66,
+          62,
+          28,
+          63,
+          0
+        ],
+        [
+          407,
+          73,
+          67,
+          66,
+          28,
+          66,
+          0
+        ],
+        [
+          475,
+          73,
+          55,
+          65,
+          28,
+          65,
+          0
+        ],
+        [
+          267,
+          73,
+          29,
+          59,
+          12,
+          53,
+          0
+        ]
+      ],
+      "fps": 60,
+      "loop": false
+    }
+  },
+  "shortHopMoves": {
+    "source_air_600": "source_air_600_short",
+    "source_air_601": "source_air_601_short",
+    "source_air_610": "source_air_610_short"
+  },
+  "durations": {
+    "sanji-source-air200": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      3,
+      4
+    ],
+    "sanji-source-air201": [
+      2,
+      3,
+      2,
+      3,
+      3,
+      3,
+      6
+    ],
+    "sanji-source-air600": [
+      5,
+      2,
+      3,
+      3,
+      4,
+      3,
+      3
+    ],
+    "sanji-source-air601": [
+      3,
+      3,
+      2,
+      2,
+      3,
+      6
+    ],
+    "sanji-source-air610": [
+      5,
+      2,
+      2,
+      2,
+      8,
+      8
+    ]
+  },
+  "timelines": {
+    "sanji-source-air200": {
+      "durations": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        3,
+        4
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [
+          [
+            1,
+            6,
+            36,
+            16
+          ],
+          [
+            -2,
+            20,
+            29,
+            15
+          ]
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "sanji-source-air201": {
+      "durations": [
+        2,
+        3,
+        2,
+        3,
+        3,
+        3,
+        6
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [
+          [
+            1,
+            30,
+            22,
+            16
+          ],
+          [
+            16,
+            40,
+            30,
+            16
+          ]
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "sanji-source-air600": {
+      "durations": [
+        5,
+        2,
+        3,
+        3,
+        4,
+        3,
+        3
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [
+          [
+            -23,
+            12,
+            69,
+            13
+          ]
+        ],
+        [
+          [
+            0,
+            14,
+            52,
+            13
+          ]
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "sanji-source-air601": {
+      "durations": [
+        3,
+        3,
+        2,
+        2,
+        3,
+        6
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [],
+        [
+          [
+            -4,
+            1,
+            43,
+            25
+          ]
+        ],
+        []
+      ]
+    },
+    "sanji-source-air610": {
+      "durations": [
+        5,
+        2,
+        2,
+        2,
+        8,
+        8
+      ],
+      "strikeBoxes": [
+        [],
+        [],
+        [],
+        [
+          [
+            1,
+            10,
+            22,
+            26
+          ],
+          [
+            21,
+            17,
+            24,
+            27
+          ]
+        ],
+        [
+          [
+            13,
+            34,
+            19,
+            28
+          ],
+          [
+            0,
+            10,
+            19,
+            27
+          ]
+        ],
+        []
+      ]
+    }
+  },
+  "png": {
+    "path": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\sanji-normals.png",
+    "bytes": 23282,
+    "sha256": "00aa5a55b7de47418b7b87626daa98a5ecd51dceae1ac1bc704d14de59a26976",
+    "width": 1024,
+    "height": 149
+  },
+  "spriteRefs": [
+    {
+      "group": 21,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        20,
+        61
+      ],
+      "sourceAxis": [
+        9,
+        59
+      ],
+      "sourceCropSize": [
+        20,
+        61
+      ],
+      "rect": [
+        0,
+        0,
+        21,
+        65
+      ]
+    },
+    {
+      "group": 200,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        24,
+        53
+      ],
+      "sourceAxis": [
+        12,
+        51
+      ],
+      "sourceCropSize": [
+        24,
+        53
+      ],
+      "rect": [
+        22,
+        0,
+        26,
+        56
+      ]
+    },
+    {
+      "group": 200,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        55,
+        61
+      ],
+      "sourceAxis": [
+        31,
+        59
+      ],
+      "sourceCropSize": [
+        55,
+        61
+      ],
+      "rect": [
+        49,
+        0,
+        59,
+        65
+      ]
+    },
+    {
+      "group": 200,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        59,
+        63
+      ],
+      "sourceAxis": [
+        22,
+        61
+      ],
+      "sourceCropSize": [
+        59,
+        63
+      ],
+      "rect": [
+        109,
+        0,
+        63,
+        67
+      ]
+    },
+    {
+      "group": 200,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        59,
+        63
+      ],
+      "sourceAxis": [
+        22,
+        61
+      ],
+      "sourceCropSize": [
+        59,
+        63
+      ],
+      "rect": [
+        173,
+        0,
+        63,
+        67
+      ]
+    },
+    {
+      "group": 200,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        35,
+        57
+      ],
+      "sourceAxis": [
+        13,
+        55
+      ],
+      "sourceCropSize": [
+        35,
+        57
+      ],
+      "rect": [
+        237,
+        0,
+        37,
+        61
+      ]
+    },
+    {
+      "group": 20,
+      "image": 8,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        18,
+        61
+      ],
+      "sourceAxis": [
+        7,
+        59
+      ],
+      "sourceCropSize": [
+        18,
+        61
+      ],
+      "rect": [
+        275,
+        0,
+        19,
+        65
+      ]
+    },
+    {
+      "group": 201,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        26,
+        58
+      ],
+      "sourceAxis": [
+        14,
+        56
+      ],
+      "sourceCropSize": [
+        26,
+        58
+      ],
+      "rect": [
+        295,
+        0,
+        28,
+        62
+      ]
+    },
+    {
+      "group": 201,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        35,
+        60
+      ],
+      "sourceAxis": [
+        8,
+        58
+      ],
+      "sourceCropSize": [
+        35,
+        60
+      ],
+      "rect": [
+        324,
+        0,
+        37,
+        64
+      ]
+    },
+    {
+      "group": 201,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        44,
+        68
+      ],
+      "sourceAxis": [
+        23,
+        66
+      ],
+      "sourceCropSize": [
+        44,
+        68
+      ],
+      "rect": [
+        362,
+        0,
+        47,
+        72
+      ]
+    },
+    {
+      "group": 201,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        60,
+        68
+      ],
+      "sourceAxis": [
+        17,
+        66
+      ],
+      "sourceCropSize": [
+        60,
+        68
+      ],
+      "rect": [
+        410,
+        0,
+        64,
+        72
+      ]
+    },
+    {
+      "group": 201,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        58,
+        60
+      ],
+      "sourceAxis": [
+        19,
+        58
+      ],
+      "sourceCropSize": [
+        58,
+        60
+      ],
+      "rect": [
+        475,
+        0,
+        62,
+        64
+      ]
+    },
+    {
+      "group": 201,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        46,
+        60
+      ],
+      "sourceAxis": [
+        18,
+        58
+      ],
+      "sourceCropSize": [
+        46,
+        60
+      ],
+      "rect": [
+        538,
+        0,
+        49,
+        64
+      ]
+    },
+    {
+      "group": 201,
+      "image": 6,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        30,
+        60
+      ],
+      "sourceAxis": [
+        12,
+        58
+      ],
+      "sourceCropSize": [
+        30,
+        60
+      ],
+      "rect": [
+        588,
+        0,
+        32,
+        64
+      ]
+    },
+    {
+      "group": 600,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        52,
+        50
+      ],
+      "sourceAxis": [
+        30,
+        48
+      ],
+      "sourceCropSize": [
+        52,
+        50
+      ],
+      "rect": [
+        621,
+        0,
+        55,
+        53
+      ]
+    },
+    {
+      "group": 600,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        45,
+        50
+      ],
+      "sourceAxis": [
+        20,
+        48
+      ],
+      "sourceCropSize": [
+        45,
+        50
+      ],
+      "rect": [
+        677,
+        0,
+        48,
+        53
+      ]
+    },
+    {
+      "group": 600,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        72,
+        53
+      ],
+      "sourceAxis": [
+        27,
+        51
+      ],
+      "sourceCropSize": [
+        72,
+        53
+      ],
+      "rect": [
+        726,
+        0,
+        77,
+        56
+      ]
+    },
+    {
+      "group": 600,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        66,
+        52
+      ],
+      "sourceAxis": [
+        11,
+        49
+      ],
+      "sourceCropSize": [
+        66,
+        52
+      ],
+      "rect": [
+        804,
+        0,
+        70,
+        55
+      ]
+    },
+    {
+      "group": 600,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        51,
+        43
+      ],
+      "sourceAxis": [
+        27,
+        41
+      ],
+      "sourceCropSize": [
+        51,
+        43
+      ],
+      "rect": [
+        875,
+        0,
+        54,
+        46
+      ]
+    },
+    {
+      "group": 600,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        48,
+        52
+      ],
+      "sourceAxis": [
+        16,
+        45
+      ],
+      "sourceCropSize": [
+        48,
+        52
+      ],
+      "rect": [
+        930,
+        0,
+        51,
+        55
+      ]
+    },
+    {
+      "group": 43,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        33,
+        53
+      ],
+      "sourceAxis": [
+        11,
+        51
+      ],
+      "sourceCropSize": [
+        33,
+        53
+      ],
+      "rect": [
+        982,
+        0,
+        35,
+        56
+      ]
+    },
+    {
+      "group": 601,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        35,
+        64
+      ],
+      "sourceAxis": [
+        19,
+        56
+      ],
+      "sourceCropSize": [
+        35,
+        64
+      ],
+      "rect": [
+        0,
+        73,
+        37,
+        68
+      ]
+    },
+    {
+      "group": 601,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        52,
+        49
+      ],
+      "sourceAxis": [
+        30,
+        44
+      ],
+      "sourceCropSize": [
+        52,
+        49
+      ],
+      "rect": [
+        38,
+        73,
+        55,
+        52
+      ]
+    },
+    {
+      "group": 601,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        45,
+        71
+      ],
+      "sourceAxis": [
+        26,
+        62
+      ],
+      "sourceCropSize": [
+        45,
+        71
+      ],
+      "rect": [
+        94,
+        73,
+        48,
+        76
+      ]
+    },
+    {
+      "group": 601,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        57,
+        51
+      ],
+      "sourceAxis": [
+        22,
+        49
+      ],
+      "sourceCropSize": [
+        57,
+        51
+      ],
+      "rect": [
+        143,
+        73,
+        61,
+        54
+      ]
+    },
+    {
+      "group": 601,
+      "image": 4,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        57,
+        40
+      ],
+      "sourceAxis": [
+        22,
+        38
+      ],
+      "sourceCropSize": [
+        57,
+        40
+      ],
+      "rect": [
+        205,
+        73,
+        61,
+        43
+      ]
+    },
+    {
+      "group": 601,
+      "image": 5,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        27,
+        55
+      ],
+      "sourceAxis": [
+        11,
+        47
+      ],
+      "sourceCropSize": [
+        27,
+        55
+      ],
+      "rect": [
+        267,
+        73,
+        29,
+        59
+      ]
+    },
+    {
+      "group": 610,
+      "image": 0,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        39,
+        66
+      ],
+      "sourceAxis": [
+        17,
+        58
+      ],
+      "sourceCropSize": [
+        39,
+        66
+      ],
+      "rect": [
+        297,
+        73,
+        42,
+        70
+      ]
+    },
+    {
+      "group": 610,
+      "image": 1,
+      "flags": "",
+      "crop": [
+        0,
+        4,
+        62,
+        62
+      ],
+      "sourceAxis": [
+        26,
+        61
+      ],
+      "sourceCropSize": [
+        62,
+        58
+      ],
+      "rect": [
+        340,
+        73,
+        66,
+        62
+      ]
+    },
+    {
+      "group": 610,
+      "image": 2,
+      "flags": "",
+      "crop": [
+        0,
+        0,
+        63,
+        62
+      ],
+      "sourceAxis": [
+        26,
+        60
+      ],
+      "sourceCropSize": [
+        63,
+        62
+      ],
+      "rect": [
+        407,
+        73,
+        67,
+        66
+      ]
+    },
+    {
+      "group": 610,
+      "image": 3,
+      "flags": "",
+      "crop": [
+        0,
+        1,
+        52,
+        62
+      ],
+      "sourceAxis": [
+        26,
+        60
+      ],
+      "sourceCropSize": [
+        52,
+        61
+      ],
+      "rect": [
+        475,
+        73,
+        55,
+        65
+      ]
+    }
+  ],
+  "source": {
+    "folder": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji",
+    "sff": {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.sff",
+      "bytes": 24863716,
+      "sha256": "3bff5715e0a5c965aea86936989e4e1782a35b43a42935b853e56c967b7f5be6"
+    },
+    "palette": {
+      "path": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji01.act",
+      "bytes": 768,
+      "sha256": "e5aa88f96178347da590e106e55f3ed05a68e2f732d786876c4e0255aece871a"
+    },
+    "fit": {
+      "source_height": 61,
+      "stage_height": 65,
+      "sole_offset": 2,
+      "half_width": 10,
+      "standing_hurt_height": 60,
+      "crouching_hurt_height": 38,
+      "neck": 52,
+      "card_crown": null,
+      "card_sole": null
+    },
+    "renderer": "exact SFF sprites + original AIR offsets/flags; no pose substitution"
+  },
+  "sourceHashes": {
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.def": "8913ff7f7df6193a6ce207f59f5fb4d37a732b14d8b481253af79620edde09f9",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns": "37abd2bf7bdf594e9cb2661d8409835ab9de9f558f434cc5d2d3ecf45b786456",
+    "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.air": "44162cb0a3c4b77d35434499c9ec8586b2dea98af22509b909443c11de3fda61",
+    "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.sff": "3bff5715e0a5c965aea86936989e4e1782a35b43a42935b853e56c967b7f5be6",
+    "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji01.act": "e5aa88f96178347da590e106e55f3ed05a68e2f732d786876c4e0255aece871a"
+  },
+  "sourceControllers": {
+    "200": {
+      "sourceCns": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+      "stateLine": 1066,
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200",
+        "sprpriority": "2"
+      },
+      "sourceAir": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.air",
+      "action": 200,
+      "compiler": "source_melee.compile_move",
+      "fullCompileMoveReturnedNone": false,
+      "reason": "Full source_melee.compile_move succeeded.",
+      "hitDefControllers": [
+        {
+          "sourceLine": 1083,
+          "parameters": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 4"
+            ],
+            "trigger2": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "light"
+            ],
+            "getpower": [
+              "20*fvar(19),10*fvar(19)"
+            ],
+            "damage": [
+              "20"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-25"
+            ],
+            "hitsound": [
+              "s0,5"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "15"
+            ],
+            "ground.hittime": [
+              "15"
+            ],
+            "ground.velocity": [
+              "-3,0"
+            ],
+            "air.velocity": [
+              "-0.5,-2"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "guard.slidetime": [
+              "12"
+            ],
+            "guard.hittime": [
+              "12"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1084,
+              "key": "type",
+              "value": "HitDef"
+            },
+            {
+              "line": 1085,
+              "key": "triggerall",
+              "value": "!movecontact"
+            },
+            {
+              "line": 1086,
+              "key": "trigger1",
+              "value": "animelem = 4"
+            },
+            {
+              "line": 1087,
+              "key": "trigger2",
+              "value": "animelem = 5"
+            },
+            {
+              "line": 1088,
+              "key": "attr",
+              "value": "S, NA"
+            },
+            {
+              "line": 1089,
+              "key": "animtype",
+              "value": "Light"
+            },
+            {
+              "line": 1090,
+              "key": "getpower",
+              "value": "20*fvar(19),10*fvar(19)"
+            },
+            {
+              "line": 1091,
+              "key": "damage",
+              "value": "20"
+            },
+            {
+              "line": 1092,
+              "key": "guardflag",
+              "value": "MA"
+            },
+            {
+              "line": 1093,
+              "key": "pausetime",
+              "value": "8,10"
+            },
+            {
+              "line": 1094,
+              "key": "sparkno",
+              "value": "-1"
+            },
+            {
+              "line": 1095,
+              "key": "guard.sparkno",
+              "value": "s7000"
+            },
+            {
+              "line": 1096,
+              "key": "sparkxy",
+              "value": "-8,-25"
+            },
+            {
+              "line": 1097,
+              "key": "hitsound",
+              "value": "S0,5"
+            },
+            {
+              "line": 1098,
+              "key": "guardsound",
+              "value": "S0,8"
+            },
+            {
+              "line": 1099,
+              "key": "ground.type",
+              "value": "High"
+            },
+            {
+              "line": 1100,
+              "key": "ground.slidetime",
+              "value": "15"
+            },
+            {
+              "line": 1101,
+              "key": "ground.hittime",
+              "value": "15"
+            },
+            {
+              "line": 1102,
+              "key": "ground.velocity",
+              "value": "-3,0"
+            },
+            {
+              "line": 1103,
+              "key": "air.velocity",
+              "value": "-0.5,-2"
+            },
+            {
+              "line": 1104,
+              "key": "guard.velocity",
+              "value": "-4"
+            },
+            {
+              "line": 1105,
+              "key": "airguard.velocity",
+              "value": "-1,-2"
+            },
+            {
+              "line": 1106,
+              "key": "guard.slidetime",
+              "value": "12"
+            },
+            {
+              "line": 1107,
+              "key": "guard.hittime",
+              "value": "12"
+            },
+            {
+              "line": 1108,
+              "key": "ground.cornerpush.veloff",
+              "value": "-4"
+            },
+            {
+              "line": 1109,
+              "key": "air.cornerpush.veloff",
+              "value": "-4"
+            },
+            {
+              "line": 1110,
+              "key": "P2facing",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "conditionalControllers": [],
+      "changeStateControllers": [
+        {
+          "sourceLine": 1146,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"a\""
+            ],
+            "value": [
+              "201"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1147,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1148,
+              "key": "triggerall",
+              "value": "movecontact = 1"
+            },
+            {
+              "line": 1149,
+              "key": "triggerall",
+              "value": "time > 5"
+            },
+            {
+              "line": 1150,
+              "key": "trigger1",
+              "value": "command = \"a\""
+            },
+            {
+              "line": 1151,
+              "key": "value",
+              "value": "201"
+            }
+          ]
+        },
+        {
+          "sourceLine": 1153,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "210"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1154,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1155,
+              "key": "triggerall",
+              "value": "movecontact = 1"
+            },
+            {
+              "line": 1156,
+              "key": "triggerall",
+              "value": "time > 5"
+            },
+            {
+              "line": 1157,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 1158,
+              "key": "value",
+              "value": "210"
+            }
+          ]
+        },
+        {
+          "sourceLine": 1160,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 5"
+            ],
+            "trigger1": [
+              "command = \"holdfwd\"",
+              "command = \"holddown\"",
+              "command = \"b\""
+            ],
+            "value": [
+              "217"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1161,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1162,
+              "key": "triggerall",
+              "value": "movecontact = 1"
+            },
+            {
+              "line": 1163,
+              "key": "triggerall",
+              "value": "time > 5"
+            },
+            {
+              "line": 1164,
+              "key": "trigger1",
+              "value": "command = \"holdfwd\""
+            },
+            {
+              "line": 1165,
+              "key": "trigger1",
+              "value": "command = \"holddown\""
+            },
+            {
+              "line": 1166,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 1167,
+              "key": "value",
+              "value": "217"
+            }
+          ]
+        },
+        {
+          "sourceLine": 1169,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1170,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1171,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 1172,
+              "key": "value",
+              "value": "0"
+            },
+            {
+              "line": 1173,
+              "key": "ctrl",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    "201": {
+      "sourceCns": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+      "stateLine": 1178,
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "201",
+        "sprpriority": "2"
+      },
+      "sourceAir": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.air",
+      "action": 201,
+      "compiler": "source_melee.compile_move",
+      "fullCompileMoveReturnedNone": false,
+      "reason": "Full source_melee.compile_move succeeded.",
+      "hitDefControllers": [
+        {
+          "sourceLine": 1216,
+          "parameters": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 4"
+            ],
+            "trigger2": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "s, na"
+            ],
+            "animtype": [
+              "light"
+            ],
+            "getpower": [
+              "20*fvar(19),10*fvar(19)"
+            ],
+            "damage": [
+              "15"
+            ],
+            "guardflag": [
+              "ma"
+            ],
+            "pausetime": [
+              "8,10"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-8,-25"
+            ],
+            "hitsound": [
+              "s0,6"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "12"
+            ],
+            "ground.hittime": [
+              "12"
+            ],
+            "ground.velocity": [
+              "-3,0"
+            ],
+            "air.velocity": [
+              "-1,-2.5"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "guard.slidetime": [
+              "10"
+            ],
+            "guard.hittime": [
+              "10"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1217,
+              "key": "type",
+              "value": "HitDef"
+            },
+            {
+              "line": 1218,
+              "key": "triggerall",
+              "value": "!movecontact"
+            },
+            {
+              "line": 1219,
+              "key": "trigger1",
+              "value": "animelem = 4"
+            },
+            {
+              "line": 1220,
+              "key": "trigger2",
+              "value": "animelem = 5"
+            },
+            {
+              "line": 1221,
+              "key": "attr",
+              "value": "S, NA"
+            },
+            {
+              "line": 1222,
+              "key": "animtype",
+              "value": "Light"
+            },
+            {
+              "line": 1223,
+              "key": "getpower",
+              "value": "20*fvar(19),10*fvar(19)"
+            },
+            {
+              "line": 1224,
+              "key": "damage",
+              "value": "15"
+            },
+            {
+              "line": 1225,
+              "key": "guardflag",
+              "value": "MA"
+            },
+            {
+              "line": 1226,
+              "key": "pausetime",
+              "value": "8,10"
+            },
+            {
+              "line": 1227,
+              "key": "sparkno",
+              "value": "-1"
+            },
+            {
+              "line": 1228,
+              "key": "guard.sparkno",
+              "value": "s7000"
+            },
+            {
+              "line": 1229,
+              "key": "sparkxy",
+              "value": "-8,-25"
+            },
+            {
+              "line": 1230,
+              "key": "hitsound",
+              "value": "S0,6"
+            },
+            {
+              "line": 1231,
+              "key": "guardsound",
+              "value": "S0,8"
+            },
+            {
+              "line": 1232,
+              "key": "ground.type",
+              "value": "High"
+            },
+            {
+              "line": 1233,
+              "key": "ground.slidetime",
+              "value": "12"
+            },
+            {
+              "line": 1234,
+              "key": "ground.hittime",
+              "value": "12"
+            },
+            {
+              "line": 1235,
+              "key": "ground.velocity",
+              "value": "-3,0"
+            },
+            {
+              "line": 1236,
+              "key": "air.velocity",
+              "value": "-1,-2.5"
+            },
+            {
+              "line": 1237,
+              "key": "guard.velocity",
+              "value": "-4"
+            },
+            {
+              "line": 1238,
+              "key": "airguard.velocity",
+              "value": "-1,-2"
+            },
+            {
+              "line": 1239,
+              "key": "guard.slidetime",
+              "value": "10"
+            },
+            {
+              "line": 1240,
+              "key": "guard.hittime",
+              "value": "10"
+            },
+            {
+              "line": 1241,
+              "key": "ground.cornerpush.veloff",
+              "value": "-4"
+            },
+            {
+              "line": 1242,
+              "key": "air.cornerpush.veloff",
+              "value": "-4"
+            },
+            {
+              "line": 1243,
+              "key": "P2facing",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "conditionalControllers": [],
+      "changeStateControllers": [
+        {
+          "sourceLine": 1283,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "210"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1284,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1285,
+              "key": "triggerall",
+              "value": "movecontact = 1"
+            },
+            {
+              "line": 1286,
+              "key": "triggerall",
+              "value": "time > 7"
+            },
+            {
+              "line": 1287,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 1288,
+              "key": "value",
+              "value": "210"
+            }
+          ]
+        },
+        {
+          "sourceLine": 1290,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"holddown\"",
+              "command = \"b\""
+            ],
+            "value": [
+              "215"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1291,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1292,
+              "key": "triggerall",
+              "value": "movecontact = 1"
+            },
+            {
+              "line": 1293,
+              "key": "triggerall",
+              "value": "time > 7"
+            },
+            {
+              "line": 1294,
+              "key": "trigger1",
+              "value": "command = \"holddown\""
+            },
+            {
+              "line": 1295,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 1296,
+              "key": "value",
+              "value": "215"
+            }
+          ]
+        },
+        {
+          "sourceLine": 1299,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "movecontact = 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"holdfwd\"",
+              "command = \"holddown\"",
+              "command = \"b\""
+            ],
+            "value": [
+              "217"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1300,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1301,
+              "key": "triggerall",
+              "value": "movecontact = 1"
+            },
+            {
+              "line": 1302,
+              "key": "triggerall",
+              "value": "time > 7"
+            },
+            {
+              "line": 1303,
+              "key": "trigger1",
+              "value": "command = \"holdfwd\""
+            },
+            {
+              "line": 1304,
+              "key": "trigger1",
+              "value": "command = \"holddown\""
+            },
+            {
+              "line": 1305,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 1306,
+              "key": "value",
+              "value": "217"
+            }
+          ]
+        },
+        {
+          "sourceLine": 1309,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "0"
+            ],
+            "ctrl": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 1310,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 1311,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 1312,
+              "key": "value",
+              "value": "0"
+            },
+            {
+              "line": 1313,
+              "key": "ctrl",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    "600": {
+      "sourceCns": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+      "stateLine": 2918,
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "600",
+        "sprpriority": "2"
+      },
+      "sourceAir": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.air",
+      "action": 600,
+      "compiler": "source_melee.source_contacts",
+      "fullCompileMoveReturnedNone": true,
+      "reason": "Conditional aerial velocity, PlayerPush and helper690 require runtime mapping outside compile_move supported controllers.",
+      "hitDefControllers": [
+        {
+          "sourceLine": 2956,
+          "parameters": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 3"
+            ],
+            "trigger2": [
+              "animelem = 4"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "40*fvar(19),20*fvar(19)"
+            ],
+            "damage": [
+              "25"
+            ],
+            "guardflag": [
+              "ha"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "10,12"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-15,-10"
+            ],
+            "hitsound": [
+              "s0,5"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 10,12)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 10,12)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -5,-2.5)"
+            ],
+            "air.velocity": [
+              "-1,-2"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "ground.cornerpush.veloff": [
+              "-2"
+            ],
+            "air.cornerpush.veloff": [
+              "-2"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "airguard.velocity": [
+              "-1,-2"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2957,
+              "key": "type",
+              "value": "HitDef"
+            },
+            {
+              "line": 2958,
+              "key": "triggerall",
+              "value": "!movecontact"
+            },
+            {
+              "line": 2959,
+              "key": "trigger1",
+              "value": "AnimElem = 3"
+            },
+            {
+              "line": 2960,
+              "key": "trigger2",
+              "value": "AnimElem = 4"
+            },
+            {
+              "line": 2961,
+              "key": "attr",
+              "value": "A, NA"
+            },
+            {
+              "line": 2962,
+              "key": "getpower",
+              "value": "40*fvar(19),20*fvar(19)"
+            },
+            {
+              "line": 2963,
+              "key": "damage",
+              "value": "25"
+            },
+            {
+              "line": 2964,
+              "key": "guardflag",
+              "value": "HA"
+            },
+            {
+              "line": 2965,
+              "key": "priority",
+              "value": "3"
+            },
+            {
+              "line": 2966,
+              "key": "pausetime",
+              "value": "10,12"
+            },
+            {
+              "line": 2967,
+              "key": "sparkno",
+              "value": "-1"
+            },
+            {
+              "line": 2968,
+              "key": "guard.sparkno",
+              "value": "s7000"
+            },
+            {
+              "line": 2969,
+              "key": "sparkxy",
+              "value": "-15,-10"
+            },
+            {
+              "line": 2970,
+              "key": "hitsound",
+              "value": "S0,5"
+            },
+            {
+              "line": 2971,
+              "key": "guardsound",
+              "value": "S0,8"
+            },
+            {
+              "line": 2972,
+              "key": "ground.type",
+              "value": "High"
+            },
+            {
+              "line": 2973,
+              "key": "ground.slidetime",
+              "value": "ifelse((var(4) = 1), 10,12)"
+            },
+            {
+              "line": 2974,
+              "key": "ground.hittime",
+              "value": "ifelse((var(4) = 1), 10,12)"
+            },
+            {
+              "line": 2975,
+              "key": "ground.velocity",
+              "value": "ifelse((var(4) = 1), -5,-2.5)"
+            },
+            {
+              "line": 2976,
+              "key": "air.velocity",
+              "value": "-1,-2"
+            },
+            {
+              "line": 2977,
+              "key": "guard.slidetime",
+              "value": "ifelse((var(4) = 1), 4,8)"
+            },
+            {
+              "line": 2978,
+              "key": "guard.hittime",
+              "value": "ifelse((var(4) = 1), 4,8)"
+            },
+            {
+              "line": 2979,
+              "key": "ground.cornerpush.veloff",
+              "value": "-2"
+            },
+            {
+              "line": 2980,
+              "key": "air.cornerpush.veloff",
+              "value": "-2"
+            },
+            {
+              "line": 2981,
+              "key": "guard.velocity",
+              "value": "-4"
+            },
+            {
+              "line": 2982,
+              "key": "airguard.velocity",
+              "value": "-1,-2"
+            },
+            {
+              "line": 2983,
+              "key": "P2facing",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "conditionalControllers": [
+        {
+          "type": "velmul",
+          "sourceLine": 2930,
+          "parameters": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2931,
+              "key": "type",
+              "value": "Velmul"
+            },
+            {
+              "line": 2932,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 2933,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 2934,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 2935,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 2936,
+              "key": "X",
+              "value": "0.8"
+            },
+            {
+              "line": 2937,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "velset",
+          "sourceLine": 2939,
+          "parameters": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2940,
+              "key": "type",
+              "value": "Velset"
+            },
+            {
+              "line": 2941,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 2942,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 2943,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 2944,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 2945,
+              "key": "y",
+              "value": "-1.5"
+            },
+            {
+              "line": 2946,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "playerpush",
+          "sourceLine": 2948,
+          "parameters": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2949,
+              "key": "type",
+              "value": "PlayerPush"
+            },
+            {
+              "line": 2950,
+              "key": "triggerall",
+              "value": "p2statetype = C"
+            },
+            {
+              "line": 2951,
+              "key": "triggerall",
+              "value": "Var(4) = 1"
+            },
+            {
+              "line": 2952,
+              "key": "trigger1",
+              "value": "time >= 0"
+            },
+            {
+              "line": 2953,
+              "key": "value",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "helper",
+          "sourceLine": 3019,
+          "parameters": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3020,
+              "key": "type",
+              "value": "Helper"
+            },
+            {
+              "line": 3021,
+              "key": "triggerall",
+              "value": "Numhelper(690) = 0"
+            },
+            {
+              "line": 3022,
+              "key": "triggerall",
+              "value": "P2statetype != A"
+            },
+            {
+              "line": 3023,
+              "key": "triggerall",
+              "value": "var(4) = 1"
+            },
+            {
+              "line": 3024,
+              "key": "trigger1",
+              "value": "movecontact >= 1"
+            },
+            {
+              "line": 3025,
+              "key": "helpertype",
+              "value": "Normal"
+            },
+            {
+              "line": 3026,
+              "key": "name",
+              "value": "\"Short Hop Gatlings - Cold Down\""
+            },
+            {
+              "line": 3027,
+              "key": "id",
+              "value": "690"
+            },
+            {
+              "line": 3028,
+              "key": "pos",
+              "value": "0,0"
+            },
+            {
+              "line": 3029,
+              "key": "postype",
+              "value": "p1"
+            },
+            {
+              "line": 3030,
+              "key": "facing",
+              "value": "1"
+            },
+            {
+              "line": 3031,
+              "key": "stateno",
+              "value": "690"
+            },
+            {
+              "line": 3032,
+              "key": "keyctrl",
+              "value": "0"
+            },
+            {
+              "line": 3033,
+              "key": "ownpal",
+              "value": "1"
+            },
+            {
+              "line": 3034,
+              "key": "supermovetime",
+              "value": "0"
+            },
+            {
+              "line": 3035,
+              "key": "pausemovetime",
+              "value": "0"
+            },
+            {
+              "line": 3036,
+              "key": "size.xscale",
+              "value": "1"
+            },
+            {
+              "line": 3037,
+              "key": "size.yscale",
+              "value": "1"
+            },
+            {
+              "line": 3038,
+              "key": "ignorehitpause",
+              "value": "1"
+            },
+            {
+              "line": 3039,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        }
+      ],
+      "changeStateControllers": [
+        {
+          "sourceLine": 3041,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"a\""
+            ],
+            "value": [
+              "601"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3042,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3043,
+              "key": "triggerall",
+              "value": "hitcount >= 1"
+            },
+            {
+              "line": 3044,
+              "key": "triggerall",
+              "value": "Time > 7"
+            },
+            {
+              "line": 3045,
+              "key": "trigger1",
+              "value": "command = \"a\""
+            },
+            {
+              "line": 3046,
+              "key": "value",
+              "value": "601"
+            }
+          ]
+        },
+        {
+          "sourceLine": 3048,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "610"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3049,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3050,
+              "key": "triggerall",
+              "value": "hitcount >= 1"
+            },
+            {
+              "line": 3051,
+              "key": "triggerall",
+              "value": "Time > 7"
+            },
+            {
+              "line": 3052,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 3053,
+              "key": "value",
+              "value": "610"
+            }
+          ]
+        },
+        {
+          "sourceLine": 3055,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3056,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3057,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 3058,
+              "key": "value",
+              "value": "50"
+            },
+            {
+              "line": 3059,
+              "key": "ctrl",
+              "value": "ifelse((var(4) = 1), 0,1)"
+            }
+          ]
+        }
+      ]
+    },
+    "601": {
+      "sourceCns": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+      "stateLine": 3064,
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "25",
+        "ctrl": "0",
+        "anim": "601",
+        "sprpriority": "2"
+      },
+      "sourceAir": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.air",
+      "action": 601,
+      "compiler": "source_melee.source_contacts",
+      "fullCompileMoveReturnedNone": true,
+      "reason": "Conditional aerial velocity, PlayerPush and helper690 require runtime mapping outside compile_move supported controllers.",
+      "hitDefControllers": [
+        {
+          "sourceLine": 3102,
+          "parameters": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "20*fvar(19),10*fvar(19)"
+            ],
+            "damage": [
+              "25"
+            ],
+            "guardflag": [
+              "ha"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "10,12"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-15,-5"
+            ],
+            "hitsound": [
+              "s0,5"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 12,14)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 12,14)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -7,-3.5)"
+            ],
+            "air.velocity": [
+              "-1,-1.5"
+            ],
+            "airguard.velocity": [
+              "-1.5,-2"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 4,8)"
+            ],
+            "ground.cornerpush.veloff": [
+              "-2"
+            ],
+            "air.cornerpush.veloff": [
+              "-2"
+            ],
+            "guard.velocity": [
+              "-4"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3103,
+              "key": "type",
+              "value": "HitDef"
+            },
+            {
+              "line": 3104,
+              "key": "triggerall",
+              "value": "!movecontact"
+            },
+            {
+              "line": 3105,
+              "key": "trigger1",
+              "value": "AnimElem = 5"
+            },
+            {
+              "line": 3106,
+              "key": "attr",
+              "value": "A, NA"
+            },
+            {
+              "line": 3107,
+              "key": "getpower",
+              "value": "20*fvar(19),10*fvar(19)"
+            },
+            {
+              "line": 3108,
+              "key": "damage",
+              "value": "25"
+            },
+            {
+              "line": 3109,
+              "key": "guardflag",
+              "value": "HA"
+            },
+            {
+              "line": 3110,
+              "key": "priority",
+              "value": "3"
+            },
+            {
+              "line": 3111,
+              "key": "pausetime",
+              "value": "10,12"
+            },
+            {
+              "line": 3112,
+              "key": "sparkno",
+              "value": "-1"
+            },
+            {
+              "line": 3113,
+              "key": "guard.sparkno",
+              "value": "s7000"
+            },
+            {
+              "line": 3114,
+              "key": "sparkxy",
+              "value": "-15,-5"
+            },
+            {
+              "line": 3115,
+              "key": "hitsound",
+              "value": "S0,5"
+            },
+            {
+              "line": 3116,
+              "key": "guardsound",
+              "value": "S0,8"
+            },
+            {
+              "line": 3117,
+              "key": "ground.type",
+              "value": "High"
+            },
+            {
+              "line": 3118,
+              "key": "ground.slidetime",
+              "value": "ifelse((var(4) = 1), 12,14)"
+            },
+            {
+              "line": 3119,
+              "key": "ground.hittime",
+              "value": "ifelse((var(4) = 1), 12,14)"
+            },
+            {
+              "line": 3120,
+              "key": "ground.velocity",
+              "value": "ifelse((var(4) = 1), -7,-3.5)"
+            },
+            {
+              "line": 3121,
+              "key": "air.velocity",
+              "value": "-1,-1.5"
+            },
+            {
+              "line": 3122,
+              "key": "airguard.velocity",
+              "value": "-1.5,-2"
+            },
+            {
+              "line": 3123,
+              "key": "guard.slidetime",
+              "value": "ifelse((var(4) = 1), 4,8)"
+            },
+            {
+              "line": 3124,
+              "key": "guard.hittime",
+              "value": "ifelse((var(4) = 1), 4,8)"
+            },
+            {
+              "line": 3125,
+              "key": "ground.cornerpush.veloff",
+              "value": "-2"
+            },
+            {
+              "line": 3126,
+              "key": "air.cornerpush.veloff",
+              "value": "-2"
+            },
+            {
+              "line": 3127,
+              "key": "guard.velocity",
+              "value": "-4"
+            },
+            {
+              "line": 3128,
+              "key": "P2facing",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "conditionalControllers": [
+        {
+          "type": "velmul",
+          "sourceLine": 3076,
+          "parameters": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3077,
+              "key": "type",
+              "value": "Velmul"
+            },
+            {
+              "line": 3078,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3079,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3080,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3081,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3082,
+              "key": "X",
+              "value": "0.8"
+            },
+            {
+              "line": 3083,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "velset",
+          "sourceLine": 3085,
+          "parameters": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3086,
+              "key": "type",
+              "value": "Velset"
+            },
+            {
+              "line": 3087,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3088,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3089,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3090,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3091,
+              "key": "y",
+              "value": "-1.5"
+            },
+            {
+              "line": 3092,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "playerpush",
+          "sourceLine": 3094,
+          "parameters": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3095,
+              "key": "type",
+              "value": "PlayerPush"
+            },
+            {
+              "line": 3096,
+              "key": "triggerall",
+              "value": "p2statetype = C"
+            },
+            {
+              "line": 3097,
+              "key": "triggerall",
+              "value": "Var(4) = 1"
+            },
+            {
+              "line": 3098,
+              "key": "trigger1",
+              "value": "time >= 0"
+            },
+            {
+              "line": 3099,
+              "key": "value",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "helper",
+          "sourceLine": 3164,
+          "parameters": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3165,
+              "key": "type",
+              "value": "Helper"
+            },
+            {
+              "line": 3166,
+              "key": "triggerall",
+              "value": "Numhelper(690) = 0"
+            },
+            {
+              "line": 3167,
+              "key": "triggerall",
+              "value": "P2statetype != A"
+            },
+            {
+              "line": 3168,
+              "key": "triggerall",
+              "value": "var(4) = 1"
+            },
+            {
+              "line": 3169,
+              "key": "trigger1",
+              "value": "movecontact >= 1"
+            },
+            {
+              "line": 3170,
+              "key": "helpertype",
+              "value": "Normal"
+            },
+            {
+              "line": 3171,
+              "key": "name",
+              "value": "\"Short Hop Gatlings - Cold Down\""
+            },
+            {
+              "line": 3172,
+              "key": "id",
+              "value": "690"
+            },
+            {
+              "line": 3173,
+              "key": "pos",
+              "value": "0,0"
+            },
+            {
+              "line": 3174,
+              "key": "postype",
+              "value": "p1"
+            },
+            {
+              "line": 3175,
+              "key": "facing",
+              "value": "1"
+            },
+            {
+              "line": 3176,
+              "key": "stateno",
+              "value": "690"
+            },
+            {
+              "line": 3177,
+              "key": "keyctrl",
+              "value": "0"
+            },
+            {
+              "line": 3178,
+              "key": "ownpal",
+              "value": "1"
+            },
+            {
+              "line": 3179,
+              "key": "supermovetime",
+              "value": "0"
+            },
+            {
+              "line": 3180,
+              "key": "pausemovetime",
+              "value": "0"
+            },
+            {
+              "line": 3181,
+              "key": "size.xscale",
+              "value": "1"
+            },
+            {
+              "line": 3182,
+              "key": "size.yscale",
+              "value": "1"
+            },
+            {
+              "line": 3183,
+              "key": "ignorehitpause",
+              "value": "1"
+            },
+            {
+              "line": 3184,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        }
+      ],
+      "changeStateControllers": [
+        {
+          "sourceLine": 3186,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "time > 10"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "610"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3187,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3188,
+              "key": "triggerall",
+              "value": "hitcount >= 1"
+            },
+            {
+              "line": 3189,
+              "key": "triggerall",
+              "value": "Time > 10"
+            },
+            {
+              "line": 3190,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 3191,
+              "key": "value",
+              "value": "610"
+            }
+          ]
+        },
+        {
+          "sourceLine": 3193,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3194,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3195,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 3196,
+              "key": "value",
+              "value": "50"
+            },
+            {
+              "line": 3197,
+              "key": "ctrl",
+              "value": "ifelse((var(4) = 1), 0,1)"
+            }
+          ]
+        }
+      ]
+    },
+    "610": {
+      "sourceCns": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+      "stateLine": 3202,
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "25",
+        "ctrl": "0",
+        "anim": "610",
+        "sprpriority": "2"
+      },
+      "sourceAir": "D:\\abap.ind\\One Piece Fighting Adventure\\One Piece Fighting Adventure\\chars\\Sanji\\Sanji.air",
+      "action": 610,
+      "compiler": "source_melee.source_contacts",
+      "fullCompileMoveReturnedNone": true,
+      "reason": "Conditional aerial velocity, PlayerPush and helper690 require runtime mapping outside compile_move supported controllers.",
+      "hitDefControllers": [
+        {
+          "sourceLine": 3239,
+          "parameters": {
+            "type": [
+              "hitdef"
+            ],
+            "triggerall": [
+              "!movecontact"
+            ],
+            "trigger1": [
+              "animelem = 4"
+            ],
+            "trigger2": [
+              "animelem = 5"
+            ],
+            "attr": [
+              "a, na"
+            ],
+            "getpower": [
+              "60*fvar(19),30*fvar(19)"
+            ],
+            "damage": [
+              "40"
+            ],
+            "guardflag": [
+              "ha"
+            ],
+            "priority": [
+              "3"
+            ],
+            "pausetime": [
+              "12,14"
+            ],
+            "sparkno": [
+              "-1"
+            ],
+            "guard.sparkno": [
+              "s7000"
+            ],
+            "sparkxy": [
+              "-15,-35"
+            ],
+            "hitsound": [
+              "s0,7"
+            ],
+            "guardsound": [
+              "s0,8"
+            ],
+            "ground.type": [
+              "high"
+            ],
+            "ground.slidetime": [
+              "ifelse((var(4) = 1), 14,18)"
+            ],
+            "ground.hittime": [
+              "ifelse((var(4) = 1), 14,18)"
+            ],
+            "ground.velocity": [
+              "ifelse((var(4) = 1), -7,-3.5)"
+            ],
+            "air.velocity": [
+              "-2,-3"
+            ],
+            "airguard.velocity": [
+              "-2,-2"
+            ],
+            "guard.slidetime": [
+              "ifelse((var(4) = 1), 10,14)"
+            ],
+            "guard.hittime": [
+              "ifelse((var(4) = 1), 10,14)"
+            ],
+            "ground.cornerpush.veloff": [
+              "-4"
+            ],
+            "air.cornerpush.veloff": [
+              "-4"
+            ],
+            "guard.velocity": [
+              "-6"
+            ],
+            "p2facing": [
+              "1"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3240,
+              "key": "type",
+              "value": "HitDef"
+            },
+            {
+              "line": 3241,
+              "key": "triggerall",
+              "value": "!movecontact"
+            },
+            {
+              "line": 3242,
+              "key": "trigger1",
+              "value": "AnimElem = 4"
+            },
+            {
+              "line": 3243,
+              "key": "trigger2",
+              "value": "AnimElem = 5"
+            },
+            {
+              "line": 3244,
+              "key": "attr",
+              "value": "A, NA"
+            },
+            {
+              "line": 3245,
+              "key": "getpower",
+              "value": "60*fvar(19),30*fvar(19)"
+            },
+            {
+              "line": 3246,
+              "key": "damage",
+              "value": "40"
+            },
+            {
+              "line": 3247,
+              "key": "guardflag",
+              "value": "HA"
+            },
+            {
+              "line": 3248,
+              "key": "priority",
+              "value": "3"
+            },
+            {
+              "line": 3249,
+              "key": "pausetime",
+              "value": "12,14"
+            },
+            {
+              "line": 3250,
+              "key": "sparkno",
+              "value": "-1"
+            },
+            {
+              "line": 3251,
+              "key": "guard.sparkno",
+              "value": "s7000"
+            },
+            {
+              "line": 3252,
+              "key": "sparkxy",
+              "value": "-15,-35"
+            },
+            {
+              "line": 3253,
+              "key": "hitsound",
+              "value": "S0,7"
+            },
+            {
+              "line": 3254,
+              "key": "guardsound",
+              "value": "S0,8"
+            },
+            {
+              "line": 3255,
+              "key": "ground.type",
+              "value": "High"
+            },
+            {
+              "line": 3256,
+              "key": "ground.slidetime",
+              "value": "ifelse((var(4) = 1), 14,18)"
+            },
+            {
+              "line": 3257,
+              "key": "ground.hittime",
+              "value": "ifelse((var(4) = 1), 14,18)"
+            },
+            {
+              "line": 3258,
+              "key": "ground.velocity",
+              "value": "ifelse((var(4) = 1), -7,-3.5)"
+            },
+            {
+              "line": 3259,
+              "key": "air.velocity",
+              "value": "-2,-3"
+            },
+            {
+              "line": 3260,
+              "key": "airguard.velocity",
+              "value": "-2,-2"
+            },
+            {
+              "line": 3261,
+              "key": "guard.slidetime",
+              "value": "ifelse((var(4) = 1), 10,14)"
+            },
+            {
+              "line": 3262,
+              "key": "guard.hittime",
+              "value": "ifelse((var(4) = 1), 10,14)"
+            },
+            {
+              "line": 3263,
+              "key": "ground.cornerpush.veloff",
+              "value": "-4"
+            },
+            {
+              "line": 3264,
+              "key": "air.cornerpush.veloff",
+              "value": "-4"
+            },
+            {
+              "line": 3265,
+              "key": "guard.velocity",
+              "value": "-6"
+            },
+            {
+              "line": 3266,
+              "key": "P2facing",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "conditionalControllers": [
+        {
+          "type": "velmul",
+          "sourceLine": 3214,
+          "parameters": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3215,
+              "key": "type",
+              "value": "Velmul"
+            },
+            {
+              "line": 3216,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3217,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3218,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3219,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3220,
+              "key": "X",
+              "value": "0.8"
+            },
+            {
+              "line": 3221,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "velset",
+          "sourceLine": 3223,
+          "parameters": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3224,
+              "key": "type",
+              "value": "Velset"
+            },
+            {
+              "line": 3225,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3226,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3227,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3228,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3229,
+              "key": "y",
+              "value": "-1.5"
+            },
+            {
+              "line": 3230,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "playerpush",
+          "sourceLine": 3232,
+          "parameters": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3233,
+              "key": "type",
+              "value": "PlayerPush"
+            },
+            {
+              "line": 3234,
+              "key": "triggerall",
+              "value": "p2statetype = C"
+            },
+            {
+              "line": 3235,
+              "key": "triggerall",
+              "value": "Var(4) = 1"
+            },
+            {
+              "line": 3236,
+              "key": "trigger1",
+              "value": "time >= 0"
+            },
+            {
+              "line": 3237,
+              "key": "value",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "helper",
+          "sourceLine": 3302,
+          "parameters": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3303,
+              "key": "type",
+              "value": "Helper"
+            },
+            {
+              "line": 3304,
+              "key": "triggerall",
+              "value": "Numhelper(690) = 0"
+            },
+            {
+              "line": 3305,
+              "key": "triggerall",
+              "value": "P2statetype != A"
+            },
+            {
+              "line": 3306,
+              "key": "triggerall",
+              "value": "var(4) = 1"
+            },
+            {
+              "line": 3307,
+              "key": "trigger1",
+              "value": "movecontact >= 1"
+            },
+            {
+              "line": 3308,
+              "key": "helpertype",
+              "value": "Normal"
+            },
+            {
+              "line": 3309,
+              "key": "name",
+              "value": "\"Short Hop Gatlings - Cold Down\""
+            },
+            {
+              "line": 3310,
+              "key": "id",
+              "value": "690"
+            },
+            {
+              "line": 3311,
+              "key": "pos",
+              "value": "0,0"
+            },
+            {
+              "line": 3312,
+              "key": "postype",
+              "value": "p1"
+            },
+            {
+              "line": 3313,
+              "key": "facing",
+              "value": "1"
+            },
+            {
+              "line": 3314,
+              "key": "stateno",
+              "value": "690"
+            },
+            {
+              "line": 3315,
+              "key": "keyctrl",
+              "value": "0"
+            },
+            {
+              "line": 3316,
+              "key": "ownpal",
+              "value": "1"
+            },
+            {
+              "line": 3317,
+              "key": "supermovetime",
+              "value": "0"
+            },
+            {
+              "line": 3318,
+              "key": "pausemovetime",
+              "value": "0"
+            },
+            {
+              "line": 3319,
+              "key": "size.xscale",
+              "value": "1"
+            },
+            {
+              "line": 3320,
+              "key": "size.yscale",
+              "value": "1"
+            },
+            {
+              "line": 3321,
+              "key": "ignorehitpause",
+              "value": "1"
+            },
+            {
+              "line": 3322,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        }
+      ],
+      "changeStateControllers": [
+        {
+          "sourceLine": 3325,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3326,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3327,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 3328,
+              "key": "value",
+              "value": "50"
+            },
+            {
+              "line": 3329,
+              "key": "ctrl",
+              "value": "ifelse((var(4) = 1), 0,1)"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "runtimeRequirements": [
+    {
+      "state": 600,
+      "controllers": [
+        {
+          "type": "velmul",
+          "sourceLine": 2930,
+          "parameters": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2931,
+              "key": "type",
+              "value": "Velmul"
+            },
+            {
+              "line": 2932,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 2933,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 2934,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 2935,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 2936,
+              "key": "X",
+              "value": "0.8"
+            },
+            {
+              "line": 2937,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "velset",
+          "sourceLine": 2939,
+          "parameters": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2940,
+              "key": "type",
+              "value": "Velset"
+            },
+            {
+              "line": 2941,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 2942,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 2943,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 2944,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 2945,
+              "key": "y",
+              "value": "-1.5"
+            },
+            {
+              "line": 2946,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "playerpush",
+          "sourceLine": 2948,
+          "parameters": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 2949,
+              "key": "type",
+              "value": "PlayerPush"
+            },
+            {
+              "line": 2950,
+              "key": "triggerall",
+              "value": "p2statetype = C"
+            },
+            {
+              "line": 2951,
+              "key": "triggerall",
+              "value": "Var(4) = 1"
+            },
+            {
+              "line": 2952,
+              "key": "trigger1",
+              "value": "time >= 0"
+            },
+            {
+              "line": 2953,
+              "key": "value",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "helper",
+          "sourceLine": 3019,
+          "parameters": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3020,
+              "key": "type",
+              "value": "Helper"
+            },
+            {
+              "line": 3021,
+              "key": "triggerall",
+              "value": "Numhelper(690) = 0"
+            },
+            {
+              "line": 3022,
+              "key": "triggerall",
+              "value": "P2statetype != A"
+            },
+            {
+              "line": 3023,
+              "key": "triggerall",
+              "value": "var(4) = 1"
+            },
+            {
+              "line": 3024,
+              "key": "trigger1",
+              "value": "movecontact >= 1"
+            },
+            {
+              "line": 3025,
+              "key": "helpertype",
+              "value": "Normal"
+            },
+            {
+              "line": 3026,
+              "key": "name",
+              "value": "\"Short Hop Gatlings - Cold Down\""
+            },
+            {
+              "line": 3027,
+              "key": "id",
+              "value": "690"
+            },
+            {
+              "line": 3028,
+              "key": "pos",
+              "value": "0,0"
+            },
+            {
+              "line": 3029,
+              "key": "postype",
+              "value": "p1"
+            },
+            {
+              "line": 3030,
+              "key": "facing",
+              "value": "1"
+            },
+            {
+              "line": 3031,
+              "key": "stateno",
+              "value": "690"
+            },
+            {
+              "line": 3032,
+              "key": "keyctrl",
+              "value": "0"
+            },
+            {
+              "line": 3033,
+              "key": "ownpal",
+              "value": "1"
+            },
+            {
+              "line": 3034,
+              "key": "supermovetime",
+              "value": "0"
+            },
+            {
+              "line": 3035,
+              "key": "pausemovetime",
+              "value": "0"
+            },
+            {
+              "line": 3036,
+              "key": "size.xscale",
+              "value": "1"
+            },
+            {
+              "line": 3037,
+              "key": "size.yscale",
+              "value": "1"
+            },
+            {
+              "line": 3038,
+              "key": "ignorehitpause",
+              "value": "1"
+            },
+            {
+              "line": 3039,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        }
+      ],
+      "exitControllers": [
+        {
+          "sourceLine": 3041,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"a\""
+            ],
+            "value": [
+              "601"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3042,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3043,
+              "key": "triggerall",
+              "value": "hitcount >= 1"
+            },
+            {
+              "line": 3044,
+              "key": "triggerall",
+              "value": "Time > 7"
+            },
+            {
+              "line": 3045,
+              "key": "trigger1",
+              "value": "command = \"a\""
+            },
+            {
+              "line": 3046,
+              "key": "value",
+              "value": "601"
+            }
+          ]
+        },
+        {
+          "sourceLine": 3048,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "time > 7"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "610"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3049,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3050,
+              "key": "triggerall",
+              "value": "hitcount >= 1"
+            },
+            {
+              "line": 3051,
+              "key": "triggerall",
+              "value": "Time > 7"
+            },
+            {
+              "line": 3052,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 3053,
+              "key": "value",
+              "value": "610"
+            }
+          ]
+        },
+        {
+          "sourceLine": 3055,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3056,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3057,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 3058,
+              "key": "value",
+              "value": "50"
+            },
+            {
+              "line": 3059,
+              "key": "ctrl",
+              "value": "ifelse((var(4) = 1), 0,1)"
+            }
+          ]
+        }
+      ],
+      "requirements": [
+        "On a true airborne-target hit, and only when down is not held: apply original one-shot attacker x*=0.8 and source y=-1.5 velocity conversion.",
+        "When short hopping (source var(4)=1) against crouching target, original PlayerPush is disabled.",
+        "Short-hop helper690 spawns once on ground-target movecontact and prevents further ctrl-based aerial actions until its original cooldown is respected.",
+        "At animation end, return to source state50; ctrl=0 for short hop,1 otherwise.",
+        "600->601 is a true-hit a-input route with source Time>7;601->610 has true-hit/time>10 CNS route plus the wider original CMD movecontact b route."
+      ]
+    },
+    {
+      "state": 601,
+      "controllers": [
+        {
+          "type": "velmul",
+          "sourceLine": 3076,
+          "parameters": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3077,
+              "key": "type",
+              "value": "Velmul"
+            },
+            {
+              "line": 3078,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3079,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3080,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3081,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3082,
+              "key": "X",
+              "value": "0.8"
+            },
+            {
+              "line": 3083,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "velset",
+          "sourceLine": 3085,
+          "parameters": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3086,
+              "key": "type",
+              "value": "Velset"
+            },
+            {
+              "line": 3087,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3088,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3089,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3090,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3091,
+              "key": "y",
+              "value": "-1.5"
+            },
+            {
+              "line": 3092,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "playerpush",
+          "sourceLine": 3094,
+          "parameters": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3095,
+              "key": "type",
+              "value": "PlayerPush"
+            },
+            {
+              "line": 3096,
+              "key": "triggerall",
+              "value": "p2statetype = C"
+            },
+            {
+              "line": 3097,
+              "key": "triggerall",
+              "value": "Var(4) = 1"
+            },
+            {
+              "line": 3098,
+              "key": "trigger1",
+              "value": "time >= 0"
+            },
+            {
+              "line": 3099,
+              "key": "value",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "helper",
+          "sourceLine": 3164,
+          "parameters": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3165,
+              "key": "type",
+              "value": "Helper"
+            },
+            {
+              "line": 3166,
+              "key": "triggerall",
+              "value": "Numhelper(690) = 0"
+            },
+            {
+              "line": 3167,
+              "key": "triggerall",
+              "value": "P2statetype != A"
+            },
+            {
+              "line": 3168,
+              "key": "triggerall",
+              "value": "var(4) = 1"
+            },
+            {
+              "line": 3169,
+              "key": "trigger1",
+              "value": "movecontact >= 1"
+            },
+            {
+              "line": 3170,
+              "key": "helpertype",
+              "value": "Normal"
+            },
+            {
+              "line": 3171,
+              "key": "name",
+              "value": "\"Short Hop Gatlings - Cold Down\""
+            },
+            {
+              "line": 3172,
+              "key": "id",
+              "value": "690"
+            },
+            {
+              "line": 3173,
+              "key": "pos",
+              "value": "0,0"
+            },
+            {
+              "line": 3174,
+              "key": "postype",
+              "value": "p1"
+            },
+            {
+              "line": 3175,
+              "key": "facing",
+              "value": "1"
+            },
+            {
+              "line": 3176,
+              "key": "stateno",
+              "value": "690"
+            },
+            {
+              "line": 3177,
+              "key": "keyctrl",
+              "value": "0"
+            },
+            {
+              "line": 3178,
+              "key": "ownpal",
+              "value": "1"
+            },
+            {
+              "line": 3179,
+              "key": "supermovetime",
+              "value": "0"
+            },
+            {
+              "line": 3180,
+              "key": "pausemovetime",
+              "value": "0"
+            },
+            {
+              "line": 3181,
+              "key": "size.xscale",
+              "value": "1"
+            },
+            {
+              "line": 3182,
+              "key": "size.yscale",
+              "value": "1"
+            },
+            {
+              "line": 3183,
+              "key": "ignorehitpause",
+              "value": "1"
+            },
+            {
+              "line": 3184,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        }
+      ],
+      "exitControllers": [
+        {
+          "sourceLine": 3186,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "triggerall": [
+              "hitcount >= 1",
+              "time > 10"
+            ],
+            "trigger1": [
+              "command = \"b\""
+            ],
+            "value": [
+              "610"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3187,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3188,
+              "key": "triggerall",
+              "value": "hitcount >= 1"
+            },
+            {
+              "line": 3189,
+              "key": "triggerall",
+              "value": "Time > 10"
+            },
+            {
+              "line": 3190,
+              "key": "trigger1",
+              "value": "command = \"b\""
+            },
+            {
+              "line": 3191,
+              "key": "value",
+              "value": "610"
+            }
+          ]
+        },
+        {
+          "sourceLine": 3193,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3194,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3195,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 3196,
+              "key": "value",
+              "value": "50"
+            },
+            {
+              "line": 3197,
+              "key": "ctrl",
+              "value": "ifelse((var(4) = 1), 0,1)"
+            }
+          ]
+        }
+      ],
+      "requirements": [
+        "On a true airborne-target hit, and only when down is not held: apply original one-shot attacker x*=0.8 and source y=-1.5 velocity conversion.",
+        "When short hopping (source var(4)=1) against crouching target, original PlayerPush is disabled.",
+        "Short-hop helper690 spawns once on ground-target movecontact and prevents further ctrl-based aerial actions until its original cooldown is respected.",
+        "At animation end, return to source state50; ctrl=0 for short hop,1 otherwise.",
+        "600->601 is a true-hit a-input route with source Time>7;601->610 has true-hit/time>10 CNS route plus the wider original CMD movecontact b route."
+      ]
+    },
+    {
+      "state": 610,
+      "controllers": [
+        {
+          "type": "velmul",
+          "sourceLine": 3214,
+          "parameters": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3215,
+              "key": "type",
+              "value": "Velmul"
+            },
+            {
+              "line": 3216,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3217,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3218,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3219,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3220,
+              "key": "X",
+              "value": "0.8"
+            },
+            {
+              "line": 3221,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "velset",
+          "sourceLine": 3223,
+          "parameters": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3224,
+              "key": "type",
+              "value": "Velset"
+            },
+            {
+              "line": 3225,
+              "key": "triggerall",
+              "value": "command != \"holddown\""
+            },
+            {
+              "line": 3226,
+              "key": "triggerall",
+              "value": "movehit = 1"
+            },
+            {
+              "line": 3227,
+              "key": "triggerall",
+              "value": "p2statetype = A"
+            },
+            {
+              "line": 3228,
+              "key": "trigger1",
+              "value": "1"
+            },
+            {
+              "line": 3229,
+              "key": "y",
+              "value": "-1.5"
+            },
+            {
+              "line": 3230,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "playerpush",
+          "sourceLine": 3232,
+          "parameters": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3233,
+              "key": "type",
+              "value": "PlayerPush"
+            },
+            {
+              "line": 3234,
+              "key": "triggerall",
+              "value": "p2statetype = C"
+            },
+            {
+              "line": 3235,
+              "key": "triggerall",
+              "value": "Var(4) = 1"
+            },
+            {
+              "line": 3236,
+              "key": "trigger1",
+              "value": "time >= 0"
+            },
+            {
+              "line": 3237,
+              "key": "value",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        },
+        {
+          "type": "helper",
+          "sourceLine": 3302,
+          "parameters": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3303,
+              "key": "type",
+              "value": "Helper"
+            },
+            {
+              "line": 3304,
+              "key": "triggerall",
+              "value": "Numhelper(690) = 0"
+            },
+            {
+              "line": 3305,
+              "key": "triggerall",
+              "value": "P2statetype != A"
+            },
+            {
+              "line": 3306,
+              "key": "triggerall",
+              "value": "var(4) = 1"
+            },
+            {
+              "line": 3307,
+              "key": "trigger1",
+              "value": "movecontact >= 1"
+            },
+            {
+              "line": 3308,
+              "key": "helpertype",
+              "value": "Normal"
+            },
+            {
+              "line": 3309,
+              "key": "name",
+              "value": "\"Short Hop Gatlings - Cold Down\""
+            },
+            {
+              "line": 3310,
+              "key": "id",
+              "value": "690"
+            },
+            {
+              "line": 3311,
+              "key": "pos",
+              "value": "0,0"
+            },
+            {
+              "line": 3312,
+              "key": "postype",
+              "value": "p1"
+            },
+            {
+              "line": 3313,
+              "key": "facing",
+              "value": "1"
+            },
+            {
+              "line": 3314,
+              "key": "stateno",
+              "value": "690"
+            },
+            {
+              "line": 3315,
+              "key": "keyctrl",
+              "value": "0"
+            },
+            {
+              "line": 3316,
+              "key": "ownpal",
+              "value": "1"
+            },
+            {
+              "line": 3317,
+              "key": "supermovetime",
+              "value": "0"
+            },
+            {
+              "line": 3318,
+              "key": "pausemovetime",
+              "value": "0"
+            },
+            {
+              "line": 3319,
+              "key": "size.xscale",
+              "value": "1"
+            },
+            {
+              "line": 3320,
+              "key": "size.yscale",
+              "value": "1"
+            },
+            {
+              "line": 3321,
+              "key": "ignorehitpause",
+              "value": "1"
+            },
+            {
+              "line": 3322,
+              "key": "persistent",
+              "value": "0"
+            }
+          ],
+          "handling": "Requires target runtime mapping; preserved as source evidence, not silently applied or discarded."
+        }
+      ],
+      "exitControllers": [
+        {
+          "sourceLine": 3325,
+          "parameters": {
+            "type": [
+              "changestate"
+            ],
+            "trigger1": [
+              "animtime = 0"
+            ],
+            "value": [
+              "50"
+            ],
+            "ctrl": [
+              "ifelse((var(4) = 1), 0,1)"
+            ]
+          },
+          "locatedParameters": [
+            {
+              "line": 3326,
+              "key": "type",
+              "value": "ChangeState"
+            },
+            {
+              "line": 3327,
+              "key": "trigger1",
+              "value": "AnimTime = 0"
+            },
+            {
+              "line": 3328,
+              "key": "value",
+              "value": "50"
+            },
+            {
+              "line": 3329,
+              "key": "ctrl",
+              "value": "ifelse((var(4) = 1), 0,1)"
+            }
+          ]
+        }
+      ],
+      "requirements": [
+        "On a true airborne-target hit, and only when down is not held: apply original one-shot attacker x*=0.8 and source y=-1.5 velocity conversion.",
+        "When short hopping (source var(4)=1) against crouching target, original PlayerPush is disabled.",
+        "Short-hop helper690 spawns once on ground-target movecontact and prevents further ctrl-based aerial actions until its original cooldown is respected.",
+        "At animation end, return to source state50; ctrl=0 for short hop,1 otherwise.",
+        "600->601 is a true-hit a-input route with source Time>7;601->610 has true-hit/time>10 CNS route plus the wider original CMD movecontact b route."
+      ]
+    }
+  ],
+  "shortHopEvidence": {
+    "600": {
+      "originalPredicate": "var(4) = 1",
+      "sourceHitDefLine": 2956,
+      "normalMove": "source_air_600",
+      "shortHopMove": "source_air_600_short",
+      "normalHit": {
+        "frames": [
+          2,
+          3
+        ],
+        "box": [
+          -23,
+          12,
+          69,
+          13
+        ],
+        "frameBoxes": [
+          [
+            -23,
+            12,
+            69,
+            13
+          ],
+          [
+            0,
+            14,
+            52,
+            13
+          ]
+        ],
+        "damage": 25,
+        "hitstun": 12,
+        "blockstun": 8,
+        "guard": "mid",
+        "push": 2.5,
+        "hitstop": 10,
+        "spark": "heavy"
+      },
+      "shortHopHit": {
+        "frames": [
+          2,
+          3
+        ],
+        "box": [
+          -23,
+          12,
+          69,
+          13
+        ],
+        "frameBoxes": [
+          [
+            -23,
+            12,
+            69,
+            13
+          ],
+          [
+            0,
+            14,
+            52,
+            13
+          ]
+        ],
+        "damage": 25,
+        "hitstun": 10,
+        "blockstun": 4,
+        "guard": "mid",
+        "push": 5.0,
+        "hitstop": 10,
+        "spark": "heavy"
+      },
+      "compiler": "forms.hit_window(short_hop=False/True), fit_box"
+    },
+    "601": {
+      "originalPredicate": "var(4) = 1",
+      "sourceHitDefLine": 3102,
+      "normalMove": "source_air_601",
+      "shortHopMove": "source_air_601_short",
+      "normalHit": {
+        "frames": [
+          4,
+          4
+        ],
+        "box": [
+          -4,
+          1,
+          43,
+          25
+        ],
+        "frameBoxes": [
+          [
+            -4,
+            1,
+            43,
+            25
+          ]
+        ],
+        "damage": 25,
+        "hitstun": 14,
+        "blockstun": 8,
+        "guard": "mid",
+        "push": 3.5,
+        "hitstop": 10,
+        "spark": "heavy"
+      },
+      "shortHopHit": {
+        "frames": [
+          4,
+          4
+        ],
+        "box": [
+          -4,
+          1,
+          43,
+          25
+        ],
+        "frameBoxes": [
+          [
+            -4,
+            1,
+            43,
+            25
+          ]
+        ],
+        "damage": 25,
+        "hitstun": 12,
+        "blockstun": 4,
+        "guard": "mid",
+        "push": 7.0,
+        "hitstop": 10,
+        "spark": "heavy"
+      },
+      "compiler": "forms.hit_window(short_hop=False/True), fit_box"
+    },
+    "610": {
+      "originalPredicate": "var(4) = 1",
+      "sourceHitDefLine": 3239,
+      "normalMove": "source_air_610",
+      "shortHopMove": "source_air_610_short",
+      "normalHit": {
+        "frames": [
+          3,
+          4
+        ],
+        "box": [
+          1,
+          10,
+          44,
+          34
+        ],
+        "frameBoxes": [
+          [
+            1,
+            10,
+            44,
+            34
+          ],
+          [
+            0,
+            10,
+            32,
+            52
+          ]
+        ],
+        "damage": 40,
+        "hitstun": 18,
+        "blockstun": 14,
+        "guard": "mid",
+        "push": 3.5,
+        "hitstop": 12,
+        "spark": "heavy"
+      },
+      "shortHopHit": {
+        "frames": [
+          3,
+          4
+        ],
+        "box": [
+          1,
+          10,
+          44,
+          34
+        ],
+        "frameBoxes": [
+          [
+            1,
+            10,
+            44,
+            34
+          ],
+          [
+            0,
+            10,
+            32,
+            52
+          ]
+        ],
+        "damage": 40,
+        "hitstun": 14,
+        "blockstun": 10,
+        "guard": "mid",
+        "push": 7.0,
+        "hitstop": 12,
+        "spark": "heavy"
+      },
+      "compiler": "forms.hit_window(short_hop=False/True), fit_box"
+    }
+  },
+  "reference201": {
+    "action": 201,
+    "frames": [
+      [
+        201,
+        0,
+        0,
+        0,
+        2,
+        "",
+        []
+      ],
+      [
+        201,
+        1,
+        0,
+        0,
+        3,
+        "",
+        []
+      ],
+      [
+        201,
+        2,
+        0,
+        0,
+        2,
+        "",
+        []
+      ],
+      [
+        201,
+        3,
+        0,
+        0,
+        3,
+        "",
+        [
+          [
+            1,
+            -40,
+            21,
+            -26
+          ],
+          [
+            15,
+            -50,
+            42,
+            -36
+          ]
+        ]
+      ],
+      [
+        201,
+        4,
+        0,
+        0,
+        3,
+        "",
+        []
+      ],
+      [
+        201,
+        5,
+        0,
+        0,
+        3,
+        "",
+        []
+      ],
+      [
+        201,
+        6,
+        0,
+        0,
+        6,
+        "",
+        []
+      ]
+    ],
+    "move": {
+      "kind": "normal",
+      "stance": "stand",
+      "sfx": "swing",
+      "hits": [
+        {
+          "frames": [
+            3,
+            3
+          ],
+          "box": [
+            1,
+            30,
+            45,
+            26
+          ],
+          "frameBoxes": [
+            [
+              1,
+              30,
+              45,
+              26
+            ]
+          ],
+          "damage": 15,
+          "hitstun": 12,
+          "blockstun": 10,
+          "guard": "mid",
+          "push": 3.0,
+          "hitstop": 8,
+          "spark": "heavy"
+        }
+      ],
+      "durations": [
+        2,
+        3,
+        2,
+        3,
+        3,
+        3,
+        6
+      ],
+      "voyageVelocity": [
+        [
+          5,
+          5.0
+        ]
+      ]
+    },
+    "compiler": "source_melee.compile_move"
+  },
+  "proof": {
+    "exactSourceTimelineFrames": true,
+    "exactSourceDurations": true,
+    "sameEditionSffAndPalette": true,
+    "noPoseFallback": true,
+    "noBorrowed610": true,
+    "activeFramesVisible": true,
+    "atlasBoundsValid": true,
+    "standardHitsExactlyMatchSourceContacts": true
+  },
+  "mergeInstructions": "Append supplemental PNG below this actor own atlas. Add old atlas height to every returned animation frame y. Keep x,w,h,origin unchanged. Register source_normal_200/source_normal_201 plus source_air_600/source_air_601/source_air_610 (and air short variants) under the selected actor; do not add a physical command binding until source route gates and runtimeRequirements are handled."
+}

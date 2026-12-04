@@ -2846,3 +2846,13 @@ scripts/opfa/directional-techniques.mjs 定義補上的動作、逐角色用名�
 ## 2026-12-03　佛克西格鬥專屬必殺（bb205d4e8450fd64）
 
 scripts/opfa/signature-finisher-designs.json 記錄角色版本、來源 DEF、動作、招式名稱、消耗和命中設計。signature-finishers.mjs 建構角色與變身招式；signature-finisher-effects.mjs 在施放、飛行和命中時繪製各招。build-signature-finishers.mjs 從 Update23 的固定包產生新 pack，check-signature-finishers.mjs 檢查對戰與前版招式。update-finisher-guide.py 共用於桌面和手機賽前招式表。build-android-fighting-markup.py 將擴充立繪表保存在 Android original-core.js，由原本的選角載入器按角色取回。
+
+
+### 原作連段轉換與回歸（2026-12-04）
+
+- public/board-fighting/combat-links.mjs：只解析當前型態、二檔、短跳與連按普攻指南，不在viewer捏造新招。
+- scripts/opfa/source-normal-links/：原CNS／AIR／SFF來源資料、透明atlas、安裝器、獨立且有雜湊收據的compiler依賴。
+- scripts/opfa/build-source-form-branches.py、source-contact-runtime.js：原作型態追加及空中例外條件。
+- scripts/opfa/build-source-contact-pack.mjs、merge-source-atlases.py：以正式bb205逐檔雜湊驗證後建新不可變包；保留原atlas像素。
+- scripts/opfa/check-contact-inputs.mjs、check-active-form-guide.mjs、check-source-form-branches.mjs：實引擎輸入與指南回歸；實體手機驗收另列。
+- config/board-fighting-*-opfa-u24.json：db5舊賽事所需的bb205固定來源。

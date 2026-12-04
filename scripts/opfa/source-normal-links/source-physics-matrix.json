@@ -1,0 +1,3362 @@
+{
+  "status": "PASS_SOURCE_TO_INSTALLED_MODEL_PHYSICS",
+  "rows": [
+    {
+      "id": "opfa-boahancock",
+      "profile": "BoaHancock",
+      "state": 200,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "state": 200,
+        "line": 562,
+        "endLine": 713,
+        "sha256": "c3356d01c382363d25005e9be9e4b54474999fe01b4cb24549968b786b38b896",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "200",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 594,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 6"
+            ],
+            "x": [
+              "2.5"
+            ]
+          }
+        },
+        {
+          "line": 598,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "trigger1": [
+              "time > 6"
+            ],
+            "x": [
+              "0.85"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "voyageVelocity": [
+          [
+            6,
+            2.5
+          ]
+        ],
+        "voyageDrag": 0.85,
+        "voyageDragFrom": 7
+      },
+      "actualRuntime": {
+        "voyageVelocity": [
+          [
+            6,
+            2.5
+          ]
+        ],
+        "voyageDrag": 0.85,
+        "voyageDragFrom": 7
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-boahancock",
+      "profile": "BoaHancock",
+      "state": 201,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns",
+        "state": 201,
+        "line": 714,
+        "endLine": 848,
+        "sha256": "3d2b689fca5450b336c85805fad08c7621610f3d3eee78205bd2a1f27f81ea67",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "201",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 734,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "animelem = 1 || animelem = 2"
+            ],
+            "x": [
+              "ifelse(prevstateno = 200,12,7)"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "voyageSteps": [
+          [
+            0,
+            12
+          ],
+          [
+            3,
+            12
+          ]
+        ]
+      },
+      "actualRuntime": {
+        "voyageSteps": [
+          [
+            0,
+            12
+          ],
+          [
+            3,
+            12
+          ]
+        ]
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 200,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns",
+        "state": 200,
+        "line": 749,
+        "endLine": 840,
+        "sha256": "c6081a5e1da458e664f216e3b8e5b838974ebc04d892a04b1d8917448b3aff14",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [],
+      "expectedRuntime": {},
+      "actualRuntime": {},
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 201,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns",
+        "state": 201,
+        "line": 841,
+        "endLine": 936,
+        "sha256": "8a0b39ccd7e383a1ccaa9b56cda499e4a7ba1b3dbb2ed83ec1f5bb22dbddd444",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "201",
+        "sprpriority": "-1"
+      },
+      "physicsControllers": [],
+      "expectedRuntime": {},
+      "actualRuntime": {},
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 600,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns",
+        "state": 600,
+        "line": 2106,
+        "endLine": 2266,
+        "sha256": "37c68afc5595b769f1b5791c9184a43c128d481af8e0de2a941474e486534cf7",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "600",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2115,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          }
+        },
+        {
+          "line": 2122,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2131,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2209,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50.0
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 601,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns",
+        "state": 601,
+        "line": 2267,
+        "endLine": 2423,
+        "sha256": "e59ff250c84f488cd3db98f0ef2d9ec52f363901927e746fca746f9399cced97",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "601",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2277,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2286,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2366,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 610,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns",
+        "state": 610,
+        "line": 2424,
+        "endLine": 2576,
+        "sha256": "360e07e982ee1b60491ee9b1863021cc626456d4aa057b0483fe1976e303412a",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "610",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2433,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          }
+        },
+        {
+          "line": 2440,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2449,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2459,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2536,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -2.0,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50.0
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -2,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 620,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns",
+        "state": 620,
+        "line": 2577,
+        "endLine": 2719,
+        "sha256": "1e12dd92221461cf9065955f24d479eae25e30b3d6f042436e2bd4d5ce656be0",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "620",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2587,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          }
+        },
+        {
+          "line": 2593,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2602,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2612,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno = 105"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "x": [
+              "-2"
+            ],
+            "y": [
+              "-4"
+            ]
+          }
+        },
+        {
+          "line": 2682,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": false,
+            "vxMul": 0.8,
+            "vy": -2.0,
+            "once": true,
+            "unlessPreviousSourceState": 105
+          },
+          "initialWhenPreviousSourceState": {
+            "state": 105,
+            "vx": -2.0,
+            "vy": -4.0
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50.0
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": false,
+            "vxMul": 0.8,
+            "vy": -2,
+            "once": true,
+            "unlessPreviousSourceState": 105
+          },
+          "initialWhenPreviousSourceState": {
+            "state": 105,
+            "vx": -2,
+            "vy": -4
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "profile": "Luffy_EastBlue",
+      "state": 1050,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue_Specials.cns",
+        "state": 1050,
+        "line": 605,
+        "endLine": 797,
+        "sha256": "d65b537fac60930042268e828f450df0f860b3717891cc6e5bd53d1422ddcd32",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "1050",
+        "poweradd": "80*fvar(19)"
+      },
+      "physicsControllers": [
+        {
+          "line": 614,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "trigger1": [
+              "!time"
+            ],
+            "x": [
+              ".6"
+            ]
+          }
+        },
+        {
+          "line": 620,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-1.5"
+            ]
+          }
+        },
+        {
+          "line": 626,
+          "type": "veladd",
+          "fields": {
+            "type": [
+              "veladd"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "y": [
+              "0.15"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "initial": {
+            "vxMul": 0.6,
+            "vy": -1.5
+          }
+        },
+        "voyageGravity": {
+          "start": 0,
+          "acceleration": 0.15
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "initial": {
+            "vxMul": 0.6,
+            "vy": -1.5
+          }
+        },
+        "voyageGravity": {
+          "start": 0,
+          "acceleration": 0.15
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 200,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 200,
+        "line": 824,
+        "endLine": 915,
+        "sha256": "c6081a5e1da458e664f216e3b8e5b838974ebc04d892a04b1d8917448b3aff14",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [],
+      "expectedRuntime": {},
+      "actualRuntime": {},
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 201,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 201,
+        "line": 916,
+        "endLine": 1011,
+        "sha256": "8a0b39ccd7e383a1ccaa9b56cda499e4a7ba1b3dbb2ed83ec1f5bb22dbddd444",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "201",
+        "sprpriority": "-1"
+      },
+      "physicsControllers": [],
+      "expectedRuntime": {},
+      "actualRuntime": {},
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 600,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 600,
+        "line": 2181,
+        "endLine": 2342,
+        "sha256": "b8c8ca2d33ec12d069e70f3a3dbce4481cdd7d7e3316f37617feb1bf159e475c",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "600",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2190,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          }
+        },
+        {
+          "line": 2197,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2206,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2284,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50.0
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "preservedVoyageCancelable": true,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 601,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 601,
+        "line": 2343,
+        "endLine": 2499,
+        "sha256": "8f6b9cd3f99a991d5335859bec2097f24980b3a8a447435381cbc3010070c69e",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "601",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2353,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2361,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2440,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": false,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": false,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 610,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 610,
+        "line": 2500,
+        "endLine": 2652,
+        "sha256": "0fd4d3da664c81a73aec1f59e4abce1eafceb48806bd50996480f4c0f9aa800a",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "610",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2509,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          }
+        },
+        {
+          "line": 2516,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2525,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2535,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2612,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -2.0,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50.0
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -2,
+            "once": true
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": true,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 620,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns",
+        "state": 620,
+        "line": 2653,
+        "endLine": 2794,
+        "sha256": "8bf5ee1a068d561dabfb58c79d35a9a999328098bee8cc8f0412036caacde846",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "1",
+        "ctrl": "0",
+        "anim": "620",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2663,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "triggerall": [
+              "prevstateno = 3111"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-50"
+            ]
+          }
+        },
+        {
+          "line": 2669,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2678,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno != 105",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-2"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2688,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "prevstateno = 105"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "x": [
+              "-2"
+            ],
+            "y": [
+              "-4"
+            ]
+          }
+        },
+        {
+          "line": 2764,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": false,
+            "vxMul": 0.8,
+            "vy": -2.0,
+            "once": true,
+            "unlessPreviousSourceState": 105
+          },
+          "initialWhenPreviousSourceState": {
+            "state": 105,
+            "vx": -2.0,
+            "vy": -4.0
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50.0
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": false,
+            "vxMul": 0.8,
+            "vy": -2,
+            "once": true,
+            "unlessPreviousSourceState": 105
+          },
+          "initialWhenPreviousSourceState": {
+            "state": 105,
+            "vx": -2,
+            "vy": -4
+          },
+          "initialOffsetWhenPreviousSourceState": {
+            "state": 3111,
+            "y": -50
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "profile": "Luffy_v2",
+      "state": 1050,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns",
+        "state": 1050,
+        "line": 611,
+        "endLine": 803,
+        "sha256": "d65b537fac60930042268e828f450df0f860b3717891cc6e5bd53d1422ddcd32",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "1050",
+        "poweradd": "80*fvar(19)"
+      },
+      "physicsControllers": [
+        {
+          "line": 620,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "trigger1": [
+              "!time"
+            ],
+            "x": [
+              ".6"
+            ]
+          }
+        },
+        {
+          "line": 626,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "y": [
+              "-1.5"
+            ]
+          }
+        },
+        {
+          "line": 632,
+          "type": "veladd",
+          "fields": {
+            "type": [
+              "veladd"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "y": [
+              "0.15"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "initial": {
+            "vxMul": 0.6,
+            "vy": -1.5
+          }
+        },
+        "voyageGravity": {
+          "start": 0,
+          "acceleration": 0.15
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "initial": {
+            "vxMul": 0.6,
+            "vy": -1.5
+          }
+        },
+        "voyageGravity": {
+          "start": 0,
+          "acceleration": 0.15
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "profile": "Sanji_EastBlue",
+      "state": 200,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji_EastBlue\\Sanji_EastBlue.cns",
+        "state": 200,
+        "line": 1063,
+        "endLine": 1173,
+        "sha256": "44072753ca46fd4a008e36decaaae7af2bf9d4b5b85234d8d48d18e994f3efef",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 1075,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "x": [
+              "15"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "voyageSteps": [
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "actualRuntime": {
+        "voyageSteps": [
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "profile": "Sanji_EastBlue",
+      "state": 201,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji_EastBlue\\Sanji_EastBlue.cns",
+        "state": 201,
+        "line": 1174,
+        "endLine": 1315,
+        "sha256": "3c6269feceaca5246b5420e122a90b38594286df6e0f99610d57beccee956d60",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "201",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 1184,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 5"
+            ],
+            "x": [
+              "5"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "voyageVelocity": [
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "actualRuntime": {
+        "voyageVelocity": [
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "profile": "Sanji_EastBlue",
+      "state": 600,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji_EastBlue\\Sanji_EastBlue.cns",
+        "state": 600,
+        "line": 2504,
+        "endLine": 2650,
+        "sha256": "3810bbc09b4059cf8f6194f45e1ccad2f73f6b4705972f5f71c19f5b26085e5b",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "600",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2516,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2525,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2534,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2605,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "profile": "Sanji_EastBlue",
+      "state": 601,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji_EastBlue\\Sanji_EastBlue.cns",
+        "state": 601,
+        "line": 2651,
+        "endLine": 2789,
+        "sha256": "ff63fc5114e48f66b314c7f139cb975ac78e7fef63e678ff43deb9628a4ff14e",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "25",
+        "ctrl": "0",
+        "anim": "601",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2663,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2672,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2681,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2751,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "profile": "Sanji_EastBlue",
+      "state": 610,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji_EastBlue\\Sanji_EastBlue.cns",
+        "state": 610,
+        "line": 2790,
+        "endLine": 2923,
+        "sha256": "4e305664fa94068bdbc04c9de8395387880c351adfd35d6549f60a5d8ef3525f",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "25",
+        "ctrl": "0",
+        "anim": "610",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2802,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2811,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2820,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2890,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji",
+      "profile": "Sanji",
+      "state": 200,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+        "state": 200,
+        "line": 1066,
+        "endLine": 1177,
+        "sha256": "d24aeb23b60eb3a948449349d88f7482ce669cadbb64d84dc60111eab4d3a93e",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 1078,
+          "type": "posadd",
+          "fields": {
+            "type": [
+              "posadd"
+            ],
+            "trigger1": [
+              "time = 0"
+            ],
+            "x": [
+              "15"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "voyageSteps": [
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "actualRuntime": {
+        "voyageSteps": [
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji",
+      "profile": "Sanji",
+      "state": 201,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+        "state": 201,
+        "line": 1178,
+        "endLine": 1319,
+        "sha256": "3c6269feceaca5246b5420e122a90b38594286df6e0f99610d57beccee956d60",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "201",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 1188,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "trigger1": [
+              "time = 5"
+            ],
+            "x": [
+              "5"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "voyageVelocity": [
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "actualRuntime": {
+        "voyageVelocity": [
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji",
+      "profile": "Sanji",
+      "state": 600,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+        "state": 600,
+        "line": 2918,
+        "endLine": 3063,
+        "sha256": "e3007999d08cb4c331e5faf4b100b513b4ddf5d65f2827ae9830f3e4b97d6e5f",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "600",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 2930,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2939,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 2948,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3019,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": true,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji",
+      "profile": "Sanji",
+      "state": 601,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+        "state": 601,
+        "line": 3064,
+        "endLine": 3201,
+        "sha256": "3b39fa8109dccae370ba55a92cee343ffe682cab3964f750b9c9ea602d6ebd43",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "25",
+        "ctrl": "0",
+        "anim": "601",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 3076,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3085,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3094,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3164,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": false,
+      "result": "PASS"
+    },
+    {
+      "id": "opfa-sanji",
+      "profile": "Sanji",
+      "state": 610,
+      "source": {
+        "path": "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns",
+        "state": 610,
+        "line": 3202,
+        "endLine": 3333,
+        "sha256": "f2776b89af0ca7a120554307aebae097ed18a378e2114c0c9e5e0a1c946ef3be",
+        "originalBackup": true
+      },
+      "stateHeader": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "25",
+        "ctrl": "0",
+        "anim": "610",
+        "sprpriority": "2"
+      },
+      "physicsControllers": [
+        {
+          "line": 3214,
+          "type": "velmul",
+          "fields": {
+            "type": [
+              "velmul"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "x": [
+              "0.8"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3223,
+          "type": "velset",
+          "fields": {
+            "type": [
+              "velset"
+            ],
+            "triggerall": [
+              "command != \"holddown\"",
+              "movehit = 1",
+              "p2statetype = a"
+            ],
+            "trigger1": [
+              "1"
+            ],
+            "y": [
+              "-1.5"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3232,
+          "type": "playerpush",
+          "fields": {
+            "type": [
+              "playerpush"
+            ],
+            "triggerall": [
+              "p2statetype = c",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "time >= 0"
+            ],
+            "value": [
+              "0"
+            ]
+          }
+        },
+        {
+          "line": 3302,
+          "type": "helper",
+          "fields": {
+            "type": [
+              "helper"
+            ],
+            "triggerall": [
+              "numhelper(690) = 0",
+              "p2statetype != a",
+              "var(4) = 1"
+            ],
+            "trigger1": [
+              "movecontact >= 1"
+            ],
+            "helpertype": [
+              "normal"
+            ],
+            "name": [
+              "\"short hop gatlings - cold down\""
+            ],
+            "id": [
+              "690"
+            ],
+            "pos": [
+              "0,0"
+            ],
+            "postype": [
+              "p1"
+            ],
+            "facing": [
+              "1"
+            ],
+            "stateno": [
+              "690"
+            ],
+            "keyctrl": [
+              "0"
+            ],
+            "ownpal": [
+              "1"
+            ],
+            "supermovetime": [
+              "0"
+            ],
+            "pausemovetime": [
+              "0"
+            ],
+            "size.xscale": [
+              "1"
+            ],
+            "size.yscale": [
+              "1"
+            ],
+            "ignorehitpause": [
+              "1"
+            ],
+            "persistent": [
+              "0"
+            ]
+          }
+        }
+      ],
+      "expectedRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "suppressPush": true,
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          }
+        }
+      },
+      "actualRuntime": {
+        "sourceAirPhysics": {
+          "confirmedAirHit": {
+            "unlessDown": true,
+            "vxMul": 0.8,
+            "vy": -1.5,
+            "once": true
+          },
+          "shortHopBlock": {
+            "helperId": 690,
+            "onContactGroundTarget": true
+          },
+          "suppressPush": true
+        }
+      },
+      "preservedVoyageCancelable": true,
+      "result": "PASS"
+    }
+  ],
+  "sourceFilesSha256": {
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\BoaHancock\\BoaHancock.cns": "cebe2dc6fa0229b34b41900b4bbbeb0468c1d93b3b06b99016d75e8c5eef5103",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue.cns": "d48aa0dd24d12bcb0b8876cab3bdaf461a75e2e82e3bf005ae4ff8b9cf0f3eff",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_EastBlue\\Luffy_EastBlue_Specials.cns": "12a4e7697ad8014ce56b0ae2df1bb4499b8ad73278d213234e4f116eba9aaed9",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2.cns": "41dc0a9b59ac7874daf4a368f7c1d783b8208511bb7014ce195ad2835af21914",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Luffy_v2\\Luffy_v2_Specials.cns": "a4ca8498f2a5147ad676a81625bbaf3dd30d08f1c8fe95f124374fe1778f8cd8",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji_EastBlue\\Sanji_EastBlue.cns": "f65ff9322ee7466a2a4541b82a3e27d06d2ef4993797f9b631980f04aeba3ad5",
+    "D:\\abap.ind\\OPFA-easy-20261202\\original\\chars\\Sanji\\Sanji.cns": "37abd2bf7bdf594e9cb2661d8409835ab9de9f558f434cc5d2d3ecf45b786456"
+  },
+  "inputs": {
+    "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\install-source-normals.mjs": "7b6072185ac6d5995a4133ff733a891eb6392f491c082e7bf8be31c9664a8c64",
+    "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\installer-model-check.json": "ae20b2559fd7df30c2b3fbc499b3e3609f9516c324340c34879a95dcb2b8f825"
+  },
+  "limits": [
+    "Static source-to-installed-model comparison; does not prove native tick order, collision push, replay, browser or iOS acceptance.",
+    "Hancock state202 atlas/move is supplied but not reachable through this installer; its previous-state movement remains uninstalled.",
+    "Already-shipped Voyage cancelable=true is retained only on Luffy-v2 and Sanji source600/610 plus short variants. Named special/super source mapping is still incomplete; this is compatibility access, not full source equivalence.",
+    "Source state headers, power gain, MoveType idle thresholds, sounds, Explod helpers and palette effects are retained as evidence rather than claimed fully equivalent runtime mechanics."
+  ]
+}

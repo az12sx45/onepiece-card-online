@@ -1,0 +1,36 @@
+Source physics audit: PASS_SOURCE_TO_INSTALLED_MODEL_PHYSICS
+Checked 26 installed states, 5 profiles. Original controller line references below.
+Raw source Y is negative upward; target engine is responsible for conversion.
+
+BoaHancock 200 | BoaHancock.cns:562 physics lines 594,598 | {"voyageVelocity":[[6,2.5]],"voyageDrag":0.85,"voyageDragFrom":7}
+BoaHancock 201 | BoaHancock.cns:714 physics lines 734 | {"voyageSteps":[[0,12],[3,12]]}
+Luffy_EastBlue 200 | Luffy_EastBlue.cns:749 physics lines none | {}
+Luffy_EastBlue 201 | Luffy_EastBlue.cns:841 physics lines none | {}
+Luffy_EastBlue 600 | Luffy_EastBlue.cns:2106 physics lines 2115,2122,2131,2209 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"initialOffsetWhenPreviousSourceState":{"state":3111,"y":-50},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true}}}
+Luffy_EastBlue 601 | Luffy_EastBlue.cns:2267 physics lines 2277,2286,2366 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true}}}
+Luffy_EastBlue 610 | Luffy_EastBlue.cns:2424 physics lines 2433,2440,2449,2459,2536 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-2,"once":true},"initialOffsetWhenPreviousSourceState":{"state":3111,"y":-50},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Luffy_EastBlue 620 | Luffy_EastBlue.cns:2577 physics lines 2587,2593,2602,2612,2682 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":false,"vxMul":0.8,"vy":-2,"once":true,"unlessPreviousSourceState":105},"initialWhenPreviousSourceState":{"state":105,"vx":-2,"vy":-4},"initialOffsetWhenPreviousSourceState":{"state":3111,"y":-50},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true}}}
+Luffy_EastBlue 1050 | Luffy_EastBlue_Specials.cns:605 physics lines 614,620,626 | {"sourceAirPhysics":{"initial":{"vxMul":0.6,"vy":-1.5}},"voyageGravity":{"start":0,"acceleration":0.15}}
+Luffy_v2 200 | Luffy_v2.cns:824 physics lines none | {}
+Luffy_v2 201 | Luffy_v2.cns:916 physics lines none | {}
+Luffy_v2 600 | Luffy_v2.cns:2181 physics lines 2190,2197,2206,2284 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"initialOffsetWhenPreviousSourceState":{"state":3111,"y":-50},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true}}}
+Luffy_v2 601 | Luffy_v2.cns:2343 physics lines 2353,2361,2440 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":false,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true}}}
+Luffy_v2 610 | Luffy_v2.cns:2500 physics lines 2509,2516,2525,2535,2612 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-2,"once":true},"initialOffsetWhenPreviousSourceState":{"state":3111,"y":-50},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Luffy_v2 620 | Luffy_v2.cns:2653 physics lines 2663,2669,2678,2688,2764 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":false,"vxMul":0.8,"vy":-2,"once":true,"unlessPreviousSourceState":105},"initialWhenPreviousSourceState":{"state":105,"vx":-2,"vy":-4},"initialOffsetWhenPreviousSourceState":{"state":3111,"y":-50},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true}}}
+Luffy_v2 1050 | Luffy_v2_Specials.cns:611 physics lines 620,626,632 | {"sourceAirPhysics":{"initial":{"vxMul":0.6,"vy":-1.5}},"voyageGravity":{"start":0,"acceleration":0.15}}
+Sanji_EastBlue 200 | Sanji_EastBlue.cns:1063 physics lines 1075 | {"voyageSteps":[[0,16]]}
+Sanji_EastBlue 201 | Sanji_EastBlue.cns:1174 physics lines 1184 | {"voyageVelocity":[[5,5]]}
+Sanji_EastBlue 600 | Sanji_EastBlue.cns:2504 physics lines 2516,2525,2534,2605 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Sanji_EastBlue 601 | Sanji_EastBlue.cns:2651 physics lines 2663,2672,2681,2751 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Sanji_EastBlue 610 | Sanji_EastBlue.cns:2790 physics lines 2802,2811,2820,2890 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Sanji 200 | Sanji.cns:1066 physics lines 1078 | {"voyageSteps":[[0,16]]}
+Sanji 201 | Sanji.cns:1178 physics lines 1188 | {"voyageVelocity":[[5,5]]}
+Sanji 600 | Sanji.cns:2918 physics lines 2930,2939,2948,3019 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Sanji 601 | Sanji.cns:3064 physics lines 3076,3085,3094,3164 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+Sanji 610 | Sanji.cns:3202 physics lines 3214,3223,3232,3302 | {"sourceAirPhysics":{"confirmedAirHit":{"unlessDown":true,"vxMul":0.8,"vy":-1.5,"once":true},"shortHopBlock":{"helperId":690,"onContactGroundTarget":true},"suppressPush":true}}
+
+Limits:
+Static source-to-installed-model comparison; does not prove native tick order, collision push, replay, browser or iOS acceptance.
+Hancock state202 atlas/move is supplied but not reachable through this installer; its previous-state movement remains uninstalled.
+Already-shipped Voyage cancelable=true is retained only on Luffy-v2 and Sanji source600/610 plus short variants. Named special/super source mapping is still incomplete; this is compatibility access, not full source equivalence.
+Source state headers, power gain, MoveType idle thresholds, sounds, Explod helpers and palette effects are retained as evidence rather than claimed fully equivalent runtime mechanics.

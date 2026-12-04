@@ -1,3 +1,4 @@
+import {combatMoveKey,guideMoveKey} from './combat-links.mjs';
 import {installSignatureEffects,installSignatureProjectileEnds} from './signature-effects.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
@@ -104,6 +105,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e","count":114,"pack":"one-piexel-848d-bb205d4e8450fd64","manifest":"09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92","count":114,"pack":"one-piexel-848d-df04861983a083e8","manifest":"c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174","count":114,"pack":"one-piexel-848d-da7173153e701232","manifest":"dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"bb442d9a0ab1aa4ea41dd030f938d8266fe06ea94db07d3215d9741f0f38a4a4","count":114,"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -403,11 +405,7 @@ function createTouchControls(root) {
     const variant = actor.y === 0 && definition.voyageUltimateInputs?.[dir];
     const base = definition.moves;
     const forms = actor.voyageForm && definition.voyageForm;
-    function moveFor(slot) {
-      if (!forms) return base[slot];
-      const key = (actor.voyageShortHop && forms.shortHopMoves?.[slot]) || forms.moves[slot];
-      return base[key || (slot==='team_call' ? slot : '')];
-    }
+    const moveFor = slot => base[combatMoveKey(definition,actor,slot)];
     const useSuper = !variant && directional && !!moveFor('ultimate2');
     const slot = variant || (useSuper?'ultimate2':'ultimate');
     const move = moveFor(slot);
@@ -417,7 +415,7 @@ function createTouchControls(root) {
         ? '方向技：'+directions.map(n=>({'2':'下','4':'後','6':'前'}[n] || n)+'＋必殺').join('、')
         : '這個角色版本目前沒有收錄此必殺技。'};
     }
-    const label = variant ? (slot==='team_call'?'搭檔':slot==='ultimate2'?'超必':'必殺') : (useSuper?'超必':'必殺');
+    const label = slot==='stanceSwitch' && !actor.voyageGearActive ? (forms?'退形':'變身') : variant ? (slot==='team_call'?'搭檔':slot==='ultimate2'?'超必':'必殺') : (useSuper?'超必':'必殺');
     let reason = '';
     if (move.cost && !(state.training && state.fullMeter!==false) && actor.meter<move.cost)
       reason = move.name+'需要 '+move.cost+' 氣力，目前 '+actor.meter+'。';
@@ -627,8 +625,8 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-bb205d4e8450fd64' ||
-      currentManifest.selfHost.manifestSha256 !== '09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a' ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-5c0f360f10a83772' ||
+      currentManifest.selfHost.manifestSha256 !== 'e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7' ||
       await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
@@ -707,9 +705,13 @@ async function initialize() {
     quickGrid.replaceChildren();
     gridAvailable = !!fighter.moves.lightFwd;
     if (!gridAvailable) return;
-    if (fighter.voyageSignature) {
-      const sig=fighter.voyageSignature;
-      quickGrid.createCaption().textContent='下＋必殺　'+sig.name+'　'+(sig.cost/100)+' 格氣';
+    const stateName=actor?.voyageForm ? fighter.voyageForm?.name : actor?.voyageGearActive ? '二檔' : '';
+    const sigMove=fighter.moves[combatMoveKey(fighter,actor,fighter.voyageUltimateInputs?.[2] || 'ultimate')];
+    if (stateName || fighter.voyageSignature) {
+      const caption=[];
+      if(stateName)caption.push('目前型態　'+stateName);
+      if(fighter.voyageSignature && sigMove)caption.push('下＋必殺　'+sigMove.name+'　'+(sigMove.cost/100)+' 格氣');
+      quickGrid.createCaption().textContent=caption.join('　／　');
     }
     const head = quickGrid.createTHead().insertRow();
     for (const label of ['方向','普攻','重擊','招式']) {
@@ -717,15 +719,13 @@ async function initialize() {
     }
     const body = quickGrid.createTBody();
     const form = actor?.voyageForm && fighter.voyageForm;
-    const names = form ? form.moves : {};
     for (const [direction,code,light,heavy,special] of [
       ['原地',5,'lightA','heavy','specialN'],['前',6,'lightFwd','heavyFwd','specialF'],
       ['後',4,'lightBack','heavyBack','specialB'],['下',2,'crouchLight','crouchHeavy','specialD']]) {
       const row = body.insertRow();
       const th = document.createElement('th'); th.scope='row'; th.textContent=direction; row.append(th);
       for (let slot of [light,(!form && fighter.voyageStrengths?.['ground'+code]) || heavy,special]) {
-        if (actor?.voyageGearActive) slot = fighter.voyageGear?.slots[slot] || slot;
-        const move = fighter.moves[names[slot] || slot];
+        const move = fighter.moves[combatMoveKey(fighter,actor,slot)];
         row.insertCell().textContent = move ? localized(move.name) : '—';
       }
     }
@@ -765,8 +765,11 @@ async function initialize() {
     selectedRadar.innerHTML = ranges ? radarMarkup([fighter.health,fighter.moves.lightA.hits[0].damage,fighter.walk,fighter.dash,fighter.back,fighter.jump[1]], ranges) : '';
     showGroundInputs(fighter,scene?.state?.fighters?.[0]);
     guideRows.replaceChildren();
+    const actor = scene?.state?.fighters?.[0];
+    const activeForm = actor?.voyageForm && fighter.voyageForm;
+    const currentKey = slot => combatMoveKey(fighter,actor,slot);
     for (const [slot, input] of Object.entries(moveInputs)) {
-      const move = fighter.moves[slot];
+      const move = fighter.moves[guideMoveKey(fighter,actor,slot)];
       if (!move) continue;
       const row = guideRows.insertRow();
       row.insertCell().textContent = display[move.name] || move.name;
@@ -775,22 +778,33 @@ async function initialize() {
     if (fighter.id.startsWith('opfa-')) {
       const label = (slot) => moveInputs[slot] || ({crouchHeavyFwd:'斜前下＋重擊'}[slot]) || slot;
       const dir = {'1':'斜後下','2':'下','3':'斜前下','4':'後','6':'前'};
-      const extra = [...(fighter.voyageGuide || [])];
+      const extra = (fighter.voyageGuide || []).filter(([title])=>{
+        if (!activeForm) return true;
+        const key=Object.keys(fighter.moves).find(k=>fighter.moves[k].name===title);
+        return !key || fighter.moves[currentKey(key)]?.name===title;
+      });
       for (const [key,slot] of Object.entries(fighter.voyageUltimateInputs || {})) {
-        const move = fighter.moves[slot];
+        const move = fighter.moves[currentKey(slot)];
+        if (!move) continue;
         const meter = move.cost ? '，需 '+move.cost+' 氣力' : '';
         const ally = slot==='team_call' && practiceRoster.find(row=>row.id===fighter.voyageCrew?.ally);
         const title = ally ? move.name+'・搭檔 '+ally.name : move.name;
         const condition = ally ? '；搭檔可出場，首擊命中後接續。' : '';
         extra.push([title,'地面'+dir[key]+'＋必殺'+meter+condition]);
       }
-      for (const [cmd,slot] of Object.entries(fighter.voyageStrengths || {}))
+      for (const [cmd,slot] of Object.entries(!activeForm && fighter.voyageStrengths || {}))
         extra.push([fighter.moves[slot].name,(cmd.startsWith('air')?'空中':'地面')+dir[cmd.slice(-1)]+'＋重擊']);
-      for (const [button,route] of Object.entries(fighter.voyageRunningAttacks || {}))
+      for (const [button,route] of Object.entries(!activeForm && fighter.voyageRunningAttacks || {}))
         extra.push([fighter.moves[route.slot].name,'連推兩次前方向，衝刺'+(route.after?'滿 '+route.after+' 幀後':'中')+'按'+(button==='light'?'普攻':'重擊')]);
-      for (const [slot,key] of Object.entries(fighter.voyageForm?.moves || {}))
-        extra.push([fighter.moves[key].name,fighter.voyageForm.name+'型態・'+label(slot)]);
-      for (const move of Object.values(fighter.moves)) {
+      if(!activeForm && !actor?.voyageGearActive) {
+        for (const [slot,key] of Object.entries(fighter.voyageForm?.moves || {}))
+          if (moveInputs[slot] && key!==slot) extra.push([fighter.moves[key].name,fighter.voyageForm.name+'型態・'+label(slot)]);
+      }
+      const activeMoves=activeForm
+        ? [...new Set(Object.values({...activeForm.moves,...(actor.voyageShortHop && activeForm.shortHopMoves)}))].map(key=>fighter.moves[key])
+        : Object.entries(fighter.moves).filter(([key])=>!key.startsWith('form_') &&
+          (!actor?.voyageGearActive || currentKey(key)===key)).map(([,m])=>m);
+      for (const move of activeMoves) {
         const hold = move.voyageHold;
         if (hold && hold.tap !== hold.strong) {
           const btn = {16:'普攻',32:'重擊',64:'招式'}[hold.button];
@@ -802,10 +816,17 @@ async function initialize() {
         for (const [slot,key] of Object.entries(move.voyageFollow?.inputs || {}))
           extra.push([fighter.moves[key].name,move.name+'命中後＋'+label(slot)]);
         for (const route of move.voyageCancels || [])
-          extra.push([fighter.moves[route.to].name,move.name+(route.hitOnly?'命中':'命中或被擋')+'後＋'+label(route.input)]);
+          if ((!route.baseFormOnly || !activeForm) && (!route.requiresSecondGear || actor?.voyageGearActive) && fighter.moves[currentKey(route.to)])
+            extra.push([fighter.moves[currentKey(route.to)].name,move.name+(route.hitOnly?'命中':'命中或被擋')+'後＋'+label(route.input)]);
+        for (const [slot,route] of Object.entries(move.voyageFreeInputs || {}))
+          if (fighter.moves[currentKey(route[1])])
+            extra.push([fighter.moves[currentKey(route[1])].name,move.name+'出招後＋'+label(slot)]);
         if (move.voyageJumpConfirm) extra.push([move.name+'・跳躍取消',(move.voyageJumpTargetAir?'擊飛對手':'命中')+'後按上或斜上']);
       }
-      if (!fighter.moves.airSpecial) extra.push([fighter.moves.airHeavy?.name || fighter.moves.airLight.name,'空中按招式，沒有對應的空中特技時使出']);
+      if (!fighter.moves[currentKey('airSpecial')]) {
+        const fallback=fighter.moves[currentKey('airHeavy')] || fighter.moves[currentKey('airLight')];
+        if (fallback) extra.push([fallback.name,'空中按招式，沒有對應的空中特技時使出']);
+      }
       const seen = new Set([...guideRows.rows].map(row=>JSON.stringify([...row.cells].map(cell=>cell.textContent))));
       for (const [name,input] of extra) {
         const key = JSON.stringify([name,input]);
@@ -955,7 +976,7 @@ async function initialize() {
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
       if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b')installSignatureEffects(app,practiceRoster);
-      if (manifest.selfHost.pack==='one-piexel-848d-bb205d4e8450fd64') installSignatureProjectileEnds(app,modules.characters.i);
+      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
       const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
       touchControls.configure(side=>{
         const scene=app.current ?? app.scene;
@@ -979,8 +1000,7 @@ async function initialize() {
           if (actor && state.phase==='fight' && actor.move) {
             if(actor.move!==previousMove || actor.t<lastTick){
               const fighter=rosterById.get(actor.char);
-              const formMove=actor.voyageForm && fighter?.voyageForm?.moves[actor.move];
-              const move=fighter?.moves[formMove || actor.move];
+              const move=fighter?.moves[combatMoveKey(fighter,actor,actor.move) || actor.move];
               if(move){readout.textContent=localized(move.name); until=now+850;}
             }
             lastTick=actor.t;

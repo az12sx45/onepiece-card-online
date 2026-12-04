@@ -1,0 +1,490 @@
+{
+  "status": "PASS_MODEL_INSTALLER",
+  "installed": [
+    {
+      "id": "opfa-boahancock",
+      "sourceStates": [
+        200,
+        201
+      ],
+      "ground": {
+        "from": 200,
+        "to": 201,
+        "firstTick": 6,
+        "contactMode": "contactEquals1"
+      },
+      "airRuntimeRequired": false
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610,
+        620,
+        1050
+      ],
+      "ground": {
+        "from": 200,
+        "to": 201,
+        "firstTick": 6,
+        "contactMode": "contact"
+      },
+      "airRuntimeRequired": true
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610,
+        620,
+        1050
+      ],
+      "ground": {
+        "from": 200,
+        "to": 201,
+        "firstTick": 6,
+        "contactMode": "contact"
+      },
+      "airRuntimeRequired": true
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610
+      ],
+      "ground": {
+        "from": 200,
+        "to": 201,
+        "firstTick": 6,
+        "contactMode": "none"
+      },
+      "airRuntimeRequired": true
+    },
+    {
+      "id": "opfa-sanji",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610
+      ],
+      "ground": {
+        "from": 200,
+        "to": 201,
+        "firstTick": 6,
+        "contactMode": "contactEquals1"
+      },
+      "airRuntimeRequired": true
+    }
+  ],
+  "removedInventedStandingLinks": [],
+  "fallbackFrames": 0,
+  "original53Unchanged": true,
+  "cases": [
+    {
+      "id": "opfa-boahancock",
+      "sourceStates": [
+        200,
+        201,
+        202
+      ],
+      "shortHopTargets": 0,
+      "runtimePhysics": {
+        "200": {
+          "voyageVelocity": [
+            [
+              6,
+              2.5
+            ]
+          ],
+          "voyageDrag": 0.85,
+          "voyageDragFrom": 7
+        },
+        "201": {
+          "voyageSteps": [
+            [
+              0,
+              12
+            ],
+            [
+              3,
+              12
+            ]
+          ]
+        },
+        "202": {}
+      }
+    },
+    {
+      "id": "opfa-luffy-eastblue",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610,
+        620,
+        1050
+      ],
+      "shortHopTargets": 7,
+      "runtimePhysics": {
+        "200": {},
+        "201": {},
+        "600": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "initialOffsetWhenPreviousSourceState": {
+              "state": 3111,
+              "y": -50
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            }
+          }
+        },
+        "601": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            }
+          }
+        },
+        "610": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -2,
+              "once": true
+            },
+            "initialOffsetWhenPreviousSourceState": {
+              "state": 3111,
+              "y": -50
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          }
+        },
+        "620": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": false,
+              "vxMul": 0.8,
+              "vy": -2,
+              "once": true,
+              "unlessPreviousSourceState": 105
+            },
+            "initialWhenPreviousSourceState": {
+              "state": 105,
+              "vx": -2,
+              "vy": -4
+            },
+            "initialOffsetWhenPreviousSourceState": {
+              "state": 3111,
+              "y": -50
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            }
+          }
+        },
+        "1050": {
+          "sourceAirPhysics": {
+            "initial": {
+              "vxMul": 0.6,
+              "vy": -1.5
+            }
+          },
+          "voyageGravity": {
+            "start": 0,
+            "acceleration": 0.15
+          }
+        }
+      }
+    },
+    {
+      "id": "opfa-luffy-v2",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610,
+        620,
+        1050
+      ],
+      "shortHopTargets": 7,
+      "runtimePhysics": {
+        "200": {},
+        "201": {},
+        "600": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "initialOffsetWhenPreviousSourceState": {
+              "state": 3111,
+              "y": -50
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            }
+          },
+          "cancelable": true
+        },
+        "601": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": false,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            }
+          }
+        },
+        "610": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -2,
+              "once": true
+            },
+            "initialOffsetWhenPreviousSourceState": {
+              "state": 3111,
+              "y": -50
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          },
+          "cancelable": true
+        },
+        "620": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": false,
+              "vxMul": 0.8,
+              "vy": -2,
+              "once": true,
+              "unlessPreviousSourceState": 105
+            },
+            "initialWhenPreviousSourceState": {
+              "state": 105,
+              "vx": -2,
+              "vy": -4
+            },
+            "initialOffsetWhenPreviousSourceState": {
+              "state": 3111,
+              "y": -50
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            }
+          }
+        },
+        "1050": {
+          "sourceAirPhysics": {
+            "initial": {
+              "vxMul": 0.6,
+              "vy": -1.5
+            }
+          },
+          "voyageGravity": {
+            "start": 0,
+            "acceleration": 0.15
+          }
+        }
+      }
+    },
+    {
+      "id": "opfa-sanji-eastblue",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610
+      ],
+      "shortHopTargets": 5,
+      "runtimePhysics": {
+        "200": {
+          "voyageSteps": [
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        "201": {
+          "voyageVelocity": [
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "600": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          }
+        },
+        "601": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          }
+        },
+        "610": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          }
+        }
+      }
+    },
+    {
+      "id": "opfa-sanji",
+      "sourceStates": [
+        200,
+        201,
+        600,
+        601,
+        610
+      ],
+      "shortHopTargets": 5,
+      "runtimePhysics": {
+        "200": {
+          "voyageSteps": [
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        "201": {
+          "voyageVelocity": [
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "600": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          },
+          "cancelable": true
+        },
+        "601": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          }
+        },
+        "610": {
+          "sourceAirPhysics": {
+            "confirmedAirHit": {
+              "unlessDown": true,
+              "vxMul": 0.8,
+              "vy": -1.5,
+              "once": true
+            },
+            "shortHopBlock": {
+              "helperId": 690,
+              "onContactGroundTarget": true
+            },
+            "suppressPush": true
+          },
+          "cancelable": true
+        }
+      }
+    }
+  ]
+}

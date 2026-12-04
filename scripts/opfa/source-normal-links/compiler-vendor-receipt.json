@@ -1,0 +1,125 @@
+{
+  "status": "EXACT_HASH_VERIFIED_SOURCE_COPY",
+  "files": [
+    {
+      "module": "armored_captain",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\armored_captain.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\armored_captain.py",
+      "sha256": "e4acc144456696cfef7394cf9778e1ce18288e4fe130f46167832e791919f845",
+      "bytes": 11320
+    },
+    {
+      "module": "attached_strike",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\attached_strike.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\attached_strike.py",
+      "sha256": "01da2fef8c23118721f8718ad8f913bcafd058809152540b7bd5f4ed0f4e72fd",
+      "bytes": 4112
+    },
+    {
+      "module": "build_body_pack",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\build_body_pack.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\build_body_pack.py",
+      "sha256": "0039efab5eeec4a323a7043ba77c0c0b29e7ed84ab431719952d2d67a55f66c9",
+      "bytes": 30513
+    },
+    {
+      "module": "captain_editions",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\captain_editions.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\captain_editions.py",
+      "sha256": "8f6901f5acec018d6fb9bb6e888ef577754a2c9a97f8497a09aa1ad98a67aa18",
+      "bytes": 6293
+    },
+    {
+      "module": "contact_routes",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\contact_routes.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\contact_routes.py",
+      "sha256": "0ef93ca03323be9a7cbbe6f465120939996876ec9f60fef2c4da6318f68f669e",
+      "bytes": 11427
+    },
+    {
+      "module": "crew_attacks",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\crew_attacks.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\crew_attacks.py",
+      "sha256": "adac8da1f34200343ac7d4b6a1c65951125512d402c9d245109436d5dd066b18",
+      "bytes": 15253
+    },
+    {
+      "module": "east_blue",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\east_blue.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\east_blue.py",
+      "sha256": "049768d9c3921c9723f1c7871f097539d7ac0a906110a741a6dcdf0d2da781f9",
+      "bytes": 11560
+    },
+    {
+      "module": "fighter_proportions",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\fighter_proportions.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\fighter_proportions.py",
+      "sha256": "bcda60d6dcd762d03c879488d959648976fbba2189101af64b79832d5cccc5ac",
+      "bytes": 7239
+    },
+    {
+      "module": "forms",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\forms.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\forms.py",
+      "sha256": "cf6dd8d73d51bee2c662ba063fbbe7b0a503af7a63eb2f597de600778f62f096",
+      "bytes": 6488
+    },
+    {
+      "module": "ground_specials",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\ground_specials.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\ground_specials.py",
+      "sha256": "0b7448d5014753eca1b29f4bba737e6e9f27ca9e7ce0fb71e5c53d6792445d7c",
+      "bytes": 3395
+    },
+    {
+      "module": "held_strikes",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\held_strikes.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\held_strikes.py",
+      "sha256": "8aa6cf8977bffda07a0a9d18ab227eee4c6997c033b989e8909211a5b218ac3b",
+      "bytes": 15790
+    },
+    {
+      "module": "running_attacks",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\running_attacks.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\running_attacks.py",
+      "sha256": "72f03b6dacc8bc78ad72caec57dd226f1af3dc3941a9f71133ffb28c7ad06d6f",
+      "bytes": 2324
+    },
+    {
+      "module": "source_melee",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\source_melee.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\source_melee.py",
+      "sha256": "55835b06bb0c6bb189a40f8f16518e5392b292f02504f38f0150ccce511d9946",
+      "bytes": 15499
+    },
+    {
+      "module": "stretch_punch",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\stretch_punch.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\stretch_punch.py",
+      "sha256": "0083b6d02a591ae04461b64590ca7fe61f8cb0538741c799fb4df7ac5105d35f",
+      "bytes": 3950
+    },
+    {
+      "module": "surge_and_sword",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\surge_and_sword.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\surge_and_sword.py",
+      "sha256": "a9c68e6d02d60b2f77252f32afb521332bdb6a272460f362979bcd338abb43a2",
+      "bytes": 6814
+    },
+    {
+      "module": "three_strengths",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\three_strengths.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\three_strengths.py",
+      "sha256": "b433c8edc4096a9f3ef4bec2f27920f257796e234344091dc49c1a7fb980eca6",
+      "bytes": 3241
+    },
+    {
+      "module": "voyage_editions",
+      "sourceOriginal": "D:\\Codex_Release_Worktrees\\board-opfa-fighters-20261203\\scripts\\opfa\\voyage_editions.py",
+      "vendored": "D:\\Codex_Release_Worktrees\\board-combo-resume-20261204\\scripts\\opfa\\source-normal-links\\compiler\\voyage_editions.py",
+      "sha256": "597648af260495f0e444d73aab5a6315312d35cec72c9b34dd05b44cdb62ec35",
+      "bytes": 15857
+    }
+  ],
+  "noBytecodeOrQaOutputCopied": true
+}
