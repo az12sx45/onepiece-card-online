@@ -2856,3 +2856,8 @@ scripts/opfa/signature-finisher-designs.json 記錄角色版本、來源 DEF、�
 - scripts/opfa/build-source-contact-pack.mjs、merge-source-atlases.py：以正式bb205逐檔雜湊驗證後建新不可變包；保留原atlas像素。
 - scripts/opfa/check-contact-inputs.mjs、check-active-form-guide.mjs、check-source-form-branches.mjs：實引擎輸入與指南回歸；實體手機驗收另列。
 - config/board-fighting-*-opfa-u24.json：db5舊賽事所需的bb205固定來源。
+
+
+### 2026-12-04 格鬥操作面板
+
+public/board-fighting/bootstrap.js 負責觸控鍵與招式表；public/board-fighting/combat-links.mjs 解析型態可用招式。tests/board-fighting-touch-controls.test.mjs 檢查按住方向時換邊和變身後的輸入。scripts/opfa/check-active-form-guide.mjs 將追加提示與當前資源包內的出招幀對照。

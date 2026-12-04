@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { combatMoveKey } from '../public/board-fighting/combat-links.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
@@ -32,6 +33,7 @@ function harness(options={}) {
   const request={protocol:1,eventId:'test-event',matchId:'test-match',nonce:'0123456789abcdef0123456789abcdef',role:options.role??'host',mode:options.mode??'versusCpu'};
   window.__qaHost={request};
   window.__qaRoomUpdates=[];
+  window.combatMoveKey=combatMoveKey;
   const install=window.eval(`(function(){const host=window.__qaHost;let request=host.request;let pendingRoomCode=null;let touchControls;let releasingInputs=false;let session={releaseInputs(){},updateRoom(code){window.__qaRoomUpdates.push(code);}};
     ${section('function keyData(', 'function close(')}
     ${section("window.addEventListener('blur',", "window.addEventListener('po-fighting-room-update',")}
@@ -239,4 +241,34 @@ test('neutral unavailable, low meter, down finisher and missing grapple have spe
     f.dispatch(f.button('KeyG'),'pointerdown',5);
     assert.match(hint.textContent,/沒有收錄此必殺技/);assert.equal(f.active.size,0);
   } finally {f.dispose();}
+});
+
+test('held direction and throw availability follow the active form and facing without another stick event',async()=>{
+  const f=harness();
+  try {
+    const definition={id:'opfa-test',moves:{ultimate:{},throw:{},team_call:{name:'搭檔'},form_finish:{}},
+      voyageForm:{moves:{ultimate:'form_finish'}},voyageCrew:{baseOnly:true},
+      voyageUltimateInputs:{2:'ultimate',6:'team_call'}};
+    const actor={facing:1,y:0,meter:200,voyageReserveHP:100};
+    f.handle.controls.configure(()=>({actor,definition,state:{}}));
+    f.handle.controls.setPhase('fight');
+    f.dispatch(f.sticks[0],'pointerdown',1,120,260);
+    assert.equal(f.button('KeyG').textContent,'搭檔');
+    actor.voyageForm=true;
+    actor.facing=-1;
+    await new Promise(resolve=>f.window.setTimeout(resolve,180));
+    assert.equal(f.button('KeyG').textContent,'必殺');
+    assert.equal(f.button('KeyF').textContent,'無投技');
+    f.dispatch(f.button('KeyF'),'pointerdown',2);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    assert.match(f.document.getElementById('touch-move-hint').textContent,/目前型態/);
+    actor.facing=1;
+    f.dispatch(f.button('KeyG'),'pointerdown',3);
+    assert.match(f.document.getElementById('touch-move-hint').textContent,/回到基本型態/);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.handle.releaseInputs();
+    actor.voyageForm=false;
+    f.dispatch(f.button('KeyF'),'pointerdown',4);
+    assert.deepEqual(sorted(f.active),['KeyF']);
+  } finally { f.dispose(); }
 });

@@ -74,6 +74,13 @@ for(const id of ['opfa-sengoku','opfa-jabura','opfa-kaku']){
   }
   for(const slot of ['throw','throwBack','ultimate2'])if(!effective[slot]&&fighter.moves[slot])check(!rendered.rows.some(([name])=>name===fighter.moves[slot].name),id+' advertises unavailable base '+slot);
   if(fighter.voyageCrew?.baseOnly)check(!rendered.rows.some(([name])=>name.startsWith(fighter.moves.team_call.name+'・搭檔 ')),id+' advertises base-only team call while transformed');
+  for (const key of Object.values(effective)) {
+   const move=fighter.moves[key];
+   for (const [input,[tick,target]] of Object.entries(move.voyageFreeInputs||{})) {
+    const next=fighter.moves[combatMoveKey(fighter,actor,target)];
+    if (next && tick>0) check(rendered.rows.some(([name,command])=>name===next.name && command.includes(move.name+'出招滿 '+tick+' 幀再按')),id+' missing timed follow-up '+input);
+   }
+  }
   cases.push({id,shortHop,effective,missing,crewBaseOnly:!!fighter.voyageCrew?.baseOnly,rendered});
  }
  for(const side of [0,1])for(const slot of ['lightA','heavy','specialN','specialF','specialD','specialB','ultimate','team_call'])formReplays.push(formReplay(fighter,side,slot));

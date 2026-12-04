@@ -105,6 +105,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e","count":114,"pack":"one-piexel-848d-bb205d4e8450fd64","manifest":"09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92","count":114,"pack":"one-piexel-848d-df04861983a083e8","manifest":"c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"d18b5ab1e0fb7f15b8ae7033308a4f8e32f6a7d7072206b40718c0ac60c1e174","count":114,"pack":"one-piexel-848d-da7173153e701232","manifest":"dda1d1657b065fbea49c24e42ef8190ed8f689020ac83075bc6a7d8ce7e08e92","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -410,7 +411,10 @@ function createTouchControls(root) {
     const slot = variant || (useSuper?'ultimate2':'ultimate');
     const move = moveFor(slot);
     if (!move) {
-      const directions = Object.keys(definition.voyageUltimateInputs || {});
+      if (slot === 'team_call' && forms && definition.voyageCrew?.baseOnly)
+        return {label:'搭檔',hint:'請先回到基本型態，再呼叫搭檔。'};
+      const directions = Object.entries(definition.voyageUltimateInputs || {})
+        .filter(([,key]) => moveFor(key)).map(([direction]) => direction);
       return {label:directions.length?'方向技':'未收錄',hint:directions.length
         ? '方向技：'+directions.map(n=>({'2':'下','4':'後','6':'前'}[n] || n)+'＋必殺').join('、')
         : '這個角色版本目前沒有收錄此必殺技。'};
@@ -425,13 +429,20 @@ function createTouchControls(root) {
       reason = actor.voyageReserveHP<=0?'搭檔體力不足。':'請先回到基本型態，再呼叫搭檔。';
     return {super:useSuper,label,hint:reason};
   }
+  function hasThrow(ctx) {
+    if (!ctx?.definition?.id.startsWith('opfa-')) return true;
+    const {definition,actor} = ctx;
+    const slots = ['throw','throwBack'];
+    if (!actor.voyageForm) slots.push(...Object.values(definition.voyageGrabInputs || {}));
+    return slots.some(slot => definition.moves[combatMoveKey(definition,actor,slot)]);
+  }
   function refreshLabels() {
     for (const [index,stick] of sticks.entries()) {
       const command = finisher(stick);
-      stick.finisher.textContent = command.label;
-      const ctx = readFighter(index);
-      const grab = stick.element.closest('[data-control-side]').querySelector('.throw');
-      if (grab) grab.textContent = ctx?.definition?.id.startsWith('opfa-') && !ctx.definition.moves.throw ? '無投技' : '投技';
+      if (stick.finisher.textContent !== command.label) stick.finisher.textContent = command.label;
+      const grab = stick.grab;
+      const label = hasThrow(readFighter(index)) ? '投技' : '無投技';
+      if (grab && grab.textContent !== label) grab.textContent = label;
     }
   }
   const isHeldByOther = (code, pointerId) => [...pointers.entries()].some(([id, pointer]) => id !== pointerId && pointer.codes.has(code));
@@ -483,6 +494,7 @@ function createTouchControls(root) {
   }
   root.querySelectorAll('[data-joystick]').forEach(element => {
     const stick = { element, thumb:element.querySelector('.joystick-thumb'), finisher:element.closest('[data-control-side]').querySelector('[data-super-code]'), pointerId:null };
+    stick.grab = element.closest('[data-control-side]').querySelector('.throw');
     sticks.push(stick);
     function move(event) {
       if (stick.pointerId !== event.pointerId) return;
@@ -521,8 +533,8 @@ function createTouchControls(root) {
       } else if (button.classList.contains('throw')) {
         const side = button.closest('[data-control-side]').dataset.controlSide === 'p2' ? 1 : 0;
         const ctx = readFighter(side);
-        if (ctx?.definition?.id.startsWith('opfa-') && !ctx.definition.moves.throw) {
-          showHint('這個角色版本目前沒有收錄投技。');
+        if (!hasThrow(ctx)) {
+          showHint(ctx.actor.voyageForm ? '目前型態沒有投技。' : '這個角色版本目前沒有收錄投技。');
           return;
         }
       }
@@ -535,11 +547,16 @@ function createTouchControls(root) {
   // also handles older WebViews that revoke capture while changing app focus.
   for (const type of ['pointerup','pointercancel']) on(window,type,event => releasePointer(event.pointerId));
   on(document,'visibilitychange',() => { if (document.hidden) releaseInputs(); });
+  let labelTimer;
   function setPhase(phase) {
+    clearInterval(labelTimer);
     releaseAll();
     document.body.dataset.fightingPhase = phase;
     if (hint) hint.hidden = true;
     refreshLabels();
+    // The actor can change form or cross sides while the stick is stationary.
+    if (phase === 'fight' && !root.hidden)
+      labelTimer = setInterval(() => { if (!document.hidden) refreshLabels(); }, 125);
   }
   const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
   const playable = host?.request?.role !== 'spectator' && host?.request?.mode !== 'cpuVsCpu';
@@ -550,7 +567,7 @@ function createTouchControls(root) {
     readFighter = getFighter;
     bindings = keys;
     refreshLabels();
-  }, dispose() { if (disposed) return; releaseAll(); disposed=true; clearTimeout(hintTimer); removers.forEach(remove=>remove()); } };
+  }, dispose() { if (disposed) return; releaseAll(); disposed=true; clearInterval(labelTimer); clearTimeout(hintTimer); removers.forEach(remove=>remove()); } };
 }
 function fitViewport() {
   const viewport = window.visualViewport;
@@ -792,6 +809,13 @@ async function initialize() {
         const condition = ally ? '；搭檔可出場，首擊命中後接續。' : '';
         extra.push([title,'地面'+dir[key]+'＋必殺'+meter+condition]);
       }
+      if (!activeForm && fighter.voyageGrabInputs) {
+        for (const [direction,slot] of Object.entries(fighter.voyageGrabInputs)) {
+          const move=fighter.moves[currentKey(slot)];
+          if (move && (direction==='forward' || direction==='back'))
+            extra.push([move.name,direction==='back'?'近身・斜後下＋投技':'近身・下＋投技']);
+        }
+      }
       for (const [cmd,slot] of Object.entries(!activeForm && fighter.voyageStrengths || {}))
         extra.push([fighter.moves[slot].name,(cmd.startsWith('air')?'空中':'地面')+dir[cmd.slice(-1)]+'＋重擊']);
       for (const [button,route] of Object.entries(!activeForm && fighter.voyageRunningAttacks || {}))
@@ -817,10 +841,10 @@ async function initialize() {
           extra.push([fighter.moves[key].name,move.name+'命中後＋'+label(slot)]);
         for (const route of move.voyageCancels || [])
           if ((!route.baseFormOnly || !activeForm) && (!route.requiresSecondGear || actor?.voyageGearActive) && fighter.moves[currentKey(route.to)])
-            extra.push([fighter.moves[currentKey(route.to)].name,move.name+(route.hitOnly?'命中':'命中或被擋')+'後＋'+label(route.input)]);
+            extra.push([fighter.moves[currentKey(route.to)].name,move.name+(route.hitOnly?'命中':'命中或被擋')+'後'+(route.firstTick?'（動作滿 '+route.firstTick+' 幀）':'')+'再按'+label(route.input)]);
         for (const [slot,route] of Object.entries(move.voyageFreeInputs || {}))
           if (fighter.moves[currentKey(route[1])])
-            extra.push([fighter.moves[currentKey(route[1])].name,move.name+'出招後＋'+label(slot)]);
+            extra.push([fighter.moves[currentKey(route[1])].name,move.name+'出招'+(route[0]?'滿 '+route[0]+' 幀':'後')+'再按'+label(slot)]);
         if (move.voyageJumpConfirm) extra.push([move.name+'・跳躍取消',(move.voyageJumpTargetAir?'擊飛對手':'命中')+'後按上或斜上']);
       }
       if (!fighter.moves[currentKey('airSpecial')]) {
