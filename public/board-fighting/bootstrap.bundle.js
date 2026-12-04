@@ -53,6 +53,44 @@
       return (file == null ? void 0 : file.sha256) === pin.sha256 && file.bytes === pin.bytes && file.contentType === "image/png";
     }).map(([name]) => name);
   }
+  function createFrameTint(signal) {
+    let surface, context, retryAfter = 0;
+    function release2() {
+      if (surface) {
+        surface.width = 0;
+        surface.height = 0;
+      }
+      surface = context = void 0;
+    }
+    signal.addEventListener("abort", release2, { once: true });
+    return function drawTint(target, image, color, sx, sy, w, h, dx, dy, opaque) {
+      var _a;
+      function plainFrame() {
+        if (opaque) target.drawImage(image, sx, sy, w, h, dx, dy, w, h);
+      }
+      if (signal.aborted || Date.now() < retryAfter) return plainFrame();
+      if (!surface) {
+        surface = document.createElement("canvas");
+        surface.width = w;
+        surface.height = h;
+        context = surface.getContext("2d");
+      }
+      if (!context || ((_a = context.isContextLost) == null ? void 0 : _a.call(context))) {
+        retryAfter = Date.now() + 2e3;
+        release2();
+        return plainFrame();
+      }
+      if (surface.width < w) surface.width = w;
+      if (surface.height < h) surface.height = h;
+      context.globalCompositeOperation = "source-over";
+      context.clearRect(0, 0, surface.width, surface.height);
+      context.drawImage(image, sx, sy, w, h, 0, 0, w, h);
+      context.globalCompositeOperation = "source-in";
+      context.fillStyle = color || "#000";
+      context.fillRect(0, 0, w, h);
+      target.drawImage(surface, 0, 0, w, h, dx, dy, w, h);
+    };
+  }
   function createRosterArt(signal) {
     const requests = /* @__PURE__ */ new WeakMap();
     const queue = [];
@@ -78,6 +116,7 @@
     signal.addEventListener("abort", clearPending, { once: true });
     return {
       shouldDefer: deferred,
+      drawTint: createFrameTint(signal),
       // The HTML practice picker supplies its own visible cards. Its underlying
       // canvas scene can keep ticking without fetching the hidden roster.
       setCovered(value) {
@@ -108,6 +147,14 @@
       if (pos < 0 || source.indexOf(before, pos + before.length) >= 0) throw Error("\u683C\u9B25\u89D2\u8272\u5716\u7247\u8F09\u5165\u5668\u7248\u672C\u4E0D\u7B26\u3002");
       source = source.slice(0, pos) + after + source.slice(pos + before.length);
     }
+    replaceOne(
+      "e.drawImage(_e(u,s.tint),d,f,p,m,-h,-g,p,m)",
+      "globalThis.__PO_ONE_PIEXEL__.rosterArt.drawTint(e,u.image,se[s.tint],d,f,p,m,-h,-g,v)"
+    );
+    replaceOne(
+      "getContext(`2d`,{willReadFrequently:!0});r.drawImage(e,0,0)",
+      "getContext(`2d`,{willReadFrequently:!0});if(!r||r.isContextLost?.()){n.width=n.height=0;return e}r.drawImage(e,0,0)"
+    );
     if (directCommon) {
       const direct = individualPngPaths(resources);
       replaceOne(
@@ -1643,6 +1690,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "43bbcc814b4d20b39a29545acb01875030449d2aa3de66402eab87eca3ea72a9", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -2266,7 +2314,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

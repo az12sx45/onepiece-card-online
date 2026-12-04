@@ -2885,3 +2885,8 @@ public/board-fighting/roster-art.mjs 將已驗證的 JS 對應至當次頁面的
 ### 2026-12-04　格鬥練習招式表
 
 public/board-fighting/combat-links.mjs 解析角色型態及中立普攻追加條件。public/board-fighting/bootstrap.js 負責顯示當下型態、每段操作與翻頁。tests/board-fighting-repeated-light.test.mjs 驗證連段順序、條件、缺失的招式與迴圈終止。
+
+
+### 2026-12-04　格鬥受擊閃色
+
+public/board-fighting/roster-art.mjs 處理已驗貼圖模組的影格閃色與暫存畫布生命週期。tests/board-fighting-frame-tint.test.mjs 核對裁切、貼圖座標、跨角色共用、釋放及畫布配置失敗時的行為。

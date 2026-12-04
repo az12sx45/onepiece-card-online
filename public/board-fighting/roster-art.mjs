@@ -32,6 +32,42 @@ export function individualPngPaths(resources) {
   }).map(([name])=>name);
 }
 
+// A hit flash needs only the visible animation frame. Reuse one surface for
+// both fighters so temporary pixel storage does not grow with sheet size or colors.
+function createFrameTint(signal) {
+  let surface, context, retryAfter = 0;
+  function release() {
+    if (surface) { surface.width = 0; surface.height = 0; }
+    surface = context = undefined;
+  }
+  signal.addEventListener('abort', release, {once:true});
+  return function drawTint(target, image, color, sx, sy, w, h, dx, dy, opaque) {
+    function plainFrame() {
+      if (opaque) target.drawImage(image,sx,sy,w,h,dx,dy,w,h);
+    }
+    if (signal.aborted || Date.now() < retryAfter) return plainFrame();
+    if (!surface) {
+      surface = document.createElement('canvas');
+      surface.width = w; surface.height = h;
+      context = surface.getContext('2d');
+    }
+    if (!context || context.isContextLost?.()) {
+      retryAfter = Date.now() + 2000;
+      release();
+      return plainFrame();
+    }
+    if (surface.width < w) surface.width = w;
+    if (surface.height < h) surface.height = h;
+    context.globalCompositeOperation = 'source-over';
+    context.clearRect(0,0,surface.width,surface.height);
+    context.drawImage(image,sx,sy,w,h,0,0,w,h);
+    context.globalCompositeOperation = 'source-in';
+    context.fillStyle = color || '#000';
+    context.fillRect(0,0,w,h);
+    target.drawImage(surface,0,0,w,h,dx,dy,w,h);
+  };
+}
+
 export function createRosterArt(signal) {
   const requests = new WeakMap();
   const queue = [];
@@ -60,6 +96,7 @@ export function createRosterArt(signal) {
   signal.addEventListener('abort',clearPending,{once:true});
   return {
     shouldDefer: deferred,
+    drawTint: createFrameTint(signal),
     // The HTML practice picker supplies its own visible cards. Its underlying
     // canvas scene can keep ticking without fetching the hidden roster.
     setCovered(value) {
@@ -92,6 +129,11 @@ export function patchRosterArtModule(source, resources, moduleUrl, directCommon 
     if (pos<0 || source.indexOf(before,pos+before.length)>=0) throw Error('格鬥角色圖片載入器版本不符。');
     source=source.slice(0,pos)+after+source.slice(pos+before.length);
   }
+  replaceOne('e.drawImage(_e(u,s.tint),d,f,p,m,-h,-g,p,m)',
+    'globalThis.__PO_ONE_PIEXEL__.rosterArt.drawTint(e,u.image,se[s.tint],d,f,p,m,-h,-g,v)');
+  // Alternate colors are optional when the browser declines the palette surface.
+  replaceOne('getContext(`2d`,{willReadFrequently:!0});r.drawImage(e,0,0)',
+    'getContext(`2d`,{willReadFrequently:!0});if(!r||r.isContextLost?.()){n.width=n.height=0;return e}r.drawImage(e,0,0)');
   if (directCommon) {
     // Use only manifest-pinned originals whose dimensions, alpha, visible RGB
     // and native canvas colors match the corresponding original atlas crop.

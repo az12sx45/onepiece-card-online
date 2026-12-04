@@ -10142,3 +10142,12 @@ QA在 D:/Codex_QA/board-fighting-lazy-cards-20261204/legacy-extension。首次�
 在 public/board-fighting/combat-links.mjs 依角色目前型態、招式的追加條件和輸入順序列出中立普攻。bootstrap.js 在原招式表每頁四列的版面顯示完整段數、命中或接觸條件，以及實際設定的最早追加幀。歷史 viewer b0d1a305 的賽事沿用原資源包。tests/board-fighting-repeated-light.test.mjs 涵蓋五段、揮空追加、型態限制與循環。
 
 本機 Chromium 鍵盤與 852×393 WebKit 觸控各用同一顆普攻鍵實打魯夫二檔至第五段，終擊命中。原型態顯示兩段，二檔顯示五段。場景固定陪練距離與氣力。四份 Node 套件共 27 項通過，隔離 npm start 最後五條 HTTP 路徑回 200。稀疏檢出初測缺既有檔案，補回同提交依賴後成功。另一次 provider 回 503，重啟測試後五條均通過。證據在 D:/Codex_QA/board-form-guide-inputs-20261204。實體手機及公開發布狀態另由正式通道核對。
+
+
+### 2026-12-04　修正格鬥途中受擊閃色停格
+
+舊版在 WebKit 的真人對原 CPU 場景中，若受擊圖層的大型 2D 畫布分配失敗，繪圖器會在 drawImage 拋錯，接下來的動畫幀沒有排入。測試用戰國對喬茲，把大型離屏畫布設為不可用，舊版停在第 153 個模擬更新。另一個允許分配的舊版樣本在 25 秒內要求九塊大型畫布，其尺寸按 RGBA 換算合計 97.3 MiB，這個數字並非手機實測 RSS。
+
+roster-art.mjs 對已驗雜湊的格鬥貼圖模組改用一塊暫存畫布，僅處理目前影格，不能配發時仍畫原角色。額外的替代色畫布若無法配發，就保留角色原配色。bootstrap.js 保存 771cba6c 舊賽事身分。角色資料、CPU、判定與計時規則均沿用原包。
+
+WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬更新；正常繪圖兩端各 12 組 RGBA 比對一致。66 項自動測試通過；隔離 npm start 五條 HTTP 路徑皆為 200。公開舊版另在單人進場後切為離線實測，人物與 CPU 仍能戰鬥。個別證據在 D:/Codex_QA/board-cpu-stall-20261204。沒有操作玩家的 iPhone 或私人對局。
