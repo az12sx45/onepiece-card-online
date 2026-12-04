@@ -62,9 +62,7 @@
     }
     signal.addEventListener("abort", clearPending, { once: true });
     return {
-      shouldDefer(id, key) {
-        return id !== "common" && menuKeys.has(key);
-      },
+      shouldDefer: deferred,
       // The HTML practice picker supplies its own visible cards. Its underlying
       // canvas scene can keep ticking without fetching the hidden roster.
       setCovered(value) {
@@ -74,7 +72,7 @@
       get(record, key, load) {
         var _a, _b;
         const current = record == null ? void 0 : record.images[key];
-        if (current || !record || signal.aborted || covered || !menuKeys.has(key)) return current;
+        if (current || !record || signal.aborted || covered || !deferred(record.manifest.id, key)) return current;
         const src = (_b = (_a = record.manifest.images) == null ? void 0 : _a[key]) == null ? void 0 : _b.src;
         if (!src) return;
         let states = requests.get(record);
@@ -89,11 +87,17 @@
       }
     };
   }
-  function patchRosterArtModule(source, resources, moduleUrl) {
+  function patchRosterArtModule(source, resources, moduleUrl, directCommon = false) {
     function replaceOne(before, after) {
       const pos = source.indexOf(before);
       if (pos < 0 || source.indexOf(before, pos + before.length) >= 0) throw Error("\u683C\u9B25\u89D2\u8272\u5716\u7247\u8F09\u5165\u5668\u7248\u672C\u4E0D\u7B26\u3002");
       source = source.slice(0, pos) + after + source.slice(pos + before.length);
+    }
+    if (directCommon) {
+      replaceOne(
+        "function A(e){let n=O,",
+        'function A(e){if(e==="sprites/common.png"||e==="sprites/profile-icons.png"||e==="sprites/wanted.png")return D(t(e));let n=O,'
+      );
     }
     replaceOne(
       "Object.entries(e.images??{}).filter(([e])=>!j.has(e))",
@@ -106,10 +110,32 @@
       return "from" + JSON.stringify(url);
     });
   }
-  var menuKeys, spritePath, spriteSha;
+  function useVerifiedImports(source, resources, moduleUrl) {
+    source = source.replace(/^const __vite__mapDeps=.*?m\.f=(\[[^\]]*\]).*?=>i\.map\(i=>d\[i\]\);/, (helper, list) => {
+      const paths = JSON.parse(list);
+      if (!paths.every((path2) => resources.files.has(path2) && path2.endsWith(".js"))) return helper;
+      return "const __vite__mapDeps=()=>[];";
+    });
+    return source.replace(/(["'`])(\.\/[A-Za-z0-9_.-]+\.js)\1/g, (_, quote, specifier) => {
+      const target = resources.resolve(new URL(specifier, moduleUrl).href);
+      if (!target.file.path.endsWith(".js")) throw Error("\u683C\u9B25\u6A21\u7D44\u8DEF\u5F91\u4E0D\u7B26\u3002");
+      return quote + target.url + quote;
+    });
+  }
+  function skipTitleDemo(source) {
+    const jobs = "let m=d(),h=e=>e.catch(e=>console.warn(e)),g=[a(),...e.map(e=>h(i(e.manifest,{sheet:!1}).then(()=>m.includes(e.id)?o(e.id,{urgent:!0,cutins:!1}).catch(()=>{}):void 0))),h(s(f))]";
+    const title = "y.go(n(y,new r(y)),!0),y.start(),s(u.mainMenu).catch(()=>{})";
+    for (const anchor of [jobs, title]) {
+      if (source.split(anchor).length !== 2) throw Error("\u683C\u9B25\u958B\u5834\u7248\u672C\u4E0D\u7B26\u3002");
+    }
+    return source.replace(jobs, "let g=[a(),...e.map(e=>i(e.manifest,{sheet:!1}))]").replace(title, "y.start()");
+  }
+  var menuKeys, commonMenuKeys, deferred, spritePath, spriteSha;
   var init_roster_art = __esm({
     "public/board-fighting/roster-art.mjs"() {
       menuKeys = /* @__PURE__ */ new Set(["face", "art", "portrait"]);
+      commonMenuKeys = /* @__PURE__ */ new Set(["profileIcons", "wanted"]);
+      deferred = (id, key) => id === "common" ? commonMenuKeys.has(key) : menuKeys.has(key);
       spritePath = "assets/sprites-DmqNRs57.js";
       spriteSha = "9773ee260c5e1dc4d4afbb9bb066ab133b51f8ed8180275a47494cf60173ff14";
     }
@@ -1526,6 +1552,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e", "count": 114, "pack": "one-piexel-848d-bb205d4e8450fd64", "manifest": "09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92", "count": 114, "pack": "one-piexel-848d-df04861983a083e8", "manifest": "c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -2121,7 +2148,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         abortController.signal.addEventListener("abort", () => viewportObserver.disconnect(), { once: true });
       }
       async function initialize() {
-        var _a3, _b, _c, _d, _e;
+        var _a3, _b, _c, _d, _e, _f;
         if (!host || host.protocol !== 1 || typeof host.postMessage !== "function") throw new Error("\u8ACB\u5F9E\u822A\u6D77\u9304\u7684\u683C\u9B25\u4E8B\u4EF6\u9032\u5165\u3002");
         request = host.request;
         if (!request || request.protocol !== 1 || !request.eventId || !request.matchId || !request.nonce) throw new Error("\u5C0D\u6230\u5834\u6B21\u8CC7\u8A0A\u4E0D\u5B8C\u6574\uFF0C\u8ACB\u8FD4\u56DE\u822A\u7A0B\u91CD\u8A66\u3002");
@@ -2146,7 +2173,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "43bbcc814b4d20b39a29545acb01875030449d2aa3de66402eab87eca3ea72a9" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-5c0f360f10a83772" || currentManifest.selfHost.manifestSha256 !== "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2287,7 +2314,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (button) showGuidePage(Number(guideDialog.dataset.page) + Number(button.dataset.delta));
         });
         function openGuide(fighter, opener, scene) {
-          var _a4, _b2, _c2, _d2, _e2, _f, _g;
+          var _a4, _b2, _c2, _d2, _e2, _f2, _g;
           if (!fighter || !guideDialog.hidden) return;
           guideOpener = opener;
           guideDialog.querySelector("h2").textContent = (((_a4 = manifest.fighters.find((row) => row.id === fighter.id)) == null ? void 0 : _a4.name) || fighter.name) + "\u30FB\u62DB\u5F0F\u8868";
@@ -2339,7 +2366,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             for (const [button, route] of Object.entries(!activeForm && fighter.voyageRunningAttacks || {}))
               extra.push([fighter.moves[route.slot].name, "\u9023\u63A8\u5169\u6B21\u524D\u65B9\u5411\uFF0C\u885D\u523A" + (route.after ? "\u6EFF " + route.after + " \u5E40\u5F8C" : "\u4E2D") + "\u6309" + (button === "light" ? "\u666E\u653B" : "\u91CD\u64CA")]);
             if (!activeForm && !(actor == null ? void 0 : actor.voyageGearActive)) {
-              for (const [slot, key] of Object.entries(((_f = fighter.voyageForm) == null ? void 0 : _f.moves) || {}))
+              for (const [slot, key] of Object.entries(((_f2 = fighter.voyageForm) == null ? void 0 : _f2.moves) || {}))
                 if (moveInputs[slot] && key !== slot) extra.push([fighter.moves[key].name, fighter.voyageForm.name + "\u578B\u614B\u30FB" + label(slot)]);
             }
             const activeMoves = activeForm ? [...new Set(Object.values({ ...activeForm.moves, ...actor.voyageShortHop && activeForm.shortHopMoves }))].map((key) => fighter.moves[key]) : Object.entries(fighter.moves).filter(([key]) => !key.startsWith("form_") && (!(actor == null ? void 0 : actor.voyageGearActive) || currentKey(key) === key)).map(([, m]) => m);
@@ -2429,6 +2456,18 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const entries = new Map(manifest.fighters.map((f) => [f.id, f]));
           const base = new URL("./sprites/", new URL(manifest.selfHost.manifest, featureBase));
           let scene, step, index, frame;
+          let coveredScene = null, originalDraw;
+          function coverSelector(next) {
+            if (coveredScene === next) return;
+            if (coveredScene) coveredScene.draw = originalDraw;
+            coveredScene = next;
+            if (next && typeof next.draw === "function") {
+              originalDraw = next.draw;
+              next.draw = function(...args) {
+                if (panel.hidden) return originalDraw.apply(this, args);
+              };
+            }
+          }
           const activeScene = () => app.current ?? app.scene;
           const book = panel.querySelector(".picker-book");
           book.addEventListener("click", () => openGuide(roster[index], book, null));
@@ -2495,6 +2534,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
                 scene = next;
                 step = scene.picking;
                 panel.hidden = false;
+                coverSelector(scene);
                 rosterArt == null ? void 0 : rosterArt.setCovered(true);
                 panel.dataset.step = String(step);
                 const other = roster[scene.cursors[1 - step].index];
@@ -2504,8 +2544,10 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
                 preview(scene.cursors[step].index);
               }
             } else if (scene) {
+              if (app.scene === scene) return;
               panel.hidden = true;
               scene = null;
+              coverSelector(null);
               rosterArt == null ? void 0 : rosterArt.setCovered(false);
             }
           }
@@ -2536,6 +2578,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           abortController.signal.addEventListener("abort", () => {
             cancelAnimationFrame(frame);
             panel.hidden = true;
+            coverSelector(null);
           }, { once: true });
         }
         let modulePromise;
@@ -2605,19 +2648,25 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         globalThis.__PO_ONE_PIEXEL__ = { ...displayAdapter, captureApp: (app) => {
           queueMicrotask(() => onApp(app));
         }, bootFailed: fail };
-        const patched = patchProviderEntry(source, manifest, resources);
-        const blobUrl = URL.createObjectURL(new Blob([patched], { type: "application/javascript" }));
-        const imports = { [manifest.entry]: blobUrl };
+        const hostedBoot = manifest.selfHost.pack === "one-piexel-848d-5c0f360f10a83772";
+        let patched = patchProviderEntry(source, manifest, resources);
+        if (hostedBoot && (request.mode !== "online" || request.role === "host" || request.roomCode))
+          patched = skipTitleDemo(patched);
+        const imports = {};
         const spriteUrl = new URL(spritePath, resources.prefix).href;
-        const spriteRow = resources.files.get(spritePath);
-        if ((spriteRow == null ? void 0 : spriteRow.sha256) === spriteSha) {
-          const spriteCode = verifiedCode.get(spriteUrl);
-          if (!spriteCode) throw Error("\u683C\u9B25\u89D2\u8272\u5716\u7247\u6A21\u7D44\u5C1A\u672A\u9A57\u8B49\u3002");
+        if (((_d = resources.files.get(spritePath)) == null ? void 0 : _d.sha256) === spriteSha) {
           rosterArt = createRosterArt(abortController.signal);
           globalThis.__PO_ONE_PIEXEL__.rosterArt = rosterArt;
-          const patchedSprites = patchRosterArtModule(spriteCode, resources, spriteUrl);
-          imports[spriteUrl] = URL.createObjectURL(new Blob([patchedSprites], { type: "application/javascript" }));
         }
+        for (const [url, verified] of verifiedCode) {
+          const isSprite = url === spriteUrl && !!rosterArt;
+          if (!hostedBoot && !isSprite && url !== manifest.entry) continue;
+          let module2 = url === manifest.entry ? patched : verified;
+          if (isSprite) module2 = patchRosterArtModule(module2, resources, url, hostedBoot);
+          if (hostedBoot) module2 = useVerifiedImports(module2, resources, url);
+          imports[url] = URL.createObjectURL(new Blob([module2], { type: "application/javascript" }));
+        }
+        const blobUrl = imports[manifest.entry];
         const map = document.createElement("script");
         map.type = "importmap";
         map.textContent = JSON.stringify({ imports });
@@ -2633,7 +2682,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }, { once: true });
         post("ready", { providerVersion: manifest.version, locale: "zh-TW" });
         begin.hidden = false;
-        statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_d = request.p1) == null ? void 0 : _d.character) && ((_e = request.p2) == null ? void 0 : _e.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
+        statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_e = request.p1) == null ? void 0 : _e.character) && ((_f = request.p2) == null ? void 0 : _f.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
         begin.addEventListener("click", async () => {
           if (started) return;
           started = true;

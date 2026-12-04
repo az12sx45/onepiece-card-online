@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setImmediate as tick} from 'node:timers/promises';
-import {createRosterArt, patchRosterArtModule} from '../public/board-fighting/roster-art.mjs';
+import {createRosterArt, patchRosterArtModule, useVerifiedImports, skipTitleDemo} from '../public/board-fighting/roster-art.mjs';
 
 function record(id) {
   return {images: {},manifest: {id,images: {face: {src: id + '-face.png'}}}};
@@ -13,6 +13,8 @@ test('only fighter cards defer, never common effects or combat sheets', () => {
     assert.equal(loader.shouldDefer('fighter',key),true);
     assert.equal(loader.shouldDefer('common',key),false);
   }
+  for (const key of ['profileIcons','wanted']) assert.equal(loader.shouldDefer('common',key),true);
+  assert.equal(loader.shouldDefer('common','sheet'),false);
   for (const key of ['sheet','cutin','hurt']) assert.equal(loader.shouldDefer('fighter',key),false);
 });
 
@@ -69,4 +71,27 @@ test('failed card does not retry on every paint; a missing module anchor is reje
   await tick();
   assert.equal(calls,1);
   assert.throws(() => patchRosterArtModule('',{},'https://example.test/module.js'),/版本不符/);
+});
+
+test('module aliases reuse verified dependency bytes, also across a cycle', () => {
+  const prefix='https://example.test/pack/';
+  const paths=['assets/a.js','assets/b.js','assets/c.js'];
+  const resources={files:new Map(paths.map(path=>[path,{path}])),resolve(url){
+    const file=this.files.get(url.slice(prefix.length));
+    if (!file) throw Error('unknown module');
+    return {file,url};
+  }};
+  const preload='const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/b.js"])))=>i.map(i=>d[i]);';
+  const a=useVerifiedImports(preload+'import "./b.js"; export const c=()=>import(`./c.js`);',resources,prefix+paths[0]);
+  assert.ok(a.startsWith('const __vite__mapDeps=()=>[];'));
+  assert.ok(a.includes('import "'+prefix+'assets/b.js"'));
+  assert.ok(a.includes('import(`'+prefix+'assets/c.js`)'));
+  const b=useVerifiedImports('import {a} from "./a.js"',resources,prefix+paths[1]);
+  assert.equal(b,'import {a} from "'+prefix+'assets/a.js"');
+  assert.throws(()=>useVerifiedImports('import("./unknown.js")',resources,prefix+paths[1]),/unknown/);
+  const unknown=preload.replace('assets/b.js','assets/styles.css');
+  assert.equal(useVerifiedImports(unknown,resources,prefix+paths[0]),unknown);
+});
+test('standalone title adapter rejects an unknown entry',()=>{
+  assert.throws(()=>skipTitleDemo('start()'),/開場版本不符/);
 });

@@ -1,4 +1,4 @@
-import {createRosterArt,patchRosterArtModule,spritePath,spriteSha} from './roster-art.mjs';
+import {createRosterArt,patchRosterArtModule,spritePath,spriteSha,useVerifiedImports,skipTitleDemo} from './roster-art.mjs';
 import {combatMoveKey,guideMoveKey} from './combat-links.mjs';
 import {installSignatureEffects,installSignatureProjectileEnds} from './signature-effects.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
@@ -106,6 +106,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"9beb514418182721397576dc145291f618854f83db698857a0d3571a98bc067d","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"c17c9ee66848e19412084881a1edeb85e076f5c9928a9e7f83657cb890827ada","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"db5ae03b6de7a4c3e2f16efefa6e4a30d472f914c0eb36aa1894530a61366f5e","count":114,"pack":"one-piexel-848d-bb205d4e8450fd64","manifest":"09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"3060b47895d9a8c597eb4e491834bb6496c8a6c605a4cc4af9e560d9dad13d92","count":114,"pack":"one-piexel-848d-df04861983a083e8","manifest":"c67920599d1f8b77e932fbf60253abac2552d0c503ccf937c1984fafe026e1ba","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -908,6 +909,20 @@ async function initialize() {
     const entries = new Map(manifest.fighters.map(f => [f.id,f]));
     const base = new URL('./sprites/', new URL(manifest.selfHost.manifest,featureBase));
     let scene, step, index, frame;
+    let coveredScene = null, originalDraw;
+    function coverSelector(next) {
+      if (coveredScene === next) return;
+      if (coveredScene) coveredScene.draw = originalDraw;
+      coveredScene = next;
+      if (next && typeof next.draw === 'function') {
+        originalDraw = next.draw;
+        // This canvas sits entirely under the opaque HTML selector. Drawing
+        // it starts fetching an extra stage and pictures for hidden fighters.
+        next.draw = function(...args) {
+          if (panel.hidden) return originalDraw.apply(this,args);
+        };
+      }
+    }
     const activeScene = () => app.current ?? app.scene;
     const book = panel.querySelector('.picker-book');
     book.addEventListener('click', () => openGuide(roster[index],book,null));
@@ -968,6 +983,7 @@ async function initialize() {
       if (next?.mode === 'training' && Array.isArray(next.cursors) && typeof next.finish === 'function') {
         if (scene !== next || step !== next.picking) {
           scene = next; step = scene.picking; panel.hidden = false;
+          coverSelector(scene);
           rosterArt?.setCovered(true);
           panel.dataset.step = String(step);
           const other = roster[scene.cursors[1-step].index];
@@ -978,7 +994,11 @@ async function initialize() {
           preview(scene.cursors[step].index);
         }
       } else if (scene) {
+        // current points to the incoming scene during the outgoing fade.
+        // Keep the HTML selector on top until the underlying selector exits.
+        if (app.scene === scene) return;
         panel.hidden = true; scene = null;
+        coverSelector(null);
         rosterArt?.setCovered(false);
       }
     }
@@ -999,7 +1019,7 @@ async function initialize() {
     abortController.signal.addEventListener('abort',()=>{for(const type of ['keydown','keyup']) window.removeEventListener(type,pickerKey,true);},{once:true});
     function update() { refresh(); frame = requestAnimationFrame(update); }
     update();
-    abortController.signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);panel.hidden=true;},{once:true});
+    abortController.signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);panel.hidden=true;coverSelector(null);},{once:true});
   }
   let modulePromise;
   const onApp = async app => {
@@ -1051,19 +1071,25 @@ async function initialize() {
     } catch(error){fail(error);}
   };
   globalThis.__PO_ONE_PIEXEL__={...displayAdapter,captureApp:app=>{queueMicrotask(()=>onApp(app));},bootFailed:fail};
-  const patched=patchProviderEntry(source,manifest,resources);
-  const blobUrl=URL.createObjectURL(new Blob([patched],{type:'application/javascript'}));
-  const imports = {[manifest.entry]:blobUrl};
+  const hostedBoot = manifest.selfHost.pack === 'one-piexel-848d-5c0f360f10a83772';
+  let patched = patchProviderEntry(source,manifest,resources);
+  if (hostedBoot && (request.mode !== 'online' || request.role === 'host' || request.roomCode))
+    patched = skipTitleDemo(patched);
+  const imports = {};
   const spriteUrl = new URL(spritePath,resources.prefix).href;
-  const spriteRow = resources.files.get(spritePath);
-  if (spriteRow?.sha256 === spriteSha) {
-    const spriteCode = verifiedCode.get(spriteUrl);
-    if (!spriteCode) throw Error('格鬥角色圖片模組尚未驗證。');
+  if (resources.files.get(spritePath)?.sha256 === spriteSha) {
     rosterArt = createRosterArt(abortController.signal);
     globalThis.__PO_ONE_PIEXEL__.rosterArt = rosterArt;
-    const patchedSprites = patchRosterArtModule(spriteCode,resources,spriteUrl);
-    imports[spriteUrl] = URL.createObjectURL(new Blob([patchedSprites],{type:'application/javascript'}));
   }
+  for (const [url,verified] of verifiedCode) {
+    const isSprite = url === spriteUrl && !!rosterArt;
+    if (!hostedBoot && !isSprite && url !== manifest.entry) continue;
+    let module = url === manifest.entry ? patched : verified;
+    if (isSprite) module = patchRosterArtModule(module,resources,url,hostedBoot);
+    if (hostedBoot) module = useVerifiedImports(module,resources,url);
+    imports[url] = URL.createObjectURL(new Blob([module],{type:'application/javascript'}));
+  }
+  const blobUrl = imports[manifest.entry];
   const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports});document.head.append(map);
   // This owned control layer replaces the original no-touch gate, not its
   // physics/input system. Remove only that gate after original initialization.

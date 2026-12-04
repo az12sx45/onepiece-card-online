@@ -10116,3 +10116,7 @@ source-contact-runtime.js支援原作空中命中後一次減速／升空、按�
 ### 2026-12-04 格鬥選角冷啟動
 
 格鬥入口先登記角色，再按選角畫面需要取得圖片。覆蓋層驗證已封版的圖片模組與兩個替換位置，沿用原資源位置和圖集裁切。新佇列含並發、取消與錯誤後重試。選角、觸控及版本相容測試共 37 項通過。使用正式網路角色包、候選 viewer 與對應 provider 資料的冷啟動測試中，Chromium 和 WebKit 均能顯示頭像，選賈布拉並在變身後命中。重新進入 c17 舊賽事的魯夫近身連段也通過。測試環境與階段耗時在 D:/Codex_QA/board-active-form-inputs-20261204/cold-*-public-pack-9beb5144.json。
+
+### 2026-12-04 格鬥頁直接開場
+
+公網記錄發現模組驗證後會再下載角色程式，選角前又等待片頭示範與大型選單圖集。bootstrap 與 roster-art 現沿用已驗證的 JS，讓包好的遊戲直接進入指定模式。對比 sprites/common.png 的獨立檔和圖集裁切，兩者透明度與所有可見像素相同，開場只需 13040 bytes 的獨立圖。實際公網角色包的 Chromium／WebKit 測試由選角到喬茲的下＋必殺命中 158，進場時無 JS 重抓。71 項輸入、模組、版本及對戰流程測試通過。D:/Codex_QA/board-active-form-inputs-20261204/net-webkit-1796362152706.json、net-chromium-1796362163619.json 為候選 viewer 與正式素材的測試紀錄。

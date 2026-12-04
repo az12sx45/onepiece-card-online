@@ -2865,3 +2865,7 @@ public/board-fighting/bootstrap.js 負責觸控鍵與招式表；public/board-fi
 ### 2026-12-04 格鬥選角冷啟動
 
 public/board-fighting/roster-art.mjs 管理格鬥名冊的圖片請求與佇列。bootstrap.js 安裝已驗證模組並控制選角頁，scripts/build-board-fighting.cjs 與 server/board-fighting-provider.js 同步將新檔納入版本計算。tests/board-fighting-roster-art.test.mjs 驗證並發、去重、取消與錯誤處理。
+
+### 2026-12-04 格鬥頁直接開場
+
+public/board-fighting/roster-art.mjs 將已驗證的 JS 對應至當次頁面的模組，並調整內嵌對戰的啟動順序。bootstrap.js 在選角轉場期間繼續遮住底層選單。
