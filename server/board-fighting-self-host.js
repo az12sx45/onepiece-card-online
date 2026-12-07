@@ -24,6 +24,15 @@ const OPFA_U23_PACK = Object.freeze({"pack":"one-piexel-848d-df04861983a083e8","
 const OPFA_U24_PACK = Object.freeze({"pack":"one-piexel-848d-bb205d4e8450fd64","manifest":"09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a","config":"1eb7fd69d0d2870f922f65de2c5739295f8e4c9d1741021914b8e0240d251a2e","assetSet":"bb205d4e8450fd64eac5f8a1bdc07d5c61f6e6f7aa1596261baf69c1b21adbd4","files":1527,"bytes":84832450,"fighters":114});
 const OPFA_PACK = Object.freeze({"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","config":"8c2da51a3ae300fa22c1fd433f4f6194372cc99f4c83b06db83523e0be5609c4","assetSet":"5c0f360f10a8377294039196b2ef7f7bdacc48b2c68c7cdfcadbf99db412fc5b","files":1527,"bytes":85236471,"fighters":114});
 const OPFA_R44_PACK = Object.freeze({"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","config":"e24893ca1e5098701dad7e46336dacae60a5ac1744cbacbf64cfc52f6f94e7af","assetSet":"694696f3008174472517fe2699537daa23eecea4e29528d9b61e44007d5aa06b","files":1527,"bytes":84797394,"fighters":114});
+// Additional archives remain available for resuming matches. Only these
+// previously supported cohorts and the active roster may start a tournament.
+const TOURNAMENT_PACKS = [EXPANSION, SIGNATURE_PACK, OPFA_U24_PACK, OPFA_PACK];
+function acceptsTournamentRoster(provider) {
+  if (!Array.isArray(provider?.fighters)) return false;
+  if (provider.fighters.length === LEGACY.fighters) return true;
+  return TOURNAMENT_PACKS.some(pin => pin.fighters === provider.fighters.length &&
+    pin.pack === provider.selfHost?.pack && pin.manifest === provider.selfHost?.manifestSha256);
+}
 function packPin(options) { return options.opfaU24 ? OPFA_U24_PACK : options.opfaU23 ? OPFA_U23_PACK : options.opfaU22 ? OPFA_U22_PACK : options.opfaR44 ? OPFA_R44_PACK : options.opfa ? OPFA_PACK : options.signature === true ? SIGNATURE_PACK : options.batch3 === true ? FINAL_PACK : options.expansion === true ? EXPANSION : LEGACY; }
 function suffix(options) { return options.opfaU24 ? '-opfa-u24' : options.opfaU23 ? '-opfa-u23' : options.opfaU22 ? '-opfa-u22' : options.opfaR44 ? '-opfa-r44' : options.opfa ? '-opfa' : options.signature ? '-signature' : options.batch3 ? '-batch3' : options.expansion ? '-batch1' : ''; }
 function configFile(options) { return options.configPath || path.join(__dirname, '../config/board-fighting-pack'+suffix(options)+'.json'); }
@@ -208,4 +217,4 @@ function createSelfHost(options = {}) {
   }
   return { gateway, ice, readText, load: currentPack };
 }
-module.exports = { createSelfHost, loadPack, rangeFor, bounded, noLinks, fingerprint, hash, PACK, MANIFEST_SHA, CONFIG_SHA, ENTRY_SHA, OWN_ORIGIN, PREFIX, STORAGE_BASE, IMMUTABLE };
+module.exports = { createSelfHost, loadPack, acceptsTournamentRoster, rangeFor, bounded, noLinks, fingerprint, hash, PACK, MANIFEST_SHA, CONFIG_SHA, ENTRY_SHA, OWN_ORIGIN, PREFIX, STORAGE_BASE, IMMUTABLE };

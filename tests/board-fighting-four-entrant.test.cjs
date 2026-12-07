@@ -119,7 +119,8 @@ test('schema3 CPU-only reporters always use world source, never derived socket i
 
 for(const sourceIndex of [0,1])test(`actual service source ${sourceIndex===0?'human':'world CPU under host'} controls CPU-only opened/result/retry using world IDs only`,()=>{
  const source=fs.readFileSync(sourceRoot+'/server/board-fighting.js','utf8'),module={exports:{}};
- vm.runInNewContext('(function(require,module,exports){'+source+'\n})',{Buffer})(name=>name==='../public/js/board_fighting_event'?F:require(name),module,module.exports);
+ const requireService=require('node:module').createRequire(path.join(sourceRoot,'server/board-fighting.js'));
+ vm.runInNewContext('(function(require,module,exports){'+source+'\n})',{Buffer})(name=>name==='../public/js/board_fighting_event'?F:requireService(name),module,module.exports);
  const g0=game(2,[0]);g0.currentPlayerIndex=sourceIndex;const room={roomCode:'QA',gamePayload:{gameState:g0,battleState:null},gameVersion:1,sockets:new Map([['socket',{userId:'world-0',clientId:'client-0',host:true}]])},socket={id:'socket',data:{boardRoomCode:'QA'}};
  const service=module.exports.createBoardFightingService({rooms:new Map([['QA',room]]),io:{to:()=>({emit(){}})},stateSender:{broadcast(){},send(){}},canDrivePlayer:(p,r,m)=>p.controller==='cpu'?m.host:p.id===m.userId,isRoomHost:(r,m)=>m.host,sanitizeRoomCode:s=>s,resolveProvider:async()=>({available:true,version:V,fighters})});
  const capability=service.handle(socket,{type:'capability',roomCode:'QA',available:true,protocol:1,providerVersion:V,competitionVersion:2,tournamentVersion:F.schemaVersion});assert.equal(capability.capabilities.available,true);

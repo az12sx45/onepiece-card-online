@@ -2890,3 +2890,7 @@ public/board-fighting/combat-links.mjs 解析角色型態及中立普攻追加�
 ### 2026-12-04　格鬥受擊閃色
 
 public/board-fighting/roster-art.mjs 處理已驗貼圖模組的影格閃色與暫存畫布生命週期。tests/board-fighting-frame-tint.test.mjs 核對裁切、貼圖座標、跨角色共用、釋放及畫布配置失敗時的行為。
+
+### 2026-12-07　錦標賽開賽修正
+
+server/board-fighting-self-host.js 的 acceptsTournamentRoster 比對已知角色人數、包名和清單雜湊。server/board-fighting.js 在 Socket 開賽指令中呼叫它。tests/board-party-room-protocol.integration.cjs 覆蓋新舊角色包、錯配、選角、報分及重新加入。

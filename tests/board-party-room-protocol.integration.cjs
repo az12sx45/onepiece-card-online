@@ -20,9 +20,17 @@ for(const name of names){const i=source.indexOf('  socket.on("'+name+'"'),j=sour
 const install=vm.runInContext('(socket=>{'+code+'})',ctx);
 const F=require(path.join(root,'public/js/board_fighting_event'));
 const fighters=require(path.join(root,'public/board-fighting/roster.json')).fighters;
+function packIdentity(suffix) {
+ const base=path.join(root,'config');
+ const {pack}=JSON.parse(fs.readFileSync(path.join(base,'board-fighting-pack'+suffix+'.json'),'utf8'));
+ const manifest=fs.readFileSync(path.join(base,'board-fighting-vendor-manifest'+suffix+'.json'));
+ return {pack,manifestSha256:crypto.createHash('sha256').update(manifest).digest('hex')};
+}
+const currentPack=packIdentity('-opfa'), previousPack=packIdentity('-opfa-u24');
+const provider={available:true,version:'fixture-version',fighters,selfHost:currentPack};
 const {createBoardStateSender}=require(path.join(root,'server/board-state-wire'));
 
-const stateSender=createBoardStateSender();const service=createBoardFightingService({rooms,io,stateSender,canDrivePlayer:ctx.boardSocketCanDriveActor,isRoomHost:ctx.boardSocketIsRoomHost,sanitizeRoomCode:ctx.sanitizeBoardRoomCode,resolveProvider:async()=>({available:true,version:'fixture-version',fighters})});
+const stateSender=createBoardStateSender();const service=createBoardFightingService({rooms,io,stateSender,canDrivePlayer:ctx.boardSocketCanDriveActor,isRoomHost:ctx.boardSocketIsRoomHost,sanitizeRoomCode:ctx.sanitizeBoardRoomCode,resolveProvider:async()=>provider});
 ctx.boardStateSender=stateSender;ctx.boardFighting=service;
 io.on('connection',s=>{s.data.socialProfile={userId:Number(s.handshake.auth.uid),name:'QA'};install(s);service.attach(s);});
 const clients=[], auxiliary=[]; const protocol=Number(process.argv[2]);const count=Number(process.argv[3]);
@@ -94,6 +102,17 @@ const call=(s,event,body)=>s.timeout(3000).emitWithAck(event,{roomCode:'PARTY',.
    const upgraded=await call(guest,'BOARD_FIGHTING_ACTION',{type:'capability',available:true,protocol:1,competitionVersion:2,tournamentVersion:4,providerVersion:'fixture-version'});
    assert.equal(upgraded.capabilities.tournamentVersion,4);assert.equal(upgraded.capabilities.partyProtocol,3);
   }
+  const beforeStartVersion=room.gameVersion;
+  for(const selfHost of [undefined,{...currentPack,manifestSha256:previousPack.manifestSha256},
+   {...previousPack,manifestSha256:currentPack.manifestSha256},{...currentPack,pack:'unlisted-pack'}]){
+   provider.selfHost=selfHost;
+   const reply=await call(host,'BOARD_FIGHTING_ACTION',{type:'start',commandId:'rejected-pack',
+    eventId:F.eventIdFor(state()),baseVersion:beforeStartVersion,...startFields});
+   assert.equal(reply.error,'fighting_provider_unavailable');
+   assert.equal(room.gameVersion,beforeStartVersion);
+   assert.equal(state().activeFightingTournament,undefined);
+  }
+  provider.selfHost=process.argv[4]==='previous'?previousPack:currentPack;
   await act('start',startFields);
   if(protocol===3){
    assert.equal(state().activeFightingTournament.schemaVersion,F.schemaVersion);
@@ -104,6 +123,17 @@ const call=(s,event,body)=>s.timeout(3000).emitWithAck(event,{roomCode:'PARTY',.
    const t=state().activeFightingTournament,entry=F.draftCurrent(t);
    const fighter=t.draft.fighters.find(f=>!t.draft.entries.some(e=>e.character===f.id));
    await act('pick-character',{playerId:entry.playerId,character:fighter.id},indexOf(entry.playerId));
+  }
+  if(protocol===3){
+   const revision=state().activeFightingTournament.revision;
+   const fullState=once(guest,'BOARD_GAME_STATE',{signal:AbortSignal.timeout(3000)});
+   const rejoined=await call(guest,'BOARD_JOIN_GAME',{partyProtocol:3});
+   assert.equal(rejoined.ok,true,rejoined.error);
+   assert.equal(rejoined.stateCurrent,false);
+   assert.equal(room.gameVersion,rejoined.version);
+   const [snapshot]=await fullState;
+   assert.equal(snapshot.version,rejoined.version);
+   assert.equal(snapshot.payload.gameState.activeFightingTournament.revision,revision);
   }
   const bouts=protocol===3?16:count;let quick=0;for(let i=0;i<bouts;i++){
    const t=state().activeFightingTournament,m=F.currentMatch(t);

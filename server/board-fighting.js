@@ -1,5 +1,6 @@
 "use strict";
 const fighting = require("../public/js/board_fighting_event");
+const { acceptsTournamentRoster } = require("./board-fighting-self-host");
 const crypto = require("node:crypto");
 
 const PARTY_CAPACITIES = Object.freeze({ 1: 4, 2: 8, 3: 16 });
@@ -188,13 +189,7 @@ function createBoardFightingService({ rooms, io, stateSender, canDrivePlayer, is
         } catch (error) { return callback?.({ ok: false, error: String(error.code || error.message || "fighting_failed") }); }
         try {
           provider = await resolveProvider();
-          if (provider?.available !== true || provider.version !== message.providerVersion || ![53, 56, 62, 114].includes(provider.fighters?.length)) return callback?.({ ok: false, error: "fighting_provider_unavailable" });
-          if (provider.fighters.length === 114 && (provider.selfHost?.pack !== 'one-piexel-848d-bb205d4e8450fd64' || provider.selfHost.manifestSha256 !== '09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a')) return callback?.({ ok:false, error:'fighting_provider_unavailable' });
-          if (provider.fighters.length === 56 && (provider.selfHost?.pack !== "one-piexel-848d-c401417ca10919ff"
-              || provider.selfHost.manifestSha256 !== "3f2258814796ffcdbf8d07220592c0b5d1b765d0618e57bbdbb1fbe12ed9edfa"))
-            return callback?.({ ok: false, error: "fighting_provider_unavailable" });
-          if (provider.fighters.length === 62 && !(provider.selfHost?.pack === "one-piexel-848d-05f818462466d60b"
-              && provider.selfHost.manifestSha256 === "14cf6c0729f7920b44c6f2a95de4138651557f5174989391f16b8ecd5fd77ec4"))
+          if (provider?.available !== true || provider.version !== message.providerVersion || !acceptsTournamentRoster(provider))
             return callback?.({ ok: false, error: "fighting_provider_unavailable" });
           fighting.catalog(provider.fighters);
         } catch (_) { return callback?.({ ok: false, error: "fighting_provider_unavailable" }); }

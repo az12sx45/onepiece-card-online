@@ -10151,3 +10151,7 @@ QA在 D:/Codex_QA/board-fighting-lazy-cards-20261204/legacy-extension。首次�
 roster-art.mjs 對已驗雜湊的格鬥貼圖模組改用一塊暫存畫布，僅處理目前影格，不能配發時仍畫原角色。額外的替代色畫布若無法配發，就保留角色原配色。bootstrap.js 保存 771cba6c 舊賽事身分。角色資料、CPU、判定與計時規則均沿用原包。
 
 WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬更新；正常繪圖兩端各 12 組 RGBA 比對一致。66 項自動測試通過；隔離 npm start 五條 HTTP 路徑皆為 200。公開舊版另在單人進場後切為離線實測，人物與 CPU 仍能戰鬥。個別證據在 D:/Codex_QA/board-cpu-stall-20261204。沒有操作玩家的 iPhone 或私人對局。
+
+### 2026-12-07　錦標賽開賽修正
+
+基底 e7d8f725。實際 npm start、隔離瀏覽器 Chromium／WebKit、兩個開發用帳號經房間、準備及開賽流程重現 fighting_provider_unavailable；修正後 16 席選角及 WebSocket 斷線重入通過。另一套 loopback Socket.IO 測試使用結果封包完成賽程、排名、返回、再開及歷史角色包驗證。四種無效組合仍在開賽前被拒。未操作玩家帳號或實機 iPhone。
