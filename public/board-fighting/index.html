@@ -136,6 +136,41 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     .opfa-controls [data-opfa-input]::before{content:attr(data-caption);font-size:clamp(9px,2.6vmin,13px);order:1}
     .opfa-controls .attacks .ultimate{right:calc(var(--skill-size)*1.45);bottom:calc(var(--skill-size)*1.05)}
     .local-touch .opfa-controls .attacks .ultimate{left:48px;right:auto;bottom:auto;top:48px}
+    /* Single-player and online. Coordinates are measured from the thumb's
+       resting position at the lower right; leave the bottom meter visible. */
+    body:not(.local-touch) .opfa-controls .attacks {
+      --skill: clamp(46px, 13vmin, 72px);
+      --basic: calc(var(--skill) * 1.52);
+      right: max(16px, calc(env(safe-area-inset-right) + 8px));
+      bottom: var(--edge-bottom);
+      width: calc(var(--skill) * 3.2);
+      height: calc(var(--skill) * 3.15);
+    }
+    body:not(.local-touch) .opfa-controls [data-opfa-input] {
+      width: var(--skill);
+      height: var(--skill);
+      font-size: clamp(10px, 2.6vmin, 14px);
+      color: #d7e9ed;
+      gap: 0;
+    }
+    body:not(.local-touch) .opfa-controls [data-opfa-input]::before {
+      order: -1;
+      font-size: clamp(13px, 3.4vmin, 20px);
+      color: #fff5dc;
+    }
+    body:not(.local-touch) .opfa-controls .light {
+      width: var(--basic); height: var(--basic);
+      right: 0; bottom: 0;
+    }
+    body:not(.local-touch) .opfa-controls .heavy {
+      right: calc(var(--skill) * 2.05); bottom: calc(var(--skill) * .15);
+    }
+    body:not(.local-touch) .opfa-controls .special {
+      right: calc(var(--skill) * 1.68); bottom: calc(var(--skill) * 1.55);
+    }
+    body:not(.local-touch) .opfa-controls .ultimate {
+      right: calc(var(--skill) * .27); bottom: calc(var(--skill) * 2.02);
+    }
     #guide-input-keys{margin:0;padding:2px 0;color:#ffe6a7;font-size:clamp(10px,2.7vmin,15px)}
   </style>
 </head>

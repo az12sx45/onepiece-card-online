@@ -2903,3 +2903,8 @@ server/board-fighting-self-host.js 的 acceptsTournamentRoster 比對已知角�
 ## 2026-12-08 弗克西格鬥選角與操作
 
 public/js/board_fighting_event.js 建立每輪可選名單及派對招式表，讀取舊賽事時沿用其草稿名單。public/board-fighting/bootstrap.js 在新對戰啟動時設定引擎選角名冊，將鍵盤與觸控轉為相同戰鬥輸入；index.html 提供搖桿、技能鍵及練習招式表。
+
+
+## 2026-12-08 手機格鬥按鍵
+
+public/board-fighting/index.html 的 .opfa-controls 管理手機四個圓鍵的尺寸與弧形位置；bootstrap.js 辨識採用四鍵的已存賽事。

@@ -107,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
   {"build":"dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -787,8 +788,9 @@ async function initialize() {
   const prefixVersion='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.';
   let historic=historicTournaments.find(row=>request.providerVersion===prefixVersion+row.build.slice(0,8));
   if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic=historicTournaments.find(row=>row.pack==='one-piexel-848d-7cc20484d6f219cc');
+  const opfaControls = !historic || historic.opfaControls === true;
   if(historic){
-    if(request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
+    if(!opfaControls && request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
     const fighters=historic.count===currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
     if(await sha256(JSON.stringify(fighters))!==historic.rosterHash)throw new Error('舊賽事名冊驗證失敗。');
     const prefix=new URL('./vendor/'+historic.pack+'/',featureBase);
@@ -849,7 +851,7 @@ async function initialize() {
   "throw": "近身・投技",
   "throwBack": "近身・後 ＋ 投技",
   "ultimate": "必殺・1 格氣",
-  "ultimate2": historic ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
+  "ultimate2": !opfaControls ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
 };
   const quickGrid = document.createElement('table');
   quickGrid.className = 'command-grid';
@@ -940,7 +942,7 @@ async function initialize() {
       const move = fighter.moves[currentKey(slot)];
       if (!move) continue;
       const hint = fighter.voyageSignature && slot==='ultimate'
-        ? (historic ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
+        ? (!opfaControls ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
       addMoveRow(move,hint);
     }
     if (fighter.id.startsWith('opfa-')) {
@@ -1181,7 +1183,7 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
-      if (!historic) {
+      if (opfaControls) {
         // The select scenes, random CPU choices and session defaults share this array.
         // A resumed battle has its own viewer instance and original roster ordering.
         const current = practiceRoster.filter(fighter => fighter.id.startsWith('opfa-'));
@@ -1200,7 +1202,7 @@ async function initialize() {
         const localSide=request.mode==='online' ? (scene?.session?.side ?? (request.role==='guest'?1:0)) : side;
         const actor=state?.fighters?.[localSide];
         return actor && {actor,state,definition:rosterById.get(actor.char)};
-      },modules.app?.g,!historic);
+      },modules.app?.g,opfaControls);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
@@ -1258,10 +1260,10 @@ async function initialize() {
   abortController.signal.addEventListener('abort',()=>{observer.disconnect();for(const url of Object.values(imports))URL.revokeObjectURL(url);},{once:true});
   post('ready',{providerVersion:manifest.version,locale:'zh-TW'});
   begin.hidden=false;
-  if (!historic) document.getElementById('guide-input-keys').textContent =
+  if (opfaControls) document.getElementById('guide-input-keys').textContent =
     '前、後依角色面向。U 普攻、I 重擊、O 招式。輕點 P 放招式，按住 P 加 U 放必殺、加 I 放超必、加 O 投技。手機可按住 P 滑向攻擊鍵。招式依型態與氣力開放。';
   statusText.textContent=request.role==='spectator'?'準備觀看這場格鬥賽。':request.p1?.character&&request.p2?.character?'本場使用已抽中並鎖定的角色。左側搖桿移動，右側按鈕出招。':'選擇船員後開始對戰。左側搖桿移動，右側按鈕出招。';
-  if (!historic && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';
+  if (opfaControls && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';
   begin.addEventListener('click',async()=>{
     if(started)return;started=true;begin.hidden=true;status.hidden=true;
     const timer=setTimeout(()=>{if(!capturedApp&&!closed)fail(new Error('格鬥載入逾時，請返回航程重試。'));},45000);

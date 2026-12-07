@@ -1691,6 +1691,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694", "count": 114, "pack": "one-piexel-848d-25f23d4e96471a19", "manifest": "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918", "opfaControls": true },
         { "build": "dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a", "count": 114, "pack": "one-piexel-848d-25f23d4e96471a19", "manifest": "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -2455,14 +2456,15 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
         let historic = historicTournaments.find((row) => request.providerVersion === prefixVersion + row.build.slice(0, 8));
         if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic = historicTournaments.find((row) => row.pack === "one-piexel-848d-7cc20484d6f219cc");
+        const opfaControls = !historic || historic.opfaControls === true;
         if (historic) {
-          if (request.eventId.startsWith("practice:")) throw new Error("\u7DF4\u7FD2\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u91CD\u65B0\u9078\u89D2\u3002");
+          if (!opfaControls && request.eventId.startsWith("practice:")) throw new Error("\u7DF4\u7FD2\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u91CD\u65B0\u9078\u89D2\u3002");
           const fighters = historic.count === currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0, 53).concat(retiredFighters.slice(0, historic.count - 53));
           if (await sha256(JSON.stringify(fighters)) !== historic.rosterHash) throw new Error("\u820A\u8CFD\u4E8B\u540D\u518A\u9A57\u8B49\u5931\u6557\u3002");
           const prefix = new URL("./vendor/" + historic.pack + "/", featureBase);
@@ -2524,7 +2526,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           "throw": "\u8FD1\u8EAB\u30FB\u6295\u6280",
           "throwBack": "\u8FD1\u8EAB\u30FB\u5F8C \uFF0B \u6295\u6280",
           "ultimate": "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
-          "ultimate2": historic ? "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002" : "\u8D85\u5FC5\u30FBP\uFF0BI\uFF0C\u6C23\u529B\u4F9D\u62DB\u5F0F\u3002"
+          "ultimate2": !opfaControls ? "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002" : "\u8D85\u5FC5\u30FBP\uFF0BI\uFF0C\u6C23\u529B\u4F9D\u62DB\u5F0F\u3002"
         };
         const quickGrid = document.createElement("table");
         quickGrid.className = "command-grid";
@@ -2624,7 +2626,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             if (slot === "lightB" || slot === "lightC") continue;
             const move = fighter.moves[currentKey(slot)];
             if (!move) continue;
-            const hint = fighter.voyageSignature && slot === "ultimate" ? (historic ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " : "\u5730\u9762\u4E0B\uFF0BP\uFF0BU\uFF08\u9375\u76E4 S\uFF0BP\uFF0BU\uFF09\uFF0C\u9700 ") + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
+            const hint = fighter.voyageSignature && slot === "ultimate" ? (!opfaControls ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " : "\u5730\u9762\u4E0B\uFF0BP\uFF0BU\uFF08\u9375\u76E4 S\uFF0BP\uFF0BU\uFF09\uFF0C\u9700 ") + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
             addMoveRow(move, hint);
           }
           if (fighter.id.startsWith("opfa-")) {
@@ -2890,7 +2892,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               modules[names[index]] = result.value;
             });
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
-            if (!historic) {
+            if (opfaControls) {
               const current = practiceRoster.filter((fighter) => fighter.id.startsWith("opfa-"));
               if (current.length !== 61) throw new Error("OPFA \u89D2\u8272\u540D\u55AE\u4E0D\u5B8C\u6574\u3002");
               practiceRoster.splice(0, practiceRoster.length, ...current);
@@ -2908,7 +2910,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               const localSide = request.mode === "online" ? ((_b3 = scene == null ? void 0 : scene.session) == null ? void 0 : _b3.side) ?? (request.role === "guest" ? 1 : 0) : side;
               const actor = (_c3 = state == null ? void 0 : state.fighters) == null ? void 0 : _c3[localSide];
               return actor && { actor, state, definition: rosterById.get(actor.char) };
-            }, (_e2 = modules.app) == null ? void 0 : _e2.g, !historic);
+            }, (_e2 = modules.app) == null ? void 0 : _e2.g, opfaControls);
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
@@ -2984,9 +2986,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }, { once: true });
         post("ready", { providerVersion: manifest.version, locale: "zh-TW" });
         begin.hidden = false;
-        if (!historic) document.getElementById("guide-input-keys").textContent = "\u524D\u3001\u5F8C\u4F9D\u89D2\u8272\u9762\u5411\u3002U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u8F15\u9EDE P \u653E\u62DB\u5F0F\uFF0C\u6309\u4F4F P \u52A0 U \u653E\u5FC5\u6BBA\u3001\u52A0 I \u653E\u8D85\u5FC5\u3001\u52A0 O \u6295\u6280\u3002\u624B\u6A5F\u53EF\u6309\u4F4F P \u6ED1\u5411\u653B\u64CA\u9375\u3002\u62DB\u5F0F\u4F9D\u578B\u614B\u8207\u6C23\u529B\u958B\u653E\u3002";
+        if (opfaControls) document.getElementById("guide-input-keys").textContent = "\u524D\u3001\u5F8C\u4F9D\u89D2\u8272\u9762\u5411\u3002U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u8F15\u9EDE P \u653E\u62DB\u5F0F\uFF0C\u6309\u4F4F P \u52A0 U \u653E\u5FC5\u6BBA\u3001\u52A0 I \u653E\u8D85\u5FC5\u3001\u52A0 O \u6295\u6280\u3002\u624B\u6A5F\u53EF\u6309\u4F4F P \u6ED1\u5411\u653B\u64CA\u9375\u3002\u62DB\u5F0F\u4F9D\u578B\u614B\u8207\u6C23\u529B\u958B\u653E\u3002";
         statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_e = request.p1) == null ? void 0 : _e.character) && ((_f = request.p2) == null ? void 0 : _f.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
-        if (!historic && request.role !== "spectator") statusText.textContent += " U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u6309\u4F4F P \u52A0 U \u5FC5\u6BBA\u3001I \u8D85\u5FC5\u3001O \u6295\u6280\u3002";
+        if (opfaControls && request.role !== "spectator") statusText.textContent += " U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u6309\u4F4F P \u52A0 U \u5FC5\u6BBA\u3001I \u8D85\u5FC5\u3001O \u6295\u6280\u3002";
         begin.addEventListener("click", async () => {
           if (started) return;
           started = true;
