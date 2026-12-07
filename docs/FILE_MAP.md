@@ -2898,3 +2898,8 @@ server/board-fighting-self-host.js 的 acceptsTournamentRoster 比對已知角�
 ### 2026-12-07　格鬥調校
 
 `scripts/opfa/tune-duel.mjs` 定義克利克與兩版卡古的招式差異。`scripts/opfa/build-tuned-duel.py` 從指定正式資源清單重建戰鬥包，逐檔驗雜湊並保留圖集座標。`config/board-fighting-pack-opfa-u25.json` 和對應的 vendor manifest 供舊版場次依原版本載入。`tests/board-fighting-touch-controls.test.mjs` 包含方向交界、回中、取消觸控的回歸。
+
+
+## 2026-12-08 弗克西格鬥選角與操作
+
+public/js/board_fighting_event.js 建立每輪可選名單及派對招式表，讀取舊賽事時沿用其草稿名單。public/board-fighting/bootstrap.js 在新對戰啟動時設定引擎選角名冊，將鍵盤與觸控轉為相同戰鬥輸入；index.html 提供搖桿、技能鍵及練習招式表。

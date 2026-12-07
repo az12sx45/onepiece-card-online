@@ -1691,6 +1691,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a", "count": 114, "pack": "one-piexel-848d-25f23d4e96471a19", "manifest": "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -1977,8 +1978,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       function keyData(code) {
         return code.startsWith("Key") ? { key: code.slice(3).toLowerCase(), code } : { key: code, code };
       }
+      var hudKeyEvents = /* @__PURE__ */ new WeakSet();
       function press(code, down) {
-        window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { ...keyData(code), bubbles: true, cancelable: true }));
+        const event = new KeyboardEvent(down ? "keydown" : "keyup", { ...keyData(code), bubbles: true, cancelable: true });
+        hudKeyEvents.add(event);
+        window.dispatchEvent(event);
       }
       function createTouchControls(root) {
         var _a3, _b, _c;
@@ -1994,6 +1998,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         const defaultCodes = [
           { KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right", KeyC: "light", KeyV: "heavy", KeyB: "special", KeyF: "throwKey", KeyG: "ultimate", KeyH: "ultimate2" },
           { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyJ: "light", KeyK: "heavy", KeyL: "special", KeyU: "throwKey", KeyI: "ultimate", KeyO: "ultimate2" }
+        ];
+        let opfaLayout = false;
+        const easyKeys = [
+          { KeyU: "a", KeyI: "b", KeyO: "c", KeyP: "skill" },
+          { Numpad1: "a", Numpad2: "b", Numpad3: "c", Numpad0: "skill" }
         ];
         const emitted = /* @__PURE__ */ new Map();
         function sendKey(code, down) {
@@ -2065,6 +2074,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return slots.some((slot) => definition.moves[combatMoveKey(definition, actor, slot)]);
         }
         function refreshLabels() {
+          if (opfaLayout) return;
           for (const [index, stick] of sticks.entries()) {
             const command = finisher2(stick);
             if (stick.finisher.textContent !== command.label) stick.finisher.textContent = command.label;
@@ -2088,6 +2098,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           var _a4, _b2;
           const pointer = pointers.get(pointerId);
           if (!pointer) return;
+          clearTimeout(pointer.pulseTimer);
           setCodes(pointerId, []);
           pointers.delete(pointerId);
           const stick = sticks.find((entry) => entry.element === pointer.element);
@@ -2169,9 +2180,116 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           on(element, "pointermove", move);
           for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) on(element, type, (event) => releasePointer(event.pointerId));
         });
+        const normalActions = { a: "light", b: "heavy", c: "special" };
+        const skillActions = { a: "ultimate", b: "ultimate2", c: "throwKey" };
+        function easyCode(side, action) {
+          return Object.keys(defaultCodes[side]).find((code) => defaultCodes[side][code] === action);
+        }
+        function easyAction(side, token, action) {
+          const ctx = readFighter(side);
+          if (action === "ultimate2" && (ctx == null ? void 0 : ctx.definition)) {
+            const move = ctx.definition.moves[combatMoveKey(ctx.definition, ctx.actor, "ultimate2")];
+            if (!move) {
+              showHint("\u76EE\u524D\u578B\u614B\u6C92\u6709\u8D85\u5FC5\u6BBA\uFF0C\u53EF\u5728\u62DB\u5F0F\u8868\u67E5\u770B\u5176\u4ED6\u5FC5\u6BBA\u6280\u3002");
+              return;
+            }
+            if (move.cost && !(ctx.state.training && ctx.state.fullMeter !== false) && ctx.actor.meter < move.cost) {
+              showHint(move.name + "\u9700\u8981 " + move.cost + " \u6C23\u529B\uFF0C\u76EE\u524D " + ctx.actor.meter + "\u3002");
+              return;
+            }
+          }
+          if (action === "throwKey" && !hasThrow(ctx)) {
+            showHint("\u76EE\u524D\u578B\u614B\u6C92\u6709\u6536\u9304\u6295\u6280\u3002");
+            return;
+          }
+          setCodes(token, [easyCode(side, action)]);
+        }
+        function beginEasy(token, button) {
+          const owner = pointers.get(token);
+          const side = button.closest("[data-control-side]").dataset.controlSide === "p2" ? 1 : 0;
+          owner.side = side;
+          owner.input = button.dataset.opfaInput;
+          if (owner.input === "skill") return;
+          const held = [...pointers.values()].filter((other) => other.side === side && other.input === "skill");
+          held.forEach((other) => {
+            other.used = true;
+          });
+          easyAction(side, token, (held.length ? skillActions : normalActions)[owner.input]);
+        }
+        function finishEasy(token) {
+          const owner = pointers.get(token);
+          if ((owner == null ? void 0 : owner.input) === "skill" && !owner.used) {
+            const held = [...pointers.values()].some((other) => other !== owner && other.side === owner.side && other.input === "skill");
+            if (!held) {
+              const pulse = /* @__PURE__ */ Symbol("skill-tap");
+              pointers.set(pulse, { element: owner.element, codes: /* @__PURE__ */ new Set() });
+              easyAction(owner.side, pulse, "special");
+              pointers.get(pulse).pulseTimer = setTimeout(() => releasePointer(pulse), 48);
+            }
+          }
+          releasePointer(token);
+        }
+        function enableEasyKeys() {
+          opfaLayout = true;
+          for (const [side, stick] of sticks.entries()) {
+            const panel = stick.element.closest("[data-control-side]");
+            panel.classList.add("opfa-controls");
+            stick.grab.hidden = true;
+            for (const [css, input, label] of [
+              ["light", "a", "\u666E\u653B"],
+              ["heavy", "b", "\u91CD\u64CA"],
+              ["special", "c", "\u62DB\u5F0F"],
+              ["ultimate", "skill", "\u6280\u80FD"]
+            ]) {
+              const button = panel.querySelector("." + css);
+              button.dataset.opfaInput = input;
+              const code = Object.keys(easyKeys[side]).find((key2) => easyKeys[side][key2] === input);
+              const key = code.replace(/^(?:Key|Numpad)/, "");
+              button.textContent = key;
+              button.dataset.caption = label;
+              button.setAttribute("aria-label", key + " " + label);
+            }
+          }
+        }
+        function keyboard(event) {
+          var _a4, _b2;
+          if (!opfaLayout || hudKeyEvents.has(event) || releasingInputs || !playable) return;
+          const token = "keyboard:" + event.code;
+          if (event.type === "keyup" && pointers.has(token)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            finishEasy(token);
+            return;
+          }
+          if (event.type !== "keydown" || document.body.dataset.fightingPhase !== "fight" || ((_a4 = document.getElementById("practice-guide")) == null ? void 0 : _a4.hidden) === false || event.ctrlKey || event.metaKey || event.altKey || ((_b2 = event.target) == null ? void 0 : _b2.isContentEditable)) return;
+          const side = easyKeys.findIndex((map) => Object.hasOwn(map, event.code));
+          if (side < 0) {
+            const legacy = defaultCodes[0][event.code] || defaultCodes[1][event.code];
+            if (["light", "heavy", "special", "throwKey", "ultimate", "ultimate2"].includes(legacy)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+            return;
+          }
+          if (!sticks[side]) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (event.repeat || pointers.has(token)) return;
+          const panel = sticks[side].element.closest("[data-control-side]");
+          const button = panel.querySelector('[data-opfa-input="' + easyKeys[side][event.code] + '"]');
+          pointers.set(token, { element: button, codes: /* @__PURE__ */ new Set() });
+          button.classList.add("pressed");
+          beginEasy(token, button);
+        }
+        on(window, "keydown", keyboard, true);
+        on(window, "keyup", keyboard, true);
         root.querySelectorAll("[data-code]").forEach((button) => {
           on(button, "pointerdown", (event) => {
             if (!capture(button, event)) return;
+            if (opfaLayout && button.dataset.opfaInput) {
+              beginEasy(event.pointerId, button);
+              return;
+            }
             const stick = button.dataset.superCode && sticks.find((entry) => entry.finisher === button);
             const command = stick ? finisher2(stick) : null;
             if (command) {
@@ -2188,9 +2306,23 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             }
             setCodes(event.pointerId, [(command == null ? void 0 : command.super) ? button.dataset.superCode : button.dataset.code]);
           });
-          for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) on(button, type, (event) => releasePointer(event.pointerId));
+          on(button, "pointermove", (event) => {
+            var _a4;
+            const owner = pointers.get(event.pointerId);
+            if ((owner == null ? void 0 : owner.input) !== "skill" || owner.used) return;
+            const target = (_a4 = document.elementFromPoint(event.clientX, event.clientY)) == null ? void 0 : _a4.closest("[data-opfa-input]");
+            if (!target || target.closest("[data-control-side]") !== button.closest("[data-control-side]")) return;
+            const action = skillActions[target.dataset.opfaInput];
+            if (action) {
+              owner.used = true;
+              easyAction(owner.side, event.pointerId, action);
+            }
+          });
+          on(button, "pointerup", (event) => finishEasy(event.pointerId));
+          for (const type of ["pointercancel", "lostpointercapture"]) on(button, type, (event) => releasePointer(event.pointerId));
         });
-        for (const type of ["pointerup", "pointercancel"]) on(window, type, (event) => releasePointer(event.pointerId));
+        on(window, "pointerup", (event) => finishEasy(event.pointerId));
+        on(window, "pointercancel", (event) => releasePointer(event.pointerId));
         on(document, "visibilitychange", () => {
           if (document.hidden) releaseInputs();
         });
@@ -2211,7 +2343,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         document.body.classList.toggle("touch-mode", touch);
         root.hidden = !touch || !playable;
         setPhase("menu");
-        return { releaseAll, setPhase, configure(getFighter, keys) {
+        return { releaseAll, setPhase, configure(getFighter, keys, easy = false) {
+          if (easy && !opfaLayout) enableEasyKeys();
           readFighter = getFighter;
           bindings = keys;
           refreshLabels();
@@ -2322,7 +2455,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2391,7 +2524,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           "throw": "\u8FD1\u8EAB\u30FB\u6295\u6280",
           "throwBack": "\u8FD1\u8EAB\u30FB\u5F8C \uFF0B \u6295\u6280",
           "ultimate": "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
-          "ultimate2": "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002"
+          "ultimate2": historic ? "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002" : "\u8D85\u5FC5\u30FBP\uFF0BI\uFF0C\u6C23\u529B\u4F9D\u62DB\u5F0F\u3002"
         };
         const quickGrid = document.createElement("table");
         quickGrid.className = "command-grid";
@@ -2491,7 +2624,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             if (slot === "lightB" || slot === "lightC") continue;
             const move = fighter.moves[currentKey(slot)];
             if (!move) continue;
-            const hint = fighter.voyageSignature && slot === "ultimate" ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
+            const hint = fighter.voyageSignature && slot === "ultimate" ? (historic ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " : "\u5730\u9762\u4E0B\uFF0BP\uFF0BU\uFF08\u9375\u76E4 S\uFF0BP\uFF0BU\uFF09\uFF0C\u9700 ") + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
             addMoveRow(move, hint);
           }
           if (fighter.id.startsWith("opfa-")) {
@@ -2757,6 +2890,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               modules[names[index]] = result.value;
             });
             practiceRoster = ((_a4 = modules.characters) == null ? void 0 : _a4.t) || ((_b2 = modules.characters) == null ? void 0 : _b2.ROSTER) || [];
+            if (!historic) {
+              const current = practiceRoster.filter((fighter) => fighter.id.startsWith("opfa-"));
+              if (current.length !== 61) throw new Error("OPFA \u89D2\u8272\u540D\u55AE\u4E0D\u5B8C\u6574\u3002");
+              practiceRoster.splice(0, practiceRoster.length, ...current);
+            }
             if (manifest.selfHost.pack === "one-piexel-848d-05f818462466d60b") {
               void preparePaintedArt([(_c2 = request.p1) == null ? void 0 : _c2.character, (_d2 = request.p2) == null ? void 0 : _d2.character].filter(Boolean));
               installSignatureEffects(app, practiceRoster);
@@ -2770,7 +2908,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               const localSide = request.mode === "online" ? ((_b3 = scene == null ? void 0 : scene.session) == null ? void 0 : _b3.side) ?? (request.role === "guest" ? 1 : 0) : side;
               const actor = (_c3 = state == null ? void 0 : state.fighters) == null ? void 0 : _c3[localSide];
               return actor && { actor, state, definition: rosterById.get(actor.char) };
-            }, (_e2 = modules.app) == null ? void 0 : _e2.g);
+            }, (_e2 = modules.app) == null ? void 0 : _e2.g, !historic);
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
@@ -2846,7 +2984,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }, { once: true });
         post("ready", { providerVersion: manifest.version, locale: "zh-TW" });
         begin.hidden = false;
+        if (!historic) document.getElementById("guide-input-keys").textContent = "\u524D\u3001\u5F8C\u4F9D\u89D2\u8272\u9762\u5411\u3002U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u8F15\u9EDE P \u653E\u62DB\u5F0F\uFF0C\u6309\u4F4F P \u52A0 U \u653E\u5FC5\u6BBA\u3001\u52A0 I \u653E\u8D85\u5FC5\u3001\u52A0 O \u6295\u6280\u3002\u624B\u6A5F\u53EF\u6309\u4F4F P \u6ED1\u5411\u653B\u64CA\u9375\u3002\u62DB\u5F0F\u4F9D\u578B\u614B\u8207\u6C23\u529B\u958B\u653E\u3002";
         statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_e = request.p1) == null ? void 0 : _e.character) && ((_f = request.p2) == null ? void 0 : _f.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
+        if (!historic && request.role !== "spectator") statusText.textContent += " U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u6309\u4F4F P \u52A0 U \u5FC5\u6BBA\u3001I \u8D85\u5FC5\u3001O \u6295\u6280\u3002";
         begin.addEventListener("click", async () => {
           if (started) return;
           started = true;

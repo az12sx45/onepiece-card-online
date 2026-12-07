@@ -43,9 +43,11 @@ function finishMatch(g, side = 0) {
 }
 function finishAll(g, choose = () => 0) { while (fighting.currentMatch(g.activeFightingTournament)) g = finishMatch(g, choose(fighting.currentMatch(g.activeFightingTournament))); return g; }
 
-test("Foxy saves authority-random draft order and tournament seats with all 53 actual fighter ids", () => {
-  assert.equal(fighters.length, 53); assert.equal(new Set(fighters.map((p) => p.id)).size, 53);
+test("Foxy saves authority-random draft order and tournament seats with all 61 OPFA fighter profiles", () => {
+  const expected = fighters.filter(row => row.id.startsWith("opfa-"));
+  assert.equal(expected.length, 61); assert.equal(new Set(expected.map(row => row.id)).size, 61);
   const a = start(game(), context(game(), () => 0)), b = start(game());
+  assert.deepEqual(a.activeFightingTournament.draft.fighters.map(row => row.id), expected.map(row => row.id));
   assert.equal(a.activeFightingTournament.schemaVersion, 4); assert.equal(a.activeFightingTournament.challengeKind, "fighting");
   assert.deepEqual(fighting.challengeKinds.filter((row) => row.enabled).map((row) => row.id), ["fighting"]);
   assert.equal(a.activeFightingTournament.status, "drafting"); assert.equal(fighting.matchReady(a.activeFightingTournament, fighting.currentMatch(a.activeFightingTournament)), false);

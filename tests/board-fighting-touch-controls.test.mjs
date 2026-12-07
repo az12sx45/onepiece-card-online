@@ -296,3 +296,48 @@ test('thumb jitter retains the engaged direction and release clears all hysteres
     assert.deepEqual(sorted(f.active),[]);
   }finally{f.dispose();}
 });
+
+test('OPFA keys and touch share the joystick and all three skill chords', async () => {
+  const f=harness({mode:'local'});
+  try {
+    f.handle.controls.configure(()=>null,null,true);
+    f.handle.controls.setPhase('fight');
+    const key=(type,code)=>f.window.dispatchEvent(new f.window.KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
+    const button=(side,input)=>f.document.querySelector('[data-control-side="'+side+'"] [data-opfa-input="'+input+'"]');
+    const skill=button('p1','skill');
+    assert.equal(f.document.querySelector('[data-control-side=p1] .throw').hidden,true);
+    for (const [keyCode,ordinary,skillCode] of [['KeyU','KeyC','KeyG'],['KeyI','KeyV','KeyH'],['KeyO','KeyB','KeyF']]) {
+      key('keydown',keyCode);assert.deepEqual(sorted(f.active),[ordinary]);key('keyup',keyCode);
+      key('keydown','KeyP');key('keydown',keyCode);assert.deepEqual(sorted(f.active),[skillCode]);
+      key('keyup','KeyP');assert.deepEqual(sorted(f.active),[skillCode]);key('keyup',keyCode);
+      assert.equal(f.active.size,0);
+    }
+    f.dispatch(f.sticks[0],'pointerdown',51,125,260);
+    f.dispatch(skill,'pointerdown',52);
+    f.dispatch(button('p1','a'),'pointerdown',53);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+    f.dispatch(skill,'pointerup',52);f.dispatch(button('p1','a'),'pointerup',53);
+    assert.deepEqual(sorted(f.active),['KeyD']);f.dispatch(f.sticks[0],'pointerup',51);
+    f.dispatch(skill,'pointerdown',54);f.dispatch(skill,'pointercancel',54);assert.equal(f.active.size,0);
+    f.dispatch(skill,'pointerdown',55);f.dispatch(skill,'pointerup',55);assert.deepEqual(sorted(f.active),['KeyB']);
+    await new Promise(done=>setTimeout(done,100));assert.equal(f.active.size,0);
+    key('keydown','Numpad0');key('keydown','Numpad2');assert.deepEqual(sorted(f.active),['KeyO']);
+    f.handle.releaseInputs();assert.equal(f.active.size,0);
+    key('keydown','KeyG');assert.equal(f.active.size,0);key('keyup','KeyG');
+  } finally {f.dispose();}
+});
+
+test('OPFA one-thumb slide fires the selected chord once and skips the tap action', () => {
+  const f=harness();
+  try {
+    f.handle.controls.configure(()=>null,null,true);
+    f.handle.controls.setPhase('fight');
+    const skill=f.button('KeyG'), target=f.button('KeyV');
+    f.document.elementFromPoint=()=>target;
+    f.dispatch(skill,'pointerdown',61);
+    f.dispatch(skill,'pointermove',61,55,33);
+    f.dispatch(skill,'pointermove',61,55,33);
+    f.dispatch(skill,'pointerup',61);
+    assert.deepEqual(f.events,[['down','KeyH'],['up','KeyH']]);
+  } finally {f.dispose();}
+});

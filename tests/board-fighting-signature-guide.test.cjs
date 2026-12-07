@@ -17,7 +17,7 @@ test('each added finisher is listed with its ground input, cost and effect on th
   const before = JSON.stringify(t);
   for (const {id,name,cost,description} of designs) {
     const html = fighting.markup(t, {freePartySelection:true, showGuide:true, previewCharacter:id});
-    assert.ok(html.includes('<tbody><tr><td>'+name+'</td><td>地面下＋必殺（鍵盤 S＋G），'+(cost/100)+' 格氣。'+description+'</td></tr>'), id);
+    assert.ok(html.includes('<tbody><tr><td>'+name+'</td><td>地面下＋必殺（S＋P＋U），'+(cost/100)+' 格氣。'+description+'</td></tr>'), id);
   }
   assert.equal(JSON.stringify(t), before);
 });
@@ -25,9 +25,11 @@ test('each added finisher is listed with its ground input, cost and effect on th
 test('a previously locked tournament keeps its original guide when resumed', () => {
   for (const suffix of ['3060b478','d18b5ab1','bb442d9a']) {
     const t = draft('one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.' + suffix);
+    t.draft.fighters = fighting.catalog(fighters);
     for (const {id} of designs) {
       const html = fighting.markup(t, {freePartySelection:true, showGuide:true, previewCharacter:id});
       assert.ok(html.includes('招式表'), id);
+      assert.ok(html.includes('鍵盤預設 C 普攻'), id);
       assert.ok(!html.includes('地面下＋必殺（鍵盤 S＋G）'), id);
     }
   }

@@ -107,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -355,8 +356,11 @@ function installGameplayInteractionGuard(root, signal) {
 function keyData(code) {
   return code.startsWith('Key') ? { key:code.slice(3).toLowerCase(), code } : { key:code, code };
 }
+const hudKeyEvents = new WeakSet();
 function press(code, down) {
-  window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { ...keyData(code), bubbles:true, cancelable:true }));
+  const event = new KeyboardEvent(down ? 'keydown' : 'keyup', { ...keyData(code), bubbles:true, cancelable:true });
+  hudKeyEvents.add(event);
+  window.dispatchEvent(event);
 }
 // Touch pointers share the original keyboard input. Each pointer owns its keys,
 // so a joystick diagonal and several attack fingers can coexist without one
@@ -375,6 +379,11 @@ function createTouchControls(root) {
   const defaultCodes = [
     {KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyC:'light',KeyV:'heavy',KeyB:'special',KeyF:'throwKey',KeyG:'ultimate',KeyH:'ultimate2'},
     {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyJ:'light',KeyK:'heavy',KeyL:'special',KeyU:'throwKey',KeyI:'ultimate',KeyO:'ultimate2'}
+  ];
+  let opfaLayout = false;
+  const easyKeys = [
+    {KeyU:'a',KeyI:'b',KeyO:'c',KeyP:'skill'},
+    {Numpad1:'a',Numpad2:'b',Numpad3:'c',Numpad0:'skill'}
   ];
   const emitted = new Map();
   function sendKey(code, down) {
@@ -444,6 +453,7 @@ function createTouchControls(root) {
     return slots.some(slot => definition.moves[combatMoveKey(definition,actor,slot)]);
   }
   function refreshLabels() {
+    if (opfaLayout) return;
     for (const [index,stick] of sticks.entries()) {
       const command = finisher(stick);
       if (stick.finisher.textContent !== command.label) stick.finisher.textContent = command.label;
@@ -466,6 +476,7 @@ function createTouchControls(root) {
   function releasePointer(pointerId) {
     const pointer = pointers.get(pointerId);
     if (!pointer) return;
+    clearTimeout(pointer.pulseTimer);
     setCodes(pointerId, []);
     pointers.delete(pointerId);
     const stick = sticks.find(entry => entry.element === pointer.element);
@@ -540,9 +551,105 @@ function createTouchControls(root) {
     on(element,'pointermove',move);
     for (const type of ['pointerup','pointercancel','lostpointercapture']) on(element,type,event => releasePointer(event.pointerId));
   });
+  // Both input devices feed the same mapped engine keys. A standalone skill
+  // fires on release, so pressing a chord never leaks a preceding special.
+  const normalActions = {a:'light', b:'heavy', c:'special'};
+  const skillActions = {a:'ultimate', b:'ultimate2', c:'throwKey'};
+  function easyCode(side, action) {
+    return Object.keys(defaultCodes[side]).find(code => defaultCodes[side][code] === action);
+  }
+  function easyAction(side, token, action) {
+    const ctx = readFighter(side);
+    if (action === 'ultimate2' && ctx?.definition) {
+      const move = ctx.definition.moves[combatMoveKey(ctx.definition,ctx.actor,'ultimate2')];
+      if (!move) {
+        showHint('目前型態沒有超必殺，可在招式表查看其他必殺技。');
+        return;
+      }
+      if (move.cost && !(ctx.state.training && ctx.state.fullMeter !== false) && ctx.actor.meter < move.cost) {
+        showHint(move.name+'需要 '+move.cost+' 氣力，目前 '+ctx.actor.meter+'。');
+        return;
+      }
+    }
+    if (action === 'throwKey' && !hasThrow(ctx)) {
+      showHint('目前型態沒有收錄投技。'); return;
+    }
+    setCodes(token,[easyCode(side,action)]);
+  }
+  function beginEasy(token,button) {
+    const owner=pointers.get(token);
+    const side=button.closest('[data-control-side]').dataset.controlSide==='p2' ? 1 : 0;
+    owner.side=side;owner.input=button.dataset.opfaInput;
+    if (owner.input==='skill') return;
+    const held=[...pointers.values()].filter(other => other.side===side && other.input==='skill');
+    held.forEach(other => { other.used=true; });
+    easyAction(side,token,(held.length ? skillActions : normalActions)[owner.input]);
+  }
+  function finishEasy(token) {
+    const owner=pointers.get(token);
+    if (owner?.input==='skill' && !owner.used) {
+      const held=[...pointers.values()].some(other=>other!==owner && other.side===owner.side && other.input==='skill');
+      if (!held) {
+        const pulse=Symbol('skill-tap');
+        pointers.set(pulse,{element:owner.element,codes:new Set()});
+        easyAction(owner.side,pulse,'special');
+        pointers.get(pulse).pulseTimer=setTimeout(()=>releasePointer(pulse),48);
+      }
+    }
+    releasePointer(token);
+  }
+  function enableEasyKeys() {
+    opfaLayout=true;
+    for(const [side,stick] of sticks.entries()) {
+      const panel=stick.element.closest('[data-control-side]');
+      panel.classList.add('opfa-controls');
+      stick.grab.hidden=true;
+      for (const [css,input,label] of [
+        ['light','a','普攻'],['heavy','b','重擊'],['special','c','招式'],['ultimate','skill','技能']
+      ]) {
+        const button=panel.querySelector('.'+css);
+        button.dataset.opfaInput=input;
+        const code=Object.keys(easyKeys[side]).find(key=>easyKeys[side][key]===input);
+        const key=code.replace(/^(?:Key|Numpad)/,'');
+        button.textContent=key;
+        button.dataset.caption=label;
+        button.setAttribute('aria-label',key+' '+label);
+      }
+    }
+  }
+  function keyboard(event) {
+    if (!opfaLayout || hudKeyEvents.has(event) || releasingInputs || !playable) return;
+    const token='keyboard:'+event.code;
+    if (event.type==='keyup' && pointers.has(token)) {
+      event.preventDefault();event.stopImmediatePropagation();finishEasy(token);return;
+    }
+    if (event.type!=='keydown' || document.body.dataset.fightingPhase!=='fight'
+        || document.getElementById('practice-guide')?.hidden===false
+        || event.ctrlKey || event.metaKey || event.altKey || event.target?.isContentEditable) return;
+    const side=easyKeys.findIndex(map=>Object.hasOwn(map,event.code));
+    if (side < 0) {
+      const legacy = defaultCodes[0][event.code] || defaultCodes[1][event.code];
+      if (['light','heavy','special','throwKey','ultimate','ultimate2'].includes(legacy)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
+    if (!sticks[side]) return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if (event.repeat || pointers.has(token)) return;
+    const panel=sticks[side].element.closest('[data-control-side]');
+    const button=panel.querySelector('[data-opfa-input="'+easyKeys[side][event.code]+'"]');
+    pointers.set(token,{element:button,codes:new Set()});
+    button.classList.add('pressed');
+    beginEasy(token,button);
+  }
+  on(window,'keydown',keyboard,true);
+  on(window,'keyup',keyboard,true);
   root.querySelectorAll('[data-code]').forEach(button => {
     on(button,'pointerdown',event => {
       if (!capture(button,event)) return;
+      if (opfaLayout && button.dataset.opfaInput) { beginEasy(event.pointerId,button);return; }
       const stick = button.dataset.superCode && sticks.find(entry => entry.finisher === button);
       const command = stick ? finisher(stick) : null;
       if (command) {
@@ -560,11 +667,21 @@ function createTouchControls(root) {
       // Latch the action until this finger lifts, even when the stick returns to neutral.
       setCodes(event.pointerId,[command?.super ? button.dataset.superCode : button.dataset.code]);
     });
-    for (const type of ['pointerup','pointercancel','lostpointercapture']) on(button,type,event => releasePointer(event.pointerId));
+    on(button,'pointermove',event=>{
+      const owner=pointers.get(event.pointerId);
+      if(owner?.input!=='skill' || owner.used) return;
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-opfa-input]');
+      if(!target || target.closest('[data-control-side]')!==button.closest('[data-control-side]')) return;
+      const action=skillActions[target.dataset.opfaInput];
+      if(action){owner.used=true;easyAction(owner.side,event.pointerId,action);}
+    });
+    on(button,'pointerup',event=>finishEasy(event.pointerId));
+    for (const type of ['pointercancel','lostpointercapture']) on(button,type,event => releasePointer(event.pointerId));
   });
   // Captured pointer events normally arrive at their owner; the window fallback
   // also handles older WebViews that revoke capture while changing app focus.
-  for (const type of ['pointerup','pointercancel']) on(window,type,event => releasePointer(event.pointerId));
+  on(window,'pointerup',event=>finishEasy(event.pointerId));
+  on(window,'pointercancel',event=>releasePointer(event.pointerId));
   on(document,'visibilitychange',() => { if (document.hidden) releaseInputs(); });
   let labelTimer;
   function setPhase(phase) {
@@ -582,7 +699,8 @@ function createTouchControls(root) {
   document.body.classList.toggle('touch-mode',touch);
   root.hidden = !touch || !playable;
   setPhase('menu');
-  return { releaseAll, setPhase, configure(getFighter, keys) {
+  return { releaseAll, setPhase, configure(getFighter, keys, easy = false) {
+    if (easy && !opfaLayout) enableEasyKeys();
     readFighter = getFighter;
     bindings = keys;
     refreshLabels();
@@ -731,7 +849,7 @@ async function initialize() {
   "throw": "近身・投技",
   "throwBack": "近身・後 ＋ 投技",
   "ultimate": "必殺・1 格氣",
-  "ultimate2": "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。"
+  "ultimate2": historic ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
 };
   const quickGrid = document.createElement('table');
   quickGrid.className = 'command-grid';
@@ -822,7 +940,7 @@ async function initialize() {
       const move = fighter.moves[currentKey(slot)];
       if (!move) continue;
       const hint = fighter.voyageSignature && slot==='ultimate'
-        ? '地面下＋必殺（鍵盤 S＋G），需 '+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
+        ? (historic ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
       addMoveRow(move,hint);
     }
     if (fighter.id.startsWith('opfa-')) {
@@ -1063,6 +1181,13 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
+      if (!historic) {
+        // The select scenes, random CPU choices and session defaults share this array.
+        // A resumed battle has its own viewer instance and original roster ordering.
+        const current = practiceRoster.filter(fighter => fighter.id.startsWith('opfa-'));
+        if (current.length !== 61) throw new Error('OPFA 角色名單不完整。');
+        practiceRoster.splice(0, practiceRoster.length, ...current);
+      }
       if(manifest.selfHost.pack==='one-piexel-848d-05f818462466d60b') {
         void preparePaintedArt([request.p1?.character,request.p2?.character].filter(Boolean));
         installSignatureEffects(app,practiceRoster);
@@ -1075,7 +1200,7 @@ async function initialize() {
         const localSide=request.mode==='online' ? (scene?.session?.side ?? (request.role==='guest'?1:0)) : side;
         const actor=state?.fighters?.[localSide];
         return actor && {actor,state,definition:rosterById.get(actor.char)};
-      },modules.app?.g);
+      },modules.app?.g,!historic);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
@@ -1133,7 +1258,10 @@ async function initialize() {
   abortController.signal.addEventListener('abort',()=>{observer.disconnect();for(const url of Object.values(imports))URL.revokeObjectURL(url);},{once:true});
   post('ready',{providerVersion:manifest.version,locale:'zh-TW'});
   begin.hidden=false;
+  if (!historic) document.getElementById('guide-input-keys').textContent =
+    '前、後依角色面向。U 普攻、I 重擊、O 招式。輕點 P 放招式，按住 P 加 U 放必殺、加 I 放超必、加 O 投技。手機可按住 P 滑向攻擊鍵。招式依型態與氣力開放。';
   statusText.textContent=request.role==='spectator'?'準備觀看這場格鬥賽。':request.p1?.character&&request.p2?.character?'本場使用已抽中並鎖定的角色。左側搖桿移動，右側按鈕出招。':'選擇船員後開始對戰。左側搖桿移動，右側按鈕出招。';
+  if (!historic && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';
   begin.addEventListener('click',async()=>{
     if(started)return;started=true;begin.hidden=true;status.hidden=true;
     const timer=setTimeout(()=>{if(!capturedApp&&!closed)fail(new Error('格鬥載入逾時，請返回航程重試。'));},45000);

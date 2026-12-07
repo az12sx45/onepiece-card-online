@@ -131,6 +131,12 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
 #practice-guide td,#practice-guide th{padding:3px 8px}#practice-guide p{margin:3px 0}
 .practice-roster [hidden],.guide-scroll [hidden]{display:none!important}
 #touch-move-hint{position:absolute;z-index:26;bottom:18%;left:50%;transform:translateX(-50%);max-width:68%;padding:.45em .85em;background:#101a2ae8;border-radius:.5em;color:#ffe4a9;text-align:center;font-size:clamp(12px,2.8vh,17px);pointer-events:none}
+    .opfa-controls .attacks [hidden]{display:none!important}
+    .opfa-controls [data-opfa-input]{line-height:1.05;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+    .opfa-controls [data-opfa-input]::before{content:attr(data-caption);font-size:clamp(9px,2.6vmin,13px);order:1}
+    .opfa-controls .attacks .ultimate{right:calc(var(--skill-size)*1.45);bottom:calc(var(--skill-size)*1.05)}
+    .local-touch .opfa-controls .attacks .ultimate{left:48px;right:auto;bottom:auto;top:48px}
+    #guide-input-keys{margin:0;padding:2px 0;color:#ffe6a7;font-size:clamp(10px,2.7vmin,15px)}
   </style>
 </head>
 <body>
@@ -138,7 +144,7 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
   <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><nav class="practice-pages" aria-label="角色頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
   <button type="button" hidden id="practice-guide-button">招式表</button>
   <output hidden id="practice-move"></output>
-  <section hidden id="practice-guide" role="dialog" aria-modal="true" aria-labelledby="practice-guide-title"><header><h2 id="practice-guide-title">招式表</h2><button type="button">返回</button></header><p>前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><nav class="guide-pages" aria-label="招式頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="guide-scroll"><div class="guide-radar"></div><p>六軸依本期角色同項最低至最高繪製。輕擊首段為站立輕攻擊第一段傷害，起跳為垂直初速。</p><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
+  <section hidden id="practice-guide" role="dialog" aria-modal="true" aria-labelledby="practice-guide-title"><header><h2 id="practice-guide-title">招式表</h2><button type="button">返回</button></header><p id="guide-input-keys">前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><nav class="guide-pages" aria-label="招式頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="guide-scroll"><div class="guide-radar"></div><p>六軸依本期角色同項最低至最高繪製。輕擊首段為站立輕攻擊第一段傷害，起跳為垂直初速。</p><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
   <div id="identity"></div>
   <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>
   <section id="status" aria-live="polite"><h1>海賊格鬥祭</h1><p id="status-text">正在準備對戰…</p><button id="begin" type="button" hidden>準備上場</button></section>

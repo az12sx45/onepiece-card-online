@@ -73,12 +73,14 @@ test('preview and move list cover the available roster without locking a fighter
     assert.ok(preview.includes('確定使用'+fighter.name));
     const guide=F.markup(t,{...focus,showGuide:true});
     assert.ok(guide.includes(fighter.name+'・招式表'));
-    assert.ok(guide.includes('必殺・1 格氣'));
-    assert.ok(guide.includes('超必・2 格氣'));
+    assert.ok(guide.includes('P 加 U 放必殺'));
+    assert.ok(guide.includes('加 I 放超必'));
+    assert.ok(guide.includes('加 O 投技'));
+    assert.ok(!guide.includes('鍵盤預設 C'));
     assert.ok(guide.includes('data-fighting-action="close-guide"'));
     assert.ok(!guide.includes('data-fighting-action="pick-character"'));
   }
-  assert.equal(t.draft.fighters.length,53);
+  assert.equal(t.draft.fighters.length,61);
   assert.deepEqual(t,before);
 });
 
@@ -127,4 +129,19 @@ test('party protocol 3 fills sixteen seeds and advances four rounds to the cente
   assert.deepEqual(F.standings(tournament()).map(r=>r.rank).sort((a,b)=>a-b),[1,2,3,4,5,5,5,5,9,9,9,9,9,9,9,9]);
   assert.deepEqual(g.players,current.players);
  }
+});
+
+test('new party draws only OPFA profiles while saved drafts retain their own catalog',()=>{
+ const g=world(), current=start(g), t=current.activeFightingTournament;
+ const eligible=fighters.filter(fighter=>fighter.id.startsWith('opfa-'));
+ assert.equal(eligible.length,61);
+ assert.deepEqual(t.draft.fighters.map(f=>f.id),eligible.map(f=>f.id));
+ assert.ok(t.draft.entries.filter(e=>e.character).every(e=>e.character.startsWith('opfa-')));
+ const saved=clone(draft(current));
+ saved.activeFightingTournament.draft.fighters=F.catalog(fighters);
+ const entry=saved.activeFightingTournament.draft.entries[0];
+ entry.character='kaku';entry.history=['kaku'];
+ const restored=F.normalize(saved.activeFightingTournament,saved);
+ assert.equal(restored.draft.fighters.length,114);
+ assert.equal(F.draftEntry(restored,entry.playerId).character,'kaku');
 });
