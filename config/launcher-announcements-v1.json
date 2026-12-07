@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 148,
+  "revision": 149,
   "announcements": [
+    {
+      "id": "board-20261207-foxy-fighter-tuning",
+      "status": "published",
+      "publishedAt": "2026-12-07T15:45:29.462Z",
+      "scope": "board",
+      "category": "update",
+      "version": "格鬥調整／Android Update 23、iOS Update 26",
+      "title": "新世界航海錄｜佛克西格鬥招式與操作調整",
+      "summary": "改善克利克盔甲畫面、克利克與兩版卡古的招式，以及手機搖桿的方向判定。",
+      "body": [
+        "克利克前＋招式命中後，可續按招式或重擊，最多接到第四段。四刀流卡古的交剪命中後可按重擊接逆踢，保留變身鼻槍；CP9 卡古鼻槍傷害由 72 調至 62。",
+        "手機搖桿增加方向容差。進行中的舊賽事沿用原格鬥包。",
+        "Windows 重新開啟格鬥畫面。手機原 v072 可在下載管理取得 Android Update 23 或 iOS Update 26，完成後關閉 App 再重開。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-66c2df67ea7cc6c0"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261207-tournament-start-fix",
       "status": "published",
@@ -2296,29 +2319,6 @@
         "成功甩竿存1格，3格可向上爆拉；保留到6格，按必殺技或X挑戰連續方向鍵。成功後顯示正常比例角色持個人釣竿的專用立繪與動態效果，大幅削減魚體力。招式取自原作，釣魚效果為本作改編。",
         "佛朗基改裝現在按角色分開計算。既有付費釣竿等級保留給所有已擁有夥伴，之後只升級選中的夥伴。六釣場重畫水面視角，魚線從動畫竿尖連到落水點。",
         "重新啟動可取得簽署內容差分，不必重裝。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r16-fishing-cast-perspective-and-cues",
-      "status": "published",
-      "publishedAt": "2026-10-05T09:30:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r16",
-      "title": "海釣拋竿視角與落水動畫｜甩竿前清脆提示",
-      "summary": "校正近、中、遠落點的第一人稱透視，改善飛餌魚線與落水水花，加入甩竿方向出現前的清脆提示音。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "千陽號甲板向海面拋竿的畫面"
-      },
-      "body": [
-        "拋竿時，竿尖與餌的飛行動作現在銜接到入水點；畫面把相同的近、中、遠拋投判定投影到竿前的海面，浮標與水花依遠近顯示大小。魚線與水花位於釣竿後方，不再蓋住竿身。",
-        "甩竿方向出現前先響一聲相同的清脆預兆，方向亮出後再以不同聲像提示左、右或向上；拋竿、咬餌和抽竿也加入可用於遊戲的免費音效。",
-        "重新啟動啟動器即可取得簽署內容差分更新，不必重裝。魚種、釣點、魚勢、釣竿等級、漁獲與商城金幣規則不變。"
       ],
       "requiredRelease": {
         "kind": "launcher",
