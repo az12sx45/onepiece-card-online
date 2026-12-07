@@ -1,7 +1,29 @@
 {
   "schemaVersion": 1,
-  "revision": 147,
+  "revision": 148,
   "announcements": [
+    {
+      "id": "board-20261207-tournament-start-fix",
+      "status": "published",
+      "publishedAt": "2026-12-07T14:08:04.707Z",
+      "scope": "board",
+      "category": "update",
+      "version": "錦標賽開賽修正",
+      "title": "新世界航海錄｜修復格鬥錦標賽無法開賽",
+      "summary": "修正房間準備完成後，使用目前角色名冊仍無法進入錦標賽選角的問題。",
+      "body": [
+        "請重新進入房間後開始錦標賽。進行中的舊賽事仍依原版本繼續。",
+        "原 v072 App 可繼續使用。Android 維持 Update 22，iOS 維持 Update 25，無須重新安裝。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-66c2df67ea7cc6c0"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261204-foxy-combo-fix",
       "status": "published",
@@ -2297,29 +2319,6 @@
         "拋竿時，竿尖與餌的飛行動作現在銜接到入水點；畫面把相同的近、中、遠拋投判定投影到竿前的海面，浮標與水花依遠近顯示大小。魚線與水花位於釣竿後方，不再蓋住竿身。",
         "甩竿方向出現前先響一聲相同的清脆預兆，方向亮出後再以不同聲像提示左、右或向上；拋竿、咬餌和抽竿也加入可用於遊戲的免費音效。",
         "重新啟動啟動器即可取得簽署內容差分更新，不必重裝。魚種、釣點、魚勢、釣竿等級、漁獲與商城金幣規則不變。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r15-fishing-sound-and-line-layer",
-      "status": "published",
-      "publishedAt": "2026-10-05T07:40:00.000Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r15",
-      "title": "海釣線輪音效重混｜魚線回到釣竿後方",
-      "summary": "重整收線、魚拉線與耐壓聲音的混音，並修正魚線蓋過釣竿的圖層問題。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rebuild-1.2.18.webp",
-        "alt": "千陽號甲板上的釣竿與海面魚影"
-      },
-      "body": [
-        "海釣的收線與魚拉線使用重新處理的遊戲音效，配合實際線輪速度與方向播放；線吃緊時有較柔和的提醒。拋竿、咬餌、甩竿與上岸的合成聲也重新平衡，減少刺耳與重複的感覺。",
-        "魚線現在畫在釣竿後方，仍跟著竿尖連到浮標或水花；等待咬餌、搏魚和左右甩竿時都保持正確層級。",
-        "重新啟動啟動器即可取得簽署內容差分更新，不必重新安裝。魚種、魚勢、釣竿數值、漁獲和商城金幣規則不變。"
       ],
       "requiredRelease": {
         "kind": "launcher",
