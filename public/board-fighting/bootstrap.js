@@ -107,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"771cba6c40956504efddf14b4cf17718f84cd33f975b855de778e274da2ec052","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"b0d1a3052131f1e231469036b3b7be20d3f1c82544f4841068d510b521c2dd2c","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"43bbcc814b4d20b39a29545acb01875030449d2aa3de66402eab87eca3ea72a9","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -470,6 +471,7 @@ function createTouchControls(root) {
     const stick = sticks.find(entry => entry.element === pointer.element);
     if (stick && stick.pointerId === pointerId) {
       stick.pointerId = null;
+      stick.octant = null;
       stick.thumb.style.transform = 'translate(0px, 0px)';
       stick.element.classList.remove('pressed');
     } else if (![...pointers.values()].some(entry => entry.element === pointer.element)) pointer.element.classList.remove('pressed');
@@ -513,9 +515,20 @@ function createTouchControls(root) {
       const distance = Math.hypot(x,y);
       const factor = distance > 0 ? Math.min(1, radius * .55 / distance) : 0;
       stick.thumb.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
-      if (distance <= radius * .16) { setCodes(event.pointerId,[]); return; }
-      // Nearest octant produces clean diagonals and a neutral dead zone.
-      const octant = (Math.round(Math.atan2(y,x) / (Math.PI / 4)) + 8) % 8;
+      // A held direction has a smaller release zone than the initial engagement.
+      // This keeps a resting thumb from flickering between a move and neutral.
+      if (distance <= radius * (stick.octant == null ? .16 : .11)) {
+        stick.octant = null;
+        setCodes(event.pointerId,[]);
+        return;
+      }
+      const sector = Math.atan2(y,x) / (Math.PI / 4);
+      const separation = Math.abs(((sector - (stick.octant ?? 0) + 12) % 8) - 4);
+      // Allow six degrees of travel across a boundary before changing a held
+      // direction. Deliberate rolls and direct reversals still take effect now.
+      if (stick.octant == null || separation > .5 + 6/45)
+        stick.octant = (Math.round(sector) + 8) % 8;
+      const octant = stick.octant;
       const directions = [['right'],['right','down'],['down'],['down','left'],['left'],['left','up'],['up'],['up','right']];
       setCodes(event.pointerId,directions[octant].map(direction => element.dataset[direction]));
     }
@@ -648,8 +661,8 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-5c0f360f10a83772' ||
-      currentManifest.selfHost.manifestSha256 !== 'e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7' ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-25f23d4e96471a19' ||
+      currentManifest.selfHost.manifestSha256 !== '0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221' ||
       await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
@@ -971,7 +984,8 @@ async function initialize() {
       const other = roster[scene.cursors[1-step].index];
       const portraitPair = fighter.id.startsWith('opfa-') || other.id.startsWith('opfa-');
       panel.toggleAttribute('data-portrait-pair', portraitPair);
-      const previewUrl = id => new URL(id + (portraitPair ? '-portrait.png' : '-art.png'),base).href;
+      // Each side uses its own full-size illustration, including mixed-roster matches.
+      const previewUrl = id => new URL(id + (id.startsWith('opfa-') ? '-portrait.png' : '-art.png'),base).href;
       art.src = previewUrl(fighter.id);
       rival.querySelector('img').src = previewUrl(other.id);
       name.textContent = label?.name || fighter.name;
@@ -1053,7 +1067,7 @@ async function initialize() {
         void preparePaintedArt([request.p1?.character,request.p2?.character].filter(Boolean));
         installSignatureEffects(app,practiceRoster);
       }
-      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
+      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772','one-piexel-848d-25f23d4e96471a19'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
       const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
       touchControls.configure(side=>{
         const scene=app.current ?? app.scene;

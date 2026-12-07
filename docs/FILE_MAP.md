@@ -2894,3 +2894,7 @@ public/board-fighting/roster-art.mjs 處理已驗貼圖模組的影格閃色與�
 ### 2026-12-07　錦標賽開賽修正
 
 server/board-fighting-self-host.js 的 acceptsTournamentRoster 比對已知角色人數、包名和清單雜湊。server/board-fighting.js 在 Socket 開賽指令中呼叫它。tests/board-party-room-protocol.integration.cjs 覆蓋新舊角色包、錯配、選角、報分及重新加入。
+
+### 2026-12-07　格鬥調校
+
+`scripts/opfa/tune-duel.mjs` 定義克利克與兩版卡古的招式差異。`scripts/opfa/build-tuned-duel.py` 從指定正式資源清單重建戰鬥包，逐檔驗雜湊並保留圖集座標。`config/board-fighting-pack-opfa-u25.json` 和對應的 vendor manifest 供舊版場次依原版本載入。`tests/board-fighting-touch-controls.test.mjs` 包含方向交界、回中、取消觸控的回歸。

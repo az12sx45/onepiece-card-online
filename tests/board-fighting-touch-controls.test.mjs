@@ -272,3 +272,27 @@ test('held direction and throw availability follow the active form and facing wi
     assert.deepEqual(sorted(f.active),['KeyF']);
   } finally { f.dispose(); }
 });
+
+test('thumb jitter retains the engaged direction and release clears all hysteresis',()=>{
+  const f=harness();try{
+    const stick=f.sticks[0];
+    f.dispatch(stick,'pointerdown',1,105,260);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.dispatch(stick,'pointermove',1,104,271); // 24.6°, just over the sector boundary
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.dispatch(stick,'pointermove',1,104,276);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyS']);
+    f.dispatch(stick,'pointermove',1,86,266);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyS']);
+    f.dispatch(stick,'pointermove',1,83,263);
+    assert.deepEqual(sorted(f.active),[]);
+    f.dispatch(stick,'pointermove',1,87,260); // previously held, now requires engagement
+    assert.deepEqual(sorted(f.active),[]);
+    f.dispatch(stick,'pointermove',1,60,260);
+    assert.deepEqual(sorted(f.active),['KeyA']);
+    f.dispatch(stick,'pointercancel',1,60,260);
+    assert.deepEqual(sorted(f.active),[]);
+    f.dispatch(stick,'pointerdown',2,87,260);
+    assert.deepEqual(sorted(f.active),[]);
+  }finally{f.dispose();}
+});
