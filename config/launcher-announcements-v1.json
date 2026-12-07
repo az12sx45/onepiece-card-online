@@ -1,7 +1,29 @@
 {
   "schemaVersion": 1,
-  "revision": 150,
+  "revision": 151,
   "announcements": [
+    {
+      "id": "board-20261208-foxy-touch-layout",
+      "status": "published",
+      "publishedAt": "2026-12-07T18:26:08.118Z",
+      "scope": "board",
+      "category": "update",
+      "version": "格鬥觸控配置",
+      "title": "新世界航海錄｜手機格鬥按鍵重新排列",
+      "summary": "右側四個圓鍵重新排列，讓拇指更容易切換普攻、重擊、招式和技能。",
+      "body": [
+        "左側維持搖桿。右下最大圓鍵為 U 普攻，其左是 I 重擊，左上是 O 招式，上方是 P 技能。連按組合與按住 P 滑向另一鍵的操作沿用。",
+        "重新開啟格鬥畫面即可使用。原 Android Update 24 與 iOS Update 27 可繼續使用。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-8858317377f43c77"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261208-foxy-roster-controls",
       "status": "published",
@@ -2293,31 +2315,6 @@
         "修正按錯或逾時後鍵盤焦點遺失：結束判定即回到海釣，稍後繼續出現甩竿機會並可重新蓄力。",
         "按住方向鍵的連發不會吃掉下一步；移除過快輸入誤判，傷害與六步成功仍由伺服器核對。",
         "採簽署差分更新，重新啟動即可更新。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r18-fishing-target-and-burst",
-      "status": "published",
-      "publishedAt": "2026-10-06T00:31:17.389Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r18",
-      "title": "海釣追擊｜水面魚標、分格體力與連續爆拉",
-      "summary": "白色魚標追蹤魚距，魚距歸零或體力耗盡即可釣起。甩竿更頻繁，爆拉連續左右猛拉。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-target-r18.webp",
-        "alt": "遊戲實際畫面：水面白色魚剪影、紅環與分格魚體力條"
-      },
-      "body": [
-        "依玩家提供的釣王傳奇 PC 錄影調整：水面白色魚剪影和紅色環，下方魚距；上方獨立分格體力條，保留既有捲線錶。",
-        "修正0 m卡住：魚距歸零或魚體力耗盡，任一達成即可釣起；未釣起時最低顯示0.1 m，避免四捨五入誤示0。",
-        "一般收線速度較r17再放慢約38%；每個3.7～4.4秒階段都有方向甩竿機會，包含平穩階段，保留2.6秒輸入窗口。",
-        "3格爆拉改成左、右、左、右、上連續猛拉竿，捲線器加速，配合方向與音高不同的五段音效。6格必殺技規則保留，直接釣起時也會先展示角色技能再結算。",
-        "採簽署差分內容更新，保留角色釣竿升級、漁獲與玩家存檔。"
       ],
       "requiredRelease": {
         "kind": "launcher",
