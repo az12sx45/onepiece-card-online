@@ -173,6 +173,9 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     }
     .attacks [hidden]{display:none!important}
     .direct-skills .touch-button[aria-disabled="true"]{opacity:.45;filter:saturate(.25)}
+    .direct-skills .touch-button.gesture-target{outline:2px solid #ffe39a;outline-offset:2px}
+    .player-controls.direct-skills.selecting-finisher [data-opfa-input="a"]::before{content:"必殺"}
+    .player-controls.direct-skills.selecting-finisher [data-opfa-input="b"]::before{content:"超必"}
     body:not(.local-touch) .direct-skills .attacks{
       --skill:clamp(45px,11.8vmin,64px);--basic:calc(var(--skill)*1.4);
       width:calc(var(--skill)*4.25);height:calc(var(--skill)*2.85)

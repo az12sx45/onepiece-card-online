@@ -389,3 +389,52 @@ test('direct super reports missing form or insufficient meter without substituti
     f.dispatch(button,'pointerdown',88);assert.equal(f.active.size,0);assert.match(hint.textContent,/目前型態沒有超必/);
   } finally {f.dispose();}
 });
+
+test('release gesture tracks the final target without firing on crossings or losing the held stick',async()=>{
+  const f=harness({mode:'local'});
+  try {
+    f.handle.controls.configure(()=>null,null,true,true,true);
+    f.handle.controls.setPhase('fight');
+    const start=f.button('KeyG'), superButton=f.button('KeyH');
+    let hit=start;
+    f.document.elementFromPoint=()=>hit;
+    f.dispatch(f.sticks[0],'pointerdown',100,120,260);
+    f.dispatch(start,'pointerdown',101);
+    hit=f.button('KeyF');f.dispatch(start,'pointermove',101);
+    hit=superButton;f.dispatch(start,'pointermove',101);
+    assert.deepEqual(f.events,[['down','KeyD']]);
+    assert.equal(superButton.classList.contains('gesture-target'),true);
+    f.dispatch(start,'pointerup',101);
+    f.dispatch(f.window,'pointerup',101);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyH']);
+    assert.equal(superButton.classList.contains('gesture-target'),false);
+    await new Promise(done=>setTimeout(done,90));
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    assert.deepEqual(f.events,[['down','KeyD'],['down','KeyH'],['up','KeyH']]);
+    f.dispatch(f.sticks[0],'pointerup',100);
+    hit=start;f.dispatch(start,'pointerdown',102);f.dispatch(start,'pointerup',102);
+    assert.deepEqual(sorted(f.active),['KeyG']);
+  } finally {f.dispose();}
+});
+
+test('release gesture cancels outside, across player panels, on capture loss and on focus loss',()=>{
+  const f=harness({mode:'local'});
+  try {
+    f.handle.controls.configure(()=>null,null,true,true,true);
+    f.handle.controls.setPhase('fight');
+    const start=f.button('KeyG');
+    for(const hit of [null,f.document.querySelector('[data-control-side=p2] .ultimate')]){
+      f.document.elementFromPoint=()=>hit;
+      f.dispatch(start,'pointerdown',111);f.dispatch(start,'pointerup',111);
+    }
+    f.document.elementFromPoint=()=>f.button('KeyH');
+    for(const end of ['pointercancel','lostpointercapture','blur']){
+      f.dispatch(start,'pointerdown',112);f.dispatch(start,'pointermove',112);
+      if(end==='blur')f.window.dispatchEvent(new f.window.Event('blur'));
+      else f.dispatch(start,end,112);
+      f.dispatch(start,'pointerup',112);
+      assert.equal(f.document.querySelector('.gesture-target'),null);
+    }
+    assert.deepEqual(f.events,[]);
+  } finally {f.dispose();}
+});

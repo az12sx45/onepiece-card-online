@@ -107,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"37ad0ec9918f29e7a24062fb46485eaaed14e0f31549097666b3bd7fd00af671","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true,"directSkills":true},
   {"build":"3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
   {"build":"ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
   {"build":"dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -382,7 +383,7 @@ function createTouchControls(root) {
     {KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyC:'light',KeyV:'heavy',KeyB:'special',KeyF:'throwKey',KeyG:'ultimate',KeyH:'ultimate2'},
     {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyJ:'light',KeyK:'heavy',KeyL:'special',KeyU:'throwKey',KeyI:'ultimate',KeyO:'ultimate2'}
   ];
-  let opfaLayout = false, directSkills = false;
+  let opfaLayout = false, directSkills = false, releaseGestures = false;
   const easyKeys = [
     {KeyU:'a',KeyI:'b',KeyO:'c',KeyP:'skill'},
     {Numpad1:'a',Numpad2:'b',Numpad3:'c',Numpad0:'skill'}
@@ -498,6 +499,9 @@ function createTouchControls(root) {
     clearTimeout(pointer.pulseTimer);
     setCodes(pointerId, []);
     pointers.delete(pointerId);
+    if (pointer.gestureTarget && ![...pointers.values()].some(other => other.gestureTarget === pointer.gestureTarget))
+      pointer.gestureTarget.classList.remove('gesture-target');
+    if (pointer.releaseGesture) pointer.element.closest('[data-control-side]').classList.remove('selecting-finisher');
     const stick = sticks.find(entry => entry.element === pointer.element);
     if (stick && stick.pointerId === pointerId) {
       stick.pointerId = null;
@@ -609,15 +613,37 @@ function createTouchControls(root) {
     held.forEach(other => { other.used=true; });
     easyAction(side,token,(held.length && skillActions[input]) || normalActions[input]);
   }
-  function finishEasy(token) {
+  function pulseAction(owner, action) {
+    const pulse = Symbol('released-action');
+    pointers.set(pulse,{element:owner.element,codes:new Set()});
+    easyAction(owner.side,pulse,action);
+    pointers.get(pulse).pulseTimer = setTimeout(()=>releasePointer(pulse),48);
+  }
+  function targetAtRelease(owner, event) {
+    const panel = owner.element.closest('[data-control-side]');
+    const button = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-opfa-input]');
+    return button && button.closest('[data-control-side]') === panel && !button.hidden ? button : null;
+  }
+  function previewTarget(owner, target) {
+    if (target === owner.gestureTarget) return;
+    const previous = owner.gestureTarget;
+    owner.gestureTarget = target;
+    if (previous && ![...pointers.values()].some(other => other.gestureTarget === previous))
+      previous.classList.remove('gesture-target');
+    target?.classList.add('gesture-target');
+  }
+  function finishEasy(token, event) {
     const owner=pointers.get(token);
+    if (owner?.releaseGesture && event) {
+      const target = targetAtRelease(owner,event);
+      const input = target?.dataset.opfaInput;
+      const action = input === 'a' ? 'ultimate' : input === 'b' ? 'ultimate2' : normalActions[input];
+      if (action) pulseAction(owner,action);
+    }
     if (owner?.input==='skill' && !owner.used) {
       const held=[...pointers.values()].some(other=>other!==owner && other.side===owner.side && other.input==='skill');
       if (!held) {
-        const pulse=Symbol('skill-tap');
-        pointers.set(pulse,{element:owner.element,codes:new Set()});
-        easyAction(owner.side,pulse,'special');
-        pointers.get(pulse).pulseTimer=setTimeout(()=>releasePointer(pulse),48);
+        pulseAction(owner,'special');
       }
     }
     releasePointer(token);
@@ -682,6 +708,19 @@ function createTouchControls(root) {
   root.querySelectorAll('[data-code]').forEach(button => {
     on(button,'pointerdown',event => {
       if (!capture(button,event)) return;
+      if (releaseGestures && button.dataset.opfaInput === 'finish') {
+        const owner = pointers.get(event.pointerId);
+        const panel = button.closest('[data-control-side]');
+        owner.side = panel.dataset.controlSide === 'p2' ? 1 : 0;
+        if ([...pointers.values()].some(other => other.releaseGesture && other.side === owner.side)) {
+          releasePointer(event.pointerId);
+          return;
+        }
+        owner.releaseGesture = true;
+        panel.classList.add('selecting-finisher');
+        previewTarget(owner,button);
+        return;
+      }
       if (opfaLayout && button.dataset.opfaInput) { beginEasy(event.pointerId,button);return; }
       const stick = button.dataset.superCode && sticks.find(entry => entry.finisher === button);
       const command = stick ? finisher(stick) : null;
@@ -702,18 +741,22 @@ function createTouchControls(root) {
     });
     on(button,'pointermove',event=>{
       const owner=pointers.get(event.pointerId);
+      if (owner?.releaseGesture) {
+        previewTarget(owner,targetAtRelease(owner,event));
+        return;
+      }
       if(owner?.input!=='skill' || owner.used) return;
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-opfa-input]');
       if(!target || target.closest('[data-control-side]')!==button.closest('[data-control-side]')) return;
       const action=skillActions[target.dataset.opfaInput];
       if(action){owner.used=true;easyAction(owner.side,event.pointerId,action);}
     });
-    on(button,'pointerup',event=>finishEasy(event.pointerId));
+    on(button,'pointerup',event=>finishEasy(event.pointerId,event));
     for (const type of ['pointercancel','lostpointercapture']) on(button,type,event => releasePointer(event.pointerId));
   });
   // Captured pointer events normally arrive at their owner; the window fallback
   // also handles older WebViews that revoke capture while changing app focus.
-  on(window,'pointerup',event=>finishEasy(event.pointerId));
+  on(window,'pointerup',event=>finishEasy(event.pointerId,event));
   on(window,'pointercancel',event=>releasePointer(event.pointerId));
   on(document,'visibilitychange',() => { if (document.hidden) releaseInputs(); });
   let labelTimer;
@@ -732,8 +775,9 @@ function createTouchControls(root) {
   document.body.classList.toggle('touch-mode',touch);
   root.hidden = !touch || !playable;
   setPhase('menu');
-  return { releaseAll, setPhase, configure(getFighter, keys, easy = false, direct = false) {
+  return { releaseAll, setPhase, configure(getFighter, keys, easy = false, direct = false, gestures = false) {
     if (easy && !opfaLayout) enableEasyKeys(direct);
+    releaseGestures = direct && gestures;
     readFighter = getFighter;
     bindings = keys;
     refreshLabels();
@@ -821,6 +865,7 @@ async function initialize() {
   let historic=historicTournaments.find(row=>request.providerVersion===prefixVersion+row.build.slice(0,8));
   if (!historic && SELFHOST_PROVIDER_ALIASES.includes(request.providerVersion)) historic=historicTournaments.find(row=>row.pack==='one-piexel-848d-7cc20484d6f219cc');
   const opfaControls = !historic || historic.opfaControls === true;
+  const directControls = !historic || historic.directSkills === true;
   if(historic){
     if(!opfaControls && request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
     const fighters=historic.count===currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
@@ -880,10 +925,10 @@ async function initialize() {
   "specialD": "↓ ＋ 招式",
   "specialDB": "斜後下 ＋ 招式",
   "specialB": "後 ＋ 招式",
-  "throw": !historic ? "近身・投技鍵 L" : "近身・投技",
+  "throw": directControls ? "近身・投技鍵 L" : "近身・投技",
   "throwBack": "近身・後 ＋ 投技",
-  "ultimate": !historic ? "必殺鍵 J；氣力依角色招式" : "必殺・1 格氣",
-  "ultimate2": !historic ? "超必鍵 K；氣力依角色招式" : !opfaControls ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
+  "ultimate": directControls ? "必殺鍵 J；氣力依角色招式" : "必殺・1 格氣",
+  "ultimate2": directControls ? "超必鍵 K；氣力依角色招式" : !opfaControls ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
 };
   const quickGrid = document.createElement('table');
   quickGrid.className = 'command-grid';
@@ -974,7 +1019,7 @@ async function initialize() {
       const move = fighter.moves[currentKey(slot)];
       if (!move) continue;
       const hint = fighter.voyageSignature && slot==='ultimate'
-        ? (!historic ? '地面下＋必殺鍵 J，需 ' : !opfaControls ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
+        ? (directControls ? '地面下＋必殺鍵 J，需 ' : !opfaControls ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
       addMoveRow(move,hint);
     }
     if (fighter.id.startsWith('opfa-')) {
@@ -1234,7 +1279,7 @@ async function initialize() {
         const localSide=request.mode==='online' ? (scene?.session?.side ?? (request.role==='guest'?1:0)) : side;
         const actor=state?.fighters?.[localSide];
         return actor && {actor,state,definition:rosterById.get(actor.char)};
-      },modules.app?.g,opfaControls,!historic);
+      },modules.app?.g,opfaControls,directControls,!historic);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
@@ -1295,9 +1340,11 @@ async function initialize() {
   if (opfaControls) document.getElementById('guide-input-keys').textContent =
     '前、後依角色面向。U 普攻、I 重擊、O 招式。輕點 P 放招式，按住 P 加 U 放必殺、加 I 放超必、加 O 投技。手機可按住 P 滑向攻擊鍵。招式依型態與氣力開放。';
   statusText.textContent=request.role==='spectator'?'準備觀看這場格鬥賽。':request.p1?.character&&request.p2?.character?'本場使用已抽中並鎖定的角色。左側搖桿移動，右側按鈕出招。':'選擇船員後開始對戰。左側搖桿移動，右側按鈕出招。';
-  if (!historic) document.getElementById('guide-input-keys').textContent =
+  if (directControls) document.getElementById('guide-input-keys').textContent =
     '四個招式鍵：O 招式、J 必殺、K 超必、L 投技。左手方向可配合出招。U 普攻、I 重擊；鍵盤原有 P 組合也可用。暗色表示目前型態缺少該招。';
-  if (!historic && request.role!=='spectator') statusText.textContent+=' 左手移動，右側可直接點招式、必殺、超必或投技。';
+  if (!historic) document.getElementById('guide-input-keys').textContent +=
+    ' 手機按住 J，拖到 U 放開出必殺，拖到 I 或 K 放開出超必。原地放開也可出必殺，滑出按鈕放開可取消。';
+  if (directControls && request.role!=='spectator') statusText.textContent+=' 左手移動，右側可直接點招式、必殺、超必或投技。';
   else if (opfaControls && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';
   begin.addEventListener('click',async()=>{
     if(started)return;started=true;begin.hidden=true;status.hidden=true;

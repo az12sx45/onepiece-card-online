@@ -2917,3 +2917,8 @@ public/js/board_fighting_event.js 的 playableIds 對應原作 61 份主要 DEF�
 ## 2026-12-08 格鬥四個直接招式鍵
 
 public/board-fighting/bootstrap.js 處理直接鍵、鍵盤相容與型態提示；index.html 管理半透明按鍵位置。執行 scripts/build-board-fighting.cjs 產生 bootstrap.bundle.js 及 viewer-build.json。tests/board-fighting-touch-controls.test.mjs 有單按、搖桿同按、兩位玩家與額度不足等回歸。
+
+
+## 2026-12-08 佛克西格鬥放手出招（本機候選）
+
+public/board-fighting/bootstrap.js 實作放手選技與舊場識別，index.html 提供選取外框。tests/board-fighting-touch-controls.test.mjs 核對滑過、最後落點、取消與跨玩家面板。
