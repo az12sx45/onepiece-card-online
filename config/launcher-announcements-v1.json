@@ -1,7 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 154,
+  "revision": 155,
   "announcements": [
+    {
+      "id": "board-20261208-foxy-source-portraits",
+      "status": "published",
+      "publishedAt": "2026-12-08T12:49:56.387Z",
+      "scope": "board",
+      "category": "update",
+      "version": "原版頭像與追加招式／Android Update 27、iOS Update 30",
+      "title": "新世界航海錄｜佛克西格鬥更新角色頭像與招式",
+      "summary": "31 位 OPFA 角色換上原版小頭像和選角大圖，並更新五位角色的部分招式。",
+      "body": [
+        "卡古在空中按上＋招式可出鎌麒麟。戰國大佛型態按下＋招式可出觸地印柱。布魯克、東海騙人布與狙擊王可接普攻第三段。",
+        "新場次仍是 61 人名冊，已開始的舊賽事按原版本繼續。",
+        "Windows 從啟動器更新。Android v072 選 Update 27，iOS v072 選 Update 30，更新後完整關閉 App 再開。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-df5d98bd96f53ead"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261208-foxy-opfa-61",
       "status": "published",
@@ -2287,28 +2310,6 @@
       "body": [
         "四級魚體力由100／280／720／1800提高至2000／5600／14400／36000。",
         "保留r23傷害與整數跳字；給予更多甩竿累積與必殺操作時間。重新啟動並新開一竿套用。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r23-fishing-stamina-pace",
-      "status": "published",
-      "publishedAt": "2026-10-06T10:31:06.318Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r23",
-      "title": "海釣調整｜拉長搏魚節奏、整數傷害",
-      "summary": "收線體力消耗減半，甩竿與必殺傷害降低；傷害跳字改成整數。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-damage-r22.webp",
-        "alt": "實際海釣畫面：水面魚標旁紅色傷害跳字、階級I與數字體力"
-      },
-      "body": [
-        "收線基礎傷害調整為每秒2／6／17／45；必殺35／105／275／720，爆拉8／24／65／170。保留四級魚體力及各角色釣竿的獨立升級。",
-        "傷害跳字與體力數字改為整數，內部保留精準計算；收線放開仍停止傷害。重新啟動取得簽署差分。"
       ],
       "requiredRelease": {
         "kind": "launcher",
