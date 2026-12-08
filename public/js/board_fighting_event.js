@@ -60,13 +60,32 @@
     requireValue(rows.every((row) => /^[a-zA-Z0-9_-]{1,80}$/.test(row.id) && row.name.length > 0 && row.name.length <= 100) && new Set(rows.map((row) => row.id)).size === rows.length, "fighting_invalid_roster");
     return rows;
   }
-  // Existing tournaments retain the draft catalog stored in their snapshot.
+  // Primary OPFA DEF profiles. A saved draft can also contain retired engine IDs.
+  const playableIds = new Set([
+    "opfa-ace", "opfa-akainu", "opfa-aokiji", "opfa-arlong",
+    "opfa-bartholomewkuma", "opfa-boahancock", "opfa-brook", "opfa-buggy",
+    "opfa-chopper", "opfa-coby", "opfa-crocodile", "opfa-doflamingo",
+    "opfa-donkrieg", "opfa-enel", "opfa-enel-amaru", "opfa-eustasskid",
+    "opfa-franky", "opfa-geckomoria", "opfa-ivankov", "opfa-jabura",
+    "opfa-jesusburgess", "opfa-jinbei", "opfa-jozu", "opfa-kaku",
+    "opfa-kalifa", "opfa-kizaru", "opfa-kuro", "opfa-kurohige",
+    "opfa-luffy-eastblue", "opfa-luffy-v2", "opfa-magellan", "opfa-marco",
+    "opfa-mihawk", "opfa-missdoublefinger", "opfa-monkeydgarp", "opfa-mr1-daz-bones",
+    "opfa-mr2-bon-kure", "opfa-mr3-galdino", "opfa-nami", "opfa-nami-eastblue",
+    "opfa-nicorobin", "opfa-perona", "opfa-roblucci", "opfa-sanji",
+    "opfa-sanji-eastblue", "opfa-sengoku", "opfa-shanks", "opfa-shiki",
+    "opfa-shirohige", "opfa-smoker", "opfa-sogeking", "opfa-tashigi",
+    "opfa-trafalgarlaw", "opfa-usopp", "opfa-usopp-eastblue", "opfa-vivi",
+    "opfa-wapol", "opfa-wiper", "opfa-xdrake", "opfa-zoro-eastblue",
+    "opfa-zorororonoa",
+  ]);
+  function playableFighters(rows) {
+    return rows.filter(fighter => playableIds.has(fighter.id));
+  }
   function newDraftCatalog(value) {
-    const rows = catalog(value);
-    const opfa = rows.filter(fighter => fighter.id.startsWith("opfa-"));
-    if (!opfa.length) return rows; // Older providers only had the original roster.
-    requireValue(opfa.length === 61, "fighting_roster_unavailable");
-    return opfa;
+    const playable = playableFighters(catalog(value));
+    requireValue(playable.length === playableIds.size, "fighting_roster_unavailable");
+    return playable;
   }
   function pickIndex(context, max) {
     requireValue(typeof context.randomInt === "function" && Number.isSafeInteger(max) && max > 0, "fighting_rng_unavailable");
@@ -83,7 +102,7 @@
   function draftCurrent(t) { return t?.draft ? draftEntry(t, t.draft.order[t.draft.cursor]) : null; }
   function drawCharacter(t, entry, context) {
     const occupied = t.draft.entries.filter((row) => row !== entry).map((row) => row.character);
-    const choices = t.draft.fighters.filter((row) => !entry.history.includes(row.id) && !occupied.includes(row.id));
+    const choices = playableFighters(t.draft.fighters).filter((row) => !entry.history.includes(row.id) && !occupied.includes(row.id));
     requireValue(choices.length > 0, "fighting_roster_exhausted");
     entry.character = choices[pickIndex(context, choices.length)].id; entry.history.push(entry.character);
   }
@@ -515,7 +534,7 @@
       const player = next.players.find((row) => String(row.id) === actorId);
       if (command.type === "pick-character") {
         requireValue(t.source.kind === "party", "fighting_invalid_party");
-        requireValue(t.draft.fighters.some((fighter) => fighter.id === command.character), "fighting_invalid_character");
+        requireValue(playableIds.has(command.character) && t.draft.fighters.some((fighter) => fighter.id === command.character), "fighting_invalid_character");
         requireValue(!t.draft.entries.some((other) => other !== entry && other.character === command.character), "fighting_character_taken");
         entry.character = command.character;
         entry.history = [entry.character];
@@ -524,12 +543,16 @@
         t.draft.cursor++;
         autoDraft(t, context);
       } else if (command.type === "lock") {
-        requireValue(entry.character, "fighting_draw_first"); entry.locked = true; t.draft.cursor++; autoDraft(t, context);
+        requireValue(playableIds.has(entry.character), "fighting_draw_first"); entry.locked = true; t.draft.cursor++; autoDraft(t, context);
       } else {
-        if (command.type === "draw") requireValue(entry.history.length === 0, "fighting_already_drawn");
+        const replaceLegacy = entry.character && !playableIds.has(entry.character);
+        if (replaceLegacy) {
+          // Replace the pending roll without using a reroll or charging the save.
+          entry.history.pop();
+        } else if (command.type === "draw") requireValue(entry.history.length === 0, "fighting_already_drawn");
         else requireValue(entry.history.length > 0 && entry.rerolls < MAX_REROLLS && (t.source.kind === "party" || Number(player.coins || 0) >= DRAFT_COST), "fighting_cannot_reroll");
         drawCharacter(t, entry, context);
-        if (command.type === "reroll") { if (t.source.kind !== "party") player.coins = Math.max(0, Number(player.coins || 0) - DRAFT_COST); entry.rerolls++; }
+        if (command.type === "reroll" && !replaceLegacy) { if (t.source.kind !== "party") player.coins = Math.max(0, Number(player.coins || 0) - DRAFT_COST); entry.rerolls++; }
       }
       next.turnStep = t.status === "drafting" ? "弗克西PK挑戰・抽選角色" : "弗克西PK挑戰・準備上場";
     } else if (command.type === "quick-cpu") {
@@ -875,6 +898,10 @@
     if (options.interactionLocked === true) return markup(tournament, { ...options, interactionLocked: false }).replace(/<button\b([^>]*)>/g, (tag, attributes) => /(?:^|\s)disabled(?:\s|=|$)/.test(attributes) ? tag : `<button${attributes} disabled>`);
     const t = normalize(tournament), match = currentMatch(t), canResume = options.canResume === true;
     const playerCoins = options.playerCoins || {};
+    if (t.status === "drafting" && !playableFighters(t.draft.fighters).length) {
+      const exit = canResume ? '<button class="board-action-btn" data-fighting-action="cancel">結束舊賽事</button>' : '<p>請等待房主結束舊賽事。</p>';
+      return `<section class="fighting-tournament"><h2>這場舊賽事使用封存名冊</h2><p>結束這場賽事後，即可使用 OPFA 角色開新場。</p>${exit}</section>`;
+    }
     if (t.briefingPending === true) {
       const step = options.presentationStep === "category" ? "category" : "intro", revealed = step === "category";
       if (revealed && t.competitionChoice) {
@@ -894,26 +921,28 @@
     }
     if (t.status === "drafting") {
       const current = draftCurrent(t), controlled = (options.controlledPlayerIds || []).includes(current.playerId), owner = playerOf(t, current.playerId);
+      const playable = playableFighters(t.draft.fighters);
+      const needsDraw = !playableIds.has(current.character);
       const seats = t.draft.order.map((pid, index) => {
-        const entry = draftEntry(t, pid), player = playerOf(t, pid), character = t.draft.fighters.find((row) => row.id === entry.character);
+        const entry = draftEntry(t, pid), player = playerOf(t, pid), character = playable.find((row) => row.id === entry.character);
         const portrait = character?.portrait || (character?.id.startsWith("opfa-") && Object.hasOwn(guideNames,character.id) ? partyPortrait(character.id,"art") : "");
-        return `<article class="fighting-player-card" data-fighting-draft-player="${escape(pid)}" data-locked="${entry.locked}"><span class="fighting-draft-order">第 ${index + 1} 位${index === t.draft.cursor ? "・輪到你抽角" : entry.locked ? "・已鎖定" : "・等待"}</span><h3 class="fighting-captain-name">${escape(player.name)}${player.controller === "cpu" ? "・CPU" : ""}</h3>${portrait ? `<img class="fighting-character-portrait" src="${escape(portrait)}" alt="${escape(character.name)}">` : ""}<strong class="fighting-character-name">${escape(character?.name || "尚未抽角")}</strong><p>${escape(character?.title || "")}</p><p class="fighting-purse">${tournamentCpu(t, pid) ? "競技CPU・不使用航海錄錢包" : `持有 ${Math.max(0, Number(playerCoins[pid] || 0))} 貝里`}</p><p class="fighting-reroll-count">重抽 ${entry.rerolls}／${MAX_REROLLS} 次</p></article>`;
+        return `<article class="fighting-player-card" data-fighting-draft-player="${escape(pid)}" data-locked="${entry.locked}"><span class="fighting-draft-order">第 ${index + 1} 位${index === t.draft.cursor ? "・輪到你抽角" : entry.locked ? "・已鎖定" : "・等待"}</span><h3 class="fighting-captain-name">${escape(player.name)}${player.controller === "cpu" ? "・CPU" : ""}</h3>${portrait ? `<img class="fighting-character-portrait" src="${escape(portrait)}" alt="${escape(character.name)}">` : ""}<strong class="fighting-character-name">${escape(character?.name || (entry.locked ? "已鎖定舊角色" : "尚未抽角"))}</strong><p>${escape(character?.title || "")}</p><p class="fighting-purse">${tournamentCpu(t, pid) ? "競技CPU・不使用航海錄錢包" : `持有 ${Math.max(0, Number(playerCoins[pid] || 0))} 貝里`}</p><p class="fighting-reroll-count">重抽 ${entry.rerolls}／${MAX_REROLLS} 次</p></article>`;
       }).join("");
       if (t.source.kind === "party" && options.freePartySelection === true) {
         const taken = new Set(t.draft.entries.filter((entry) => entry !== current).map((entry) => entry.character));
-        const available = t.draft.fighters.filter((fighter) => !taken.has(fighter.id));
+        const available = playable.filter((fighter) => !taken.has(fighter.id));
         const selected = available.find(fighter => fighter.id === options.previewCharacter) || available[0];
         if (options.showGuide && selected) return fighterGuide(selected, t.providerVersion, t.draft.fighters.every(fighter => fighter.id.startsWith("opfa-")));
-        const header = `<header><p>${escape(owner.name)}・第 ${t.draft.cursor + 1} 順位</p><h2>自由選角</h2></header>`;
+        const header = `<header><p>${escape(owner.name)}・第 ${t.draft.cursor + 1} 順位</p><h2>OPFA 自由選角</h2></header>`;
         if (!selected) return `<section class="fighting-tournament">${header}<p>等待船長選角</p>${seats}</section>`;
         const choices = available.map(fighter =>
           `<button class="party-face" aria-pressed="${selected.id === fighter.id}" data-fighting-action="preview-character" data-fighting-character="${escape(fighter.id)}"><img src="${partyPortrait(fighter.id, "face")}" alt=""><span>${escape(fighter.name)}</span></button>`).join("");
         return `<section class="fighting-tournament party-select">${header}${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="party-draft-layout"><figure><img src="${partyPortrait(selected.id, "art")}" alt=""><figcaption><small>${escape(selected.title || "")}</small><strong>${escape(selected.name)}</strong>${fighterAttributes(selected.id)}</figcaption></figure><div class="party-roster"><h3>選擇出戰角色 <small>${available.length} 人可選</small></h3><div class="party-faces" role="group" aria-label="可選角色">${choices}</div></div></div><footer><button class="board-action-btn" data-fighting-action="move-guide">招式表</button>${controlled ? `<button class="board-action-btn party-lock" data-fighting-action="pick-character" data-player-id="${escape(current.playerId)}" data-fighting-character="${escape(selected.id)}">確定使用${escape(selected.name)}</button>` : `<span>等待 ${escape(owner.name)} 選定角色</span>`}${canResume ? '<button class="board-action-btn" data-fighting-action="cancel">返回等待室</button>' : ""}</footer></section>`;
       }
-      const buttons = !controlled ? `<p>等待 ${escape(owner.name)} 抽選並確認角色。</p>` : !current.character
-        ? `<button class="board-action-btn" data-fighting-action="draw" data-player-id="${escape(current.playerId)}">免費抽取角色</button>`
+      const buttons = !controlled ? `<p>等待 ${escape(owner.name)} 抽選並確認角色。</p>` : needsDraw
+        ? `<button class="board-action-btn" data-fighting-action="draw" data-player-id="${escape(current.playerId)}">免費抽取 OPFA 角色</button>`
         : `<button class="board-action-btn" data-fighting-action="reroll" data-player-id="${escape(current.playerId)}"${current.rerolls >= MAX_REROLLS || t.source.kind !== "party" && Number(playerCoins[current.playerId] || 0) < DRAFT_COST ? " disabled" : ""}>${t.source.kind === "party" ? "免費重抽" : `花 ${DRAFT_COST} 貝里重抽`}（剩 ${MAX_REROLLS - current.rerolls} 次）</button><button class="board-action-btn" data-fighting-action="lock" data-player-id="${escape(current.playerId)}">確認鎖定，全賽事使用此角色</button>`;
-      return `<section class="fighting-tournament"><header class="fighting-foxy-hero"><img src="images/board/events/foxy_pk_card_v1.png" alt="海盜競技賽" class="fighting-foxy-host"><div><p>格鬥挑戰</p><h2>弗克西PK挑戰</h2></div></header><p class="fighting-current">輪到 ${escape(owner.name)}・${current.character ? "可重抽或確認鎖定" : "免費抽取角色"}</p><details class="fighting-rules"><summary>完整規則</summary><p>依隨機順序每人免費抽 1 名原作格鬥角色；可花 200 貝里重抽，最多 3 次。重抽不會重複自己曾抽過的角色，也不會搶走其他人目前持有的角色。確認後整場賽事固定使用該角色。CPU 自動抽選並確認，不花錢重抽。</p><p>${t.participants.length > 4 ? "先隨機排定資格賽與輪空席位，資格賽敗者並列第五，晉級四強後進入準決賽。" : seatSchema(t.schemaVersion) ? "本場固定四位選手，不足由競技CPU補齊。競技CPU只參與排名，不領取航海錄獎勵或扣款。" : ""}${t.schemaVersion === SCHEMA ? "四強進行兩場準決賽；敗者打季軍戰，勝者打冠軍戰，四強階段共四場，決定第一至第四名。平手時保留抽角並重賽，不以抽籤決定真人勝負。雙CPU場可選「快速結算CPU對戰（公平抽籤）」或「觀看對戰」；快速結算由權威端等機率抽出勝方，明示為抽籤結果，結算後不重抽。已開始觀看的場次須先返回並重新對戰，才可選快速結算。" : "每兩位玩家交手一次；勝 3 分、和 1 分、負 0 分。同分先比彼此交手積分，再相同則並列。"}</p><p>第一名獲進化素材寶箱 1 個；第二名 +300 貝里，其餘 -200 貝里，最低 0。重抽費不退還。${t.schemaVersion === SCHEMA ? "名次由季軍戰與冠軍戰決定，不並列。" : "並列第一各得 1 箱；其他並列名次均分所占名次的金錢。"}益智挑戰尚未開放，本次為格鬥。</p></details>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-draft fighting-order">${seats}</div><div class="fighting-actions">${buttons}${canResume ? `<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>` : ""}</div></section>`;
+      return `<section class="fighting-tournament"><header class="fighting-foxy-hero"><img src="images/board/events/foxy_pk_card_v1.png" alt="海盜競技賽" class="fighting-foxy-host"><div><p>格鬥挑戰</p><h2>弗克西PK挑戰</h2></div></header><p class="fighting-current">輪到 ${escape(owner.name)}・${needsDraw ? "免費抽取 OPFA 角色" : "可重抽或確認鎖定"}</p><details class="fighting-rules"><summary>完整規則</summary><p>依隨機順序每人免費抽 1 名原作格鬥角色；可花 200 貝里重抽，最多 3 次。重抽不會重複自己曾抽過的角色，也不會搶走其他人目前持有的角色。確認後整場賽事固定使用該角色。CPU 自動抽選並確認，不花錢重抽。</p><p>${t.participants.length > 4 ? "先隨機排定資格賽與輪空席位，資格賽敗者並列第五，晉級四強後進入準決賽。" : seatSchema(t.schemaVersion) ? "本場固定四位選手，不足由競技CPU補齊。競技CPU只參與排名，不領取航海錄獎勵或扣款。" : ""}${t.schemaVersion === SCHEMA ? "四強進行兩場準決賽；敗者打季軍戰，勝者打冠軍戰，四強階段共四場，決定第一至第四名。平手時保留抽角並重賽，不以抽籤決定真人勝負。雙CPU場可選「快速結算CPU對戰（公平抽籤）」或「觀看對戰」；快速結算由權威端等機率抽出勝方，明示為抽籤結果，結算後不重抽。已開始觀看的場次須先返回並重新對戰，才可選快速結算。" : "每兩位玩家交手一次；勝 3 分、和 1 分、負 0 分。同分先比彼此交手積分，再相同則並列。"}</p><p>第一名獲進化素材寶箱 1 個；第二名 +300 貝里，其餘 -200 貝里，最低 0。重抽費不退還。${t.schemaVersion === SCHEMA ? "名次由季軍戰與冠軍戰決定，不並列。" : "並列第一各得 1 箱；其他並列名次均分所占名次的金錢。"}益智挑戰尚未開放，本次為格鬥。</p></details>${options.error ? `<p role="alert">${escape(options.error)}</p>` : ""}<div class="fighting-draft fighting-order">${seats}</div><div class="fighting-actions">${buttons}${canResume ? `<button class="board-action-btn" data-fighting-action="cancel">取消挑戰並返回航程</button>` : ""}</div></section>`;
     }
     const ranking = standings(t), names = (pid) => escape(playerOf(t, pid)?.name || (pid ? "玩家" : "待定選手"));
     const rows = ranking.map((row) => { const reward = t.rewards?.find((r) => r.playerId === row.playerId), character = t.draft?.fighters.find((fighter) => fighter.id === draftEntry(t, row.playerId)?.character); return `<tr><td>${row.rank == null ? "待定" : `${row.tied ? "並列" : ""}${row.rank}`}</td><td>${escape(row.name)}${character ? `<small>・${escape(character.name)}</small>` : ""}</td><td>${row.wins}／${row.draws}／${row.losses}</td><td>${t.schemaVersion === SCHEMA ? escape(row.phase) : row.points}</td>${t.source.kind !== "party" && t.rewards ? `<td>${reward?.eligible === false ? "競技CPU・不領獎懲" : reward?.items?.length ? "進化素材寶箱 ×1" : `${Number(reward?.coins || 0) > 0 ? "+" : ""}${Number(reward?.coins || 0)} 貝里`}</td>` : ""}</tr>`; }).join("");

@@ -145,3 +145,54 @@ test('new party draws only OPFA profiles while saved drafts retain their own cat
  assert.equal(restored.draft.fighters.length,114);
  assert.equal(F.draftEntry(restored,entry.playerId).character,'kaku');
 });
+
+test('resuming a mixed party draft offers only OPFA in the picker and authoritative draws', () => {
+  let g=start(world());
+  const t=g.activeFightingTournament;
+  t.draft.fighters=F.catalog(fighters);
+  const current=F.draftCurrent(t);
+  const picker=F.markup(t,{controlledPlayerIds:[current.playerId],freePartySelection:true,previewCharacter:'ace'});
+  const ids=[...picker.matchAll(/data-fighting-action="preview-character" data-fighting-character="([^"]+)"/g)].map(match=>match[1]);
+  assert.ok(ids.length>=58 && ids.every(id=>id.startsWith('opfa-')));
+  assert.ok(ids.includes('opfa-ace') && ids.includes('opfa-donkrieg'));
+  const unchanged=clone(g);
+  assert.throws(()=>act(g,'pick-character',{playerId:current.playerId,character:'ace'}),/fighting_invalid_character/);
+  assert.deepEqual(g,unchanged);
+  g=F.apply(g,{type:'pick-character',commandId:'mixed-pick',expectedRevision:t.revision,eventId:t.eventId,
+    playerId:current.playerId,character:'opfa-donkrieg'},{...ctx(g),randomInt:()=>0}).game;
+  assert.ok(g.activeFightingTournament.draft.entries.every(entry=>entry.character.startsWith('opfa-')));
+});
+test('pending retired draw is replaced free even at the reroll limit; confirmed history stays intact',()=>{
+  const g=world();
+  delete g.mode; delete g.partyRoundId;
+  const tileId='sea-old', ctxStart={...ctx(g),randomInt:max=>max-1};
+  const old=F.apply(g,{type:'start',commandId:'sea-pending',eventId:F.eventIdFor(g,tileId),tileId,providerVersion:'fixture-version',transport:'local'},ctxStart).game;
+  const t=old.activeFightingTournament;
+  t.draft.fighters=F.catalog(fighters);
+  const p=F.draftCurrent(t);
+  p.history=['luffy','zoro','opfa-ace','ace']; p.character='ace';p.rerolls=3;
+  const wallet=old.players[0].coins=0;
+  const html=F.markup(t,{controlledPlayerIds:[p.playerId]});
+  assert.ok(html.includes('免費抽取 OPFA') && !html.includes('data-fighting-action="lock"'));
+  assert.throws(()=>act(old,'lock',{playerId:p.playerId}),/fighting_draw_first/);
+  for(const type of ['draw','reroll']){
+    const updated=act(old,type,{playerId:p.playerId});
+    const entry=F.draftEntry(updated.activeFightingTournament,p.playerId);
+    assert.ok(entry.character.startsWith('opfa-') && entry.character!=='opfa-ace');
+    assert.deepEqual(entry.history.slice(0,-1),p.history.slice(0,-1));
+    assert.equal(entry.rerolls,3);assert.equal(updated.players[0].coins,wallet);
+    F.normalize(updated.activeFightingTournament,updated);
+  }
+});
+test('an exclusively archived draft can exit without listing retired fighters; fresh draws require the original 61 IDs',()=>{
+  const g=world(), active=start(g), t=active.activeFightingTournament;
+  const legacy=fighters.filter(f=>!f.id.startsWith('opfa-'));
+  assert.throws(()=>start(g,{}, {...ctx(g),fighters:legacy}),/fighting_roster_unavailable/);
+  const substituted=fighters.map(f=>f.id==='opfa-kaku'?{...f,id:'opfa-other'}:f);
+  assert.throws(()=>start(g,{}, {...ctx(g),fighters:substituted}),/fighting_roster_unavailable/);
+  t.draft.fighters=F.catalog(legacy);
+  for(const e of t.draft.entries.filter(row=>row.locked)){e.character=legacy[t.draft.entries.indexOf(e)].id;e.history=[e.character];}
+  const html=F.markup(t,{canResume:true,freePartySelection:true});
+  assert.ok(html.includes('data-fighting-action="cancel"') && !html.includes('data-fighting-character'));
+  assert.equal(act(active,'cancel',{playerId:t.source.playerId}).activeFightingTournament.outcome,'cancelled');
+});

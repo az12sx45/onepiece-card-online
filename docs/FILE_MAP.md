@@ -2908,3 +2908,7 @@ public/js/board_fighting_event.js 建立每輪可選名單及派對招式表，�
 ## 2026-12-08 手機格鬥按鍵
 
 public/board-fighting/index.html 的 .opfa-controls 管理手機四個圓鍵的尺寸與弧形位置；bootstrap.js 辨識採用四鍵的已存賽事。
+
+## 2026-12-08　佛克西派對選角與模式卡
+
+public/js/board_fighting_event.js 的 playableIds 對應原作 61 份主要 DEF，playableFighters 供舊草稿的隨機抽角和候選牆共用。public/js/board_game.js 的 renderFoxyPartyEntry 在模式按鈕提供 img。手機 native-fighting-markup.js 取同一個 action.image 顯示立繪。

@@ -16,9 +16,10 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 const ROOT=path.resolve(__dirname,"..");
 const source=fs.readFileSync(path.join(ROOT,"public/js/board_game.js"),"utf8");
 const fighting=require(path.join(ROOT,"public/js/board_fighting_event.js"));
-// Synthetic valid catalog: this regression exercises draft/state/version flow,
-// not upstream engine IDs, artwork, roster correspondence or live availability.
-const provider={protocol:1,available:true,version:"one-piexel-qa:fda4580ee88fae5c",fighters:Array.from({length:53},(_,i)=>({id:`qa_fighter_${i}`,name:`QA Fighter ${i}`,title:"Synthetic fixture"}))};
+// Exercise provider refresh against a complete compatible local draft catalog.
+const pack=require("../config/board-fighting-pack-opfa-u25.json");
+const provider={protocol:1,available:true,version:"one-piexel-qa:fda4580ee88fae5c",
+ selfHost:{pack:pack.pack,manifestSha256:pack.manifestSha256},fighters:require("../public/board-fighting/roster.json").fighters};
 function extract(name){const pattern=new RegExp("^  (?:async )?function "+name+"\\(","m"),start=pattern.exec(source);assert(start,"missing actual function "+name);const next=/\r?\n  (?:async )?function /g;next.lastIndex=start.index+4;const end=next.exec(source);return source.slice(start.index,end?.index||source.length);}
 assert.match(source,/function showFightingStartFailure\(/,"Run only against the frozen recovery candidate, not the older release");
 function game(){return {seed:"failure-recovery-qa",phase:"main",round:5,currentPlayerIndex:0,resolutionLock:true,activeTrade:null,activeSpar:null,players:[{id:"p1",name:"QA船長",controller:"human",coins:1200,location:{kind:"route",routeId:"route-a",tileIndex:2}},{id:"p2",name:"QA電腦",controller:"cpu",isCPU:true,coins:1200,location:{kind:"route",routeId:"route-a",tileIndex:2}}],boardData:{seaTiles:[{id:"route-a-tile-2",routeId:"route-a",index:2,zone:"safe"}]}};}
@@ -61,7 +62,7 @@ async function lanVersionFixture(text,cachedOnly=false){
  const index=fs.readFileSync(path.join(ROOT,"server/index.js"),"utf8"),auth={};vm.createContext(auth);
  for(const n of ["boardPlayerIsCpu","boardSocketIsRoomHost","boardActorMatchesSocket","boardSocketCanDriveActor"])runBoardFixture(extractFrom(index,n),auth);
  const g=game();Object.assign(g.players[0],{userId:101,clientId:"qa-lan-source"});Object.assign(g.players[1],{userId:-1001,clientId:"board-cpu-qa-1"});
- // Explicit version-transition fixture: synthetic valid 53-row roster, with only
+ // Explicit version-transition fixture: validated local roster, with only
  // a newer provider identity substituted. No upstream or network fetch is used.
  const newer={...provider,version:provider.version.replace("fda4580ee88fae5c","24fe000000000000")};assert.notEqual(newer.version,provider.version);
  const stats={fetch:0,post:0,logs:[],modals:[],messages:[],ui:[]},handlers={};
