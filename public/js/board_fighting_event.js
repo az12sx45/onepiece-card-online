@@ -743,9 +743,16 @@
     "roger": {"lightA":"艾斯之斬","lightB":"下劈斬","lightC":"艾斯連刺","lightUp":"沖天斬","crouchLight":"貼地斬","crouchHeavy":"霸王橫掃","heavy":"王者之斬","heavyFwd":"艾斯突斬","heavyBack":"上升弧月斬","heavyUp":"霸王色弧斬","airLight":"空中突刺","airHeavy":"俯衝弧月斬","airSpecial":"俯衝射擊","specialN":"霸王飛行斬擊","specialF":"霸王突進","specialB":"船長手槍","specialU":"霸王色・上升斬","specialD":"霸王色霸氣・劈天","ultimate":"艾斯・霸王色纏繞","ultimate2":"神避・海賊王","throw":"王者擒拿","throwBack":"背摔"}
   };
 
-  function partyPortrait(id, variant) {
-    const pack = id.startsWith("opfa-") && Object.hasOwn(guideNames,id) ? "one-piexel-848d-694696f300817447" : "one-piexel-848d-7cc20484d6f219cc";
-    return "https://onepiece-card-online.onrender.com/board-fighting/vendor/" + pack + "/sprites/" + encodeURIComponent(id) + "-" + variant + ".png";
+  function tournamentPortrait(tournament, provider) {
+    const candidate = provider?.selfHost?.pack;
+    const savedPack = tournament.providerVersion === "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.2e4b2ec7" ? "one-piexel-848d-2545b83a4795923a" : "one-piexel-848d-694696f300817447";
+    const sameRoster = provider?.available === true && provider.version === tournament.providerVersion
+      && provider.fighters?.length === 61 && /^one-piexel-848d-[a-f0-9]{16}$/.test(candidate);
+    return (id, variant) => {
+      const opfa = playableIds.has(id);
+      const pack = opfa ? (sameRoster ? candidate : savedPack) : "one-piexel-848d-7cc20484d6f219cc";
+      return "https://onepiece-card-online.onrender.com/board-fighting/vendor/" + pack + "/sprites/" + encodeURIComponent(id) + "-" + variant + ".png";
+    };
   }
   // Base attributes from the shipped characters-C7Id31YV engine roster, keyed by fighter ID.
   const fighterValues = {
@@ -787,7 +794,7 @@
     return `<section class="fighting-tournament party-guide"><h2>${escape(fighter.name)}・招式表</h2>${fighterAttributes(fighter.id)}<p>六角圖依本期角色各項最低至最高繪製。輕擊首段為站立輕攻擊第一段的基礎傷害；起跳為垂直初速。</p><p>前＝朝對手，後＝離開對手。${opfaControls ? "U 普攻、I 重擊、O 招式。P 加 U 放必殺、加 I 放超必、加 O 投技。手機可從 P 滑向攻擊鍵。" : "鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。"}</p><button class="board-action-btn" data-fighting-action="close-guide">返回選角</button><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }
 
-  function sixteenDraw(t, current, animate) {
+  function sixteenDraw(t, current, animate, partyPortrait) {
     const [opening, quarter, semi, bronze, final] = t.rounds;
     const rounds = [opening, quarter, semi, final];
     const latest = allMatches(t).filter(m => m.result).at(-1);
@@ -818,7 +825,7 @@
     const placement = semi.matches.map(m => m.result ? playerOf(t,m.result.winnerId===m.p1?m.p2:m.p1)?.name : "待定");
     return `<div class="draw-scroll" tabindex="0" aria-label="十六強晉級圖"><div class="arena-tree arena-sixteen-draw"><svg class="arena-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>${seats.join("")}<div class="draw-bronze"><small>季軍戰</small><strong>${placement.map(escape).join(" ／ ")}</strong>${third.result ? `<span>季軍　${escape(playerOf(t,third.result.winnerId)?.name)}</span>`:""}</div></div></div>`;
   }
-  function arenaSchedule(t, current, animate) {
+  function arenaSchedule(t, current, animate, partyPortrait) {
     const prelim = t.rounds.length === 4 ? t.rounds[0] : null;
     const [semis, bronze, crown] = t.rounds.slice(-3);
     const fighterOf = pid => t.draft.fighters.find(f => f.id === draftEntry(t,pid)?.character);
@@ -863,7 +870,7 @@
     const placements = column("placement","名次戰",card(crown.matches[0],"冠軍戰",["準決賽 1 勝者","準決賽 2 勝者"]) + card(bronze.matches[0],"季軍戰",["準決賽 1 敗者","準決賽 2 敗者"]));
     const matchCaption = current && prelim?.matches.some(bout => bout.id === current.id) ? `預賽 ${prelim.matches.findIndex(bout=>bout.id === current.id)+1}` : current?.label;
     const duel = current ? `<div class="arena-duel${animate ? " arena-enter" : ""}" data-arena-match="${escape(current.id)}" data-arena-attempt="${current.attempt}">${entrant(current.p1,1)}<div class="arena-versus"><small>${escape(matchCaption)}</small><b>VS</b></div>${entrant(current.p2,2)}</div>` : "";
-    if (t.participants.length === 16) return {duel,tree:sixteenDraw(t,current,animate)};
+    if (t.participants.length === 16) return {duel,tree:sixteenDraw(t,current,animate,partyPortrait)};
     const latest = allMatches(t).filter(bout => bout.result).pop();
     const links = paths => `<svg class="arena-links" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>`;
     function edge(from,to,branch,y1,y2,bend,byeId) {
@@ -898,6 +905,7 @@
     if (options.interactionLocked === true) return markup(tournament, { ...options, interactionLocked: false }).replace(/<button\b([^>]*)>/g, (tag, attributes) => /(?:^|\s)disabled(?:\s|=|$)/.test(attributes) ? tag : `<button${attributes} disabled>`);
     const t = normalize(tournament), match = currentMatch(t), canResume = options.canResume === true;
     const playerCoins = options.playerCoins || {};
+    const partyPortrait = tournamentPortrait(t, options.provider);
     if (t.status === "drafting" && !playableFighters(t.draft.fighters).length) {
       const exit = canResume ? '<button class="board-action-btn" data-fighting-action="cancel">結束舊賽事</button>' : '<p>請等待房主結束舊賽事。</p>';
       return `<section class="fighting-tournament"><h2>這場舊賽事使用封存名冊</h2><p>結束這場賽事後，即可使用 OPFA 角色開新場。</p>${exit}</section>`;
@@ -925,7 +933,7 @@
       const needsDraw = !playableIds.has(current.character);
       const seats = t.draft.order.map((pid, index) => {
         const entry = draftEntry(t, pid), player = playerOf(t, pid), character = playable.find((row) => row.id === entry.character);
-        const portrait = character?.portrait || (character?.id.startsWith("opfa-") && Object.hasOwn(guideNames,character.id) ? partyPortrait(character.id,"art") : "");
+        const portrait = playableIds.has(character?.id) ? partyPortrait(character.id,"art") : character?.portrait || "";
         return `<article class="fighting-player-card" data-fighting-draft-player="${escape(pid)}" data-locked="${entry.locked}"><span class="fighting-draft-order">第 ${index + 1} 位${index === t.draft.cursor ? "・輪到你抽角" : entry.locked ? "・已鎖定" : "・等待"}</span><h3 class="fighting-captain-name">${escape(player.name)}${player.controller === "cpu" ? "・CPU" : ""}</h3>${portrait ? `<img class="fighting-character-portrait" src="${escape(portrait)}" alt="${escape(character.name)}">` : ""}<strong class="fighting-character-name">${escape(character?.name || (entry.locked ? "已鎖定舊角色" : "尚未抽角"))}</strong><p>${escape(character?.title || "")}</p><p class="fighting-purse">${tournamentCpu(t, pid) ? "競技CPU・不使用航海錄錢包" : `持有 ${Math.max(0, Number(playerCoins[pid] || 0))} 貝里`}</p><p class="fighting-reroll-count">重抽 ${entry.rerolls}／${MAX_REROLLS} 次</p></article>`;
       }).join("");
       if (t.source.kind === "party" && options.freePartySelection === true) {
@@ -958,7 +966,7 @@
     const title = t.status === "ranking" ? "弗克西PK挑戰・排名" : t.status === "resuming" ? "正在返回航程" : "弗克西PK挑戰";
     const rewardRules = t.schemaVersion === SCHEMA ? "第一名獲進化素材寶箱 1 個（背包自願打開）；第二名 +300 貝里，第三與第四名各 -200 貝里，最低 0。競技CPU不領獎懲，原航海錄玩家按實際名次結算。" : t.draft ? "第一名獲進化素材寶箱 1 個（背包自願打開）；第二名 +300 貝里，其餘 -200 貝里，最低 0。並列第一各得 1 箱，其他並列平均所占名次金錢。" : "二人獎勵 1100／300；三人 1100／600／0；四人 1100／600／250／0 貝里。並列者均分對應名次獎勵。";
     if (t.schemaVersion === SCHEMA) {
-      const {duel,tree} = arenaSchedule(t,match,options.animateEntrance !== false);
+      const {duel,tree} = arenaSchedule(t,match,options.animateEntrance !== false,partyPortrait);
       const champion = ranking.find(row=>row.rank === 1);
       const championFighter = champion && t.draft.fighters.find(f=>f.id === draftEntry(t,champion.playerId)?.character);
       const podium = championFighter && !match ? `<div class="arena-podium"><img alt="" src="${partyPortrait(championFighter.id,"art")}"><div><small>冠軍</small><h3>${escape(champion.name)}</h3><span>${escape(championFighter.name)}</span></div></div>` : "";

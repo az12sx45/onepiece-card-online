@@ -2931,3 +2931,7 @@ public/board-fighting/bootstrap.js 實作放手選技與舊場識別，index.htm
 ### 2026-12-08 OPFA 角色名冊
 
 scripts/opfa/build-roster-only.py 依原作安裝清單的主要 DEF 產生角色包。public/board-fighting/roster.json 提供當期角色，historic-roster.json 供舊場次依版號讀回。server/board-fighting-self-host.js 對應兩種角色包的固定雜湊。
+
+### 2026-12-08　佛克西選角頭像與戰鬥資料
+
+公開角色包的索引在 config/board-fighting-pack-opfa.json。上一版 61 人賽事使用 -opfa-roster61.json。scripts/opfa/merge-reviewed-combat.py 整併已驗的角色動作，apply-selection-portraits.py 綁定角色 PNG，build-mobile-selection-portraits.py 從原簽章的完整清單重建三個手機更新檔。選角頭像由 public/js/board_fighting_event.js 依賽事版本取用，實際開場由 public/board-fighting/engine-session.js 核對兩側角色。

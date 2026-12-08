@@ -47,13 +47,17 @@ export function repeatedLightSteps(fighter, actor) {
   return steps;
 }
 
-export function lightStepHint(step, number) {
+export function lightStepHint(step, number, fighter) {
   if (number === 1) return '普攻';
   const press = '普攻第 ' + number + ' 下';
   const timing = step.firstTick ? '上一招滿 ' + step.firstTick + ' 幀' : '上一招出手後';
   if (step.condition === 'free') return press + '。' + timing + '再按，揮空也可接。';
   if (step.condition === 'hit') return press + '。須命中，' + timing + '再按。';
   if (step.condition === 'contact') {
+    const queue=fighter?.voyageSourceThird?.easyNormalQueue;
+    if (['opfa-brook','opfa-usopp-eastblue','opfa-sogeking'].includes(fighter?.id) &&
+        queue?.limit===2 && queue?.ttl===90)
+      return press + '。可先連點普攻；上一下命中或被擋後接出，揮空不接。';
     const window = step.contactWindow ? '，抓接觸當下再按。' : '再按。';
     return press + '。命中或被擋，' + timing + window;
   }

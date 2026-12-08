@@ -24,19 +24,20 @@ const OPFA_U23_PACK = Object.freeze({"pack":"one-piexel-848d-df04861983a083e8","
 const OPFA_U24_PACK = Object.freeze({"pack":"one-piexel-848d-bb205d4e8450fd64","manifest":"09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a","config":"1eb7fd69d0d2870f922f65de2c5739295f8e4c9d1741021914b8e0240d251a2e","assetSet":"bb205d4e8450fd64eac5f8a1bdc07d5c61f6e6f7aa1596261baf69c1b21adbd4","files":1527,"bytes":84832450,"fighters":114});
 const OPFA_U25_PACK = Object.freeze({"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","config":"8c2da51a3ae300fa22c1fd433f4f6194372cc99f4c83b06db83523e0be5609c4","assetSet":"5c0f360f10a8377294039196b2ef7f7bdacc48b2c68c7cdfcadbf99db412fc5b","files":1527,"bytes":85236471,"fighters":114});
 const OPFA_MIXED_PACK = Object.freeze({"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","config":"032fb903aeec803c99291fb2952a1c52f34b3a512d70a7ea2e4181e34552baa4","assetSet":"25f23d4e96471a19ac216de28bb8dbd6c6ff523cfe88f170833a955e7b4e0b6f","files":1527,"bytes":85242941,"fighters":114});
-const OPFA_PACK = Object.freeze({"pack":"one-piexel-848d-829f510252426c9f","manifest":"a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a","config":"34c8b3de2ea1ffa70a2aea57e1a034a0da29d2c21ca87bb783df50d321f0419d","assetSet":"829f510252426c9f597a37066366b2fc2b45498369e892ab49e56ffe82a8e4af","files":1527,"bytes":85244043,"fighters":61});
+const OPFA_ROSTER61 = Object.freeze({"pack":"one-piexel-848d-829f510252426c9f","manifest":"a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a","config":"34c8b3de2ea1ffa70a2aea57e1a034a0da29d2c21ca87bb783df50d321f0419d","assetSet":"829f510252426c9f597a37066366b2fc2b45498369e892ab49e56ffe82a8e4af","files":1527,"bytes":85244043,"fighters":61});
+const OPFA_PACK = Object.freeze({"pack":"one-piexel-848d-2545b83a4795923a","manifest":"e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1","config":"a8b6eaf7947474876899e24c0cce7e27a964e3bd672fdbcac1b43582851bcd48","assetSet":"2545b83a4795923a556545d7657a3a679dc74fee66312135d0c4f5942e769efa","files":1587,"bytes":89352168,"fighters":61});
 const OPFA_R44_PACK = Object.freeze({"pack":"one-piexel-848d-694696f300817447","manifest":"585553131a62a8dc3654531479fca0c1e7fe68b1a8b46e436e134791e90b3e60","config":"e24893ca1e5098701dad7e46336dacae60a5ac1744cbacbf64cfc52f6f94e7af","assetSet":"694696f3008174472517fe2699537daa23eecea4e29528d9b61e44007d5aa06b","files":1527,"bytes":84797394,"fighters":114});
 // Additional archives remain available for resuming matches. Only these
 // previously supported cohorts and the active roster may start a tournament.
-const TOURNAMENT_PACKS = [EXPANSION, SIGNATURE_PACK, OPFA_U24_PACK, OPFA_U25_PACK, OPFA_MIXED_PACK, OPFA_PACK];
+const TOURNAMENT_PACKS = [EXPANSION, SIGNATURE_PACK, OPFA_U24_PACK, OPFA_U25_PACK, OPFA_MIXED_PACK, OPFA_ROSTER61, OPFA_PACK];
 function acceptsTournamentRoster(provider) {
   if (!Array.isArray(provider?.fighters)) return false;
   if (provider.fighters.length === LEGACY.fighters) return true;
   return TOURNAMENT_PACKS.some(pin => pin.fighters === provider.fighters.length &&
     pin.pack === provider.selfHost?.pack && pin.manifest === provider.selfHost?.manifestSha256);
 }
-function packPin(options) { return options.opfaMixed ? OPFA_MIXED_PACK : options.opfaU25 ? OPFA_U25_PACK : options.opfaU24 ? OPFA_U24_PACK : options.opfaU23 ? OPFA_U23_PACK : options.opfaU22 ? OPFA_U22_PACK : options.opfaR44 ? OPFA_R44_PACK : options.opfa ? OPFA_PACK : options.signature === true ? SIGNATURE_PACK : options.batch3 === true ? FINAL_PACK : options.expansion === true ? EXPANSION : LEGACY; }
-function suffix(options) { return options.opfaMixed ? '-opfa-mixed114' : options.opfaU25 ? '-opfa-u25' : options.opfaU24 ? '-opfa-u24' : options.opfaU23 ? '-opfa-u23' : options.opfaU22 ? '-opfa-u22' : options.opfaR44 ? '-opfa-r44' : options.opfa ? '-opfa' : options.signature ? '-signature' : options.batch3 ? '-batch3' : options.expansion ? '-batch1' : ''; }
+function packPin(options) { return options.opfaRoster61 ? OPFA_ROSTER61 : options.opfaMixed ? OPFA_MIXED_PACK : options.opfaU25 ? OPFA_U25_PACK : options.opfaU24 ? OPFA_U24_PACK : options.opfaU23 ? OPFA_U23_PACK : options.opfaU22 ? OPFA_U22_PACK : options.opfaR44 ? OPFA_R44_PACK : options.opfa ? OPFA_PACK : options.signature === true ? SIGNATURE_PACK : options.batch3 === true ? FINAL_PACK : options.expansion === true ? EXPANSION : LEGACY; }
+function suffix(options) { return options.opfaRoster61 ? '-opfa-roster61' : options.opfaMixed ? '-opfa-mixed114' : options.opfaU25 ? '-opfa-u25' : options.opfaU24 ? '-opfa-u24' : options.opfaU23 ? '-opfa-u23' : options.opfaU22 ? '-opfa-u22' : options.opfaR44 ? '-opfa-r44' : options.opfa ? '-opfa' : options.signature ? '-signature' : options.batch3 ? '-batch3' : options.expansion ? '-batch1' : ''; }
 function configFile(options) { return options.configPath || path.join(__dirname, '../config/board-fighting-pack'+suffix(options)+'.json'); }
 function manifestFile(options) { return options.manifestPath || path.join(__dirname, '../config/board-fighting-vendor-manifest'+suffix(options)+'.json'); }
 const MIME = { '.js': 'text/javascript', '.png': 'image/png', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
@@ -118,7 +119,7 @@ function createSelfHost(options = {}) {
     // Expansion paths with identical immutable body metadata reuse the legacy
     // storage key. The public pack path and its manifest stay independent.
     let sourceUrl=storageBase+row.path;
-    if((options.opfaMixed||options.opfaU25||options.opfaU24||options.opfaU23||options.opfaU22||options.opfaR44||options.opfa||options.expansion||options.batch3||options.signature)&&storageBase===defaultStorage){
+    if((options.opfaRoster61||options.opfaMixed||options.opfaU25||options.opfaU24||options.opfaU23||options.opfaU22||options.opfaR44||options.opfa||options.expansion||options.batch3||options.signature)&&storageBase===defaultStorage){
       legacyRows ||= loadPack().rows;
       const old=legacyRows.get(row.path);
       if(old?.sha256===row.sha256&&old.bytes===row.bytes&&old.contentType===row.contentType)sourceUrl=STORAGE_BASE+row.path;

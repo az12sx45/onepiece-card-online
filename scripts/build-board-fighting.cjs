@@ -7,11 +7,11 @@ const root=path.resolve(__dirname,'..'), folder=path.join(root,'public','board-f
 // every non-UI owned input stays byte-identical. UI/controls may change; game,
 // roster, text or patch semantics require an explicit compatibility re-audit.
 const legacyCompatibilityPins={
-  'engine-session.js':'f264b123135200fb0ab0df7c576f394d0d6e3828c6096438130090a613b83f6a',
+  'engine-session.js':'426c87519ca7d3637345513eecd46999716415fd99c42391a275c59c436045b5',
   'adapter.js':'40937f44128ee642465ed23806b832325478dc24f2dfa7eb35e6f883d666f740',
   'patcher.js':'968afabb7cef2f44c75f0e172a7ac1baaa2c10501f5bd032e4e32a48233f107a',
-  'provider-contract.js':'e40f75e8af959d43da39eb9b28c862c6cc3aca25dfeb55314e051e9a6a665e1c',
-  'roster.json':'be8e8a345eddcc979c257c2b7d1268c3ca8fa809e7ad623158a3c055fbd6056e',
+  'provider-contract.js':'b7153cc172a51dfd900e577223029dde4ea53745330a5a2c50200f7cb47dfb5c',
+  'roster.json':'6a1f25be7d4c7804ac5f92fca6cac42461410b1c1318c381a8e649612f543a18',
   'historic-roster.json':'bc11e3581b59b40874fbe3e180965d5a66592ecf619d956335e5ea0664fcbd10',
   'zh-TW.json':'ba887565a4ca2de06d4a1434a1286c9388777062ca85cc76d556c0b2ab7c94f6',
   'display.json':'2b07a7a1cff4527512e20f9bdf10147d272fb7bb5922cbe7fceb4b5176cea8f9',

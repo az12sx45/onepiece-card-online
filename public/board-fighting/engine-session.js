@@ -76,7 +76,7 @@ function originalCharacter(roster, player, fallbackIndex) {
  * @returns {{updateRoom: (update: object|string) => boolean,
  *   releaseInputs: () => void, dispose: (reason?: string) => void}}
  */
-export function startEngineSession({ app, modules, request, post, signal } = {}) {
+export function startEngineSession({ app, modules, request, post, signal, verifyCombatProfiles = false } = {}) {
   if (!app || typeof app.go !== 'function' || typeof app.tick !== 'function') {
     throw contractError('ENGINE_APP_UNAVAILABLE', '原始遊戲引擎尚未完成啟動。');
   }
@@ -255,13 +255,24 @@ export function startEngineSession({ app, modules, request, post, signal } = {})
     if (startedScenes.has(scene) || resultReported) return;
     const details = setupData(setup);
     if (!details) return;
+    if (verifyCombatProfiles) {
+      const actors = (scene.rb?.state ?? scene.state)?.fighters;
+      // Network spectators can receive the setup before the first snapshot.
+      if (!actors?.length) return;
+      if (actors.length !== 2 || actors[0].char !== setup.p1 || actors[1].char !== setup.p2) {
+        throw contractError('COMBAT_PROFILE_MISMATCH', '實際出戰角色與選角不符，請返回選角。');
+      }
+    }
     startedScenes.add(scene);
-    lastFightSetup = setup;
+    lastFightSetup = { ...setup };
     emit('match-started', { ...details, roomCode: currentRoomCode, role: request.role });
   }
 
   function reportResult(winner, setup, details = {}) {
     if (resultReported || (winner !== 0 && winner !== 1 && winner !== 2)) return;
+    if (verifyCombatProfiles && (!lastFightSetup || lastFightSetup.p1 !== setup?.p1 || lastFightSetup.p2 !== setup?.p2)) {
+      throw contractError('COMBAT_PROFILE_MISMATCH', '賽果的出戰角色與開場不一致。');
+    }
     const charactersAndStage = setupData(setup);
     if (!charactersAndStage) return;
     // 2 is the original engine's draw value. No Board winner is invented.

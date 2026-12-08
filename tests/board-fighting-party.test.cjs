@@ -199,3 +199,16 @@ test('an exclusively archived draft can exit without listing retired fighters; f
   assert.ok(html.includes('data-fighting-action="cancel"') && !html.includes('data-fighting-character'));
   assert.equal(act(active,'cancel',{playerId:t.source.playerId}).activeFightingTournament.outcome,'cancelled');
 });
+test('the active party loads portraits from its verified fighter pack',()=>{
+  const t=start(world()).activeFightingTournament, owner=F.draftCurrent(t).playerId;
+  const pack='one-piexel-848d-0123456789abcdef';
+  const provider={available:true,version:t.providerVersion,fighters,selfHost:{pack}};
+  const render=provider=>F.markup(t,{controlledPlayerIds:[owner],freePartySelection:true,provider});
+  const images=[...render(provider).matchAll(/<img [^>]*src="([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(images.length>1);
+  assert.ok(images.every(src=>src.startsWith('https://onepiece-card-online.onrender.com/board-fighting/vendor/'+pack+'/sprites/opfa-')));
+  for(const unverified of [{...provider,version:'other'},{...provider,available:false},{...provider,selfHost:{pack:'../foreign'}}]){
+    assert.ok(!render(unverified).includes('/'+pack+'/'));
+    assert.ok(render(unverified).includes('/one-piexel-848d-694696f300817447/'));
+  }
+});

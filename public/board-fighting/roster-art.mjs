@@ -11,7 +11,8 @@ const verifiedBootPacks = Object.freeze({
   'one-piexel-848d-bb205d4e8450fd64':'09cad6fecbcbf5270a8a919737179d5a32a759e85f64b64940a18170ab41ff0a',
   'one-piexel-848d-5c0f360f10a83772':'e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7',
   'one-piexel-848d-25f23d4e96471a19':'0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221',
-  'one-piexel-848d-829f510252426c9f':'a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a'
+  'one-piexel-848d-829f510252426c9f':'a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a',
+  'one-piexel-848d-2545b83a4795923a':'e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1'
 });
 
 export function supportsVerifiedHostedBoot(manifest,resources) {

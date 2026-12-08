@@ -108,6 +108,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"45a821d8d9b0656709e656eb3266bfe9d610043219974c155895c7a11484d67a","count":61,"pack":"one-piexel-848d-829f510252426c9f","manifest":"a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a","rosterHash":"7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84","opfaControls":true,"directSkills":true,"releaseGestures":true},
   {"build":"37ad0ec9918f29e7a24062fb46485eaaed14e0f31549097666b3bd7fd00af671","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true,"directSkills":true},
   {"build":"3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
   {"build":"ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
@@ -906,8 +907,8 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-829f510252426c9f' ||
-      currentManifest.selfHost.manifestSha256 !== 'a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a' ||
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-2545b83a4795923a' ||
+      currentManifest.selfHost.manifestSha256 !== 'e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1' ||
       await sha256(JSON.stringify(currentManifest.fighters)) !== '7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
@@ -919,7 +920,7 @@ async function initialize() {
   if(historic){
     if(!opfaControls && request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
     const legacy = historicRoster.fighters.map(({id,name,title}) => ({id,name,title}));
-    const fighters = historic.count === legacy.length ? legacy : legacy.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
+    const fighters = historic.count === 61 ? currentManifest.fighters : historic.count === legacy.length ? legacy : legacy.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
     if(await sha256(JSON.stringify(fighters))!==historic.rosterHash)throw new Error('舊賽事名冊驗證失敗。');
     const prefix=new URL('./vendor/'+historic.pack+'/',featureBase);
     const engine=contractTools.SELFHOST_ENGINE;
@@ -1063,7 +1064,7 @@ async function initialize() {
     for (const [slot, input] of Object.entries(moveInputs)) {
       if (slot === 'lightA') {
         repeatedLightSteps(fighter,actor).forEach((step,i) =>
-          addMoveRow(fighter.moves[step.key],lightStepHint(step,i+1)));
+          addMoveRow(fighter.moves[step.key],lightStepHint(step,i+1,fighter)));
         continue;
       }
       if (slot === 'lightB' || slot === 'lightC') continue;
@@ -1324,7 +1325,7 @@ async function initialize() {
         void preparePaintedArt([request.p1?.character,request.p2?.character].filter(Boolean));
         installSignatureEffects(app,practiceRoster);
       }
-      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772','one-piexel-848d-25f23d4e96471a19','one-piexel-848d-829f510252426c9f'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
+      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772','one-piexel-848d-25f23d4e96471a19','one-piexel-848d-829f510252426c9f','one-piexel-848d-2545b83a4795923a'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
       const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
       touchControls.configure(side=>{
         const scene=app.current ?? app.scene;
@@ -1332,9 +1333,9 @@ async function initialize() {
         const localSide=request.mode==='online' ? (scene?.session?.side ?? (request.role==='guest'?1:0)) : side;
         const actor=state?.fighters?.[localSide];
         return actor && {actor,state,definition:rosterById.get(actor.char)};
-      },modules.app?.g,opfaControls,directControls,!historic);
+      },modules.app?.g,opfaControls,directControls,!historic || historic.releaseGestures === true);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
-      session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
+      session=await startEngineSession({app,modules,request:startRequest,verifyCombatProfiles:!historic,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
         if (type === 'match-result' || type === 'error' || type === 'closed') { closeGuide(); guideButton.hidden = true; }
         post(type,data);
@@ -1395,7 +1396,7 @@ async function initialize() {
   statusText.textContent=request.role==='spectator'?'準備觀看這場格鬥賽。':request.p1?.character&&request.p2?.character?'本場使用已抽中並鎖定的角色。左側搖桿移動，右側按鈕出招。':'選擇船員後開始對戰。左側搖桿移動，右側按鈕出招。';
   if (directControls) document.getElementById('guide-input-keys').textContent =
     '四個招式鍵：O 招式、J 必殺、K 超必、L 投技。左手方向可配合出招。U 普攻、I 重擊；鍵盤原有 P 組合也可用。暗色表示目前型態缺少該招。';
-  if (!historic) document.getElementById('guide-input-keys').textContent +=
+  if (!historic || historic.releaseGestures) document.getElementById('guide-input-keys').textContent +=
     ' 手機按住 J，拖到 U 放開出必殺，拖到 I 或 K 放開出超必。原地放開也可出必殺，滑出按鈕放開可取消。';
   if (directControls && request.role!=='spectator') statusText.textContent+=' 左手移動，右側可直接點招式、必殺、超必或投技。';
   else if (opfaControls && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';

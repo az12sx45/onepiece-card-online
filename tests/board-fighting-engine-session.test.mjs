@@ -114,6 +114,29 @@ test('a completed paid draft bypasses free selection and keeps original versus s
   handle.dispose();
 });
 
+test('new fights verify each simulated actor before announcing the selection or accepting a result', () => {
+  for (const [opponent, correct] of [['zoro', true], ['nami', false]]) {
+    const f = fixture({p1: {controller:'human', character:'luffy'}, p2: {controller:'cpu', character:'zoro'}});
+    const session = f.start({verifyCombatProfiles:true});
+    const scene = new f.modules.scenes.FightScene(f.app, f.app.scene.setup);
+    f.app.go(scene);
+    assert.equal(f.events.some(e => e.type === 'match-started'), false);
+    scene.state = {fighters:[{char:'luffy'}, {char:opponent}]};
+    if (correct) {
+      f.app.tick();
+      assert.equal(f.events.filter(e => e.type === 'match-started').length, 1);
+      scene.setup.p2 = 'nami';
+      assert.throws(() => f.app.go(new f.modules.scenes.ResultsScene(f.app, scene.setup, 0)));
+
+    } else {
+      assert.throws(() => f.app.tick(), e => e.code === 'COMBAT_PROFILE_MISMATCH');
+      assert.equal(f.events.some(e => e.type === 'match-started'), false);
+    }
+    assert.equal(f.events.some(e => e.type === 'match-result'), false);
+    session.dispose();
+  }
+});
+
 test('the ID-scoped title correction restores the original descriptor on dispose, abort and failed startup', () => {
   for (const ending of ['dispose', 'abort', 'pre-aborted', 'failed-start']) {
     const f = fixture(), controller = new AbortController();
