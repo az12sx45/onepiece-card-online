@@ -438,3 +438,59 @@ test('release gesture cancels outside, across player panels, on capture loss and
     assert.deepEqual(f.events,[]);
   } finally {f.dispose();}
 });
+
+test('a released directional skill survives lifting the stick before the next battle frame',async()=>{
+  const f=harness({mode:'versusCpu'});
+  try {
+    f.handle.controls.configure(()=>null,null,true,true,true);
+    f.handle.controls.setPhase('fight');
+    const callbacks=new Map();
+    let nextFrame=0;
+    f.window.requestAnimationFrame=cb=>{callbacks.set(++nextFrame,cb);return nextFrame;};
+    f.window.cancelAnimationFrame=id=>callbacks.delete(id);
+    const tick=()=>{const frame=[...callbacks.values()];callbacks.clear();frame.forEach(cb=>cb(f.window.performance.now()));};
+    const start=f.button('KeyG'),light=f.button('KeyC');
+    f.document.elementFromPoint=()=>light;
+    f.dispatch(f.sticks[0],'pointerdown',120,120,260);
+    f.dispatch(start,'pointerdown',121);
+    f.dispatch(start,'pointermove',121);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.dispatch(start,'pointerup',121);
+    f.dispatch(f.sticks[0],'pointerup',120);
+    await new Promise(done=>setTimeout(done,70));
+    assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+    tick();
+    assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+    tick();
+    assert.deepEqual(sorted(f.active),[]);
+  } finally {f.dispose();}
+});
+
+test('steering again after casting overrides the latched direction and focus loss cancels the remaining pulse',()=>{
+  const f=harness();
+  try {
+    f.handle.controls.configure(()=>null,null,true,true,true);
+    f.handle.controls.setPhase('fight');
+    const button=f.button('KeyG');
+    f.document.elementFromPoint=()=>button;
+    f.dispatch(f.sticks[0],'pointerdown',201,120,220);
+    f.dispatch(button,'pointerdown',202);f.dispatch(button,'pointerup',202);
+    f.dispatch(f.sticks[0],'pointermove',201,120,260);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+    f.dispatch(f.sticks[0],'pointermove',201,40,260);
+    assert.deepEqual(sorted(f.active),['KeyA','KeyG']);
+    f.window.dispatchEvent(new f.window.Event('blur'));
+    assert.deepEqual(sorted(f.active),[]);
+  } finally {f.dispose();}
+});
+
+test('two thumbs lifted together keep the direction when the stick pointerup arrives first',()=>{
+  const f=harness();try {
+    f.handle.controls.configure(()=>null,null,true,true,true);
+    f.handle.controls.setPhase('fight');
+    const finish=f.button('KeyG');f.document.elementFromPoint=()=>f.button('KeyC');
+    f.dispatch(f.sticks[0],'pointerdown',301,120,260);f.dispatch(finish,'pointerdown',302);
+    f.dispatch(f.sticks[0],'pointerup',301);f.dispatch(finish,'pointerup',302);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+  } finally {f.dispose();}
+});

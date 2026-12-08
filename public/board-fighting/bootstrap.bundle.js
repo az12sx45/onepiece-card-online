@@ -2110,7 +2110,17 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const previous = pointer.codes;
           pointer.codes = new Set(codes);
           const stick = sticks.find((entry) => entry.element === pointer.element);
-          if (stick) refreshLabels();
+          if (stick) {
+            if (pointer.codes.size) {
+              for (const [token, pulse] of pointers) {
+                if (pulse.directionStick === stick && (pointer.codes.size !== pulse.directionSize || ![...pointer.codes].every((code) => pulse.codes.has(code)))) {
+                  pulse.directionStick = null;
+                  setCodes(token, pulse.actionCodes);
+                }
+              }
+            }
+            refreshLabels();
+          }
           for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, false);
           for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, true);
         }
@@ -2119,6 +2129,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const pointer = pointers.get(pointerId);
           if (!pointer) return;
           clearTimeout(pointer.pulseTimer);
+          if (pointer.pulseFrame != null) cancelAnimationFrame(pointer.pulseFrame);
           setCodes(pointerId, []);
           pointers.delete(pointerId);
           if (pointer.gestureTarget && ![...pointers.values()].some((other) => other.gestureTarget === pointer.gestureTarget))
@@ -2197,11 +2208,24 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           }
           on(element, "pointerdown", (event) => {
             if (stick.pointerId !== null || !capture(element, event)) return;
+            for (const owner of pointers.values())
+              if (owner.releaseGesture && sticks[owner.side] === stick) delete owner.recentStickLift;
             stick.pointerId = event.pointerId;
             move(event);
           });
           on(element, "pointermove", move);
-          for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) on(element, type, (event) => releasePointer(event.pointerId));
+          on(element, "pointerup", (event) => {
+            var _a4;
+            const codes = (_a4 = pointers.get(event.pointerId)) == null ? void 0 : _a4.codes;
+            if (stick.pointerId === event.pointerId && (codes == null ? void 0 : codes.size)) {
+              for (const owner of pointers.values()) {
+                if (owner.releaseGesture && sticks[owner.side] === stick)
+                  owner.recentStickLift = { codes: [...codes], at: performance.now() };
+              }
+            }
+            releasePointer(event.pointerId);
+          });
+          for (const type of ["pointercancel", "lostpointercapture"]) on(element, type, (event) => releasePointer(event.pointerId));
         });
         const normalActions = { a: "light", b: "heavy", c: "special", finish: "ultimate", super: "ultimate2", grab: "throwKey" };
         const skillActions = { a: "ultimate", b: "ultimate2", c: "throwKey" };
@@ -2245,10 +2269,32 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           easyAction(side, token, held.length && skillActions[input] || normalActions[input]);
         }
         function pulseAction(owner, action) {
-          const pulse = /* @__PURE__ */ Symbol("released-action");
-          pointers.set(pulse, { element: owner.element, codes: /* @__PURE__ */ new Set() });
-          easyAction(owner.side, pulse, action);
-          pointers.get(pulse).pulseTimer = setTimeout(() => releasePointer(pulse), 48);
+          const token = /* @__PURE__ */ Symbol("released-action");
+          const pulse = { element: owner.element, codes: /* @__PURE__ */ new Set() };
+          pointers.set(token, pulse);
+          easyAction(owner.side, token, action);
+          if (!owner.releaseGesture || !pulse.codes.size) {
+            pulse.pulseTimer = setTimeout(() => releasePointer(token), 48);
+            return;
+          }
+          const stick = sticks[owner.side];
+          const held = pointers.get(stick == null ? void 0 : stick.pointerId);
+          const lift = owner.recentStickLift;
+          const direction = held ? held.codes : lift && performance.now() - lift.at <= 16 ? new Set(lift.codes) : null;
+          if (direction == null ? void 0 : direction.size) {
+            pulse.directionStick = stick;
+            pulse.directionSize = direction.size;
+            pulse.actionCodes = [...pulse.codes];
+            setCodes(token, [...pulse.actionCodes, ...direction]);
+          }
+          const earliestRelease = performance.now() + 48;
+          pulse.pulseFrame = requestAnimationFrame(() => {
+            pulse.pulseFrame = requestAnimationFrame(() => {
+              const remaining = earliestRelease - performance.now();
+              if (remaining > 0) pulse.pulseTimer = setTimeout(() => releasePointer(token), remaining);
+              else releasePointer(token);
+            });
+          });
         }
         function targetAtRelease(owner, event) {
           var _a4;
@@ -2530,7 +2576,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "26984feb48fd28d07d3fec60c58f2e32819a44a95eda079853dc02f714f24487" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "a893cba6ba6c6ade5831eb2a8c96440921987bef2f660c1d84754054e8faab6b" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

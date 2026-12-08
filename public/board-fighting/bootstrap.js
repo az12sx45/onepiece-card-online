@@ -489,7 +489,18 @@ function createTouchControls(root) {
     const previous = pointer.codes;
     pointer.codes = new Set(codes);
     const stick = sticks.find(entry => entry.element === pointer.element);
-    if (stick) refreshLabels();
+    if (stick) {
+      if (pointer.codes.size) {
+        for (const [token,pulse] of pointers) {
+          if (pulse.directionStick === stick &&
+              (pointer.codes.size !== pulse.directionSize || ![...pointer.codes].every(code=>pulse.codes.has(code)))) {
+            pulse.directionStick = null;
+            setCodes(token,pulse.actionCodes);
+          }
+        }
+      }
+      refreshLabels();
+    }
     for (const code of previous) if (!pointer.codes.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, false);
     for (const code of pointer.codes) if (!previous.has(code) && !isHeldByOther(code, pointerId)) sendKey(code, true);
   }
@@ -497,6 +508,7 @@ function createTouchControls(root) {
     const pointer = pointers.get(pointerId);
     if (!pointer) return;
     clearTimeout(pointer.pulseTimer);
+    if (pointer.pulseFrame != null) cancelAnimationFrame(pointer.pulseFrame);
     setCodes(pointerId, []);
     pointers.delete(pointerId);
     if (pointer.gestureTarget && ![...pointers.values()].some(other => other.gestureTarget === pointer.gestureTarget))
@@ -568,11 +580,23 @@ function createTouchControls(root) {
     }
     on(element,'pointerdown',event => {
       if (stick.pointerId !== null || !capture(element,event)) return;
+      for (const owner of pointers.values())
+        if (owner.releaseGesture && sticks[owner.side] === stick) delete owner.recentStickLift;
       stick.pointerId = event.pointerId;
       move(event);
     });
     on(element,'pointermove',move);
-    for (const type of ['pointerup','pointercancel','lostpointercapture']) on(element,type,event => releasePointer(event.pointerId));
+    on(element,'pointerup',event=>{
+      const codes = pointers.get(event.pointerId)?.codes;
+      if (stick.pointerId === event.pointerId && codes?.size) {
+        for (const owner of pointers.values()) {
+          if (owner.releaseGesture && sticks[owner.side] === stick)
+            owner.recentStickLift = {codes:[...codes],at:performance.now()};
+        }
+      }
+      releasePointer(event.pointerId);
+    });
+    for (const type of ['pointercancel','lostpointercapture']) on(element,type,event => releasePointer(event.pointerId));
   });
   // Both input devices feed the same mapped engine keys. A standalone skill
   // fires on release, so pressing a chord never leaks a preceding special.
@@ -614,10 +638,35 @@ function createTouchControls(root) {
     easyAction(side,token,(held.length && skillActions[input]) || normalActions[input]);
   }
   function pulseAction(owner, action) {
-    const pulse = Symbol('released-action');
-    pointers.set(pulse,{element:owner.element,codes:new Set()});
-    easyAction(owner.side,pulse,action);
-    pointers.get(pulse).pulseTimer = setTimeout(()=>releasePointer(pulse),48);
+    const token = Symbol('released-action');
+    const pulse = {element:owner.element,codes:new Set()};
+    pointers.set(token,pulse);
+    easyAction(owner.side,token,action);
+    if (!owner.releaseGesture || !pulse.codes.size) {
+      pulse.pulseTimer = setTimeout(()=>releasePointer(token),48);
+      return;
+    }
+    // Keep the direction and attack together until the battle has had a frame
+    // to sample them, even if the player immediately lifts the joystick thumb.
+    const stick = sticks[owner.side];
+    const held = pointers.get(stick?.pointerId);
+    // A single two-thumb lift can arrive as two separate WebKit pointerups.
+    const lift = owner.recentStickLift;
+    const direction = held ? held.codes : lift && performance.now()-lift.at <= 16 ? new Set(lift.codes) : null;
+    if (direction?.size) {
+      pulse.directionStick = stick;
+      pulse.directionSize = direction.size;
+      pulse.actionCodes = [...pulse.codes];
+      setCodes(token,[...pulse.actionCodes,...direction]);
+    }
+    const earliestRelease = performance.now()+48;
+    pulse.pulseFrame = requestAnimationFrame(()=>{
+      pulse.pulseFrame = requestAnimationFrame(()=>{
+        const remaining = earliestRelease-performance.now();
+        if (remaining > 0) pulse.pulseTimer = setTimeout(()=>releasePointer(token),remaining);
+        else releasePointer(token);
+      });
+    });
   }
   function targetAtRelease(owner, event) {
     const panel = owner.element.closest('[data-control-side]');

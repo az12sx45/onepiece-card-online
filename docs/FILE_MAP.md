@@ -2922,3 +2922,7 @@ public/board-fighting/bootstrap.js 處理直接鍵、鍵盤相容與型態提示
 ## 2026-12-08 佛克西格鬥放手出招（本機候選）
 
 public/board-fighting/bootstrap.js 實作放手選技與舊場識別，index.html 提供選取外框。tests/board-fighting-touch-controls.test.mjs 核對滑過、最後落點、取消與跨玩家面板。
+
+## 2026-12-08 格鬥手勢方向取樣
+
+`public/board-fighting/bootstrap.js` 負責放手送招、方向取樣與失焦清理。`tests/board-fighting-touch-controls.test.mjs` 包含低幀率、兩指放開順序及重新轉向測試。`bootstrap.bundle.js` 與 `viewer-build.json` 由 `scripts/build-board-fighting.cjs` 產生。
