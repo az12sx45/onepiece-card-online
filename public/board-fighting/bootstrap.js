@@ -5,6 +5,7 @@ import {configurePaintedArt,preparePaintedArt} from './painted-attacks.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
+import historicRoster from './historic-roster.json';
 import contractTools from './provider-contract.js';
 
 function radarMarkup(values, ranges) {
@@ -905,9 +906,9 @@ async function initialize() {
   const values=responses.map(result=>{if(result.status!=='fulfilled')throw result.reason;return result.value;});
   const [currentManifest, locale, display] = values;
   if (currentManifest.viewerBuild !== __PO_FIGHTING_BUILD__ ||
-      currentManifest.selfHost?.pack !== 'one-piexel-848d-25f23d4e96471a19' ||
-      currentManifest.selfHost.manifestSha256 !== '0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221' ||
-      await sha256(JSON.stringify(currentManifest.fighters)) !== '7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918')
+      currentManifest.selfHost?.pack !== 'one-piexel-848d-829f510252426c9f' ||
+      currentManifest.selfHost.manifestSha256 !== 'a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a' ||
+      await sha256(JSON.stringify(currentManifest.fighters)) !== '7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84')
     throw new Error('格鬥名冊已更新，請返回派對再進入。');
   let manifest = currentManifest;
   const prefixVersion='one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.';
@@ -917,7 +918,8 @@ async function initialize() {
   const directControls = !historic || historic.directSkills === true;
   if(historic){
     if(!opfaControls && request.eventId.startsWith('practice:'))throw new Error('練習名冊已更新，請返回派對重新選角。');
-    const fighters=historic.count===currentManifest.fighters.length ? currentManifest.fighters : currentManifest.fighters.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
+    const legacy = historicRoster.fighters.map(({id,name,title}) => ({id,name,title}));
+    const fighters = historic.count === legacy.length ? legacy : legacy.slice(0,53).concat(retiredFighters.slice(0,historic.count-53));
     if(await sha256(JSON.stringify(fighters))!==historic.rosterHash)throw new Error('舊賽事名冊驗證失敗。');
     const prefix=new URL('./vendor/'+historic.pack+'/',featureBase);
     const engine=contractTools.SELFHOST_ENGINE;
@@ -1309,7 +1311,9 @@ async function initialize() {
       const loaded=await Promise.allSettled(names.map(name=>import(manifest.modules[name])));
       const modules={};loaded.forEach((result,index)=>{if(result.status!=='fulfilled')throw result.reason;modules[names[index]]=result.value;});
       practiceRoster = modules.characters?.t || modules.characters?.ROSTER || [];
-      if (opfaControls) {
+      const lockedLegacy = historic && !request.eventId.startsWith('practice:') &&
+        [request.p1, request.p2].some(player => player?.character && !player.character.startsWith('opfa-'));
+      if (opfaControls && !lockedLegacy) {
         // The select scenes, random CPU choices and session defaults share this array.
         // A resumed battle has its own viewer instance and original roster ordering.
         const current = practiceRoster.filter(fighter => fighter.id.startsWith('opfa-'));
@@ -1320,7 +1324,7 @@ async function initialize() {
         void preparePaintedArt([request.p1?.character,request.p2?.character].filter(Boolean));
         installSignatureEffects(app,practiceRoster);
       }
-      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772','one-piexel-848d-25f23d4e96471a19'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
+      if (['one-piexel-848d-bb205d4e8450fd64','one-piexel-848d-5c0f360f10a83772','one-piexel-848d-25f23d4e96471a19','one-piexel-848d-829f510252426c9f'].includes(manifest.selfHost.pack)) installSignatureProjectileEnds(app,modules.characters.i);
       const rosterById = new Map(practiceRoster.map(fighter=>[fighter.id,fighter]));
       touchControls.configure(side=>{
         const scene=app.current ?? app.scene;

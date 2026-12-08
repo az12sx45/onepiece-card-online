@@ -2926,3 +2926,8 @@ public/board-fighting/bootstrap.js 實作放手選技與舊場識別，index.htm
 ## 2026-12-08 格鬥手勢方向取樣
 
 `public/board-fighting/bootstrap.js` 負責放手送招、方向取樣與失焦清理。`tests/board-fighting-touch-controls.test.mjs` 包含低幀率、兩指放開順序及重新轉向測試。`bootstrap.bundle.js` 與 `viewer-build.json` 由 `scripts/build-board-fighting.cjs` 產生。
+
+
+### 2026-12-08 OPFA 角色名冊
+
+scripts/opfa/build-roster-only.py 依原作安裝清單的主要 DEF 產生角色包。public/board-fighting/roster.json 提供當期角色，historic-roster.json 供舊場次依版號讀回。server/board-fighting-self-host.js 對應兩種角色包的固定雜湊。

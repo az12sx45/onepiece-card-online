@@ -24,7 +24,7 @@ function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
   check(!options.painted || options.signature || options.restoreOriginal, 'PAINTED_PACK');
   const paintedInputs = options.painted ? ['painted-attacks.js', ...PAINTED_ATLASES] : [];
-  const featureNames = (options.signature||options.restoreOriginal) ? [FEATURE_NAMES[0], ...(options.opfa ? ['combat-links.mjs','roster-art.mjs'] : []), 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
+  const featureNames = (options.signature||options.restoreOriginal) ? [FEATURE_NAMES[0], ...(options.opfa ? ['combat-links.mjs','roster-art.mjs','historic-roster.json'] : []), 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
   function featureLimit(name) {
     if (PAINTED_ATLASES.includes(name)) return PAINTED_ATLAS_MAX_BYTES;
     if (name === 'painted-attacks.js') return PAINTED_SOURCE_MAX_BYTES;
@@ -35,6 +35,7 @@ function createProvider(options = {}) {
   const legacy = (options.opfa||options.expansion||options.batch3||options.signature) ? createSelfHost(options.legacyOptions) : null
   const previous = (options.batch3||options.signature||options.restoreOriginal) ? createSelfHost({...options.batch1Options,expansion:true}) : null;
   const previous62=(options.signature||options.restoreOriginal) ? createSelfHost({...options.batch3Options,batch3:true}) : null;
+  const mixed = options.opfa ? createSelfHost({...options.opfaMixedOptions,opfaMixed:true}) : null;
   const update25 = options.opfa ? createSelfHost({...options.opfaU25Options,opfaU25:true}) : null;
   const update24 = options.opfa ? createSelfHost({...options.opfaU24Options,opfaU24:true}) : null;
   const update23 = options.opfa ? createSelfHost({...options.opfaU23Options,opfaU23:true}) : null;
@@ -65,7 +66,7 @@ function createProvider(options = {}) {
     check(viewer.schema === 1 && /^[a-f0-9]{64}$/.test(viewer.build) && own.digest('hex') === viewer.build && hash(bundle) === viewer.bundleSha256, 'OWNED_BUILD');
     const locale = JSON.parse(files['zh-TW.json']), displayText = files['display.json'].toString('utf8'), display = JSON.parse(displayText), roster = JSON.parse(files['roster.json']);
     check(roster.schema === 1 && roster.fighters?.length === pack.fighterCount && new Set(roster.fighters.map(f=>f.id)).size === pack.fighterCount && roster.fighters.every(f=>/^[A-Za-z0-9._:-]{1,128}$/.test(f.id) && typeof f.name === 'string' && f.name.length > 0 && f.name.length <= 80 && typeof f.title === 'string'), 'ROSTER');
-    if(options.restoreOriginal)check(hash(files['roster.json'])===(options.opfa?'bc11e3581b59b40874fbe3e180965d5a66592ecf619d956335e5ea0664fcbd10':'adff5d79a47844bca0d03fdb4d4c8046dcd28feb7af36fa8cad8c099f725442b'),'ROSTER_PIN');
+    if(options.restoreOriginal)check(hash(files['roster.json'])===(options.opfa?'be8e8a345eddcc979c257c2b7d1268c3ca8fa809e7ad623158a3c055fbd6056e':'adff5d79a47844bca0d03fdb4d4c8046dcd28feb7af36fa8cad8c099f725442b'),'ROSTER_PIN');
     if(options.signature)check(hash(files['roster.json'])==='d15226d72aad6e18c539dfd5afa8de166e0c71f1d1debf84c84a4a4f595d3e3f','ROSTER_PIN');
     if(options.batch3)check(hash(files['roster.json'])==='37a3e837eeb924260ba5966154a935b0548e9cef33641f0012707fb1e92d3e38','ROSTER_PIN');
     if(options.expansion)check(hash(files['roster.json'])==='ca1e5792d4f299ce694bec7af7c48f150a7d0f2f155154fda8f8335f1295250b','ROSTER_PIN');
@@ -134,6 +135,7 @@ function createProvider(options = {}) {
       if(previous&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-c401417ca10919ff/'))return previous.gateway(req,res);
       if(previous62&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-6945f204695781f6/'))return previous62.gateway(req,res);
       if(previousSignature&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-05f818462466d60b/'))return previousSignature.gateway(req,res);
+      if(mixed&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-25f23d4e96471a19/'))return mixed.gateway(req,res);
       if(update25&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-5c0f360f10a83772/'))return update25.gateway(req,res);
       if(update24&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-bb205d4e8450fd64/'))return update24.gateway(req,res);
       if(update23&&typeof request==='string'&&request.startsWith('/board-fighting/vendor/one-piexel-848d-df04861983a083e8/'))return update23.gateway(req,res);

@@ -10075,7 +10075,7 @@ function handleFoxyPartyLobbyNavigation(message) {
   function fightingStartReady() {
     const module = fightingModule(), capability = module?.capability(fightingBridge());
     const count = state.gameState?.players?.length || 0;
-    if (!capability?.available || count < 1 || count > (isFoxyParty() ? (state.gameState.partyProtocol === 3 ? 16 : 8) : 4) || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || ![53,56,58,62,114].includes(window.BOARD_FIGHTING_PROVIDER?.fighters?.length)) return false;
+    if (!capability?.available || count < 1 || count > (isFoxyParty() ? (state.gameState.partyProtocol === 3 ? 16 : 8) : 4) || state.gameState?.activeFightingTournament || state.gameState?.fightingRecoveryNotice || state.battleState || ![53,56,58,61,62,114].includes(window.BOARD_FIGHTING_PROVIDER?.fighters?.length)) return false;
     if (!boardLan.enabled && typeof window.crypto?.getRandomValues !== "function") return false;
     return module.schemaVersion === 4 && (!boardLan.enabled || fightingRemoteCapabilities.available && fightingRemoteCapabilities.providerVersion === capability.providerVersion && Number(fightingRemoteCapabilities.tournamentVersion || 0) >= 4);
   }

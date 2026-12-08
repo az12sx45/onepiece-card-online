@@ -194,9 +194,9 @@ test('Chinese wrapping measures per character, respects scale/newlines, and reta
 });
 
 test('all 53 audited fighter labels align while the scoped Caribou title leaves Franky and non-label data intact', async () => {
-  const roster = JSON.parse(await readFile(new URL('../public/board-fighting/roster.json', import.meta.url), 'utf8'));
+  const roster = JSON.parse(await readFile(new URL('../public/board-fighting/historic-roster.json', import.meta.url), 'utf8'));
   const display = JSON.parse(await readFile(new URL('../public/board-fighting/display.json', import.meta.url), 'utf8'));
-  const pack = JSON.parse(await readFile(new URL('../config/board-fighting-vendor-manifest-opfa.json', import.meta.url),'utf8'));
+  const pack = JSON.parse(await readFile(new URL('../config/board-fighting-vendor-manifest-opfa-mixed114.json', import.meta.url),'utf8'));
   const charModule = pack.files.find(row=>row.path==='assets/characters-C7Id31YV.js');
   assert.equal(roster.source.sha256,charModule.sha256);
   const originalHash='1dccdf808d1eb01e342b454a2bac9f7569816bfc1c42eefe6109b1eeffaa545c';

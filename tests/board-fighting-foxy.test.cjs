@@ -215,7 +215,7 @@ test("socket authority owns fighter RNG and repeated paid commands charge only o
   let randomCalls = 0;
   const service = createBoardFightingService({ rooms: new Map([["FOXY", room]]), io: { to: () => ({ emit() {} }) }, stateSender: { send() {}, broadcast() {} },
     canDrivePlayer: (p, r, meta) => p.userId === meta.userId && p.clientId === meta.clientId, isRoomHost: (r, meta) => meta.userId === 1, sanitizeRoomCode: String,
-    resolveProvider: async () => ({ available: true, version: "foxy-provider-v1", fighters }), randomInt: (max) => { randomCalls++; return max - 1; } });
+    resolveProvider: async () => ({ available: true, version: "foxy-provider-v1", selfHost: require("../config/board-fighting-pack-opfa.json"), fighters }), randomInt: (max) => { randomCalls++; return max - 1; } });
   for (const socket of sockets) { service.attach(socket); service.handle(socket, { type: "capability", protocol: 1, available: true, providerVersion: "foxy-provider-v1", competitionVersion: 2, tournamentVersion: 4 }); }
   const send = async (socket, fields) => { let value; await handlers.get(socket.id).BOARD_FIGHTING_ACTION({ roomCode: "FOXY", baseVersion: room.gameVersion, ...fields }, (reply) => { value = reply; }); return value; };
   const startCommand = { type: "start", commandId: "foxy-server-start", eventId: fighting.eventIdFor(g, "sea-a-3"), tileId: "sea-a-3", providerVersion: "foxy-provider-v1", transport: "online" };
@@ -234,7 +234,7 @@ test("actual draft button prevents rapid duplicate fee clicks and reuses its com
   headers.lastIndex = startAt + 35; const next = headers.exec(source); assert(next);
   let g = start(game(2)), pid = fighting.draftCurrent(g.activeFightingTournament).playerId; g = advance(g, "draw", { playerId: pid });
   let listener, button; const sent = [];
-  const env = { state: { gameState: g }, fightingModule: () => fighting, fightingCanResume: () => true, fightingLocalControlledIds: () => g.players.map((p) => p.id), fightingUiKey: "", fightingUiError: "", fightingResumeScheduled: null,
+  const env = { window: {}, state: { gameState: g }, fightingModule: () => fighting, fightingCanResume: () => true, fightingLocalControlledIds: () => g.players.map((p) => p.id), fightingUiKey: "", fightingUiError: "", fightingResumeScheduled: null,
     refs: { modal: { classList: { contains: () => false }, querySelectorAll: () => [button] } }, openModal() {}, fightingCommand: (value) => { sent.push(value); return Promise.resolve(); }, fightingError: (error) => { throw error; } };
   vm.createContext(env); runBoardFixture(source.slice(startAt, next.index), env);
   const renderButton = () => { button = { disabled: false, dataset: { fightingAction: "reroll", playerId: pid }, addEventListener: (name, callback) => { assert.equal(name, "click"); listener = callback; } }; env.renderFightingUi(); };

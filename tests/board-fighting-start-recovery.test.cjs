@@ -17,7 +17,7 @@ const ROOT=path.resolve(__dirname,"..");
 const source=fs.readFileSync(path.join(ROOT,"public/js/board_game.js"),"utf8");
 const fighting=require(path.join(ROOT,"public/js/board_fighting_event.js"));
 // Exercise provider refresh against a complete compatible local draft catalog.
-const pack=require("../config/board-fighting-pack-opfa-u25.json");
+const pack=require("../config/board-fighting-pack-opfa.json");
 const provider={protocol:1,available:true,version:"one-piexel-qa:fda4580ee88fae5c",
  selfHost:{pack:pack.pack,manifestSha256:pack.manifestSha256},fighters:require("../public/board-fighting/roster.json").fighters};
 function extract(name){const pattern=new RegExp("^  (?:async )?function "+name+"\\(","m"),start=pattern.exec(source);assert(start,"missing actual function "+name);const next=/\r?\n  (?:async )?function /g;next.lastIndex=start.index+4;const end=next.exec(source);return source.slice(start.index,end?.index||source.length);}
