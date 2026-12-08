@@ -171,6 +171,19 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     body:not(.local-touch) .opfa-controls .ultimate {
       right: calc(var(--skill) * .27); bottom: calc(var(--skill) * 2.02);
     }
+    .attacks [hidden]{display:none!important}
+    .direct-skills .touch-button[aria-disabled="true"]{opacity:.45;filter:saturate(.25)}
+    body:not(.local-touch) .direct-skills .attacks{
+      --skill:clamp(45px,11.8vmin,64px);--basic:calc(var(--skill)*1.4);
+      width:calc(var(--skill)*4.25);height:calc(var(--skill)*2.85)
+    }
+    body:not(.local-touch) .direct-skills .light{right:0;bottom:0}
+    body:not(.local-touch) .direct-skills .heavy{right:calc(var(--skill)*1.58);bottom:0}
+    body:not(.local-touch) .direct-skills .special{right:calc(var(--skill)*2.77);bottom:calc(var(--skill)*.24)}
+    body:not(.local-touch) .direct-skills .throw{right:calc(var(--skill)*2.96);bottom:calc(var(--skill)*1.41)}
+    body:not(.local-touch) .direct-skills .ultimate{right:calc(var(--skill)*1.72);bottom:calc(var(--skill)*1.28)}
+    body:not(.local-touch) .direct-skills .direct-super{right:calc(var(--skill)*.48);bottom:calc(var(--skill)*1.61)}
+    .local-touch .direct-skills .attacks .ultimate{right:auto;left:48px;top:48px;bottom:auto}
     #guide-input-keys{margin:0;padding:2px 0;color:#ffe6a7;font-size:clamp(10px,2.7vmin,15px)}
   </style>
 </head>
@@ -193,6 +206,7 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
         <button class="touch-button special" data-code="KeyB" aria-label="特殊招式">招式</button>
         <button class="touch-button throw" data-code="KeyF" aria-label="投技">投技</button>
         <button class="touch-button ultimate" data-code="KeyG" data-super-code="KeyH" aria-label="必殺；推住方向再按為超必">必殺</button>
+        <button class="touch-button direct-super" data-code="KeyH" aria-label="超必" hidden>超必</button>
       </div>
     </div>
     <button id="touch-confirm" class="touch-button" data-code="Enter">確認</button>

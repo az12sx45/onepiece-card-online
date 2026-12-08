@@ -341,3 +341,51 @@ test('OPFA one-thumb slide fires the selected chord once and skips the tap actio
     assert.deepEqual(f.events,[['down','KeyH'],['up','KeyH']]);
   } finally {f.dispose();}
 });
+
+test('current OPFA controls expose four independent skills with the stick and both local players',()=>{
+  const f=harness({mode:'local'});
+  try {
+    f.handle.controls.configure(()=>null,null,true,true);
+    f.handle.controls.setPhase('fight');
+    const controls=side=>f.document.querySelector('[data-control-side="'+side+'"]');
+    for(const [side,expected] of [['p1',['KeyB','KeyG','KeyH','KeyF']],['p2',['KeyL','KeyI','KeyO','KeyU']]]) {
+      for(const [i,input] of ['c','finish','super','grab'].entries()) {
+        const button=controls(side).querySelector('[data-opfa-input="'+input+'"]');
+        assert.equal(button.hidden,false);
+        f.dispatch(button,'pointerdown',80);
+        assert.deepEqual(sorted(f.active),[expected[i]]);
+        f.dispatch(button,'pointerup',80);
+        assert.equal(f.active.size,0);
+      }
+    }
+    f.dispatch(f.sticks[0],'pointerdown',81,124,260);
+    const finish=controls('p1').querySelector('[data-opfa-input=finish]');
+    f.dispatch(finish,'pointerdown',82);
+    assert.deepEqual(sorted(f.active),['KeyD','KeyG']);
+    f.dispatch(finish,'pointercancel',82);
+    assert.deepEqual(sorted(f.active),['KeyD']);
+    f.handle.releaseInputs();assert.equal(f.active.size,0);
+    const key=(type,code)=>f.window.dispatchEvent(new f.window.KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
+    for(const [direct,expected] of [['KeyJ','KeyG'],['KeyK','KeyH'],['KeyL','KeyF'],['Numpad4','KeyI'],['Numpad5','KeyO'],['Numpad6','KeyU']]) {
+      key('keydown',direct);assert.deepEqual(sorted(f.active),[expected]);key('keyup',direct);
+    }
+    key('keydown','KeyP');key('keydown','KeyU');assert.deepEqual(sorted(f.active),['KeyG']);
+    key('keyup','KeyU');key('keyup','KeyP');assert.equal(f.active.size,0);
+  } finally { f.dispose(); }
+});
+
+test('direct super reports missing form or insufficient meter without substituting a normal attack',()=>{
+  const f=harness();
+  try {
+    const ctx={actor:{meter:100},state:{training:false},definition:{id:'opfa-test',moves:{ultimate2:{name:'測試超必',cost:200}}}};
+    f.handle.controls.configure(()=>ctx,null,true,true);f.handle.controls.setPhase('fight');
+    const button=f.document.querySelector('[data-opfa-input=super]');
+    const hint=f.document.getElementById('touch-move-hint');
+    f.dispatch(button,'pointerdown',86);assert.equal(f.active.size,0);assert.match(hint.textContent,/200/);
+    f.dispatch(button,'pointerup',86);ctx.actor.meter=300;
+    f.dispatch(button,'pointerdown',87);assert.deepEqual(sorted(f.active),['KeyH']);f.dispatch(button,'pointerup',87);
+    ctx.actor.voyageForm=true;ctx.definition.voyageForm={moves:{}};
+    f.handle.controls.setPhase('fight');assert.equal(button.getAttribute('aria-disabled'),'true');
+    f.dispatch(button,'pointerdown',88);assert.equal(f.active.size,0);assert.match(hint.textContent,/目前型態沒有超必/);
+  } finally {f.dispose();}
+});

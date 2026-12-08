@@ -107,6 +107,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
   {"build":"ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
   {"build":"dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
   {"build":"b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80","count":114,"pack":"one-piexel-848d-5c0f360f10a83772","manifest":"e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918"},
@@ -381,7 +382,7 @@ function createTouchControls(root) {
     {KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyC:'light',KeyV:'heavy',KeyB:'special',KeyF:'throwKey',KeyG:'ultimate',KeyH:'ultimate2'},
     {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyJ:'light',KeyK:'heavy',KeyL:'special',KeyU:'throwKey',KeyI:'ultimate',KeyO:'ultimate2'}
   ];
-  let opfaLayout = false;
+  let opfaLayout = false, directSkills = false;
   const easyKeys = [
     {KeyU:'a',KeyI:'b',KeyO:'c',KeyP:'skill'},
     {Numpad1:'a',Numpad2:'b',Numpad3:'c',Numpad0:'skill'}
@@ -454,7 +455,24 @@ function createTouchControls(root) {
     return slots.some(slot => definition.moves[combatMoveKey(definition,actor,slot)]);
   }
   function refreshLabels() {
-    if (opfaLayout) return;
+    if (opfaLayout) {
+      if (directSkills) {
+        for (const [side,stick] of sticks.entries()) {
+          const ctx = readFighter(side);
+          if (!ctx?.definition) continue;
+          const panel = stick.element.closest('[data-control-side]');
+          for (const [input,available] of [
+            ['super', !!ctx.definition.moves[combatMoveKey(ctx.definition,ctx.actor,'ultimate2')]],
+            ['grab', hasThrow(ctx)]
+          ]) {
+            const button = panel.querySelector('[data-opfa-input="'+input+'"]');
+            const disabled = String(!available);
+            if (button.getAttribute('aria-disabled') !== disabled) button.setAttribute('aria-disabled',disabled);
+          }
+        }
+      }
+      return;
+    }
     for (const [index,stick] of sticks.entries()) {
       const command = finisher(stick);
       if (stick.finisher.textContent !== command.label) stick.finisher.textContent = command.label;
@@ -507,7 +525,7 @@ function createTouchControls(root) {
     const stick = second.querySelector('[data-joystick]');
     Object.assign(stick.dataset, { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight' });
     stick.setAttribute('aria-label', '玩家二方向搖桿');
-    const attacks = ['KeyJ','KeyK','KeyL','KeyU','KeyI'];
+    const attacks = ['KeyJ','KeyK','KeyL','KeyU','KeyI','KeyO'];
     second.querySelectorAll('[data-code]').forEach((button,index) => button.dataset.code = attacks[index]);
     second.querySelector('[data-super-code]').dataset.superCode = 'KeyO';
     root.append(second);
@@ -554,7 +572,7 @@ function createTouchControls(root) {
   });
   // Both input devices feed the same mapped engine keys. A standalone skill
   // fires on release, so pressing a chord never leaks a preceding special.
-  const normalActions = {a:'light', b:'heavy', c:'special'};
+  const normalActions = {a:'light', b:'heavy', c:'special', finish:'ultimate', super:'ultimate2', grab:'throwKey'};
   const skillActions = {a:'ultimate', b:'ultimate2', c:'throwKey'};
   function easyCode(side, action) {
     return Object.keys(defaultCodes[side]).find(code => defaultCodes[side][code] === action);
@@ -575,16 +593,21 @@ function createTouchControls(root) {
     if (action === 'throwKey' && !hasThrow(ctx)) {
       showHint('目前型態沒有收錄投技。'); return;
     }
+    if (directSkills && hint && !hint.hidden) {
+      clearTimeout(hintTimer);
+      hint.hidden=true;
+      hint.textContent='';
+    }
     setCodes(token,[easyCode(side,action)]);
   }
-  function beginEasy(token,button) {
+  function beginEasy(token,button,input = button.dataset.opfaInput) {
     const owner=pointers.get(token);
     const side=button.closest('[data-control-side]').dataset.controlSide==='p2' ? 1 : 0;
-    owner.side=side;owner.input=button.dataset.opfaInput;
+    owner.side=side;owner.input=input;
     if (owner.input==='skill') return;
     const held=[...pointers.values()].filter(other => other.side===side && other.input==='skill');
     held.forEach(other => { other.used=true; });
-    easyAction(side,token,(held.length ? skillActions : normalActions)[owner.input]);
+    easyAction(side,token,(held.length && skillActions[input]) || normalActions[input]);
   }
   function finishEasy(token) {
     const owner=pointers.get(token);
@@ -599,15 +622,23 @@ function createTouchControls(root) {
     }
     releasePointer(token);
   }
-  function enableEasyKeys() {
+  function enableEasyKeys(direct) {
     opfaLayout=true;
+    directSkills=direct;
+    if (direct) {
+      Object.assign(easyKeys[0], {KeyJ:'finish',KeyK:'super',KeyL:'grab'});
+      Object.assign(easyKeys[1], {Numpad4:'finish',Numpad5:'super',Numpad6:'grab'});
+    }
     for(const [side,stick] of sticks.entries()) {
       const panel=stick.element.closest('[data-control-side]');
       panel.classList.add('opfa-controls');
-      stick.grab.hidden=true;
-      for (const [css,input,label] of [
-        ['light','a','普攻'],['heavy','b','重擊'],['special','c','招式'],['ultimate','skill','技能']
-      ]) {
+      panel.classList.toggle('direct-skills',direct);
+      stick.grab.hidden=!direct;
+      panel.querySelector('.direct-super').hidden=!direct;
+      const actions = [['light','a','普攻'],['heavy','b','重擊'],['special','c','招式']];
+      if (direct) actions.push(['ultimate','finish','必殺'],['direct-super','super','超必'],['throw','grab','投技']);
+      else actions.push(['ultimate','skill','技能']);
+      for (const [css,input,label] of actions) {
         const button=panel.querySelector('.'+css);
         button.dataset.opfaInput=input;
         const code=Object.keys(easyKeys[side]).find(key=>easyKeys[side][key]===input);
@@ -640,10 +671,11 @@ function createTouchControls(root) {
     event.preventDefault();event.stopImmediatePropagation();
     if (event.repeat || pointers.has(token)) return;
     const panel=sticks[side].element.closest('[data-control-side]');
-    const button=panel.querySelector('[data-opfa-input="'+easyKeys[side][event.code]+'"]');
+    const input=easyKeys[side][event.code];
+    const button=panel.querySelector('[data-opfa-input="'+(directSkills && input==='skill'?'finish':input)+'"]');
     pointers.set(token,{element:button,codes:new Set()});
     button.classList.add('pressed');
-    beginEasy(token,button);
+    beginEasy(token,button,input);
   }
   on(window,'keydown',keyboard,true);
   on(window,'keyup',keyboard,true);
@@ -700,8 +732,8 @@ function createTouchControls(root) {
   document.body.classList.toggle('touch-mode',touch);
   root.hidden = !touch || !playable;
   setPhase('menu');
-  return { releaseAll, setPhase, configure(getFighter, keys, easy = false) {
-    if (easy && !opfaLayout) enableEasyKeys();
+  return { releaseAll, setPhase, configure(getFighter, keys, easy = false, direct = false) {
+    if (easy && !opfaLayout) enableEasyKeys(direct);
     readFighter = getFighter;
     bindings = keys;
     refreshLabels();
@@ -848,10 +880,10 @@ async function initialize() {
   "specialD": "↓ ＋ 招式",
   "specialDB": "斜後下 ＋ 招式",
   "specialB": "後 ＋ 招式",
-  "throw": "近身・投技",
+  "throw": !historic ? "近身・投技鍵 L" : "近身・投技",
   "throwBack": "近身・後 ＋ 投技",
-  "ultimate": "必殺・1 格氣",
-  "ultimate2": !opfaControls ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
+  "ultimate": !historic ? "必殺鍵 J；氣力依角色招式" : "必殺・1 格氣",
+  "ultimate2": !historic ? "超必鍵 K；氣力依角色招式" : !opfaControls ? "超必・2 格氣；手機推住方向＋必殺。角色專屬方向優先。" : "超必・P＋I，氣力依招式。",
 };
   const quickGrid = document.createElement('table');
   quickGrid.className = 'command-grid';
@@ -942,7 +974,7 @@ async function initialize() {
       const move = fighter.moves[currentKey(slot)];
       if (!move) continue;
       const hint = fighter.voyageSignature && slot==='ultimate'
-        ? (!opfaControls ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
+        ? (!historic ? '地面下＋必殺鍵 J，需 ' : !opfaControls ? '地面下＋必殺（鍵盤 S＋G），需 ' : '地面下＋P＋U（鍵盤 S＋P＋U），需 ')+move.cost+' 氣力。'+fighter.voyageSignature.description : input;
       addMoveRow(move,hint);
     }
     if (fighter.id.startsWith('opfa-')) {
@@ -1202,7 +1234,7 @@ async function initialize() {
         const localSide=request.mode==='online' ? (scene?.session?.side ?? (request.role==='guest'?1:0)) : side;
         const actor=state?.fighters?.[localSide];
         return actor && {actor,state,definition:rosterById.get(actor.char)};
-      },modules.app?.g,opfaControls);
+      },modules.app?.g,opfaControls,!historic);
       const startRequest={...request,roomCode:pendingRoomCode??request.roomCode};
       session=await startEngineSession({app,modules,request:startRequest,post:(type,data)=>{
         if (startRequest.eventId.startsWith('practice:') && type === 'match-started') guideButton.hidden = false;
@@ -1263,7 +1295,10 @@ async function initialize() {
   if (opfaControls) document.getElementById('guide-input-keys').textContent =
     '前、後依角色面向。U 普攻、I 重擊、O 招式。輕點 P 放招式，按住 P 加 U 放必殺、加 I 放超必、加 O 投技。手機可按住 P 滑向攻擊鍵。招式依型態與氣力開放。';
   statusText.textContent=request.role==='spectator'?'準備觀看這場格鬥賽。':request.p1?.character&&request.p2?.character?'本場使用已抽中並鎖定的角色。左側搖桿移動，右側按鈕出招。':'選擇船員後開始對戰。左側搖桿移動，右側按鈕出招。';
-  if (opfaControls && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';
+  if (!historic) document.getElementById('guide-input-keys').textContent =
+    '四個招式鍵：O 招式、J 必殺、K 超必、L 投技。左手方向可配合出招。U 普攻、I 重擊；鍵盤原有 P 組合也可用。暗色表示目前型態缺少該招。';
+  if (!historic && request.role!=='spectator') statusText.textContent+=' 左手移動，右側可直接點招式、必殺、超必或投技。';
+  else if (opfaControls && request.role!=='spectator') statusText.textContent+=' U 普攻、I 重擊、O 招式。按住 P 加 U 必殺、I 超必、O 投技。';
   begin.addEventListener('click',async()=>{
     if(started)return;started=true;begin.hidden=true;status.hidden=true;
     const timer=setTimeout(()=>{if(!capturedApp&&!closed)fail(new Error('格鬥載入逾時，請返回航程重試。'));},45000);

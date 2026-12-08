@@ -2912,3 +2912,8 @@ public/board-fighting/index.html 的 .opfa-controls 管理手機四個圓鍵的�
 ## 2026-12-08　佛克西派對選角與模式卡
 
 public/js/board_fighting_event.js 的 playableIds 對應原作 61 份主要 DEF，playableFighters 供舊草稿的隨機抽角和候選牆共用。public/js/board_game.js 的 renderFoxyPartyEntry 在模式按鈕提供 img。手機 native-fighting-markup.js 取同一個 action.image 顯示立繪。
+
+
+## 2026-12-08 格鬥四個直接招式鍵
+
+public/board-fighting/bootstrap.js 處理直接鍵、鍵盤相容與型態提示；index.html 管理半透明按鍵位置。執行 scripts/build-board-fighting.cjs 產生 bootstrap.bundle.js 及 viewer-build.json。tests/board-fighting-touch-controls.test.mjs 有單按、搖桿同按、兩位玩家與額度不足等回歸。

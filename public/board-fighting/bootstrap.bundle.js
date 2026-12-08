@@ -1691,6 +1691,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
       ];
       var historicTournaments = [
+        { "build": "3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a", "count": 114, "pack": "one-piexel-848d-25f23d4e96471a19", "manifest": "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918", "opfaControls": true },
         { "build": "ff8693e0d6ad9ad35f0fc08e233c891bac8415fecdf8671ebdb148f183ced694", "count": 114, "pack": "one-piexel-848d-25f23d4e96471a19", "manifest": "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918", "opfaControls": true },
         { "build": "dd5c14043bb88699b2aafd3a89c2b2576d37cd987846a32a15e1e109eb26076a", "count": 114, "pack": "one-piexel-848d-25f23d4e96471a19", "manifest": "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
         { "build": "b6103a7e9b9d727002e9af2f7a0eadd49471a1eba38b9fc2d24f5a4af6d77a80", "count": 114, "pack": "one-piexel-848d-5c0f360f10a83772", "manifest": "e23a1c6b4eed422d3f5983f9e7b5aa3b9d312644cca0811ef69d874baa8202d7", "rosterHash": "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918" },
@@ -2000,7 +2001,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           { KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right", KeyC: "light", KeyV: "heavy", KeyB: "special", KeyF: "throwKey", KeyG: "ultimate", KeyH: "ultimate2" },
           { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyJ: "light", KeyK: "heavy", KeyL: "special", KeyU: "throwKey", KeyI: "ultimate", KeyO: "ultimate2" }
         ];
-        let opfaLayout = false;
+        let opfaLayout = false, directSkills = false;
         const easyKeys = [
           { KeyU: "a", KeyI: "b", KeyO: "c", KeyP: "skill" },
           { Numpad1: "a", Numpad2: "b", Numpad3: "c", Numpad0: "skill" }
@@ -2075,7 +2076,24 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return slots.some((slot) => definition.moves[combatMoveKey(definition, actor, slot)]);
         }
         function refreshLabels() {
-          if (opfaLayout) return;
+          if (opfaLayout) {
+            if (directSkills) {
+              for (const [side, stick] of sticks.entries()) {
+                const ctx = readFighter(side);
+                if (!(ctx == null ? void 0 : ctx.definition)) continue;
+                const panel = stick.element.closest("[data-control-side]");
+                for (const [input, available] of [
+                  ["super", !!ctx.definition.moves[combatMoveKey(ctx.definition, ctx.actor, "ultimate2")]],
+                  ["grab", hasThrow(ctx)]
+                ]) {
+                  const button = panel.querySelector('[data-opfa-input="' + input + '"]');
+                  const disabled = String(!available);
+                  if (button.getAttribute("aria-disabled") !== disabled) button.setAttribute("aria-disabled", disabled);
+                }
+              }
+            }
+            return;
+          }
           for (const [index, stick] of sticks.entries()) {
             const command = finisher2(stick);
             if (stick.finisher.textContent !== command.label) stick.finisher.textContent = command.label;
@@ -2137,7 +2155,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           const stick = second.querySelector("[data-joystick]");
           Object.assign(stick.dataset, { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" });
           stick.setAttribute("aria-label", "\u73A9\u5BB6\u4E8C\u65B9\u5411\u6416\u687F");
-          const attacks = ["KeyJ", "KeyK", "KeyL", "KeyU", "KeyI"];
+          const attacks = ["KeyJ", "KeyK", "KeyL", "KeyU", "KeyI", "KeyO"];
           second.querySelectorAll("[data-code]").forEach((button, index) => button.dataset.code = attacks[index]);
           second.querySelector("[data-super-code]").dataset.superCode = "KeyO";
           root.append(second);
@@ -2181,7 +2199,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           on(element, "pointermove", move);
           for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) on(element, type, (event) => releasePointer(event.pointerId));
         });
-        const normalActions = { a: "light", b: "heavy", c: "special" };
+        const normalActions = { a: "light", b: "heavy", c: "special", finish: "ultimate", super: "ultimate2", grab: "throwKey" };
         const skillActions = { a: "ultimate", b: "ultimate2", c: "throwKey" };
         function easyCode(side, action) {
           return Object.keys(defaultCodes[side]).find((code) => defaultCodes[side][code] === action);
@@ -2203,19 +2221,24 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             showHint("\u76EE\u524D\u578B\u614B\u6C92\u6709\u6536\u9304\u6295\u6280\u3002");
             return;
           }
+          if (directSkills && hint && !hint.hidden) {
+            clearTimeout(hintTimer);
+            hint.hidden = true;
+            hint.textContent = "";
+          }
           setCodes(token, [easyCode(side, action)]);
         }
-        function beginEasy(token, button) {
+        function beginEasy(token, button, input = button.dataset.opfaInput) {
           const owner = pointers.get(token);
           const side = button.closest("[data-control-side]").dataset.controlSide === "p2" ? 1 : 0;
           owner.side = side;
-          owner.input = button.dataset.opfaInput;
+          owner.input = input;
           if (owner.input === "skill") return;
           const held = [...pointers.values()].filter((other) => other.side === side && other.input === "skill");
           held.forEach((other) => {
             other.used = true;
           });
-          easyAction(side, token, (held.length ? skillActions : normalActions)[owner.input]);
+          easyAction(side, token, held.length && skillActions[input] || normalActions[input]);
         }
         function finishEasy(token) {
           const owner = pointers.get(token);
@@ -2230,18 +2253,23 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           }
           releasePointer(token);
         }
-        function enableEasyKeys() {
+        function enableEasyKeys(direct) {
           opfaLayout = true;
+          directSkills = direct;
+          if (direct) {
+            Object.assign(easyKeys[0], { KeyJ: "finish", KeyK: "super", KeyL: "grab" });
+            Object.assign(easyKeys[1], { Numpad4: "finish", Numpad5: "super", Numpad6: "grab" });
+          }
           for (const [side, stick] of sticks.entries()) {
             const panel = stick.element.closest("[data-control-side]");
             panel.classList.add("opfa-controls");
-            stick.grab.hidden = true;
-            for (const [css, input, label] of [
-              ["light", "a", "\u666E\u653B"],
-              ["heavy", "b", "\u91CD\u64CA"],
-              ["special", "c", "\u62DB\u5F0F"],
-              ["ultimate", "skill", "\u6280\u80FD"]
-            ]) {
+            panel.classList.toggle("direct-skills", direct);
+            stick.grab.hidden = !direct;
+            panel.querySelector(".direct-super").hidden = !direct;
+            const actions = [["light", "a", "\u666E\u653B"], ["heavy", "b", "\u91CD\u64CA"], ["special", "c", "\u62DB\u5F0F"]];
+            if (direct) actions.push(["ultimate", "finish", "\u5FC5\u6BBA"], ["direct-super", "super", "\u8D85\u5FC5"], ["throw", "grab", "\u6295\u6280"]);
+            else actions.push(["ultimate", "skill", "\u6280\u80FD"]);
+            for (const [css, input, label] of actions) {
               const button = panel.querySelector("." + css);
               button.dataset.opfaInput = input;
               const code = Object.keys(easyKeys[side]).find((key2) => easyKeys[side][key2] === input);
@@ -2277,10 +2305,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           event.stopImmediatePropagation();
           if (event.repeat || pointers.has(token)) return;
           const panel = sticks[side].element.closest("[data-control-side]");
-          const button = panel.querySelector('[data-opfa-input="' + easyKeys[side][event.code] + '"]');
+          const input = easyKeys[side][event.code];
+          const button = panel.querySelector('[data-opfa-input="' + (directSkills && input === "skill" ? "finish" : input) + '"]');
           pointers.set(token, { element: button, codes: /* @__PURE__ */ new Set() });
           button.classList.add("pressed");
-          beginEasy(token, button);
+          beginEasy(token, button, input);
         }
         on(window, "keydown", keyboard, true);
         on(window, "keyup", keyboard, true);
@@ -2344,8 +2373,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         document.body.classList.toggle("touch-mode", touch);
         root.hidden = !touch || !playable;
         setPhase("menu");
-        return { releaseAll, setPhase, configure(getFighter, keys, easy = false) {
-          if (easy && !opfaLayout) enableEasyKeys();
+        return { releaseAll, setPhase, configure(getFighter, keys, easy = false, direct = false) {
+          if (easy && !opfaLayout) enableEasyKeys(direct);
           readFighter = getFighter;
           bindings = keys;
           refreshLabels();
@@ -2456,7 +2485,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
+        if (currentManifest.viewerBuild !== "37ad0ec9918f29e7a24062fb46485eaaed14e0f31549097666b3bd7fd00af671" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-25f23d4e96471a19" || currentManifest.selfHost.manifestSha256 !== "0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
@@ -2523,10 +2552,10 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           "specialD": "\u2193 \uFF0B \u62DB\u5F0F",
           "specialDB": "\u659C\u5F8C\u4E0B \uFF0B \u62DB\u5F0F",
           "specialB": "\u5F8C \uFF0B \u62DB\u5F0F",
-          "throw": "\u8FD1\u8EAB\u30FB\u6295\u6280",
+          "throw": !historic ? "\u8FD1\u8EAB\u30FB\u6295\u6280\u9375 L" : "\u8FD1\u8EAB\u30FB\u6295\u6280",
           "throwBack": "\u8FD1\u8EAB\u30FB\u5F8C \uFF0B \u6295\u6280",
-          "ultimate": "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
-          "ultimate2": !opfaControls ? "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002" : "\u8D85\u5FC5\u30FBP\uFF0BI\uFF0C\u6C23\u529B\u4F9D\u62DB\u5F0F\u3002"
+          "ultimate": !historic ? "\u5FC5\u6BBA\u9375 J\uFF1B\u6C23\u529B\u4F9D\u89D2\u8272\u62DB\u5F0F" : "\u5FC5\u6BBA\u30FB1 \u683C\u6C23",
+          "ultimate2": !historic ? "\u8D85\u5FC5\u9375 K\uFF1B\u6C23\u529B\u4F9D\u89D2\u8272\u62DB\u5F0F" : !opfaControls ? "\u8D85\u5FC5\u30FB2 \u683C\u6C23\uFF1B\u624B\u6A5F\u63A8\u4F4F\u65B9\u5411\uFF0B\u5FC5\u6BBA\u3002\u89D2\u8272\u5C08\u5C6C\u65B9\u5411\u512A\u5148\u3002" : "\u8D85\u5FC5\u30FBP\uFF0BI\uFF0C\u6C23\u529B\u4F9D\u62DB\u5F0F\u3002"
         };
         const quickGrid = document.createElement("table");
         quickGrid.className = "command-grid";
@@ -2626,7 +2655,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             if (slot === "lightB" || slot === "lightC") continue;
             const move = fighter.moves[currentKey(slot)];
             if (!move) continue;
-            const hint = fighter.voyageSignature && slot === "ultimate" ? (!opfaControls ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " : "\u5730\u9762\u4E0B\uFF0BP\uFF0BU\uFF08\u9375\u76E4 S\uFF0BP\uFF0BU\uFF09\uFF0C\u9700 ") + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
+            const hint = fighter.voyageSignature && slot === "ultimate" ? (!historic ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\u9375 J\uFF0C\u9700 " : !opfaControls ? "\u5730\u9762\u4E0B\uFF0B\u5FC5\u6BBA\uFF08\u9375\u76E4 S\uFF0BG\uFF09\uFF0C\u9700 " : "\u5730\u9762\u4E0B\uFF0BP\uFF0BU\uFF08\u9375\u76E4 S\uFF0BP\uFF0BU\uFF09\uFF0C\u9700 ") + move.cost + " \u6C23\u529B\u3002" + fighter.voyageSignature.description : input;
             addMoveRow(move, hint);
           }
           if (fighter.id.startsWith("opfa-")) {
@@ -2910,7 +2939,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
               const localSide = request.mode === "online" ? ((_b3 = scene == null ? void 0 : scene.session) == null ? void 0 : _b3.side) ?? (request.role === "guest" ? 1 : 0) : side;
               const actor = (_c3 = state == null ? void 0 : state.fighters) == null ? void 0 : _c3[localSide];
               return actor && { actor, state, definition: rosterById.get(actor.char) };
-            }, (_e2 = modules.app) == null ? void 0 : _e2.g, opfaControls);
+            }, (_e2 = modules.app) == null ? void 0 : _e2.g, opfaControls, !historic);
             const startRequest = { ...request, roomCode: pendingRoomCode ?? request.roomCode };
             session = await startEngineSession({ app, modules, request: startRequest, post: (type, data) => {
               if (startRequest.eventId.startsWith("practice:") && type === "match-started") guideButton.hidden = false;
@@ -2988,7 +3017,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         begin.hidden = false;
         if (opfaControls) document.getElementById("guide-input-keys").textContent = "\u524D\u3001\u5F8C\u4F9D\u89D2\u8272\u9762\u5411\u3002U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u8F15\u9EDE P \u653E\u62DB\u5F0F\uFF0C\u6309\u4F4F P \u52A0 U \u653E\u5FC5\u6BBA\u3001\u52A0 I \u653E\u8D85\u5FC5\u3001\u52A0 O \u6295\u6280\u3002\u624B\u6A5F\u53EF\u6309\u4F4F P \u6ED1\u5411\u653B\u64CA\u9375\u3002\u62DB\u5F0F\u4F9D\u578B\u614B\u8207\u6C23\u529B\u958B\u653E\u3002";
         statusText.textContent = request.role === "spectator" ? "\u6E96\u5099\u89C0\u770B\u9019\u5834\u683C\u9B25\u8CFD\u3002" : ((_e = request.p1) == null ? void 0 : _e.character) && ((_f = request.p2) == null ? void 0 : _f.character) ? "\u672C\u5834\u4F7F\u7528\u5DF2\u62BD\u4E2D\u4E26\u9396\u5B9A\u7684\u89D2\u8272\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002" : "\u9078\u64C7\u8239\u54E1\u5F8C\u958B\u59CB\u5C0D\u6230\u3002\u5DE6\u5074\u6416\u687F\u79FB\u52D5\uFF0C\u53F3\u5074\u6309\u9215\u51FA\u62DB\u3002";
-        if (opfaControls && request.role !== "spectator") statusText.textContent += " U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u6309\u4F4F P \u52A0 U \u5FC5\u6BBA\u3001I \u8D85\u5FC5\u3001O \u6295\u6280\u3002";
+        if (!historic) document.getElementById("guide-input-keys").textContent = "\u56DB\u500B\u62DB\u5F0F\u9375\uFF1AO \u62DB\u5F0F\u3001J \u5FC5\u6BBA\u3001K \u8D85\u5FC5\u3001L \u6295\u6280\u3002\u5DE6\u624B\u65B9\u5411\u53EF\u914D\u5408\u51FA\u62DB\u3002U \u666E\u653B\u3001I \u91CD\u64CA\uFF1B\u9375\u76E4\u539F\u6709 P \u7D44\u5408\u4E5F\u53EF\u7528\u3002\u6697\u8272\u8868\u793A\u76EE\u524D\u578B\u614B\u7F3A\u5C11\u8A72\u62DB\u3002";
+        if (!historic && request.role !== "spectator") statusText.textContent += " \u5DE6\u624B\u79FB\u52D5\uFF0C\u53F3\u5074\u53EF\u76F4\u63A5\u9EDE\u62DB\u5F0F\u3001\u5FC5\u6BBA\u3001\u8D85\u5FC5\u6216\u6295\u6280\u3002";
+        else if (opfaControls && request.role !== "spectator") statusText.textContent += " U \u666E\u653B\u3001I \u91CD\u64CA\u3001O \u62DB\u5F0F\u3002\u6309\u4F4F P \u52A0 U \u5FC5\u6BBA\u3001I \u8D85\u5FC5\u3001O \u6295\u6280\u3002";
         begin.addEventListener("click", async () => {
           if (started) return;
           started = true;
