@@ -7,6 +7,9 @@ var native_game_id: String = ""
 var board_updates: Node
 var board_revision := ""
 var board_config: Dictionary = {}
+var launcher_retry: Timer
+var launcher_retry_button: Button
+var launcher_reload_pending := false
 
 func _ready() -> void:
 	var backdrop := ColorRect.new()
@@ -20,8 +23,39 @@ func _ready() -> void:
 	if config is Dictionary:board_config=config
 	board_updates.setup(board_config)
 	resized.connect(_layout)
-	if bridge!=null:bridge.call("launcher_show",true)
-	else:push_error("iOS launcher bridge unavailable")
+	launcher_retry = Timer.new()
+	launcher_retry.wait_time = 0.5
+	launcher_retry.timeout.connect(_try_show_launcher)
+	add_child(launcher_retry)
+	launcher_retry_button = Button.new()
+	launcher_retry_button.name = "LauncherStartupRetry"
+	launcher_retry_button.text = "正在開啟啟動器・點此重試"
+	launcher_retry_button.custom_minimum_size = Vector2(240, 48)
+	launcher_retry_button.pressed.connect(_try_show_launcher)
+	add_child(launcher_retry_button)
+	launcher_retry_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_show_launcher(true)
+
+func _show_launcher(reload: bool) -> void:
+	launcher_reload_pending = launcher_reload_pending or reload
+	_try_show_launcher()
+
+func _try_show_launcher() -> void:
+	if is_instance_valid(game) or (bridge != null and not str(bridge.call("web_game_active")).is_empty()):
+		_cancel_launcher_retry()
+		return
+	# The native bridge needs both an active scene and its key window.
+	if bridge != null and bool(bridge.call("launcher_show", launcher_reload_pending)):
+		_cancel_launcher_retry()
+		return
+	launcher_retry_button.show()
+	if launcher_retry.is_stopped():
+		launcher_retry.start()
+
+func _cancel_launcher_retry() -> void:
+	launcher_retry.stop()
+	launcher_retry_button.hide()
+	launcher_reload_pending = false
 
 func _process(_delta: float) -> void:
 	if bridge==null:return
@@ -63,7 +97,10 @@ func _request(method: String,args: Dictionary) -> Dictionary:
 		if is_instance_valid(game) and native_game_id!=target:return {"ok":false,"error":"請先結束目前遊戲，再開另一款。"}
 		if target!="board":
 			if is_instance_valid(game):return {"ok":false,"error":"請先結束航海錄，再開另一款。"}
-			return {"ok":true} if bridge.call("web_game_open",target) else {"ok":false,"error":"遊戲無法開啟，請稍後再試。"}
+			if not bridge.call("web_game_open",target):
+				return {"ok":false,"error":"遊戲無法開啟，請稍後再試。"}
+			_cancel_launcher_retry()
+			return {"ok":true}
 		if not board_updates.prepare_board():return {"ok":false,"error":"請關閉並重新開啟 App，以回到可用的航海錄版本。"}
 		var assets: Node=get_node("/root/IOSServices").assets
 		if assets==null or not assets.call("prepare_board_media",board_updates.read_media_index()):
@@ -141,6 +178,7 @@ func _start_game(target: String="board") -> void:
 		board_updates.fail_board()
 		bridge.call("launcher_game_failed")
 		return
+	_cancel_launcher_retry()
 	bridge.call("launcher_hide")
 	native_game_id=target
 	add_child(game);game.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT);_layout()
@@ -149,7 +187,7 @@ func return_to_launcher() -> void:
 	if is_instance_valid(game):game.queue_free()
 	game=null
 	native_game_id=""
-	if bridge!=null:bridge.call("launcher_show",false)
+	_show_launcher(false)
 
 func _layout() -> void:
 	if not is_instance_valid(game): return
