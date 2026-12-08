@@ -1,7 +1,29 @@
 {
   "schemaVersion": 1,
-  "revision": 151,
+  "revision": 152,
   "announcements": [
+    {
+      "id": "board-20261208-foxy-pending-roster",
+      "status": "published",
+      "publishedAt": "2026-12-08T02:33:17.217Z",
+      "scope": "board",
+      "category": "update",
+      "version": "選角名冊修正／Android Update 25、iOS Update 28",
+      "title": "新世界航海錄｜修正佛克西舊紀錄選角",
+      "summary": "修正部分舊紀錄在選角時仍顯示或抽到舊角色的問題。",
+      "body": [
+        "尚未鎖定的混合名冊可免費換角，選角和 CPU 抽角都使用 61 個 OPFA 角色版本。已鎖定的對戰可按原設定繼續，較早的 53 人選角草稿可離場。",
+        "派對模式畫面改用卡古與克利克。Windows 從啟動器更新，Android v072 選 Update 25，iOS v072 選 Update 28，更新後完整關閉再開。"
+      ],
+      "requiredRelease": {
+        "kind": "board",
+        "releaseId": "package-70cb43ec605fee0d"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "board"
+      }
+    },
     {
       "id": "board-20261208-foxy-touch-layout",
       "status": "published",
@@ -2291,30 +2313,6 @@
         "按對方向增加清脆雙音確認；揮竿空氣聲加強，成功時短暫壓低捲線背景聲。左右甩竿加大至30度、橫移48px，上甩70px，動作持續約0.62秒。",
         "遠投更接近水平線；近中遠水面深度拉開，遠處浮標、水花縮小。修正縮小後浮標偏離落點，魚線與浮標實際位置對齊。",
         "本次合併尚未上線的r20演出修正，以簽署差分直接更新至r21，重新啟動即可取得。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r19-fishing-rhythm-recovery",
-      "status": "published",
-      "publishedAt": "2026-10-06T04:43:10.569Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r19",
-      "title": "海釣必殺技｜連續輸入更順，失敗後照常甩竿",
-      "summary": "方向鍵立即亮起並回應按鍵音；按錯或逾時後恢復甩竿，可再次蓄力挑戰。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-rhythm-r19.webp",
-        "alt": "實際釣魚畫面：必殺技方向列與已輸入的亮起箭頭"
-      },
-      "body": [
-        "必殺技方向列維持固定，連按時立即亮起並播放短按鍵音，不必等每次連線回應才看到下一步。",
-        "修正按錯或逾時後鍵盤焦點遺失：結束判定即回到海釣，稍後繼續出現甩竿機會並可重新蓄力。",
-        "按住方向鍵的連發不會吃掉下一步；移除過快輸入誤判，傷害與六步成功仍由伺服器核對。",
-        "採簽署差分更新，重新啟動即可更新。"
       ],
       "requiredRelease": {
         "kind": "launcher",
