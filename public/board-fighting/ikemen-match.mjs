@@ -25,9 +25,12 @@ export function describeBout(catalog, request, { stageId, resultFile, cpuLevel =
     }
     return rows[0];
   });
-  const stage = stageId
-    ? catalog.stages.find(row => row.id === stageId)
-    : catalog.stages.find(row => row.definition === picks[0].stages[0]);
+  // Some East Blue select.def entries do not name a home stage. Both peers
+  // must select the same stage even when neither fighter has a home stage.
+  const home = picks[0].stages[0] ?? picks[1].stages[0];
+  let stage = catalog.stages[0];
+  if (stageId) stage = catalog.stages.find(row => row.id === stageId);
+  else if (home) stage = catalog.stages.find(row => row.definition === home);
   if (!stage || !stage.definition.startsWith('stages/') || !relativeDef.test(stage.definition)) {
     throw new Error('stage_selection_required');
   }

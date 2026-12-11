@@ -1820,7 +1820,10 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       }
       return rows[0];
     });
-    const stage = stageId ? catalog.stages.find((row) => row.id === stageId) : catalog.stages.find((row) => row.definition === picks[0].stages[0]);
+    const home = picks[0].stages[0] ?? picks[1].stages[0];
+    let stage = catalog.stages[0];
+    if (stageId) stage = catalog.stages.find((row) => row.id === stageId);
+    else if (home) stage = catalog.stages.find((row) => row.definition === home);
     if (!stage || !stage.definition.startsWith("stages/") || !relativeDef.test(stage.definition)) {
       throw new Error("stage_selection_required");
     }
@@ -8620,7 +8623,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             status,
             statusText,
             fail,
-            build: "9ce92eeeec3c92986888f2ebe9a72a3effbb36ef9871fb45f135cf09e0b3b15e",
+            build: "1b19c58c6189e7204402cbff82e5885786424e509afe28645f514ee65bddaef2",
             takeControls() {
               touchControls.dispose();
               touchControls = null;
@@ -8648,7 +8651,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "9ce92eeeec3c92986888f2ebe9a72a3effbb36ef9871fb45f135cf09e0b3b15e" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
+        if (currentManifest.viewerBuild !== "1b19c58c6189e7204402cbff82e5885786424e509afe28645f514ee65bddaef2" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";
