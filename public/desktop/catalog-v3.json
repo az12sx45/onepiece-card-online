@@ -18,12 +18,12 @@
       "totalBytes": 847886504
     },
     "board": {
-      "releaseId": "package-df5d98bd96f53ead",
-      "manifestPath": "desktop/manifests/board-package-df5d98bd96f53ead.json",
-      "manifestSha256": "d3aa31db4d9b24001c5c92d4b58dc9036a3f619a2d6c8e5ef1ded67d06bb8c89",
+      "releaseId": "package-465c5d38526c0c69",
+      "manifestPath": "desktop/manifests/board-package-465c5d38526c0c69.json",
+      "manifestSha256": "473deda00414d91e09bdf86a92364bba864e5d7d6604b6babc4abf4cb5fa74f6",
       "entryPath": "board_start.html",
       "totalFiles": 6598,
-      "totalBytes": 1610166375
+      "totalBytes": 1610213288
     },
     "chess": {
       "releaseId": "package-ee4627881596bdad",
