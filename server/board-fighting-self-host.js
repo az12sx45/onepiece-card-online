@@ -32,6 +32,11 @@ const OPFA_R44_PACK = Object.freeze({"pack":"one-piexel-848d-694696f300817447","
 const TOURNAMENT_PACKS = [EXPANSION, SIGNATURE_PACK, OPFA_U24_PACK, OPFA_U25_PACK, OPFA_MIXED_PACK, OPFA_ROSTER61, OPFA_PACK];
 function acceptsTournamentRoster(provider) {
   if (!Array.isArray(provider?.fighters)) return false;
+  if (provider.installedContent) {
+    const kit = require('../public/board-fighting/installed-content.json');
+    return provider.version === kit.version && provider.installedContent.indexSha256 === kit.files.index[1] &&
+      provider.fighters.length === 61 && hash(JSON.stringify(provider.fighters)) === kit.rosterSha256;
+  }
   if (provider.fighters.length === LEGACY.fighters) return true;
   return TOURNAMENT_PACKS.some(pin => pin.fighters === provider.fighters.length &&
     pin.pack === provider.selfHost?.pack && pin.manifest === provider.selfHost?.manifestSha256);

@@ -188,6 +188,12 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     body:not(.local-touch) .direct-skills .direct-super{right:calc(var(--skill)*.48);bottom:calc(var(--skill)*1.61)}
     .local-touch .direct-skills .attacks .ultimate{right:auto;left:48px;top:48px;bottom:auto}
     #guide-input-keys{margin:0;padding:2px 0;color:#ffe6a7;font-size:clamp(10px,2.7vmin,15px)}
+    .practice-stage {max-width:32%;min-width:0;border:1px solid #9d8857;border-radius:5px;background:#182540;color:#f8e6be;font:inherit;padding:0 .4em}
+    #ikemen-canvas { position:fixed; inset:0; width:100%; height:100%; object-fit:contain; background:#07040c }
+    .ikemen-bank { position:absolute; left:50%; transform:translateX(-50%); bottom:max(8px,env(safe-area-inset-bottom)); pointer-events:auto; display:flex; gap:.4em }
+    .ikemen-bank[hidden] { display:none }
+    .ikemen-bank button { color:#fff; background:#13243ecc; border:1px solid #8396b4; border-radius:.5em; min-height:32px }
+    #practice-picker .picker-stats[data-source-list] { overflow:hidden; padding:.3em; white-space:pre-line; font-size:clamp(10px,2.3vmin,16px) }
   </style>
 </head>
 <body>
@@ -202,6 +208,7 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
   <output id="touch-move-hint" role="status" hidden></output>
   <div id="touch" hidden aria-label="手機格鬥操控">
     <div class="player-controls" data-control-side="p1">
+      <div class="ikemen-bank" hidden><button type="button" data-ikemen-bank aria-pressed="false">切換 XYZ</button><button type="button" data-ikemen-start hidden>Start</button></div>
       <div class="joystick" data-joystick data-up="KeyW" data-down="KeyS" data-left="KeyA" data-right="KeyD" role="group" aria-label="玩家一方向搖桿"><span class="joystick-thumb" aria-hidden="true"></span></div>
       <div class="attacks">
         <button class="touch-button light" data-code="KeyC" aria-label="輕攻擊">普攻</button>

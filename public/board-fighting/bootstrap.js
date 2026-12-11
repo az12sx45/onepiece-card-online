@@ -5,6 +5,7 @@ import {configurePaintedArt,preparePaintedArt} from './painted-attacks.js';
 import { patchProviderEntry, sha256 } from './patcher.js';
 import { createDisplayAdapter } from './adapter.js';
 import { startEngineSession } from './engine-session.js';
+import { openOriginalBattle, installedVersion } from './installed-entry.mjs';
 import historicRoster from './historic-roster.json';
 import contractTools from './provider-contract.js';
 
@@ -108,6 +109,7 @@ const retiredFighters = [
   }
 ];
 const historicTournaments = [
+  {"build":"2e4b2ec7b8daff426e9641bb54ad4126b112cb116bd2ad3a691de8755bebeea4","count":61,"pack":"one-piexel-848d-2545b83a4795923a","manifest":"e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1","rosterHash":"7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84","opfaControls":true,"directSkills":true,"releaseGestures":true},
   {"build":"45a821d8d9b0656709e656eb3266bfe9d610043219974c155895c7a11484d67a","count":61,"pack":"one-piexel-848d-829f510252426c9f","manifest":"a38fd239bde56c9c223fcba4a6c7a917d4b039ffe7d7eb1c493883537c566f8a","rosterHash":"7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84","opfaControls":true,"directSkills":true,"releaseGestures":true},
   {"build":"37ad0ec9918f29e7a24062fb46485eaaed14e0f31549097666b3bd7fd00af671","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true,"directSkills":true},
   {"build":"3b1a9b97061fd174f8aa053ebb2b449b77703e5c3f6412b3fffbed10be25cb4a","count":114,"pack":"one-piexel-848d-25f23d4e96471a19","manifest":"0596df5bf8b227d360890dc2fbed50858db9d6484f3d57c13d2f0837cf102221","rosterHash":"7126480ab9b257ada8be997cf2796dcdb362c52f5b5a93e35dc7938a21285918","opfaControls":true},
@@ -899,8 +901,15 @@ async function initialize() {
   request = host.request;
   if (!request || request.protocol !== 1 || !request.eventId || !request.matchId || !request.nonce) throw new Error('對戰場次資訊不完整，請返回航程重試。');
   document.getElementById('identity').textContent = `${request.p1?.name ?? '玩家一'}　對　${request.p2?.name ?? '玩家二'}`;
+  if (request.providerVersion === installedVersion) {
+    await openOriginalBattle({ request, featureBase, signal: abortController.signal, post, press, begin,
+      status, statusText, fail, build: __PO_FIGHTING_BUILD__,
+      takeControls() { touchControls.dispose(); touchControls = null; }
+    });
+    return;
+  }
   const responses = await Promise.allSettled([
-    fetch(providerEndpoint, {credentials:'omit',redirect:'error',signal:abortController.signal}).then(async response => {const value=await response.json();if(!response.ok||!value.available)throw new Error(value.message??'格鬥版本暫時無法載入');return value;}),
+    fetch(new URL('./previous-provider.json', featureBase), {credentials:'omit',redirect:'error',signal:abortController.signal}).then(async response => {const value=await response.json();if(!response.ok||!value.available)throw new Error(value.message??'格鬥版本暫時無法載入');return value;}),
     fetch(new URL('./zh-TW.json',featureBase), {credentials:'omit',redirect:'error',signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('繁中資料無法載入');return response.json();}),
     fetch(new URL('./display.json',featureBase), {credentials:'omit',redirect:'error',signal:abortController.signal}).then(response=>{if(!response.ok)throw new Error('角色與招式資料無法載入');return response.json();}),
   ]);

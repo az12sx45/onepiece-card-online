@@ -24,7 +24,7 @@ function check(value, code) { if (!value) throw new Error(code); }
 function createProvider(options = {}) {
   check(!options.painted || options.signature || options.restoreOriginal, 'PAINTED_PACK');
   const paintedInputs = options.painted ? ['painted-attacks.js', ...PAINTED_ATLASES] : [];
-  const featureNames = (options.signature||options.restoreOriginal) ? [FEATURE_NAMES[0], ...(options.opfa ? ['combat-links.mjs','roster-art.mjs','historic-roster.json'] : []), 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
+  const featureNames = (options.signature||options.restoreOriginal) ? [FEATURE_NAMES[0], ...(options.opfa ? ['installed-content.json','installed-moves.json','installed-entry.mjs','installed-picker.mjs','installed-net.mjs','ikemen-match.mjs','ikemen-web-match.mjs','ikemen-touch.mjs','combat-links.mjs','roster-art.mjs','historic-roster.json'] : []), 'signature-effects.js', ...paintedInputs, ...FEATURE_NAMES.slice(1)] : FEATURE_NAMES;
   function featureLimit(name) {
     if (PAINTED_ATLASES.includes(name)) return PAINTED_ATLAS_MAX_BYTES;
     if (name === 'painted-attacks.js') return PAINTED_SOURCE_MAX_BYTES;
@@ -149,14 +149,17 @@ function createProvider(options = {}) {
     app.use('/board-fighting/fighters',(_req,res)=>res.status(404).end());
     app.use('/board-fighting',(_req,res,next)=>{res.set('Access-Control-Allow-Origin','*');next();});
     app.use('/board-fighting',(options.express || require('express')).static(featureRoot,{index:'index.html',setHeaders(res){res.setHeader('Cache-Control','no-store');}}));
-    app.get('/api/board-fighting/provider',async (_req,res)=>{
+    const providerResponse = async (_req,res)=>{
       res.set('Cache-Control','no-store');res.set('Access-Control-Allow-Origin','*');
       try { res.json(await resolveProvider()); }
       catch { res.status(503).json({protocol:1,available:false,code:'PROVIDER_UNAVAILABLE'}); }
-    });
+    };
+    app.get('/api/board-fighting/provider',providerResponse);
+    app.get('/board-fighting/previous-provider.json',providerResponse);
     getProviderSnapshot();
   }
   return { resolveProvider, getProviderSnapshot, registerProviderRoutes };
 }
 const defaultProvider = createProvider({ opfa:true, restoreOriginal:true, painted:true });
-module.exports = { ...defaultProvider, createProvider };
+const { configureInstalledProvider } = require('./board-installed-content');
+module.exports = { ...configureInstalledProvider(defaultProvider), createProvider };

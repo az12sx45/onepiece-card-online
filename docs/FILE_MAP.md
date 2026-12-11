@@ -2935,3 +2935,10 @@ scripts/opfa/build-roster-only.py 依原作安裝清單的主要 DEF 產生角�
 ### 2026-12-08　佛克西選角頭像與戰鬥資料
 
 公開角色包的索引在 config/board-fighting-pack-opfa.json。上一版 61 人賽事使用 -opfa-roster61.json。scripts/opfa/merge-reviewed-combat.py 整併已驗的角色動作，apply-selection-portraits.py 綁定角色 PNG，build-mobile-selection-portraits.py 從原簽章的完整清單重建三個手機更新檔。選角頭像由 public/js/board_fighting_event.js 依賽事版本取用，實際開場由 public/board-fighting/engine-session.js 核對兩側角色。
+
+
+## OPFA 原引擎移植候選
+
+public/board-fighting/installed-entry.mjs、installed-picker.mjs、ikemen-match.mjs、ikemen-web-match.mjs 連接原作角色、練習選單及回合結果。ikemen-touch.mjs 管理輸入，installed-net.mjs 連接兩位真人對手；scripts/opfa/web-netplay 收錄瀏覽器版原引擎的網路接線。server/board-installed-content.js 管理來源與 HTTP Range，board-installed-storage.js 只讀固定 CDN 上經發布者驗證的物件。scripts/opfa/prepare-installed-base.py 清除原機玩家設定並保留署名，prepare-installed-publication.py 建立發布清單。
+
+scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.json 與 Board 的離線招式表。scripts/opfa/port-installed-mobile-core.py 檢查正式檔案雜湊，替換手機 Core 內唯一的共用賽事模組。

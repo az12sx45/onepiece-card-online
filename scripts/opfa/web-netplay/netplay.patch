@@ -1,0 +1,75 @@
+--- a/src/netplay.go
++++ b/src/netplay.go
+@@ -173,7 +173,7 @@
+ // NetConnection manages the communication between players
+ type NetConnection struct {
+ 	ln               *net.TCPListener
+-	conn             *net.TCPConn
++	conn             net.Conn
+ 	st               NetState
+ 	sendEnd          chan bool
+ 	recvEnd          chan bool
+@@ -300,7 +300,16 @@
+ 	return
+ }
+ 
++var voyageLink func(bool) (net.Conn, error)
++
+ func (nc *NetConnection) Accept(port string) error {
++	if voyageLink != nil {
++		nc.host = true
++		nc.locIn, nc.remIn = nc.GetHostGuestRemap()
++		conn, err := voyageLink(true)
++		nc.conn = conn
++		return err
++	}
+ 	ln, err := net.Listen("tcp", ":"+port)
+ 	if err != nil {
+ 		return err
+@@ -367,6 +376,18 @@
+ }
+ 
+ func (nc *NetConnection) Connect(server, port string) {
++	if voyageLink != nil {
++		nc.host = false
++		nc.remIn, nc.locIn = nc.GetHostGuestRemap()
++		conn, err := voyageLink(false)
++		if err != nil {
++			nc.st = NS_Error
++			sys.sessionWarning = err.Error()
++			return
++		}
++		nc.conn = conn
++		return
++	}
+ 	nc.host = false
+ 	nc.conn = nil // Make sure this is a new connection
+ 	nc.remIn, nc.locIn = nc.GetHostGuestRemap()
+@@ -641,18 +662,17 @@
+ 		for nc.st == NS_Playing {
+ 			// Check if there are unsent frames
+ 			if nb.senT < nb.inpT {
+-				// Write digital inputs
+-				if err := nc.writeI16(int16(nb.buf[nb.senT&(NETBUF_NUM_FRAMES-1)])); err != nil {
++				// Keep the native input wire format but send the whole frame
++				// at once. Each Write is a browser DataChannel message.
++				var frame [8]byte
++				index := nb.senT & (NETBUF_NUM_FRAMES - 1)
++				binary.LittleEndian.PutUint16(frame[:2], uint16(nb.buf[index]))
++				for j, axis := range nb.axisBuf[index] {
++					frame[2+j] = byte(axis)
++				}
++				if _, err := nc.conn.Write(frame[:]); err != nil {
+ 					nc.st = NS_Error
+ 					return
+-				} else {
+-					// Write analog inputs
+-					for j := 0; j < len(nb.axisBuf[nb.senT&(NETBUF_NUM_FRAMES-1)]); j++ {
+-						if err = nc.writeI8(nb.axisBuf[nb.senT&(NETBUF_NUM_FRAMES-1)][j]); err != nil {
+-							nc.st = NS_Error
+-							return
+-						}
+-					}
+ 				}
+ 				nb.senT++
+ 			}

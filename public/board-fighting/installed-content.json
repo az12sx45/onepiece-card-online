@@ -1,0 +1,44 @@
+{
+  "version": "opfa-install-v1:ddddb40af4de6c43.a20fd8f27a3161b9.4f07f5500db14596.a3452ebbb57bcc53.ecbbf0aa.86f71d4b",
+  "rosterSha256": "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84",
+  "archive": {
+    "name": "opfa-base.zip",
+    "bytes": 194876289,
+    "sha256": "a20fd8f27a3161b9d764a8906901921d512f757550e337df05005ee40e89d44f"
+  },
+  "files": {
+    "core": [
+      "ikemen.wasm",
+      "ddddb40af4de6c431e160f59237750c88eaaec09615bdc068b8aede1c184e935"
+    ],
+    "go": [
+      "wasm_exec.js",
+      "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    ],
+    "fs": [
+      "fs-shim.js",
+      "658190b2516b856e07c35ac5ad045db2350e978c78cf4d5c148bb8d418942021"
+    ],
+    "roster": [
+      "installation.json",
+      "dcaa1822f533f96edf5d5edbb3e00c4deeef7908923fc7ee33942740f770a4c0"
+    ],
+    "index": [
+      "moves-index.json",
+      "a3452ebbb57bcc53cbc6f99d651a8a4ab7db96466c800a1a5215d7b09fe869c0"
+    ],
+    "hooks": [
+      "match-hooks.zip",
+      "4f07f5500db14596d4ad652ef0fbcb33a7cad1677490c8c825b2f3f2ef461fc2"
+    ],
+    "online": [
+      "ikemen-netplay.wasm",
+      "ecbbf0aae13af5c8a6481d83ca9af4a5a14c8bf076fa4e1fadbcbff4bec61e03"
+    ],
+    "onlineHooks": [
+      "match-netplay.zip",
+      "86f71d4b9cc6b568ae5310f266411c73104e941451744cef55e290c576ff5a38"
+    ]
+  },
+  "contentId": "5137bf9ab1809e6a73082eeb6007da548a2d9ca7f15bee9cc83aebb0560b9384"
+}

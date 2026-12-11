@@ -1,8 +1,16 @@
 {
   "schema": 1,
-  "build": "2e4b2ec7b8daff426e9641bb54ad4126b112cb116bd2ad3a691de8755bebeea4",
+  "build": "9ce92eeeec3c92986888f2ebe9a72a3effbb36ef9871fb45f135cf09e0b3b15e",
   "inputs": [
     "index.html",
+    "installed-content.json",
+    "installed-moves.json",
+    "installed-entry.mjs",
+    "installed-picker.mjs",
+    "installed-net.mjs",
+    "ikemen-match.mjs",
+    "ikemen-web-match.mjs",
+    "ikemen-touch.mjs",
     "combat-links.mjs",
     "roster-art.mjs",
     "historic-roster.json",
@@ -26,5 +34,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "4a4cfd1f6417f8e99e3489f5959c11a85bd7db2bcdbd683cf2735db1f65a99d6"
+  "bundleSha256": "c0b9e1766b079275272ee35e4c4a642ee56e88911dc6beaba8932684f76f44fa"
 }
