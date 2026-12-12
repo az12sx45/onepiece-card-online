@@ -2954,3 +2954,5 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 - `scripts/opfa/device-asset-reader.cjs` 提供隔離測試用的本機 GET、HEAD 和 ZIP 範圍讀取。缺檔或毀損會回報修復。
 - `scripts/opfa/check-device-install.cjs` 支援在瀏覽器關閉外網後，以正式對戰核心、實際按鍵、自然勝負與離場訊息核對完整安裝。可指定發布端的讀取器檢查相同清單。
 - `scripts/opfa/build-local-viewer.cjs` 從已驗證的素材包產生手機本地入口。選角背景與程式使用同一個裝置網址，真人連線保留 PeerJS。`scripts/opfa/check-loopback-server.cjs` 提供 WebKit 回歸測試的本機 HTTP 服務。
+
+`scripts/opfa/check-device-install.cjs` 的 `OPFA_TEST_SIGNED_CATALOG_B=1` 使用簽署測試包所含的頁面標記與新增圖片路徑，驗證更新後的入口已可選角與對戰。

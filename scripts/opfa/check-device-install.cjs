@@ -125,6 +125,16 @@ async function run() {
     if (local) {
       report.secureContext = await page.evaluate(()=>isSecureContext && typeof crypto.subtle?.digest==='function');
       assert.ok(report.secureContext);
+      if (process.env.OPFA_TEST_SIGNED_CATALOG_B === '1') {
+        report.signedCatalogView = await page.evaluate(async()=>{
+          const image = new Image();
+          image.src = new URL('revised-menu/qa-background.png',location.href).href;
+          await image.decode();
+          return {catalog:document.querySelector('meta[name="opfa-device-fixture"]')?.content,width:image.naturalWidth};
+        });
+        assert.equal(report.signedCatalogView.catalog,'signed-B');
+        assert.ok(report.signedCatalogView.width > 0);
+      }
     }
     await page.locator('#begin').tap();
     if (mode==='practice') {
