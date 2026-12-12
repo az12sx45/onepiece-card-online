@@ -39,12 +39,23 @@ async function run() {
   const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await playwright[engine].launch();
   const start = Date.now();
-  let pulse;
+  let pulse, local;
   try {
-    const ctx = await browser.newContext({offline:true,serviceWorkers:'block',viewport:{width:852,height:393},
+    if (process.env.OPFA_TEST_LOOPBACK === '1') {
+      local = await require('./check-loopback-server.cjs').openTestServer(assets,report);
+      report.transport = 'real loopback HTTP, WebKit bridge test double';
+      report.blockedNetworkRequests = [];
+      report.offline = false;
+    }
+    const ctx = await browser.newContext({offline:!local,serviceWorkers:'block',viewport:{width:852,height:393},
       hasTouch:true,isMobile:true});
     await ctx.route('**/*',async route => {
       const r = route.request();
+      if (local) {
+        if (new URL(r.url()).origin === local.origin) return route.continue();
+        report.blockedNetworkRequests.push(r.url());
+        return route.abort();
+      }
       try {
         const response = await serve(new Request(r.url(),{method:r.method(),headers:r.headers()}));
         if (!response.ok) throw new Error(r.method() + ' ' + r.url() + ': ' + response.status);
@@ -79,8 +90,19 @@ async function run() {
       assert.equal(event.matchId,request.matchId);
       events.push({type:event.type,data:event.data,ms:Date.now()-start});
     });
-    await page.addInitScript({content:'window.webkit={messageHandlers:{poFighting:{postMessage:s=>window.recordNative(s)}}};\n'+bootstrap});
-    await page.goto(origin+'/board-fighting/index.html',{waitUntil:'domcontentloaded'});
+    if (local) {
+      await page.addInitScript(({request,origin,path})=>{
+        if (window.top === window && location.origin===origin && location.pathname===path)
+          window.POFightingHost={protocol:1,request,postMessage:m=>window.recordNative(JSON.stringify(m))};
+      },{request,origin:local.origin,path:local.path});
+    } else {
+      await page.addInitScript({content:'window.webkit={messageHandlers:{poFighting:{postMessage:s=>window.recordNative(s)}}};\n'+bootstrap});
+    }
+    await page.goto(local ? local.origin+local.path : origin+'/board-fighting/index.html',{waitUntil:'domcontentloaded'});
+    if (local) {
+      report.secureContext = await page.evaluate(()=>isSecureContext && typeof crypto.subtle?.digest==='function');
+      assert.ok(report.secureContext);
+    }
     await page.locator('#begin').tap();
     if (mode==='practice') {
       const pages = page.locator('.practice-pages'), cards = page.locator('[data-fighter-id]');
@@ -122,8 +144,9 @@ async function run() {
     assert.equal(failures.length,0,failures.join('\n'));
     assert.equal(pageErrors.length,0,pageErrors.join('\n'));
     assert.ok(report.rangeReads>0);
+    if (local) assert.deepEqual(report.blockedNetworkRequests,[]);
     report.ok=true;
-  } finally { clearInterval(pulse); await browser.close(); }
+  } finally { clearInterval(pulse); await browser.close(); await local?.close(); }
 }
 run().catch(e=>{ report.ok=false;report.error=e.message;process.exitCode=1; })
   .finally(async()=>{await fs.writeFile(path.resolve(out),JSON.stringify(report,null,2));console.log(JSON.stringify(report));});
