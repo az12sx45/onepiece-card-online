@@ -5279,7 +5279,7 @@
   "tests/apple_macho_inventory_test.py": "c7f638825a1a8bd25bb840ef0076cc4e9c8192b996500a938623df0876f5793d",
   "tests/check_fighting_ios.sh": "aee52f78abc844a42dd3e66311c7c4d080cc51398afe6ad6de236a4e2f7d397e",
   "tests/check_fighting_media.py": "303d4fc7d278931ea18ffa378d5ee5f3cd92877a144a0cd8810c9071872d0724",
-  "tests/fighting_bootstrap_test.cjs": "2b1281269e7909aa1ba3b683a3f1c60936ce98a060b6021b9169285d3703447a",
+  "tests/fighting_bootstrap_test.cjs": "5ac8d219dd816d368420e47be1538a2cc4f1d7fdef00a10048f0439e0bc0f779",
   "tests/fighting_contract_test.mm": "f89a5cdf9a88fd1323758c6deaaa166d54aecd0e43fef040aa35ce4d50c0008c",
   "tests/fighting_full_profile_test.py": "f9fc94a396a836c54a00840c22ffbe040bd2a6922264bc8aa1a5275d2175bcc3",
   "tests/fighting_ledger_test.cpp": "b5a92846fbc180a84f3cc72d6c1e11b01f3e1982c92295b90b301b1515b2aa38",

@@ -4,13 +4,13 @@ const source=raw.match(/R"POJS\(([\s\S]*?)\)POJS"/)[1];
 const request={protocol:1,eventId:'voyage-event-1',matchId:'match-1',nonce:'fresh-native-uuid',role:'host',mode:'versusCpu',roomCode:null,p1:{playerId:'p1',name:'玩家一',controller:'human'},p2:{playerId:'p2',name:'玩家二',controller:'cpu'}};
 let checks=0;
 function check(fn){fn();++checks;}
-function context({origin='https://onepiece-card-online.onrender.com',pathname='/board-fighting/index.html',search='',frame=false}={}) {
+function context({origin='https://onepiece-card-online.onrender.com',pathname='/board-fighting/index.html',search='',frame=false,allowedOrigin='https://onepiece-card-online.onrender.com'}={}) {
   const sent=[],events=[],listeners={},documentListeners={};let paused=0;
   const window={webkit:{messageHandlers:{poFighting:{postMessage:x=>sent.push(JSON.parse(x))}}},addEventListener:(n,f)=>listeners[n]=f,dispatchEvent:e=>{events.push({type:e.type,detail:e.detail});return true;}};
   window.top=frame?{}:window;
   const document={hidden:false,addEventListener:(n,f)=>documentListeners[n]=f,querySelectorAll:()=>[{pause:()=>++paused}]};
   const sandbox=vm.createContext({window,document,location:{origin,pathname,search},CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail;}}});
-  vm.runInContext(source.replace('__PO_FIGHTING_REQUEST__',JSON.stringify(request)),sandbox,{timeout:1000});
+  vm.runInContext(source.replace('__PO_FIGHTING_ORIGIN__',JSON.stringify(allowedOrigin)).replace('__PO_FIGHTING_REQUEST__',JSON.stringify(request)),sandbox,{timeout:1000});
   return{window,document,sent,events,listeners,documentListeners,get paused(){return paused;}};
 }
 const x=context();
@@ -35,4 +35,8 @@ x.document.hidden=true;x.documentListeners.visibilitychange();check(()=>assert.e
 check(()=>assert.equal(x.paused,4));
 for(const options of [{origin:'https://www.one-piexel.gg'},{origin:'https://onepiece-card-online.onrender.com.evil.test'},{pathname:'/start.html'},{search:'?token=forbidden'},{frame:true}])
   check(()=>assert.equal(context(options).window.POFightingHost,undefined));
+const loopback='http://127.0.0.1:49231';
+check(()=>assert.equal(context({origin:loopback,allowedOrigin:loopback}).window.POFightingHost.protocol,1));
+for(const origin of ['http://127.0.0.1:49232','http://localhost:49231','https://onepiece-card-online.onrender.com'])
+  check(()=>assert.equal(context({origin,allowedOrigin:loopback}).window.POFightingHost,undefined));
 console.log(JSON.stringify({status:'PASS_EXACT_NATIVE_DOCUMENT_START_BOOTSTRAP',checks,sourceHeader:path.join(__dirname,'../native/po_fighting_bootstrap.h'),nativeExecution:false}));
