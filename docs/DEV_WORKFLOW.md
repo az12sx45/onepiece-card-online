@@ -10209,3 +10209,7 @@ WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬
 ### 2026-12-12 OPFA 派對選角與進場
 
 重做 OPFA 61 人選角，並調整已驗證安裝素材的範圍讀取與首次對戰載入。凍結遊戲來源 5cd90c6。發布驗收分開記錄正式 Windows 原場、候選 WebKit 自然完賽與 host72 遊戲更新器。
+
+### 2026-12-12 Windows 遊戲版本目錄時間
+
+當發布流程只更新 catalog v3 內的單款遊戲時，也要重新產生 top-level createdAt。時間須嚴格晚於前一份目錄，且不得早於目錄所引用的任何遊戲 manifest。更新器的遠端 manifest 檢查仍禁止降版，已安裝版本的更新按鈕另外依 catalog 時間判斷。本次只修意外沿用的目錄時間，所有遊戲 manifest 與安裝指標保留原版。用前兩份 Board 正式 manifest 模擬安裝收據，原 AssetStore 的 refreshRemoteCatalog 與已驗證快取讀回均由「等待線上版本確認」改為「已有新版本可下載」。
