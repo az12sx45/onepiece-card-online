@@ -1,6 +1,7 @@
 // Feed the original engine the same physical key transitions as a keyboard.
 // Chord recognition, facing, charge times, move conditions and cancels stay in the game.
-export function bindIkemenTouch(panel, sendKey, signal) {
+import { shortcut } from './dojo-controls.mjs';
+export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   const stick = panel.querySelector('[data-joystick]');
   const face = {light:['KeyU','U','普攻'], heavy:['KeyI','I','重擊'],
     special:['KeyO','O','招式'], ultimate:['KeyP','P','技能']};
@@ -13,7 +14,7 @@ export function bindIkemenTouch(panel, sendKey, signal) {
     const b=panel.querySelector('.'+klass);
     b.dataset.caption=caption;
     b.dataset.opfaInput=({light:'a',heavy:'b',special:'c',ultimate:'skill'})[klass];
-    b.textContent=letter;
+    b.textContent=options.moves ? '' : letter;
     b.setAttribute('aria-label',letter+' '+caption);
     buttons.set(b,key);
   }
@@ -22,12 +23,13 @@ export function bindIkemenTouch(panel, sendKey, signal) {
   if (bank && start) {
     bank.parentElement.hidden=false;
     buttons.set(start,'Enter');
+    if(options.moves){bank.textContent='原作鍵';bank.setAttribute('aria-label','切換原作 X、Y、Z 按鍵');}
     let alternate=false;
     bank.addEventListener('click',()=>{
       if ([...pointers.values()].some(p=>p.selecting)) return;
       alternate=!alternate;
       bank.setAttribute('aria-pressed',String(alternate));
-      bank.textContent=alternate?'切換 ABC':'切換 XYZ';
+      bank.textContent=options.moves?(alternate?'返回主鍵':'原作鍵'):(alternate?'切換 ABC':'切換 XYZ');
       start.hidden=!alternate;
       for (const [i,cls] of ['light','heavy','special'].entries()) {
         const button=panel.querySelector('.'+cls);
@@ -36,7 +38,7 @@ export function bindIkemenTouch(panel, sendKey, signal) {
           : face[cls];
         buttons.set(button,code);
         button.dataset.caption=caption;
-        button.textContent=letter;
+        button.textContent=options.moves ? '' : letter;
         button.setAttribute('aria-label',letter+' '+caption);
       }
     },{signal});
@@ -81,7 +83,9 @@ export function bindIkemenTouch(panel, sendKey, signal) {
   }
   function updateStickKeys(p,direction) {
     keys(p,direction);
-    for (const contact of pointers.values()) if (contact.selecting) contact.direction = [...direction];
+    for (const contact of pointers.values()) if (contact.selecting) {
+      contact.direction = [...direction]; preview(contact,contact.hover);
+    }
   }
   function move(e) {
     const p=pointers.get(e.pointerId);
@@ -98,18 +102,40 @@ export function bindIkemenTouch(panel, sendKey, signal) {
   }
   function targetAt(e) {
     const el=panel.ownerDocument.elementFromPoint(e.clientX,e.clientY)?.closest('[data-opfa-input]');
-    return buttons.has(el) ? el : null;
+    if(buttons.has(el))return el;
+    if(!options.moves)return null;
+    let closest=null, best=12;
+    for(const button of buttons.keys()){
+      if(!button.dataset.opfaInput || button.hidden)continue;
+      const r=button.getBoundingClientRect();
+      const dist=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));
+      if(dist<best){best=dist;closest=button;}
+    }
+    return closest;
+  }
+  function choice(target,held,direction) {
+    if(!options.moves || !target)return null;
+    return shortcut(options.moves,buttons.get(target),Array.from(held,b=>buttons.get(b)),direction,options.facing());
   }
   function preview(p, target) {
-    if (p.hover===target) return;
+    if(options.moves){
+      for(const button of buttons.keys()){
+        if(!button.dataset.opfaInput)continue;
+        const mapped=choice(button,p.held.values(),p.direction);
+        if(mapped)button.dataset.preview=mapped.name;else delete button.dataset.preview;
+      }
+      const name=choice(target,p.held.values(),p.direction)?.name;
+      options.hint(target?(name?'放開・'+name:'放開送出原作指令'):'移回按鍵出招，放開此處取消');
+    }
     p.hover?.classList.remove('gesture-target');
     p.hover=target;
     target?.classList.add('gesture-target');
   }
   function cast(target, held, direction) {
     if (!target) return;
-    const chord=new Set([...direction,'KeyP']);
-    for (const button of [...held,target]) chord.add(buttons.get(button));
+    const chosen=choice(target,held,direction);
+    const chord=new Set([...(chosen?.keys || direction),'KeyP']);
+    for (const key of chosen?.attacks || [...held,target].map(button=>buttons.get(button))) chord.add(key);
     const pulse={keys:[]};
     pulses.add(pulse);
     // Both keyboard edges must be visible in the same input poll.
@@ -117,13 +143,17 @@ export function bindIkemenTouch(panel, sendKey, signal) {
     pulse.timer=view.setTimeout(()=>{
       keys(pulse,[]);
       pulses.delete(pulse);
-    },100);
+    },140);
   }
   function end(id) {
     const p=pointers.get(id);
     if (!p) return;
     if (p.modifier) p.modifier.held.delete(id);
-    if (p.selecting) preview(p,null);
+    if (p.selecting) {
+      p.hover?.classList.remove('gesture-target'); panel.classList.remove('aiming');
+      for(const button of buttons.keys())delete button.dataset.preview;
+      options.hint?.('');
+    }
     keys(p,[]);pointers.delete(id);
     if (![...pointers.values()].some(other=>other.target===p.target)) p.target.classList.remove('pressed');
     if (p.target===stick) stick.firstElementChild.style.transform='';
@@ -142,7 +172,7 @@ export function bindIkemenTouch(panel, sendKey, signal) {
   }
   function lift(e) {
     const p=pointers.get(e.pointerId);
-    if (p?.selecting) cast(targetAt(e),p.held.values(),p.direction);
+    if (p?.selecting) cast(targetAt(e),[...p.held.values()],p.direction);
     end(e.pointerId);
   }
   for (const el of [stick,...buttons.keys()]) {
@@ -157,6 +187,7 @@ export function bindIkemenTouch(panel, sendKey, signal) {
         p.selecting=true;
         p.direction = [...([...pointers.values()].find(contact=>contact.target===stick)?.keys || [])];
         p.held=new Map();
+        panel.classList.add('aiming');
         preview(p,el);
       } else {
         const modifier=[...pointers.values()].find(other=>other.selecting);

@@ -203,10 +203,54 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     #practice-picker[data-portrait-pair] .practice-roster button[aria-pressed=true]{border:2px solid #ffda74}
     #practice-picker[data-portrait-pair] .practice-roster img{image-rendering:pixelated}
     #practice-picker[data-portrait-pair] .picker-stats:empty{display:none}
+    .dojo-setup,.dojo-modes,#dojo-step {display:none}
+    .opfa-dojo #status {align-items:flex-start;padding-inline:max(8vw,env(safe-area-inset-left));text-align:left;background:linear-gradient(90deg,#08131df5,#0c192a80 50%,transparent),var(--dojo-art) center/cover}
+    .opfa-dojo #status h1,.dojo-modes h2 {font:900 clamp(28px,7vmin,68px)/1.1 system-ui;color:#fff3ce;letter-spacing:.035em;text-shadow:0 3px 12px #0009}
+    .opfa-dojo #begin,.opfa-dojo .picker-confirm {background:#f4bb60;color:#151c24;border:1px solid #ffda98;border-radius:5px;font-weight:800}
+    .dojo-modes:not([hidden]) {position:fixed;inset:0;z-index:24;display:grid;align-content:center;padding:4vh max(7vw,env(safe-area-inset-left));background:linear-gradient(90deg,#09121deb,#101c2bb0 46%,transparent 88%),var(--dojo-art) center/cover}
+    .dojo-modes h2 {margin:0 0 4vmin}
+    .dojo-modes nav {width:min(76%,720px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.8vmin,15px)}
+    .dojo-modes button {text-align:left;padding:clamp(8px,2.5vmin,18px);min-height:clamp(57px,16vmin,110px);border:1px solid #a8c8c866;border-left:4px solid #76c9cb;border-radius:4px;background:linear-gradient(110deg,#192f40f2,#122431db);color:#fff4d8;font-size:clamp(17px,4.6vmin,31px);font-weight:800}
+    .dojo-modes button:first-child {border-left-color:#f9bc65}
+    .dojo-modes small {display:block;color:#c1d6d9;font-size:clamp(11px,2.7vmin,17px);font-weight:500;margin-top:3px}
+    #practice-picker[data-portrait-pair] {background:linear-gradient(90deg,#101c29b5,#10202b33 75%),var(--dojo-art) center/cover;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:4px 10px;padding: max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+    #practice-picker[data-portrait-pair] .picker-hero {grid-area:1/1/5/2;grid-template-rows:32px minmax(0,1fr) auto auto;min-width:0;background:linear-gradient(0deg,#071926e8,transparent 62%);padding:5px 8px}
+    #practice-picker[data-portrait-pair] .picker-rival {display:none}
+    #practice-picker[data-portrait-pair] .picker-hero h2 {justify-self:start;font-style:normal;background:#122937;padding:4px 8px;border-left:3px solid #f2bb65;color:#fff1ce}
+    #practice-picker[data-portrait-pair] .practice-roster {grid-area:2/2;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;background:transparent;border:0}
+    #practice-picker[data-portrait-pair] .practice-roster button {background:#132534d9;border:1px solid #668b8e;border-radius:4px;color:white}
+    #practice-picker[data-portrait-pair] .practice-roster button[aria-pressed=true] {border:2px solid #ffc969}
+    #practice-picker[data-portrait-pair] .practice-pages {grid-area:3/2}
+    #practice-picker[data-portrait-pair] .picker-commands {grid-area:4/2;background:transparent;flex-wrap:nowrap}
+    #practice-picker[data-portrait-pair] .picker-commands button {flex:1;min-width:0;min-height:40px}
+    #practice-picker[data-portrait-pair] .dojo-setup {grid-area:1/2;display:flex;align-items:end;gap:4px;min-width:0;padding-right:65px}
+    .dojo-setup label {flex:1;min-width:0;background:#10232ee0;border-radius:3px;padding:2px 3px;color:#d7eae6;font:600 clamp(10px,2.4vmin,14px)/1.1 system-ui}
+    .dojo-setup label[hidden]{display:none}
+    .dojo-setup select,.dojo-setup .practice-stage {display:block;width:100%;max-width:100%;min-width:0;min-height:29px;color:#fff0c8;background:#152a38;border:0;font:700 clamp(11px,2.7vmin,16px) system-ui;touch-action:manipulation}
+    .dojo-setup select,.dojo-setup .practice-stage {-webkit-appearance:none;appearance:none;background:#193645;color:#fff2d9;border-bottom:2px solid #81b0ad;border-radius:2px;padding-inline:4px}
+    body.opfa-dojo:has(#practice-picker:not([hidden])) #return {top:max(6px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));bottom:auto;left:auto;min-width:54px;min-height:34px}
+    .opfa-dojo .opfa-controls .touch-button {border:1.5px solid #97c4c1bb;color:#fff9e7;background:radial-gradient(circle at 42% 32%,#294d5ac4,#0b1d32a8 82%);box-shadow:inset 0 0 0 3px #d2e8db20,0 2px 5px #030b1759}
+    .opfa-dojo .opfa-controls .ultimate {border-color:#f3c077;background:radial-gradient(circle at 42% 32%,#815930b8,#30202cbd)}
+    .opfa-dojo .opfa-controls.aiming .gesture-target {outline:3px solid #ffcf79;background:#3b4b47ed}
+    .opfa-controls.aiming [data-preview]::before {content:attr(data-preview)!important;font-size:clamp(10px,2.6vmin,15px)!important;max-width:95%;overflow-wrap:anywhere;line-height:1.08}
+    .opfa-dojo #touch-move-hint:not([hidden]),#dojo-step:not([hidden]) {display:block;position:fixed;z-index:24;left:50%;top:17%;transform:translateX(-50%);max-width:60%;background:#102634eb;color:#ffdc93;border-left:3px solid #faaf53;padding:5px 10px;font:650 clamp(12px,3vmin,18px)/1.2 system-ui;pointer-events:none}
+    #dojo-step:not([hidden]) {top:auto;bottom:max(38px,env(safe-area-inset-bottom));max-width:46%;color:#e5f2ee;border-color:#78c9bd}
+    .opfa-dojo #touch-move-hint:not([hidden]) {bottom:auto;width:max-content;height:auto;max-width:min(65vw,420px)}
+    .opfa-dojo:not(.local-touch) .ikemen-bank {left:max(8px,env(safe-area-inset-left));top:max(60px,calc(env(safe-area-inset-top) + 44px));bottom:auto;transform:none}
+    .opfa-dojo .ikemen-bank button {min-height:38px;padding:4px 7px;font-size:12px;color:#c3d9d7;background:#142a38ba;border-color:#81a4a888}
+    @media(orientation:portrait){.dojo-modes nav{width:100%}#practice-picker[data-portrait-pair]{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#practice-picker[data-portrait-pair] .dojo-setup{padding:32px 0 0;flex-wrap:wrap}.dojo-setup label{min-width:40%}}
   </style>
 </head>
 <body>
   <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
+  <section hidden id="dojo-modes" class="dojo-modes" aria-labelledby="dojo-title"><h2 id="dojo-title">甲板練習場</h2><nav aria-label="練習模式">
+    <button type="button" data-mode="training">自由練習<small>設定陪練動作與防禦</small></button>
+    <button type="button" data-mode="tutorials">基本教學<small>跟著角色課程逐步操作</small></button>
+    <button type="button" data-mode="trials">連段挑戰<small>依原作順序命中招式</small></button>
+    <button type="button" data-mode="spar">實戰對練<small>與 CPU 完整打一場</small></button>
+  </nav></section>
+  <template id="dojo-settings"><div class="dojo-setup"><label>模式<select name="mode"></select></label><label>課程<select name="course"></select></label><label>陪練<select name="dummy"><option value="stand">站立</option><option value="crouch">蹲下</option><option value="jump">跳躍</option></select></label><label>防禦<select name="guard"><option value="none">不防禦</option><option value="auto">自動防禦</option></select></label><label class="stage-setting">場地</label></div></template>
+  <output hidden id="dojo-step" aria-live="polite"></output>
   <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><nav class="practice-pages" aria-label="角色頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
   <button type="button" hidden id="practice-guide-button">招式表</button>
   <output hidden id="practice-move"></output>

@@ -10230,3 +10230,21 @@ WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬
 ### Windows 1.2.37 保留多人中繼
 
 隔離格鬥視窗驗出真人模式取得 ICE 設定也是開場必要步驟。1.2.37 只在 online 模式轉送本服務固定 GET /board-fighting/ice，無 query；單機依然本機讀取並拒絕該請求。舊 1.2.36 物件保持不可變，正式指標以後續簽章為準。
+### 2026-12-12　行動裝置的本機格鬥入口
+
+原選角背景 CSS 指向正式網站。新版宿主可用 `node scripts/opfa/build-local-viewer.cjs STORE MANIFEST_SHA OUTPUT_HTML` 產生與該素材包配套的入口。它會核對原頁雜湊與背景清單，將背景改讀同一個裝置目錄，並從內容安全策略移除正式網站的素材來源。腳本、人物和場地的位元組保持原樣。
+
+以 `OPFA_TEST_LOOPBACK=1` 跑 `check-device-install.cjs` 時，瀏覽器只能連繫該場的本機 HTTP 服務。Windows WebKit 使用真 WASM 引擎、測試用原生訊息接收端，已驗喬巴對卡莉法開打、實際按鍵、勝負與離場，84 次本機讀取、31 次分段讀取、外部請求零次。手機原生下載與 WKWebView 掛載由啟動器另驗，既有 v072 不包含該宿主功能。
+
+若有啟動器候選的 Godot 本機服務，可改設 `OPFA_TEST_GODOT_ORIGIN=http://127.0.0.1:實際連接埠` 並提供候選的 `po_fighting_bootstrap.h`。WebKit 會用實際服務與文件初始化腳本測量。候選服務回應了 162 次，含 71 個範圍讀取。61 位原作選角均可解碼；卡古對克里克回報開打、勝負與關閉，對外請求零次。測試替代了原生訊息接收端，並讀隔離的已安裝素材庫。
+
+### 2026-12-12　驗證 App 內更新後的格鬥素材
+
+在隔離的已安裝素材庫套用簽署的測試清單 B，再重新啟動同一版 Godot 安裝器。B 新增一份可執行的本機入口，並讓新的相對圖片路徑指向已安裝的場地圖。以 `OPFA_TEST_SIGNED_CATALOG_B=1` 執行 `scripts/opfa/check-device-install.cjs` 時，會在開放選角前檢查新頁面標記與新圖片確實解碼，再走原本的對戰流程。測試用清單及金鑰僅用於隔離環境。
+
+Windows WebKit 實測 61 個原作角色可選，卡古對克里克開打、回報勝方、正常離場。163 次本機 HTTP 回應含 71 次範圍讀取，對外請求為零。只新增一個實體檔，其他素材沿用原版本。首次測試的清單指向已移除的舊入口，安裝器拒絕該清單；修正測試資料後完成。iPhone 實際覆蓋安裝與私人舊存檔由玩家驗證。
+
+
+## 2026-12-13　佛克西格鬥道場與橫向畫面
+
+`scripts/opfa/build-dojo-data.py` 從已驗證的本機 OPFA 包解析各角色的簡易出招與原作課目。變更 viewer 後以 `scripts/build-board-fighting.cjs`、`scripts/opfa/build-device-install.cjs` 建置完整清單，A→B 差量交啟動器發布。`scripts/opfa/check-device-install.cjs` 可從正式入口執行 training、tutorials、trials 或 tournament，分別檢查出招、原作課目及自然勝負。`tests/board-stage-panorama.test.mjs` 檢查畫幅、人物比例、血條裁切、縮放與清理。

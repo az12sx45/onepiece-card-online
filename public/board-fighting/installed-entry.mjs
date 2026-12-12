@@ -5,6 +5,9 @@ import { describeBout } from './ikemen-match.mjs';
 import { runInstalledWebMatch, installedVersion, fsCall } from './ikemen-web-match.mjs';
 import { openTournamentLink, watchTournament } from './installed-net.mjs';
 import { selectPracticePair, sourceSelection } from './installed-picker.mjs';
+import { movesFor,lessonGlyph } from './dojo-controls.mjs';
+import dojoBackdrop from './dojo-deck.webp';
+import {installStagePanorama} from './stage-panorama.mjs';
 
 import kit from './installed-content.json';
 import moveBook from './installed-moves.json';
@@ -86,9 +89,10 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     const [catalog,source] = await Promise.all([files.roster,files.index].map(async descriptor =>
       JSON.parse(new TextDecoder().decode(await read(descriptor)))));
     const playable = sourceSelection(catalog, fighters);
-    let practiceStage;
+    let practiceStage, practice;
     if (request.eventId.startsWith('practice:') && !request.p1.character && !request.p2.character) {
-      const [p1,p2,stage] = await selectPracticePair({fighters:playable,stages:catalog.stages,featureBase,signal,readMoveList});
+      const [p1,p2,stage,settings] = await selectPracticePair({fighters:playable,stages:catalog.stages,featureBase,signal,readMoveList});
+      practice=settings;
       practiceStage = stage || undefined;
       request = {...request,p1:{...request.p1,character:p1},p2:{...request.p2,character:p2}};
     }
@@ -155,12 +159,30 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     signal.throwIfAborted();
     const canvas = document.getElementById('screen');
     canvas.id = 'ikemen-canvas';
+    installStagePanorama(canvas,signal);
     const controls = document.getElementById('touch');
     const panel = controls.querySelector('[data-control-side="p1"]');
-    const visible = request.mode !== 'cpuVsCpu' && (navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches);
+    const mobileHud=navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
+    const visible = request.mode !== 'cpuVsCpu' && mobileHud;
     controls.hidden = !visible;
     document.body.classList.toggle('touch-mode', visible);
     const inputs = new AbortController();
+    const facing=[1,-1];
+    const info=document.getElementById('touch-move-hint');
+    const lessonText=document.getElementById('dojo-step');
+    function touchOptions(player,side) {
+      return {moves:movesFor(player.character),facing:()=>facing[side],
+        hint(text){info.textContent=text;info.hidden=!text;}};
+    }
+    function updateHud([one,two,step,done]){
+      facing[0]=one;facing[1]=two;
+      if(!practice?.lesson)return;
+      const lesson=practice.lesson, row=lesson.steps[step-1];
+      lessonText.hidden=false;
+      const walk=row?.stateno?.length===2 && row.stateno[0]===20 && row.stateno[1]===0;
+      const instruction=walk?((row.animno?.[0]===21?'向後走':'向前走')+'，再放開搖桿站穩'):row?row.text+'　'+lessonGlyph(row.glyphs):'';
+      lessonText.textContent=done?'完成・'+lesson.title:lesson.title+'　'+step+'/'+lesson.steps.length+'　'+instruction;
+    }
     const stop = () => inputs.abort();
     signal.addEventListener('abort',stop,{once:true});
     if (request.mode==='local' && visible) {
@@ -174,9 +196,10 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
       const p2Keys={KeyW:'ArrowUp',KeyA:'ArrowLeft',KeyS:'ArrowDown',KeyD:'ArrowRight',
         KeyU:'Digit1',KeyI:'Digit2',KeyO:'Digit3',KeyJ:'Digit4',KeyK:'Digit5',KeyL:'Digit6',
         KeyP:'Digit7',Enter:'Digit8'};
-      bindIkemenTouch(second,(key,down)=>press(p2Keys[key],down),inputs.signal);
+      bindIkemenTouch(second,(key,down)=>press(p2Keys[key],down),inputs.signal,touchOptions(request.p2,1));
     }
-    bindIkemenTouch(panel,press,inputs.signal);
+    const humanSide=request.p1.controller==='cpu' && request.p2.controller==='human' || request.role==='guest'?1:0;
+    bindIkemenTouch(panel,press,inputs.signal,touchOptions(humanSide?request.p2:request.p1,humanSide));
     let link;
     let finished = false;
     try {
@@ -188,7 +211,8 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
         });
         window.VoyageIkemenLink = link;
       }
-      const result = await runInstalledWebMatch({catalog,request,stageId,engineBytes,signal,onStarted:event=>{
+      const result = await runInstalledWebMatch({catalog,request,stageId,engineBytes,signal,practice,mobileHud,
+        onInputState:visible || practice?.lesson?updateHud:undefined,onStarted:event=>{
         onPlaying();
         document.body.dataset.fightingPhase='fight';
         post(event.type,event.data);
@@ -205,11 +229,16 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
       stop();
       signal.removeEventListener('abort',stop);
       controls.hidden = true;
+      info.hidden=true;
+      lessonText.hidden=true;
     }
   };
 }
 
 export async function openOriginalBattle({request,featureBase,signal,post,press,begin,status,statusText,fail,build,takeControls}) {
+  document.body.classList.add('opfa-dojo');
+  document.getElementById('return').textContent=request.eventId.startsWith('practice:')?'離開練習':'返回賽程';
+  document.body.style.setProperty('--dojo-art','url("data:image/webp;base64,'+dojoBackdrop+'")');
   const response = await fetch(new URL('installed-provider.json',featureBase),{credentials:'omit',redirect:'error',signal});
   if (!response.ok) throw new Error('無法確認本場的格鬥版本。');
   const provider = await response.json();
