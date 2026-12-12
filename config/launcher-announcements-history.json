@@ -663,6 +663,24 @@
         "kind": "launcher",
         "version": "1.2.23"
       }
+    },
+    {
+      "id": "launcher-1.2.37-opfa-local-assets",
+      "status": "published",
+      "publishedAt": "2026-12-12T09:54:47.605Z",
+      "scope": "launcher",
+      "category": "update",
+      "version": "Windows 1.2.37",
+      "title": "新世界航海錄｜Windows 可預先安裝 OPFA 格鬥素材",
+      "summary": "在下載管理裝好完整素材，選角與格鬥時直接讀取本機檔案。",
+      "body": [
+        "更新 Windows 啟動器至 1.2.37，在下載管理選擇「OPFA 格鬥素材」。完整素材約 2.60 GB，可暫停及接續下載。",
+        "若有缺漏請回下載管理修復。真人連線仍需要網路。"
+      ],
+      "requiredRelease": {
+        "kind": "launcher",
+        "version": "1.2.37"
+      }
     }
   ]
 }

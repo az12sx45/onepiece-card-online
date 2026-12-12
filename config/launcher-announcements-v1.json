@@ -1,23 +1,24 @@
 {
   "schemaVersion": 1,
-  "revision": 159,
+  "revision": 160,
   "announcements": [
     {
-      "id": "launcher-1.2.37-opfa-local-assets",
+      "id": "board-20261213-opfa-dojo-panorama",
       "status": "published",
-      "publishedAt": "2026-12-12T09:54:47.605Z",
+      "publishedAt": "2026-12-12T17:41:17.285Z",
       "scope": "launcher",
       "category": "update",
-      "version": "Windows 1.2.37",
-      "title": "新世界航海錄｜Windows 可預先安裝 OPFA 格鬥素材",
-      "summary": "在下載管理裝好完整素材，選角與格鬥時直接讀取本機檔案。",
+      "version": "Windows 1.2.38／iOS OPFA 素材更新 1",
+      "title": "新世界航海錄｜OPFA 道場、手機觸控與全景格鬥",
+      "summary": "練習可選角色教學與連段課目；手機新增拖曳出招，必殺量表移至血條下方。",
       "body": [
-        "更新 Windows 啟動器至 1.2.37，在下載管理選擇「OPFA 格鬥素材」。完整素材約 2.60 GB，可暫停及接續下載。",
-        "若有缺漏請回下載管理修復。真人連線仍需要網路。"
+        "寬畫幅會延伸原場景，角色比例保持一致。窄、寬與直式版面已驗收。",
+        "iOS 已裝 v072 單鍵更新版的玩家，在下載管理按「更新航海錄」，驗證完成後重開 App。",
+        "Windows 先透過啟動器更新到 1.2.38，再到下載管理更新 OPFA 格鬥素材。已安裝完整素材時再補三件，約 1.19 MB。"
       ],
       "requiredRelease": {
         "kind": "launcher",
-        "version": "1.2.37"
+        "version": "1.2.38"
       }
     },
     {
