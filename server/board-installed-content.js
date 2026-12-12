@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const fsp = fs.promises;
 const path = require('node:path');
 const crypto = require('node:crypto');
+const {createGzip} = require('node:zlib');
 const {pipeline} = require('node:stream/promises');
 const {openPublishedInstallation} = require('./board-installed-storage');
 const kit = require('../public/board-fighting/installed-content.json');
@@ -23,6 +24,7 @@ async function openInstalledProvider({installationRoot, runtimeFiles, featureRoo
   const storage = publicReceipt ? await openPublishedInstallation(publicReceipt, fetchObject) : null;
   const root = storage ? null : await fsp.realpath(installationRoot);
   const entries = new Map();
+  const compressible = new Set([kit.files.core[0], kit.files.online[0], kit.files.index[0]]);
   const add = async (name, sha, bytes) => {
     const record = storage ? storage.descriptor(sha, bytes) : await checkFile(runtimeFiles[name],sha,bytes);
     entries.set(name,record);
@@ -42,6 +44,7 @@ async function openInstalledProvider({installationRoot, runtimeFiles, featureRoo
     // The selector reads original movelists before the match archive is mounted.
     if (row.base && !name.toLowerCase().endsWith('.dat')) continue;
     const key='files/'+row.sha256;
+    if (row.bytes >= 4096 && /\.(sff|snd|cns|cmd|air|def)$/i.test(name)) compressible.add(key);
     if (storage) {
       entries.set(key, storage.descriptor(row.sha256, row.bytes));
       continue;
@@ -91,16 +94,22 @@ async function openInstalledProvider({installationRoot, runtimeFiles, featureRoo
             return res.set('Content-Range','bytes */'+item.bytes).sendStatus(416);
           res.status(206).set('Content-Range','bytes '+first+'-'+last+'/'+item.bytes);
         }
-        res.set('Content-Length',String(last-first+1));
+        const canCompress = compressible.has(key);
+        if (canCompress) res.vary('Accept-Encoding');
+        const gzip = canCompress && !req.headers.range && req.acceptsEncodings('gzip','identity') === 'gzip';
+        if (gzip) res.set({'Content-Encoding':'gzip', 'ETag':'W/'+tag});
+        else res.set('Content-Length',String(last-first+1));
         if(storage) {
-          await storage.send(item, req, res, res.statusCode===206 ? {first,last} : null);
+          await storage.send(item, req, res, res.statusCode===206 ? {first,last} : null, gzip);
           return;
         }
         if(req.method==='HEAD'||!item.bytes)return res.end();
-        await pipeline(handle.createReadStream({start:first,end:last,autoClose:false}),res);
+        const input=handle.createReadStream({start:first,end:last,autoClose:false});
+        if (gzip) await pipeline(input,createGzip({level:1}),res);
+        else await pipeline(input,res);
       }catch(error){
         if(!res.headersSent && !res.destroyed) {
-          res.removeHeader('Content-Range'); res.removeHeader('Content-Length'); res.removeHeader('ETag');
+          res.removeHeader('Content-Encoding'); res.removeHeader('Content-Range'); res.removeHeader('Content-Length'); res.removeHeader('ETag');
           res.status(503).set('Cache-Control','no-store').end();
         } else if (!res.destroyed) res.destroy();
       }

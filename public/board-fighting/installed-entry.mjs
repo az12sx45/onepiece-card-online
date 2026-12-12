@@ -4,7 +4,7 @@ import { bindIkemenTouch } from './ikemen-touch.mjs';
 import { describeBout } from './ikemen-match.mjs';
 import { runInstalledWebMatch, installedVersion, fsCall } from './ikemen-web-match.mjs';
 import { openTournamentLink, watchTournament } from './installed-net.mjs';
-import { selectPracticePair } from './installed-picker.mjs';
+import { selectPracticePair, sourceSelection } from './installed-picker.mjs';
 
 import kit from './installed-content.json';
 import moveBook from './installed-moves.json';
@@ -78,15 +78,17 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
   }
   const base = new URL('./installed/' + kit.contentId + '/', featureBase);
   const read = ([path,sha]) => checkedBytes(new URL(path,base),sha,signal);
-  const [catalog,source] = await Promise.all([files.roster,files.index].map(async descriptor =>
-    JSON.parse(new TextDecoder().decode(await read(descriptor)))));
   function readMoveList(id) {
     return (moveBook[id] || []).map(([name,input]) => [name,input].filter(Boolean).join(' ')).join('\n');
   }
   return async function start() {
+    onLoading();
+    const [catalog,source] = await Promise.all([files.roster,files.index].map(async descriptor =>
+      JSON.parse(new TextDecoder().decode(await read(descriptor)))));
+    const playable = sourceSelection(catalog, fighters);
     let practiceStage;
     if (request.eventId.startsWith('practice:') && !request.p1.character && !request.p2.character) {
-      const [p1,p2,stage] = await selectPracticePair({fighters,stages:catalog.stages,featureBase,signal,readMoveList});
+      const [p1,p2,stage] = await selectPracticePair({fighters:playable,stages:catalog.stages,featureBase,signal,readMoveList});
       practiceStage = stage || undefined;
       request = {...request,p1:{...request.p1,character:p1},p2:{...request.p2,character:p2}};
     }
@@ -113,14 +115,42 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     if (!mounted.lazy || mounted.total !== archive.bytes) throw new Error('格鬥資料裝載失敗。');
     // The game, including its per-form command/state logic, reads the original DEF paths.
     // Only the selected pair and arena are mounted. Each non-base file is fetched by digest.
+    const members = [];
     for (const member of paths) {
       const row = source.files[member];
       if (!row || member.includes('\\') || member.split('/').some(part => !part || part === '.' || part === '..'))
         throw new Error('格鬥檔案清單無效。');
-      if (row.base) continue;
-      const data = new Uint8Array(await checkedBytes(new URL('files/' + row.sha256,base),row.sha256,signal,row.bytes));
-      await writeMember(window.fs,member,data,signal);
+      if (!row.base) members.push({member, row});
     }
+    // These pinned Quick VS resources are opened in every bout. Hydrate them with the
+    // selected fighter files so the engine does not stall on sequential range reads.
+    const common = ['font/zh-TW/MicrosoftJhengHei-local.ttf','data/fightfx.sff',
+      'data/fight.sff','data/fight.snd','data/common.snd'];
+    members.sort((a,b) => b.row.bytes-a.row.bytes);
+    members.unshift(...common.map(member => ({member})));
+    let next = 0, loaded = 0, failure;
+    async function loadMember() {
+      while (!failure && next < members.length) {
+        const {member, row} = members[next++];
+        try {
+          signal.throwIfAborted();
+          if (row) {
+            const data = await checkedBytes(new URL('files/' + row.sha256, base), row.sha256, signal, row.bytes);
+            signal.throwIfAborted();
+            await writeMember(window.fs, member, new Uint8Array(data), signal);
+          } else {
+            const fd = await fsCall(window.fs,'open','/ikemen/' + member,window.fs.constants.O_RDONLY,0);
+            await fsCall(window.fs,'close',fd);
+          }
+          onLoading(++loaded, members.length);
+        } catch (error) {
+          failure ??= error;
+        }
+      }
+    }
+    // Bound live file buffers on mobile. Finish outstanding writes before unmount or exit.
+    await Promise.all(Array.from({length: Math.min(3, members.length)}, loadMember));
+    if (failure) throw failure;
     await window.mountZipBuffer(new Uint8Array(hooks),'/ikemen');
     signal.throwIfAborted();
     const canvas = document.getElementById('screen');
@@ -188,8 +218,8 @@ export async function openOriginalBattle({request,featureBase,signal,post,press,
     throw new Error('本場指定的 OPFA 引擎尚未就緒。');
   const start = await prepareInstalledEntry({
     request, featureBase, signal, post, press, fighters:provider.fighters,
-    onLoading() {
-      statusText.textContent = '正在載入兩位角色、場地與原作格鬥引擎…';
+    onLoading(done, total) {
+      statusText.textContent = total ? `正在載入角色與場地（${done}／${total}）` : '正在載入兩位角色、場地與原作格鬥引擎…';
       status.hidden = false;
     },
     onWatchEnd() { statusText.textContent='觀戰已結束，可以返回賽程。'; status.hidden=false; },

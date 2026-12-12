@@ -3,6 +3,7 @@
 const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
 const {Readable} = require('node:stream');
+const {createGzip} = require('node:zlib');
 const {pipeline} = require('node:stream/promises');
 const kit = require('../public/board-fighting/installed-content.json');
 
@@ -59,7 +60,7 @@ async function openPublishedInstallation(receiptFile, fetchObject = fetch) {
       throw new Error('installed_index_integrity');
     return JSON.parse(body.toString('utf8'));
   }
-  async function send(item, req, res, range) {
+  async function send(item, req, res, range, gzip = false) {
     const controller = new AbortController();
     const abort = () => controller.abort();
     res.once('close', abort);
@@ -70,7 +71,9 @@ async function openPublishedInstallation(receiptFile, fetchObject = fetch) {
         await result.body?.cancel();
         res.end();
       } else {
-        await pipeline(Readable.fromWeb(result.body), res, {signal:controller.signal});
+        const input=Readable.fromWeb(result.body);
+        if (gzip) await pipeline(input,createGzip({level:1}),res,{signal:controller.signal});
+        else await pipeline(input,res,{signal:controller.signal});
       }
     } finally { res.removeListener('close', abort); }
   }

@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "build": "1b19c58c6189e7204402cbff82e5885786424e509afe28645f514ee65bddaef2",
+  "build": "c06fe7adeb7324aa17edf638a627bf76dcb150456eee22364dbceb1a2ccaeff0",
   "inputs": [
     "index.html",
     "installed-content.json",
     "installed-moves.json",
     "installed-entry.mjs",
     "installed-picker.mjs",
+    "opfa-select/roster.json",
     "installed-net.mjs",
     "ikemen-match.mjs",
     "ikemen-web-match.mjs",
@@ -34,5 +35,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "bc585683303c1b6995c41e8261e2e26a3422f46d543d36d3fe2b164bc751dad4"
+  "bundleSha256": "dc139bebf7bfa0634a5f155100dd9515697089769922376647359b97c591ba9e"
 }

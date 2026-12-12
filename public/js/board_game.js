@@ -10033,10 +10033,11 @@ function renderFoxyPartyEntry() {
   const key=`party:${busy}:${game.partyRoundId}:${driver}:${fightingUiError}:${fightingStartPending}`;
   if(key===fightingUiKey&&refs.modalBack.classList.contains("open"))return;
   fightingUiKey=key;
-  openModal('<section class="fighting-start-status party-modes"><header><p>弗克西派對</p><h2>選擇模式</h2></header>'
+  openModal('<section class="fighting-start-status party-modes opfa-menu"><div class="opfa-menu-frame"><header><p>弗克西派對</p><h2>選擇模式</h2></header><div class="opfa-menu-actions">'
     +(fightingUiError?'<p role="alert">'+escapeModalText(fightingUiError)+'</p>':'')
-    +'<button class="board-action-btn" data-fighting-action="practice"'+(busy?' disabled':'')+'><img class="party-mode-poster" src="https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-694696f300817447/sprites/opfa-kaku-art.png" alt=""><strong>自由練習</strong><small>單人・自選陪練</small></button>'
-    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'><img class="party-mode-poster" src="https://onepiece-card-online.onrender.com/board-fighting/vendor/one-piexel-848d-694696f300817447/sprites/opfa-donkrieg-art.png" alt=""><strong>開始錦標賽</strong><small>1～16 人・自由選角</small></button><button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'<p>等待房主開始。本場可邀朋友一起參加。</p>')+'</section>',"party-arena-shell force-choice no-backdrop-close");
+    +'<button class="board-action-btn" data-fighting-action="practice"'+(busy?' disabled':'')+'><strong>自由練習</strong><small>單人・自選陪練</small></button>'
+    +(driver?'<button class="board-action-btn" id="fightingStartRetryBtn"'+(busy?' disabled':'')+'><strong>開始錦標賽</strong><small>1～16 人・自由選角</small></button>':'<p>等待房主開賽</p>')+'</div>'
+    +(driver?'<button class="board-action-btn" id="fightingStartCancelBtn"'+(busy?' disabled':'')+'>返回派對等待室</button>':'')+'</div></section>',"party-arena-shell force-choice no-backdrop-close");
   refs.modal.querySelectorAll("[data-fighting-action]").forEach(button => button.addEventListener("click", () => { if (button.dataset.fightingAction === "practice") void startPartyPractice(); }));
   document.getElementById("fightingStartRetryBtn")?.addEventListener("click",()=>{void startFightingSeaEvent(currentPlayer(),{id:game.partyRoundId,kind:"party"});});
   document.getElementById("fightingStartCancelBtn")?.addEventListener("click",()=>{void returnFoxyParty();});
@@ -10179,7 +10180,7 @@ function handleFoxyPartyLobbyNavigation(message) {
       const count = Math.max(1, Math.ceil(items.length/size));
       return navigation(parent,target,Array.from({length:count},(_,i)=>(i+1)+" / "+count),key,n=>items.forEach((item,i)=>item.hidden=Math.floor(i/size)!==n));
     }
-    const wall = modal.querySelector(".party-faces");
+    const wall = modal.querySelector(".opfa-cells, .party-faces");
     if (wall) rows(wall.parentElement,wall,[...wall.children],8,"角色");
     const guide = modal.querySelector(".party-guide");
     if (guide) {
@@ -10627,6 +10628,39 @@ function handleFoxyPartyLobbyNavigation(message) {
 .arena-sixteen-draw .arena-links path{stroke:#a8bec7;filter:drop-shadow(0 1px 1px #071829)}.arena-sixteen-draw .arena-links path.won{stroke:#ffe29c}
 .arena-sixteen-draw .draw-bronze{color:#ffebd7;background:#38241ce8;border-color:#d79062}
 
+#boardModal.party-arena-shell>.party-modes.opfa-menu{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;gap:0;padding:0;background:#080807}
+#boardModal .opfa-menu-frame{position:relative;width:min(100vw,177.7778vh);height:min(100vh,56.25vw);background:url("images/board/foxy-party/opfa-motif/title.webp") center/contain no-repeat;container-type:size}
+#boardModal .opfa-menu-frame header{position:absolute;left:24.5%;width:27%;top:18%;padding:0;border:0;background:none;text-align:center;color:#fff2cf}
+#boardModal .opfa-menu-frame header p{font-size:clamp(12px,1.5cqw,22px)}
+#boardModal .opfa-menu-frame h2{font-size:clamp(19px,3.2cqw,50px);letter-spacing:.08em}
+#boardModal .opfa-menu-actions{position:absolute;left:25%;top:42%;width:26%;display:grid;gap:1.4cqh}
+#boardModal .opfa-menu .opfa-menu-actions :is(button[data-fighting-action],#fightingStartRetryBtn){display:flex;align-items:center;justify-content:center;gap:0;height:auto;min-height:clamp(39px,13cqh,90px);width:100%;padding:0 2%;border:1px solid #aa874d;border-radius:2px;clip-path:none;background:#332015f5;color:#fff0c6;box-shadow:inset 0 0 0 2px #4b3123;text-shadow:none}
+#boardModal .opfa-menu .opfa-menu-actions :is(button[data-fighting-action],#fightingStartRetryBtn)::before{display:none}
+#boardModal .opfa-menu .opfa-menu-actions strong{margin:0;font:bold clamp(16px,2.45cqw,40px)/1.2 serif;letter-spacing:.04em}
+#boardModal .opfa-menu .opfa-menu-actions small{font-size:clamp(11px,1.3cqw,18px);color:#e9d5ad}
+#boardModal .opfa-menu #fightingStartCancelBtn{position:absolute;left:20%;bottom:2%;width:60%;min-height:clamp(32px,7cqh,52px);margin:0;background:#302019;color:#fff2c9;border:1px solid #ab895b}
+#boardModal .opfa-menu button:focus-visible{outline:3px solid #ffe09b;outline-offset:2px}
+#boardModal .opfa-menu .opfa-menu-actions p[role=alert]{position:fixed;top:5%;right:2%;max-width:40%;margin:0}
+#boardModal .opfa-menu .opfa-menu-actions>p:not([role]){padding:4px;text-align:center;background:#302019;color:#fff2c9}
+
+
+#boardModal.party-arena-shell:has(.opfa-casting){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0;overflow:hidden;transform:none!important;border:0;border-radius:0}
+#boardModal .opfa-casting{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1.4vh,16px);padding:3vh max(3vw,env(safe-area-inset-left)) max(2vh,env(safe-area-inset-bottom));color:#fff5dc;background:linear-gradient(90deg,#100d13a8,#100d1329 52%,#100d1366),url("https://onepiece-card-online.onrender.com/board-fighting/opfa-select/select.webp") center/cover no-repeat,#1b1618}
+#boardModal .opfa-casting header{display:flex;justify-content:space-between;align-items:center;color:#fce7b2;border:0;border-bottom:2px solid #daa65d;padding:0 0 .3em}
+#boardModal .opfa-casting h2{margin:0;font:900 clamp(20px,4.8vh,48px)/1.1 system-ui;letter-spacing:.08em}#boardModal .opfa-casting header p,#boardModal .opfa-casting h3{margin:0}
+#boardModal .opfa-cast-body{display:grid;grid-template-columns:1.16fr 1fr;gap:2.6vw;min-height:0}
+#boardModal .opfa-cast-roster{display:grid;grid-template:"caption pages" auto "cells cells" minmax(0,1fr) / 1fr auto;align-items:center;gap:.8vh;min-height:0}
+#boardModal .opfa-cast-roster h3{grid-area:caption;font-size:clamp(13px,2.8vh,24px)}#boardModal .opfa-cast-roster .party-pager{grid-area:pages;position:static}
+#boardModal .opfa-cells{grid-area:cells;align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(3px,.6vw,10px);min-height:0}
+#boardModal .opfa-cell{min-width:0;min-height:0;position:relative;padding:0;overflow:hidden;border:1px solid #a88c61;background:linear-gradient(150deg,#423737,#170f18);color:white;cursor:pointer}
+#boardModal .opfa-cell[hidden]{display:none}#boardModal .opfa-cell img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;padding-bottom:1.2em;box-sizing:border-box}#boardModal .opfa-cell span{position:absolute;bottom:0;left:0;right:0;padding:.17em;background:#170f18e8;font:bold clamp(11px,2.2vh,19px)/1.2 system-ui}
+#boardModal .opfa-cell[aria-pressed="true"]{outline:3px solid #ffdb80;outline-offset:-3px}#boardModal .opfa-cell[aria-pressed="true"] span{background:#ebc37a;color:#201318}
+#boardModal .opfa-cast-preview{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:0;min-width:0;min-height:0;background:linear-gradient(0deg,#110c15cf,transparent);border-bottom:2px solid #d1a565}
+#boardModal .opfa-cast-preview>img{position:static;width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+#boardModal .opfa-cast-preview figcaption{align-self:end;display:grid;padding:0 .5vw 2vh;gap:.5vh;text-shadow:0 1px 4px #000}#boardModal .opfa-cast-preview figcaption strong{font:900 clamp(20px,5vh,48px)/1.15 system-ui}#boardModal .opfa-cast-preview figcaption small{color:#ffde95}
+#boardModal .opfa-cast-preview .fighter-attributes{max-width:clamp(120px,17vw,240px)}
+#boardModal .opfa-casting footer{display:flex;justify-content:flex-end;gap:1vw}#boardModal .opfa-casting footer button{color:#fff4da;background:#201820;border:1px solid #b3986b;border-radius:3px;min-height:36px;padding:.45em 1.1em;font:700 clamp(12px,2.7vh,22px)/1.2 system-ui}
+#boardModal .opfa-casting footer .opfa-confirm{color:#281a1d;background:#e4bc73}#boardModal .opfa-casting>[role=alert]{position:absolute;bottom:10%;left:4%;background:#672122}
 #boardModal.party-arena-shell:has(.party-pager,.party-view-tabs){overflow:hidden}
 .party-arena-shell [hidden]{display:none!important}
 .party-pager,.party-view-tabs{display:flex;align-items:center;justify-content:center;gap:8px}

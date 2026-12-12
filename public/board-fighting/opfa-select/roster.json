@@ -1,0 +1,795 @@
+{
+  "opfa-luffy-v2": {
+    "definition": "chars/Luffy_v2/Luffy_v2.def",
+    "face": "c0b3d057757fe46b4c65ea9c65d97bf6238b585a50bfafb94ea8eb8cd2fc2f30",
+    "art": "af553520497f057bb2bec2e7278186bd4cdcf220ecf371e0d69ad4ad685b7e64",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      9.0
+    ]
+  },
+  "opfa-zorororonoa": {
+    "definition": "chars/ZoroRoronoa/ZoroRoronoa.def",
+    "face": "f851de77849357ddb8c0e32f6442577ec0769753169bf09d16da24494531c78d",
+    "art": "732b6f2822e9940ef77a1818cfc6453be123d61b253fc3fbf9ff09b724bab410",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-sanji": {
+    "definition": "chars/Sanji/Sanji.def",
+    "face": "720dbd15366cabf928924b845a9349d160d3f6563429602784e4b2809c0045ed",
+    "art": "770e46089d4a38e48049aa12bc07c60c12857744ec6972cec41f6fc613322027",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-shirohige": {
+    "definition": "chars/Shirohige/Shirohige.def",
+    "face": "0a41aac8248b0dd1fc51fdffe82aa593670431105681a35fd78ba8c3d790b1cb",
+    "art": "db5f687d03e339ff14ff70d34730faca5a5cd6f18814a8bedcb7e2a226898119",
+    "stats": [
+      1100.0,
+      100.0,
+      100.0,
+      1.0,
+      6.0,
+      8.0
+    ]
+  },
+  "opfa-shanks": {
+    "definition": "chars/Shanks/Shanks.def",
+    "face": "80532633af556f11dae5e7a86ae81c17cce265d9cbe3031ea0ebd3e3429aa3da",
+    "art": "5f2b6d463ce9f4ad25f46d29093f846b096ce471bf024771ffc4b89a26d64dd6",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-kurohige": {
+    "definition": "chars/Kurohige/Kurohige.def",
+    "face": "73674ea97d4413df76a9961eed4b9a959252d295ebcc67d2327ad7e0cd575c81",
+    "art": "2ee4f352c1a090436577b316fb2dd1bb8d1d3aef84f41cc0d4bdb5a16f59423d",
+    "stats": [
+      1100.0,
+      95.0,
+      100.0,
+      1.0,
+      6.0,
+      8.0
+    ]
+  },
+  "opfa-coby": {
+    "definition": "chars/Coby/Coby.def",
+    "face": "cb44e845ebe5aa4df1c23acf2514e37a109e463e27321ea491a6c799e7005925",
+    "art": "668eb06db526820698227e73088afedcbbc2513b7cd154246586703c1034b320",
+    "stats": [
+      900.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      9.0
+    ]
+  },
+  "opfa-monkeydgarp": {
+    "definition": "chars/MonkeyDGarp/MonkeyDGarp.def",
+    "face": "797a710317c559c3346cab3816171f9d243be7addc2f7b191486e4aeeeee02a9",
+    "art": "17d12430f6c2ba72ce2b07f7cb7d55417fa67d78986a62a165ed3c7a9af6e961",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-sengoku": {
+    "definition": "chars/Sengoku/Sengoku.def",
+    "face": "0d10b04e9c840174f9cf471d9fbc3cb57d91821ad32345ad39ccfc7e9971d430",
+    "art": "818efa188dda1e0d44bc28a6d971d5adab05d870f59ec019e36f97a05a531088",
+    "stats": [
+      1100.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      8.5
+    ]
+  },
+  "opfa-usopp": {
+    "definition": "chars/Usopp/Usopp.def",
+    "face": "bf3fd113c31121c6d3a69fbda1e2e026761b2c9f6ca475513b3c8a8b708f17e3",
+    "art": "f104e783e267a5ba42456771b936a43975124df8e743cb1657045c64de9f5a46",
+    "stats": [
+      900.0,
+      95.0,
+      100.0,
+      1.0,
+      4.0,
+      9.0
+    ]
+  },
+  "opfa-nami": {
+    "definition": "chars/Nami/Nami.def",
+    "face": "63c8e6f57b1161c587d5a58bf07959b02eecdaa2472e57449bb7fe91cf22bf57",
+    "art": "8a5d0dfc385aa6a631f41914b1c723def4440c8c00cb021807c4c72ff9a9473d",
+    "stats": [
+      850.0,
+      90.0,
+      100.0,
+      1.0,
+      4.0,
+      8.5
+    ]
+  },
+  "opfa-chopper": {
+    "definition": "chars/Chopper/Chopper.def",
+    "face": "de96847e1943f425393e1948b8c01e3865ea3ebc381406e5d054518d350bfaa8",
+    "art": "61ac31e8a04ef6bd82cccad4da2d399dd76d2a422d22e052a39c347aafb53c8d",
+    "stats": [
+      850.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.0
+    ]
+  },
+  "opfa-marco": {
+    "definition": "chars/Marco/Marco.def",
+    "face": "3f786f62ec51e83e886600ff23464212fc889dc6879e772f159fd46741090ad5",
+    "art": "b14e6bcfc4860bab1bfae02d8729ed74ad5b30a516a977a0ec3ac2ba15a7e5c9",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-ace": {
+    "definition": "chars/Ace/Ace.def",
+    "face": "6c7c44d264ddf6e97f5530ae384ea714a0359df461a1f583a9c43d01106f1065",
+    "art": "5dac12d8ef404d00faa5d412f1e2aeb6e67cc6694f39a62bc7ef22e12afdfb5d",
+    "stats": [
+      900.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-jozu": {
+    "definition": "chars/Jozu/Jozu.def",
+    "face": "2a4a8dc1c4475f13908df672d3dd073aeacf860a4160ad5d43c25a076daa554e",
+    "art": "de7b90a5de4803da9f592ca214c25ff831c36e775f900264712e656c4ed5fe67",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.0,
+      6.0,
+      7.5
+    ]
+  },
+  "opfa-kizaru": {
+    "definition": "chars/Kizaru/Kizaru.def",
+    "face": "821959d6ff323c7108c6790a0354fac6a93168127974cfe71a8b6936f304d3fc",
+    "art": "47f0708b3bf7d00b3306754525651256f4141a11eda0865cd6c008457d3723f9",
+    "stats": [
+      900.0,
+      100.0,
+      95.0,
+      1.4,
+      8.0,
+      9.0
+    ]
+  },
+  "opfa-aokiji": {
+    "definition": "chars/Aokiji/Aokiji.def",
+    "face": "dda298679d2b55671517e9c5b9511cdabae7eaeffd38d70ee9e397219a25f770",
+    "art": "b717f25c81c0ed4ddb5ddaa8be34672d01d5b91b3016dbae456b7f0112548b60",
+    "stats": [
+      1000.0,
+      95.0,
+      100.0,
+      1.0,
+      6.0,
+      9.0
+    ]
+  },
+  "opfa-akainu": {
+    "definition": "chars/Akainu/Akainu.def",
+    "face": "58581980cac319315e3f8c747e2af30ff140ae2c5183ff6eb21180e28030c841",
+    "art": "8a07e80271f7e036d3d25913e86fc9b02f809207debe54c0fcd260154f97bdc2",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.0,
+      4.0,
+      9.0
+    ]
+  },
+  "opfa-nicorobin": {
+    "definition": "chars/NicoRobin/NicoRobin.def",
+    "face": "fb9bef6399238b406d68efa985ae8b98897838ee9fe8477800a008cfb32d5b67",
+    "art": "7a8255466aab8adc97771f5c5e3656f075bbe0947676c8ce216cd031e0001027",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      9.0
+    ]
+  },
+  "opfa-franky": {
+    "definition": "chars/Franky/Franky.def",
+    "face": "e88b51922c7fb51cce189656c3b500072f9bbde65c120559479baa72d828b76c",
+    "art": "406be6a9034d3d861fda3c54ca15607b993e32eefcc874c41d8f49507c9222ae",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.0,
+      4.0,
+      8.5
+    ]
+  },
+  "opfa-brook": {
+    "definition": "chars/Brook/Brook.def",
+    "face": "3199ab4770e1b61a1d018ce04d2c1375f6f6f68905d6a79ea33a783eda137645",
+    "art": "256599000e0cc44f9a81ca3156f651f5adfc832e48fed19055c897f8ddc3bfb2",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.4,
+      8.0,
+      8.0
+    ]
+  },
+  "opfa-crocodile": {
+    "definition": "chars/Crocodile/Crocodile.def",
+    "face": "ee494db9103c7fe5614349411e05a8ad230c839fc543cf78813b38c04ac90568",
+    "art": "29d2b824d8b545e3c7754d2faaeaf8e11092cb77d7bce2a50319572591d0d410",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-mr1-daz-bones": {
+    "definition": "chars/Mr1_Daz_Bones/Mr1_Daz_Bones.def",
+    "face": "11eb97457fb51ee4677d789dd68d3670b9a7d114c5bc69d3696a3b4bd20f27ab",
+    "art": "a8dc4a49efdfe8ceb42f2f81e55d8cd706f9abf241c48f5d19c2d3be53dbc9f4",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      7.5
+    ]
+  },
+  "opfa-mr2-bon-kure": {
+    "definition": "chars/Mr2_Bon_Kure/Mr2_Bon_Kure.def",
+    "face": "5aeda944e599ad7bc54858c1aeab361de5d289e96ed0419e1b02a875d12995ba",
+    "art": "7dcd6d4c998dfdca91a709ccabd2dccf1f5efd79a07161028edf79a9b1981b2a",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      9.0
+    ]
+  },
+  "opfa-smoker": {
+    "definition": "chars/Smoker/Smoker.def",
+    "face": "614ededb706823e72e06d4d4517ef7d288f6b6538e8b1e23389b032a371b5b87",
+    "art": "98708a806970c94197325305eb6c6a14fbaa33e44bdf2f02d7429a0407d25c8a",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-tashigi": {
+    "definition": "chars/Tashigi/Tashigi.def",
+    "face": "2d6a047a2400e32ea976c7572a5f57766afac89be00a91cce42a448ca28c9cb9",
+    "art": "386a96ba0bd34d3f64cc28f37f6eda866dec6d1bc8e6c95bfb79f536b80abd4a",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-magellan": {
+    "definition": "chars/Magellan/Magellan.def",
+    "face": "bc01f2a42a41d553cbd70d54991f3018ad5e35becf3f17cdc640d92c5a391a33",
+    "art": "1153c208a76e4dcb625bcdc30ff0b7a58fe561afcb25d4dc241d44779c05f166",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.0,
+      6.0,
+      8.5
+    ]
+  },
+  "opfa-eustasskid": {
+    "definition": "chars/EustassKid/EustassKid.def",
+    "face": "d12f9e20e53edb60a4cd89e121d25ff259a22264a0ea7cb25b27d9c31af27eef",
+    "art": "a07fdced167ce6b51c6efb24eb3efa8a822d82cca609c03091e0bdd5da026c1f",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.0,
+      7.0,
+      8.5
+    ]
+  },
+  "opfa-xdrake": {
+    "definition": "chars/XDrake/XDrake.def",
+    "face": "1a0c0c744bdf50777e1e70cb11a9614c9da37a0ed518289b3980ca1b2f5943b7",
+    "art": "4fde4bb36b2245f0507959103c8e1378a673a01d59e95e4f56cff9824030f7c7",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-trafalgarlaw": {
+    "definition": "chars/TrafalgarLaw/TrafalgarLaw.def",
+    "face": "eead56d150a3b1e22f65fe87f7990bf1172079b28480a6020c0419830b36ea61",
+    "art": "5eacf8186656fac7073879646c205140dd03cd4b7d22f2436ad509a332204816",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-mr3-galdino": {
+    "definition": "chars/Mr3_Galdino/Mr3_Galdino.def",
+    "face": "6818590d61ea3ce0a56d3204aba9c0bad303368996df408f83dfaa393b967f7d",
+    "art": "2b495e6bc7b01e44220df389f5a15203f392d9ccbc48054e08daf5cd9e79ac91",
+    "stats": [
+      900.0,
+      95.0,
+      100.0,
+      1.0,
+      6.0,
+      8.5
+    ]
+  },
+  "opfa-missdoublefinger": {
+    "definition": "chars/MissDoublefinger/MissDoublefinger.def",
+    "face": "40f357e1d63fb7370ed4f2e0325e9601b5d48a320c0654f927b537bd14b6d5f2",
+    "art": "1722d0cb7effc226d28e0a44a5b5249f1016aa7c3cab836bd54de27ad98d2373",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      7.0
+    ]
+  },
+  "opfa-vivi": {
+    "definition": "chars/Vivi/Vivi.def",
+    "face": "8a6ba1c8900d69a07b0cb86310d02d10ef7408b5d76b6636e0bb7ba50263e358",
+    "art": "4024aab3a11e74945c37fa28a61be00a1a1b2cde88ec332d4fff896e16566eaf",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.2,
+      6.0,
+      9.0
+    ]
+  },
+  "opfa-jabura": {
+    "definition": "chars/Jabura/Jabura.def",
+    "face": "9748374555ebdf33fa39ede22ce5dedf11207d25911dce3cfb76ebbb22d8fc8c",
+    "art": "eae822ca60b8a683db2f5260a93cd7c24afabe01b5ee2a7eb23f235ca300fbc0",
+    "stats": [
+      1000.0,
+      95.0,
+      100.0,
+      1.4,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-kaku": {
+    "definition": "chars/Kaku/Kaku.def",
+    "face": "095afb4ce81f91c79c0a2be099e0c46661946dfc90423c47611f4f8eeb0157e7",
+    "art": "c8bbe197b43759c127a3b892d4e9f313552f354d766694b1e8dc3737936845bb",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-roblucci": {
+    "definition": "chars/RobLucci/RobLucci.def",
+    "face": "9d7fa62efd2edf214fa06870d0badcbc82e71c8d722073676ce7220b9baf7643",
+    "art": "d9b148d5788039796c6a5d3252252b5fd65dcda9356b8db3d760d13c20eb6910",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.4,
+      8.0,
+      8.5
+    ]
+  },
+  "opfa-buggy": {
+    "definition": "chars/Buggy/Buggy.def",
+    "face": "a36dda9c7550674598e8ed958a82d61e93078b536571c8aed645ece87cc3eae7",
+    "art": "7b23011d00afe6198de9419c80feeca01ecff5acb3411e005ab063371fe2c8a5",
+    "stats": [
+      900.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  },
+  "opfa-kuro": {
+    "definition": "chars/Kuro/Kuro.def",
+    "face": "0debf093dd593847e5906294e0facd66b694349abe7a04b090f21046e373ff6b",
+    "art": "09751ad03f9e47e565c40ab7361dac015478ce3ff8a3a5a049c5c05ab230b58e",
+    "stats": [
+      850.0,
+      100.0,
+      100.0,
+      1.4,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-donkrieg": {
+    "definition": "chars/DonKrieg/DonKrieg.def",
+    "face": "7977a5562400d640a6c5b2b2305ef45cb79bb50eeaac1304e9a5c599f88dc889",
+    "art": "817067cee928b496fa9612a2251c3ab125e0fbfc4db85888cdb0884e2c848ee7",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.0,
+      4.0,
+      8.0
+    ]
+  },
+  "opfa-arlong": {
+    "definition": "chars/Arlong/Arlong.def",
+    "face": "20e35caee3bc42ed2eecae4b4bbd07213139aca2cb783b6d81782546e59937bb",
+    "art": "add19493e000eea5b83d4fda0f0e6a63dabf7342c1ab4c47d2412fa7ca0b7592",
+    "stats": [
+      1000.0,
+      105.0,
+      90.0,
+      1.4,
+      8.0,
+      8.5
+    ]
+  },
+  "opfa-wapol": {
+    "definition": "chars/Wapol/Wapol.def",
+    "face": "1bfffdf6899ec325db9cd9942e2b3e4e9fd6fa99cad3f514030c135fe10f343e",
+    "art": "1d5bd4ab75f43a3b1a1796057721b5fb18a6020846c15e55971f086f5c7ae2a1",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.0,
+      4.0,
+      8.0
+    ]
+  },
+  "opfa-shiki": {
+    "definition": "chars/Shiki/Shiki.def",
+    "face": "29b899e777eb600af63f55de2bd06effe610e40ca96c9d815bb54bdf4b0a8719",
+    "art": "ab6121287fb8fc59b4c7d87520afb63bd465834794471b2b267fd31e842ebbfb",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-bartholomewkuma": {
+    "definition": "chars/BartholomewKuma/BartholomewKuma.def",
+    "face": "baea128b2dfee3293266aac6e0bbc0c0942cdec52af2f77ce408531c937dab41",
+    "art": "6bbee2fc3e16677614a4ccdb4ec04c781db6c4fd73221232abdad252fe81caeb",
+    "stats": [
+      1100.0,
+      100.0,
+      100.0,
+      1.0,
+      6.0,
+      7.5
+    ]
+  },
+  "opfa-mihawk": {
+    "definition": "chars/Mihawk/Mihawk.def",
+    "face": "cf0f4179dee6f7e0e256cf2ea6cb42f15774b0e61eeb30090279ca2e7eff9952",
+    "art": "a0b260a169adb18a2d9d65b2060d79b7810b5efef21b3d6a02103b6b078445fa",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      8.5
+    ]
+  },
+  "opfa-kalifa": {
+    "definition": "chars/Kalifa/Kalifa.def",
+    "face": "edf72a6cc0d52cb4859d1d26c712ecf6cbc4fc9f4890670b088fb57653835826",
+    "art": "cd65ff4120af3ebbad77d928f0794c678b5707df3f62e4dadcf37518f8919e0f",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.0,
+      4.0,
+      8.5
+    ]
+  },
+  "opfa-enel": {
+    "definition": "chars/Enel/Enel.def",
+    "face": "63ba8aa449fd0d7675f4a2a1327421c887940b0148ea1c9e24655a9ee1839b20",
+    "art": "a0244620841ca268d839e80b09f3812dbf4a54bd78369b75d19108ef85c202b5",
+    "stats": [
+      950.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      8.5
+    ]
+  },
+  "opfa-wiper": {
+    "definition": "chars/Wiper/Wiper.def",
+    "face": "465fd1d6a587a6398b4a1937953d9971cdb76c8e1b871b00c2f2966b31fd1d47",
+    "art": "f065d548b02455c91c4bb6f3fadeede4ba8b5272128fec7f4f072e753d306645",
+    "stats": [
+      950.0,
+      95.0,
+      100.0,
+      1.4,
+      8.0,
+      9.0
+    ]
+  },
+  "opfa-jesusburgess": {
+    "definition": "chars/JesusBurgess/JesusBurgess.def",
+    "face": "e97b5cb556219b85285cab1eb0bd1fd316daeb488854783d82ece00002f33c50",
+    "art": "dacad461956519a5cc3272e2b45b17b758969b50fe793e2ae2596dd659fea813",
+    "stats": [
+      1100.0,
+      100.0,
+      100.0,
+      1.0,
+      6.0,
+      8.0
+    ]
+  },
+  "opfa-jinbei": {
+    "definition": "chars/Jinbei/Jinbei.def",
+    "face": "b0a98d8c35491a34bd4eb43d090ca8e79972eae000c97eed38638e9dfadfb654",
+    "art": "e7d027ad8fac49766078c5fe6e76a3d4b1a6a734b139af055366ce836213aed6",
+    "stats": [
+      1050.0,
+      100.0,
+      100.0,
+      1.0,
+      6.0,
+      7.5
+    ]
+  },
+  "opfa-ivankov": {
+    "definition": "chars/Ivankov/Ivankov.def",
+    "face": "eca1cdb7c076a69eb7031e9a210977714c828aae3cf959b8b38ea6f577024f1a",
+    "art": "7d9bb1a286b91368e943e7f625a57a0dd20080eed5ee34cba12e7f82163c3819",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      8.5
+    ]
+  },
+  "opfa-perona": {
+    "definition": "chars/Perona/Perona.def",
+    "face": "793ac43b0ff8531a6ceee51e11ca2aed376714d662ed029a6d4de20463f77467",
+    "art": "a497e38b9dd4e21b57e365edc3672fce1d12c25a7be04425e8b5f88d2f993d28",
+    "stats": [
+      850.0,
+      100.0,
+      100.0,
+      1.0,
+      4.0,
+      8.5
+    ]
+  },
+  "opfa-geckomoria": {
+    "definition": "chars/GeckoMoria/GeckoMoria.def",
+    "face": "992a93e8aca33a5948f0dd1424a3b02d364f4b49a946ebb9323b54552bd9b99d",
+    "art": "eb5489b4708aabbf5f0098c9bbbfae6dc47602696b2a261a12c87f1c4d9de15a",
+    "stats": [
+      1100.0,
+      100.0,
+      100.0,
+      0.75,
+      3.0,
+      6.0
+    ]
+  },
+  "opfa-boahancock": {
+    "definition": "chars/BoaHancock/BoaHancock.def",
+    "face": "82540f2ecccee72740104f1a8d57c04e76547037868f9f17ae3b50145f9fd63a",
+    "art": "f46bfcaa836ff8a368e5ce33ea2b608878d1ae344e21372aac471d5d51abd58b",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      9.0
+    ]
+  },
+  "opfa-doflamingo": {
+    "definition": "chars/Doflamingo/Doflamingo.def",
+    "face": "636be0d6cf214d065f8c7a278ddcb7d8e151eabf8152a99cf6501fd489fb7fdd",
+    "art": "2d9615c1d0796723e7aa3249e5050186086646cb563b2c3670a169dc683e0f17",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      9.0
+    ]
+  },
+  "opfa-enel-amaru": {
+    "definition": "chars/Enel_Amaru/Enel_Amaru.def",
+    "face": "cc6e47cbc5e6a88f0bd75aa40ea31af6735c26e392f046de61305ee7e6252887",
+    "art": "faaf2e0986939ed6c91b6f19785db9527ea5ac88f45d6593c7253cd45031804b",
+    "stats": [
+      800.0,
+      100.0,
+      100.0,
+      1.2,
+      7.0,
+      7.0
+    ]
+  },
+  "opfa-luffy-eastblue": {
+    "definition": "chars/Luffy_EastBlue/Luffy_EastBlue.def",
+    "face": "c0b3d057757fe46b4c65ea9c65d97bf6238b585a50bfafb94ea8eb8cd2fc2f30",
+    "art": "af553520497f057bb2bec2e7278186bd4cdcf220ecf371e0d69ad4ad685b7e64",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      9.0
+    ]
+  },
+  "opfa-nami-eastblue": {
+    "definition": "chars/Nami_EastBlue/Nami_EastBlue.def",
+    "face": "63c8e6f57b1161c587d5a58bf07959b02eecdaa2472e57449bb7fe91cf22bf57",
+    "art": "8a5d0dfc385aa6a631f41914b1c723def4440c8c00cb021807c4c72ff9a9473d",
+    "stats": [
+      850.0,
+      90.0,
+      100.0,
+      1.0,
+      4.0,
+      8.5
+    ]
+  },
+  "opfa-sanji-eastblue": {
+    "definition": "chars/Sanji_EastBlue/Sanji_EastBlue.def",
+    "face": "720dbd15366cabf928924b845a9349d160d3f6563429602784e4b2809c0045ed",
+    "art": "770e46089d4a38e48049aa12bc07c60c12857744ec6972cec41f6fc613322027",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      5.5,
+      8.5
+    ]
+  },
+  "opfa-sogeking": {
+    "definition": "chars/Sogeking/Sogeking.def",
+    "face": "0f8380418210f9182132f2d781a0f6ca735360705b03514bc55f4aef68cf2d7c",
+    "art": "4536c93158a366037fb8953ce43abf69834e193057f73d4d4349c2e7c29df4e5",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.0,
+      5.5,
+      9.0
+    ]
+  },
+  "opfa-usopp-eastblue": {
+    "definition": "chars/Usopp_EastBlue/Usopp_EastBlue.def",
+    "face": "bf3fd113c31121c6d3a69fbda1e2e026761b2c9f6ca475513b3c8a8b708f17e3",
+    "art": "f104e783e267a5ba42456771b936a43975124df8e743cb1657045c64de9f5a46",
+    "stats": [
+      900.0,
+      95.0,
+      100.0,
+      1.0,
+      4.0,
+      9.0
+    ]
+  },
+  "opfa-zoro-eastblue": {
+    "definition": "chars/Zoro_EastBlue/Zoro_EastBlue.def",
+    "face": "f851de77849357ddb8c0e32f6442577ec0769753169bf09d16da24494531c78d",
+    "art": "732b6f2822e9940ef77a1818cfc6453be123d61b253fc3fbf9ff09b724bab410",
+    "stats": [
+      1000.0,
+      100.0,
+      100.0,
+      1.2,
+      4.5,
+      8.5
+    ]
+  }
+}

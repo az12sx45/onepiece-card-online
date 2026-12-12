@@ -57,7 +57,19 @@ const stageNames = {
   "water-7": "水之七島",
   "whikey-peaks": "威士忌山峰"
 };
-const portraits = './vendor/one-piexel-848d-2545b83a4795923a/sprites/';
+import selection from './opfa-select/roster.json';
+
+export function sourceSelection(catalog, fighters) {
+  const labels = new Map(fighters.map(f => [f.id, f]));
+  const profiles = catalog.fighters.filter(f => !f.variantOf);
+  if (labels.size !== 61 || fighters.length !== 61 || profiles.length !== 61 || new Set(profiles.map(f => f.id)).size !== 61)
+    throw new Error('OPFA 選角名單不完整。');
+  return profiles.map(f => {
+    if (!labels.has(f.id) || selection[f.id]?.definition !== f.definition)
+      throw new Error('OPFA 選角與出戰角色定義不一致。');
+    return labels.get(f.id);
+  });
+}
 const inputs = { D:'↓', U:'↑', F:'前', B:'後', DF:'↘', DB:'↙', UF:'↗', UB:'↖', AIR:'空中', AIR_OK:'可空中使用', HD:'按住', GC:'', '+':'＋' };
 
 export function originalMoveLines(text) {
@@ -93,7 +105,7 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
   let side=0, guidePage=0, lines=[], generation=0;
   const events = new AbortController();
   const opts = {signal:events.signal};
-  const image = (id, suffix) => new URL(portraits+id+'-'+suffix+'.png',featureBase).href;
+  const image = (id, suffix) => new URL('./opfa-select/'+id+'-'+suffix+'.png',featureBase).href;
   return new Promise((resolve,reject) => {
     function finish(pair) {
       generation++;
@@ -111,8 +123,8 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
       panel.querySelector('h2').textContent=side ? '選擇陪練角色' : '選擇出戰角色';
       panel.querySelector('.picker-name').textContent=current.name;
       panel.querySelector('.picker-title').textContent=current.title;
-      panel.querySelector('.picker-hero img').src=image(current.id,'portrait');
-      panel.querySelector('.picker-rival img').src=image(other.id,'portrait');
+      panel.querySelector('.picker-hero img').src=image(current.id,'art');
+      panel.querySelector('.picker-rival img').src=image(other.id,'art');
       panel.querySelector('.picker-rival strong').textContent=other.name;
       panel.querySelector('.picker-rival small').textContent=side ? '出戰・已選定' : '陪練・待選';
       confirm.textContent=side ? '開始練習' : '選定出戰角色';

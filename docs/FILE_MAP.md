@@ -2942,3 +2942,7 @@ scripts/opfa/build-roster-only.py 依原作安裝清單的主要 DEF 產生角�
 public/board-fighting/installed-entry.mjs、installed-picker.mjs、ikemen-match.mjs、ikemen-web-match.mjs 連接原作角色、練習選單及回合結果。ikemen-touch.mjs 管理輸入，installed-net.mjs 連接兩位真人對手；scripts/opfa/web-netplay 收錄瀏覽器版原引擎的網路接線。server/board-installed-content.js 管理來源與 HTTP Range，board-installed-storage.js 只讀固定 CDN 上經發布者驗證的物件。scripts/opfa/prepare-installed-base.py 清除原機玩家設定並保留署名，prepare-installed-publication.py 建立發布清單。
 
 scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.json 與 Board 的離線招式表。scripts/opfa/port-installed-mobile-core.py 檢查正式檔案雜湊，替換手機 Core 內唯一的共用賽事模組。
+
+### OPFA 選角素材
+
+`public/board-fighting/opfa-select/` 供派對選角與共用 viewer 使用。桌面套件另保留選擇模式所引用的 `public/images/board/foxy-party/opfa-motif/title.webp`。

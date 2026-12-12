@@ -10205,3 +10205,7 @@ WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬
 原引擎使用既有 npm start 入口。本機測試同時設定 BOARD_OPFA_INSTALLATION 及 BOARD_OPFA_RUNTIME；正式候選僅設定 BOARD_OPFA_PUBLIC_RECEIPT，指向發布端驗證過的所有物件大小、SHA-256 和強 ETag。無設定時繼續使用原提供者。先執行 node scripts/build-board-fighting.cjs；發布資料以 python scripts/opfa/prepare-installed-publication.py <原遊戲目錄> <runtime目錄> <新輸出檔> 建立。驗收須從自由練習、挑戰和派對的真正入口出招並返回，另記宿主版本、裝置與測試範圍。
 
 行動版另以 port-installed-mobile-runtime.py 和 port-installed-mobile-core.py 從已驗證的 Android 27／iOS 30 原檔建立遊戲內更新。伺服器正式啟用前應以 CDN 上實際物件驗證 206、ETag、完整回合及兩端連線；本機模擬和實體裝置分別記錄。
+
+### 2026-12-12 OPFA 派對選角與進場
+
+重做 OPFA 61 人選角，並調整已驗證安裝素材的範圍讀取與首次對戰載入。凍結遊戲來源 5cd90c6。發布驗收分開記錄正式 Windows 原場、候選 WebKit 自然完賽與 host72 遊戲更新器。
