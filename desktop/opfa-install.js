@@ -5,7 +5,7 @@ const path = require('node:path');
 const { manifestFor, openOfflinePack } = require('./opfa-local-reader');
 const originalObjects = new Set(require('./opfa-origin-objects.json'));
 
-const pin = 'd85792a54eff43c1cc0c47a2cda1d8a96f96fb15bc24cd81eaad72b40b2fff43';
+const pin = 'ec7d4500d12effb9b5848de3790a2410727c6cb549b95df0fbf42eedecbc13a7';
 const raw = fs.readFileSync(path.join(__dirname, 'opfa-content-manifest.json'));
 const manifest = manifestFor(raw, pin);
 const assets = [...manifest.files].map(([key, row]) => ({

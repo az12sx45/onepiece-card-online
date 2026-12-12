@@ -10248,3 +10248,7 @@ Windows WebKit 實測 61 個原作角色可選，卡古對克里克開打、回�
 ## 2026-12-13　佛克西格鬥道場與橫向畫面
 
 `scripts/opfa/build-dojo-data.py` 從已驗證的本機 OPFA 包解析各角色的簡易出招與原作課目。變更 viewer 後以 `scripts/build-board-fighting.cjs`、`scripts/opfa/build-device-install.cjs` 建置完整清單，A→B 差量交啟動器發布。`scripts/opfa/check-device-install.cjs` 可從正式入口執行 training、tutorials、trials 或 tournament，分別檢查出招、原作課目及自然勝負。`tests/board-stage-panorama.test.mjs` 檢查畫幅、人物比例、血條裁切、縮放與清理。
+
+### 2026-12-13 Windows 1.2.38 OPFA 道場／全景發行候選
+
+將 desktop/opfa-content-manifest.json、opfa-install.js、opfa-origin-objects.json 對齊經全量驗證的新材質清單。此版仍重用原有 CAS、引擎與 61 人，本機候選讀過新三路徑；Asar 實查 Windows 1.2.38 與素材雜湊相符。加上 desktop/package.json 與 lock 的版本升號。四件兩端共用的 immutable 下載已讀回驗證，公開版號待桌面自然完賽回報。
