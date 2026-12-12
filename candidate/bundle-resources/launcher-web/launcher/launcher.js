@@ -789,7 +789,7 @@ function renderDownloads() {
     const title = document.createElement('h3');
     title.textContent = 'OPFA 格鬥素材';
     const detail = document.createElement('p');
-    const labels = { checking: '正在檢查本機素材', installed: '已完成安裝', downloading: '下載中', paused: '已暫停，可接續下載' };
+    const labels = { checking: '正在檢查本機素材', installed: '已完成安裝', restart_required: '新版素材已驗證，請重開 App 啟用', downloading: '下載中', paused: '已暫停，可接續下載' };
     detail.textContent = state.error || (labels[state.status] || '尚未安裝') + ' · ' + formatBytes(state.verifiedBytes) + ' / ' + formatBytes(state.totalBytes);
     content.append(title,detail);
     const actions = document.createElement('div');
@@ -797,8 +797,8 @@ function renderDownloads() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gold-button';
-    button.disabled = state.status === 'checking';
-    button.textContent = ({ installed: '重新檢查', downloading: '暫停下載', paused: '接續下載' })[state.status] || '下載／修復素材';
+    button.disabled = ['checking', 'restart_required'].includes(state.status);
+    button.textContent = ({ installed: '檢查素材更新', restart_required: '重開 App 後啟用', downloading: '暫停下載', paused: '接續下載' })[state.status] || '下載／修復素材';
     button.addEventListener('click',async () => {
       const result = await (state.status === 'downloading' ? api.pauseOpfa() : api.installOpfa());
       if (!result.ok) detail.textContent = result.error || '目前無法執行。';

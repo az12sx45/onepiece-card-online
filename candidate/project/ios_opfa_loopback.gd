@@ -2,7 +2,7 @@ extends Node
 ## Loopback-only read service for the isolated fighting WKWebView.
 
 const ENTRY := "/board-fighting/index.html"
-const LOCAL_ENTRY := "res://opfa_local_index.html"
+const ENTRY_CSP := "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'self'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
 const ICE_URL := "https://onepiece-card-online.onrender.com/board-fighting/ice"
 const REQUEST_LIMIT := 8192
 const CONNECTION_LIMIT := 32
@@ -106,11 +106,14 @@ func _handle(state: Dictionary, text: String) -> void:
 	if target == "/board-fighting/ice" and method == "GET" and bool(installer.bridge.call("fighting_online_active")):
 		_fetch_ice(state)
 		return
-	var resource: Variant = installer.catalog.resources.get(target)
+	if installer.served_catalog == null:
+		_reply(state,503,"Service Unavailable")
+		return
+	var resource: Variant = installer.served_catalog.resources.get(target)
 	if not resource is Dictionary:
 		_reply(state,404,"Not Found")
 		return
-	if installer.status != "installed":
+	if not installer.served_ready:
 		_reply(state,503,"Service Unavailable")
 		return
 	var file := FileAccess.open(installer.asset_path(resource.sha256), FileAccess.READ)
@@ -121,8 +124,10 @@ func _handle(state: Dictionary, text: String) -> void:
 	var tag := '"' + str(resource.sha256) + '"'
 	var reply_headers := {"Content-Type":str(resource.contentType),"ETag":tag,"Accept-Ranges":"bytes"}
 	if target == ENTRY:
+		reply_headers["Content-Security-Policy"] = ENTRY_CSP
+	if target == ENTRY and not installer.served_catalog.local_entry.is_empty():
 		# Keep the signed disk object unchanged. Its only formerly remote CSS URL stays on loopback.
-		var body := FileAccess.get_file_as_bytes(LOCAL_ENTRY)
+		var body := FileAccess.get_file_as_bytes(installer.served_catalog.local_entry)
 		reply_headers.erase("ETag")
 		reply_headers.erase("Accept-Ranges")
 		reply_headers["Content-Length"] = body.size()

@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(opfa_http)
 	opfa_origin = opfa_http.setup(opfa_installer)
 	opfa_installer.changed.connect(_opfa_state_changed)
-	opfa_installer.setup(bridge)
+	opfa_installer.setup(bridge, str(board_config.get("publicKey", "")))
 	_opfa_state_changed()
 	resized.connect(_layout)
 	launcher_retry = Timer.new()
@@ -99,6 +99,9 @@ func _request(method: String,args: Dictionary) -> Dictionary:
 		if is_instance_valid(game):
 			return {"ok":false,"error":"請先回到啟動器。"}
 		if method=="installOpfa":
+			if opfa_installer.status=="installed":
+				_check_opfa_update()
+				return {"ok":true}
 			return {"ok":opfa_installer.install(),"error":"請等目前的素材檢查完成。"}
 		return {"ok":opfa_installer.pause()}
 	if method=="savePreferences":
@@ -221,5 +224,9 @@ func _layout() -> void:
 	game.position=area.position; game.size=area.size
 
 func _opfa_state_changed() -> void:
-	bridge.call("fighting_set_local_pack",opfa_origin,opfa_installer.catalog.version,opfa_installer.status=="installed")
+	bridge.call("fighting_set_local_pack",opfa_origin,opfa_installer.served_catalog.version if opfa_installer.served_catalog != null else "",opfa_installer.served_ready)
 	_board_state_changed()
+
+func _check_opfa_update() -> void:
+	if not await opfa_installer.check_for_update() and opfa_installer.status == "installed":
+		opfa_installer.install()

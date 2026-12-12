@@ -13,7 +13,7 @@ def main():
     project=out/'project';project.mkdir();(project/'project.godot').write_bytes(b'config_version=5\n[application]\nconfig/name="PO Fighting Isolated Signed Media Fixture"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
     source_facts={}
     for name in ['ios_assets.gd','ios_board_transport.gd','ios_board_update.gd','ios_host.gd','native_asset_cache.gd',
-                 'ios_opfa_catalog.gd','ios_opfa_install.gd','ios_opfa_loopback.gd']:
+                 'ios_opfa_catalog.gd','ios_opfa_install.gd','ios_opfa_loopback.gd','ios_opfa_release.gd']:
         source=root/'project'/name
         data=source.read_bytes() if source.is_file() else subprocess.check_output(['git','show','HEAD:candidate/project/'+name],cwd=root.parent)
         if name=='native_asset_cache.gd' and hashlib.sha256(data).hexdigest()!='f2e7c2450ef1f35bf1a35281a18c801780d07dc02dffc19430cf8fef977cf0ed':raise ValueError('Retained Board cache source drifted')

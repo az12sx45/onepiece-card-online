@@ -4,7 +4,18 @@ signal changed
 const ROOT := "user://po-opfa-assets/v1"
 const Catalog := preload("res://ios_opfa_catalog.gd")
 
+const Release := preload("res://ios_opfa_release.gd")
+const CHANNEL := "https://game-assets.rihdi.tw/ios/opfa-catalog/v1/release.json"
+const ACTIVE := ROOT + "/active-release.json"
+const MANIFESTS := ROOT + "/catalogs"
+
 var catalog := Catalog.new()
+var served_catalog: RefCounted
+var served_ready := false
+var _public_key := ""
+var _sequence := 0
+var _pending_release := PackedByteArray()
+var _checking_release := false
 var bridge: Object
 var status := "checking"
 var error := ""
@@ -14,17 +25,101 @@ var _pending_id := ""
 var _audit_id := -1
 var _audit_result: Dictionary = {}
 
-func setup(native_bridge: Object) -> void:
+func setup(native_bridge: Object, public_key: String = "") -> void:
 	bridge = native_bridge
+	_public_key = public_key
 	if catalog.load_builtin():
+		var active := FileAccess.get_file_as_bytes(ACTIVE)
+		if not active.is_empty():
+			var descriptor := Release.verify(active, _public_key, 1)
+			var restored := _read_catalog(descriptor)
+			if restored == null:
+				_fail("已啟用的 OPFA 清單驗證失敗。")
+				return
+			catalog = restored
+			_sequence = descriptor.sequence
+		served_catalog = catalog
 		_begin_audit()
 	else:
 		status = "error"
 		error = "OPFA 安裝清單驗證失敗。"
 
 func snapshot() -> Dictionary:
-	return {"status":status, "error":error, "verifiedBytes":verified_bytes, "totalBytes":Catalog.BYTE_COUNT,
+	return {"status":status, "error":error, "verifiedBytes":verified_bytes, "totalBytes":catalog.total_bytes,
 		"verifiedFiles":catalog.objects.size()-_paths.size(), "totalFiles":catalog.objects.size()}
+
+func check_for_update() -> bool:
+	if _checking_release or _audit_id >= 0 or status == "downloading" or not _pending_release.is_empty():
+		return false
+	_checking_release = true
+	var envelope := await _fetch_catalog_bytes(CHANNEL, Release.LIMIT)
+	_checking_release = false
+	if envelope.is_empty():
+		return false
+	var descriptor := Release.verify(envelope, _public_key, _sequence + 1)
+	if descriptor.is_empty():
+		return false
+	_checking_release = true
+	var raw := await _fetch_catalog_bytes(Catalog.OBJECT_ORIGIN + "ios/opfa-catalog/v1/sha256/" + descriptor.sha256, int(descriptor.bytes))
+	_checking_release = false
+	var next := Catalog.new()
+	if not next.load_signed(raw, descriptor):
+		return false
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(MANIFESTS)) != OK:
+		return false
+	bridge.call("opfa_exclude_from_backup", ProjectSettings.globalize_path(ROOT))
+	if not _write(MANIFESTS + "/" + descriptor.sha256, raw):
+		return false
+	_pending_release = envelope
+	catalog = next
+	_begin_audit()
+	return true
+
+func _fetch_catalog_bytes(url: String, limit: int) -> PackedByteArray:
+	var request := HTTPRequest.new()
+	request.max_redirects = 0
+	request.body_size_limit = limit
+	request.timeout = 25.0
+	add_child(request)
+	if request.request(url, ["Accept-Encoding: identity"]) != OK:
+		request.queue_free()
+		return PackedByteArray()
+	var response: Array = await request.request_completed
+	request.queue_free()
+	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
+		return PackedByteArray()
+	return response[3]
+
+func _read_catalog(descriptor: Dictionary) -> RefCounted:
+	if descriptor.is_empty():
+		return null
+	var path: String = MANIFESTS + "/" + descriptor.sha256
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() != int(descriptor.bytes):
+		return null
+	var next := Catalog.new()
+	return next if next.load_signed(file.get_buffer(file.get_length()), descriptor) else null
+
+func _write(path: String, body: PackedByteArray) -> bool:
+	var file := FileAccess.open(path + ".part", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_buffer(body)
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	return result == OK and DirAccess.rename_absolute(path + ".part", path) == OK
+
+func _complete_install() -> void:
+	if _pending_release.is_empty():
+		served_ready = true
+		status = "installed"
+	else:
+		if not _write(ACTIVE, _pending_release):
+			_fail("無法啟用新素材。仍可使用原有素材。")
+			return
+		status = "restart_required"
+	changed.emit()
 
 func asset_path(digest: String) -> String:
 	return ProjectSettings.globalize_path(ROOT + "/blobs/sha256/" + digest.left(2) + "/" + digest)
@@ -47,13 +142,13 @@ func _audit() -> void:
 	_audit_result = {"missing":missing,"bytes":bytes}
 
 func install() -> bool:
-	if bridge == null or _audit_id >= 0 or status == "downloading" or catalog.objects.is_empty():
+	if bridge == null or _audit_id >= 0 or _checking_release or status in ["downloading", "restart_required"] or catalog.objects.is_empty():
 		return false
 	if _paths.is_empty():
 		_begin_audit()
 		return true
 	var volume := DirAccess.open("user://")
-	if volume == null or volume.get_space_left() < Catalog.BYTE_COUNT - verified_bytes + 16 * 1024 * 1024:
+	if volume == null or volume.get_space_left() < catalog.total_bytes - verified_bytes + 16 * 1024 * 1024:
 		_fail("iPhone 儲存空間不足。")
 		return false
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT)) != OK:
@@ -86,13 +181,15 @@ func _process(_delta: float) -> void:
 		_audit_id = -1
 		_paths = _audit_result.missing
 		verified_bytes = _audit_result.bytes
-		status = "installed" if _paths.is_empty() else "missing"
-		changed.emit()
+		if _paths.is_empty():
+			_complete_install()
+		else:
+			status = "missing"
+			changed.emit()
 	if status != "downloading":
 		return
 	if _paths.is_empty():
-		status = "installed"
-		changed.emit()
+		_complete_install()
 		return
 	var sha := _paths[0]
 	var destination := asset_path(sha)
