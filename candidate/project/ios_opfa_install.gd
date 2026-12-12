@@ -97,7 +97,8 @@ func _fetch_catalog_bytes(url: String, limit: int) -> PackedByteArray:
 		request.queue_free()
 		return PackedByteArray()
 	var response: Array = await request.request_completed
-	_last_catalog_http = int(response[1]) if response[0] == HTTPRequest.RESULT_SUCCESS else 0
+	var expected_missing: bool = response[0] == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED and response[1] == 404
+	_last_catalog_http = int(response[1]) if response[0] == HTTPRequest.RESULT_SUCCESS or expected_missing else 0
 	request.queue_free()
 	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
 		return PackedByteArray()
