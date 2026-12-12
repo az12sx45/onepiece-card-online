@@ -6,6 +6,28 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const {openDeviceAssets} = require('../scripts/opfa/device-asset-reader.cjs');
+const {localViewerHtml} = require('../scripts/opfa/build-local-viewer.cjs');
+const {installedViewerHtml} = require('../server/board-installed-content.js');
+
+test('local viewer artwork resolves relative to the session and retains WebAssembly and the peer broker',async ()=>{
+  const template = await fs.readFile(path.join(__dirname,'../public/board-fighting/index.html'),'utf8');
+  const raw = Buffer.from(installedViewerHtml(template));
+  const digest = crypto.createHash('sha256').update(raw).digest('hex');
+  const background = template.match(/https:\/\/onepiece-card-online\.onrender\.com(\/board-fighting\/vendor\/[^"]+\/stages\/dressrosa\.png)/)[1];
+  const manifest = {files:[
+    {path:'/board-fighting/index.html',bytes:raw.length,sha256:digest},
+    {path:background,contentType:'image/png'}
+  ]};
+  const result = localViewerHtml(raw, manifest).toString();
+  assert.doesNotMatch(result,/onepiece-card-online\.onrender\.com/);
+  const image = result.match(/url\("(\.\/vendor\/[^"]+\/stages\/dressrosa\.png)"\)/)[1];
+  assert.equal(new URL(image,'http://127.0.0.1:3131/test/board-fighting/index.html').pathname,'/test'+background);
+  assert.match(result,/script-src 'self' 'wasm-unsafe-eval'/);
+  assert.match(result,/connect-src 'self' https:\/\/0\.peerjs\.com wss:\/\/0\.peerjs\.com/);
+  assert.match(result,/script defer src="\.\/bootstrap\.bundle\.js"/);
+  assert.throws(()=>localViewerHtml(Buffer.concat([raw,Buffer.from('x')]),manifest),/differs/);
+  assert.throws(()=>localViewerHtml(raw,{files:manifest.files.slice(0,1)}),/backdrop/);
+});
 
 test('read installed files using pinned identity, head, range, and local repair errors',async t=>{
   const store = await fs.mkdtemp(path.join(os.tmpdir(),'opfa-device-'));
