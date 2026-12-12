@@ -16,6 +16,8 @@ var _public_key := ""
 var _sequence := 0
 var _pending_release := PackedByteArray()
 var _checking_release := false
+var _last_catalog_http := 0
+var _catalog_error := ""
 var bridge: Object
 var status := "checking"
 var error := ""
@@ -45,25 +47,34 @@ func setup(native_bridge: Object, public_key: String = "") -> void:
 		error = "OPFA 安裝清單驗證失敗。"
 
 func snapshot() -> Dictionary:
-	return {"status":status, "error":error, "verifiedBytes":verified_bytes, "totalBytes":catalog.total_bytes,
+	return {"status":status, "error":error, "verifiedBytes":verified_bytes, "totalBytes":catalog.total_bytes, "updateError":_catalog_error,
 		"verifiedFiles":catalog.objects.size()-_paths.size(), "totalFiles":catalog.objects.size()}
 
 func check_for_update() -> bool:
 	if _checking_release or _audit_id >= 0 or status == "downloading" or not _pending_release.is_empty():
 		return false
+	_catalog_error = ""
 	_checking_release = true
 	var envelope := await _fetch_catalog_bytes(CHANNEL, Release.LIMIT)
 	_checking_release = false
 	if envelope.is_empty():
+		if _last_catalog_http != 404:
+			_catalog_error = "無法確認 OPFA 素材版本，請重試。"
 		return false
-	var descriptor := Release.verify(envelope, _public_key, _sequence + 1)
-	if descriptor.is_empty():
+	var descriptor := Release.verify(envelope, _public_key, 1)
+	if descriptor.is_empty() or int(descriptor.sequence) < _sequence:
+		_catalog_error = "OPFA 素材版本或簽章無效。"
+		return false
+	if int(descriptor.sequence) == _sequence:
+		if FileAccess.get_file_as_bytes(ACTIVE) != envelope:
+			_catalog_error = "OPFA 素材版本內容不符。"
 		return false
 	_checking_release = true
 	var raw := await _fetch_catalog_bytes(Catalog.OBJECT_ORIGIN + "ios/opfa-catalog/v1/sha256/" + descriptor.sha256, int(descriptor.bytes))
 	_checking_release = false
 	var next := Catalog.new()
 	if not next.load_signed(raw, descriptor):
+		_catalog_error = "OPFA 素材清單下載或驗證失敗。"
 		return false
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(MANIFESTS)) != OK:
 		return false
@@ -76,6 +87,7 @@ func check_for_update() -> bool:
 	return true
 
 func _fetch_catalog_bytes(url: String, limit: int) -> PackedByteArray:
+	_last_catalog_http = 0
 	var request := HTTPRequest.new()
 	request.max_redirects = 0
 	request.body_size_limit = limit
@@ -85,6 +97,7 @@ func _fetch_catalog_bytes(url: String, limit: int) -> PackedByteArray:
 		request.queue_free()
 		return PackedByteArray()
 	var response: Array = await request.request_completed
+	_last_catalog_http = int(response[1]) if response[0] == HTTPRequest.RESULT_SUCCESS else 0
 	request.queue_free()
 	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
 		return PackedByteArray()
@@ -120,6 +133,19 @@ func _complete_install() -> void:
 			return
 		status = "restart_required"
 	changed.emit()
+
+func refresh_for_install() -> void:
+	while status == "checking":
+		await changed
+	if status in ["downloading", "restart_required"]:
+		return
+	if await check_for_update():
+		while status == "checking":
+			await changed
+	elif status == "installed":
+		_begin_audit()
+		while status == "checking":
+			await changed
 
 func asset_path(digest: String) -> String:
 	return ProjectSettings.globalize_path(ROOT + "/blobs/sha256/" + digest.left(2) + "/" + digest)

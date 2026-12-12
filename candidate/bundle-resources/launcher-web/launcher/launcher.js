@@ -619,6 +619,8 @@ function renderFeature() {
   const game = byId[selectedGameId];
   const state = snapshot.games?.[game.id] || {};
   const copy = statusCopy(state);
+  const boardUpdate = game.id === 'board' && boardUpdateActivity(state);
+  const offerUpdate = boardUpdate && boardUpdate.needsUpdate && !boardUpdate.busy;
   const launching = launchingGameIds.has(game.id);
   const launchBlocked = launchingGameIds.size > 0;
   featureBoxArt.classList.toggle('marineford-box',game.id==='marineford');
@@ -646,9 +648,9 @@ function renderFeature() {
   featureStatus.textContent = copy.label;
   featureStatus.dataset.tone = copy.tone;
   featureVersion.textContent = game.english;
-  primaryAction.textContent = launching && state.status === 'installed' ? '正在啟動…' : copy.action;
+  primaryAction.textContent = launching && state.status === 'installed' ? '正在啟動…' : (offerUpdate ? '更新航海錄' : copy.action);
   primaryAction.disabled = launchBlocked || state.restartRequired === true || ['unavailable', 'desktop-required', 'checking', 'startup-error', 'preparing', 'downloading', 'verifying', 'removing'].includes(state.status);
-  existingLaunchAction.hidden = !state.hasInstalled || ['installed', 'preparing', 'downloading', 'verifying', 'removing'].includes(state.status);
+  existingLaunchAction.hidden = !state.hasInstalled || (!offerUpdate && ['installed', 'preparing', 'downloading', 'verifying', 'removing'].includes(state.status));
   existingLaunchAction.disabled = launchBlocked || state.restartRequired === true;
   renderProgress(state);
   setFeatureVideo(game);
@@ -669,6 +671,30 @@ function renderAccount() {
   const launchInProgress = launchingGameIds.size > 0;
   $('#storageButton').disabled = launchInProgress;
   $('#changeLocationButton').disabled = launchInProgress;
+}
+
+function boardUpdateActivity(state) {
+  if (!state.opfa) return null;
+  const programBusy = state.checkingUpdate || state.status === 'downloading';
+  const media = state.opfa;
+  const mediaBusy = media.checkingUpdate || ['checking', 'downloading'].includes(media.status);
+  const canPause = state.status === 'downloading' || media.status === 'downloading';
+  const needsUpdate = state.status === 'update' || ['missing', 'paused', 'error'].includes(media.status) || Boolean(media.updateError);
+  return { programBusy, busy: programBusy || mediaBusy, canPause, needsUpdate };
+}
+
+function appendBoardComponents(content, state) {
+  const program = document.createElement('p');
+  const programProgress = state.status === 'downloading' ?
+    ` · ${formatBytes(state.downloadedBytes)} / ${formatBytes(state.totalBytes)}` : '';
+  program.textContent = `遊戲程式 · ${state.checkingUpdate ? '正在檢查更新' : (state.message || statusCopy(state).label)}${programProgress}`;
+  const media = document.createElement('p');
+  const data = state.opfa;
+  const labels = { checking: '正在核對本機檔案', installed: '已安裝', missing: '待下載', downloading: '下載中', paused: '已暫停，可接續', restart_required: '新版已驗證，重開 App 後啟用' };
+  const status = data.error || (data.checkingUpdate ? '正在檢查或核對素材' : (labels[data.status] || '需要修復'));
+  media.textContent = `OPFA 格鬥素材 · ${status} · ${formatBytes(data.verifiedBytes)} / ${formatBytes(data.totalBytes)}` +
+    (data.updateError ? ` · ${data.updateError}` : '');
+  content.append(program, media);
 }
 
 function renderDownloads() {
@@ -704,6 +730,8 @@ function renderDownloads() {
       versions.appendChild(proof);
     }
     content.append(title, detail, versions);
+    const boardUpdate = game.id === 'board' && boardUpdateActivity(state);
+    if (boardUpdate) appendBoardComponents(content, state);
 
     const status = document.createElement('span');
     status.className = 'download-status';
@@ -715,7 +743,15 @@ function renderDownloads() {
     const downloadActive = ['preparing', 'downloading', 'verifying'].includes(state.status);
     const launching = launchingGameIds.has(game.id);
     const busy = downloadActive || state.status === 'removing' || launchingGameIds.size > 0;
-    if (!['unavailable', 'checking', 'startup-error'].includes(state.status)) {
+    if (boardUpdate) {
+      const update = document.createElement('button');
+      update.type = 'button';
+      update.className = 'gold-button download-primary';
+      update.textContent = boardUpdate.busy ? '處理更新中…' : '更新航海錄';
+      update.disabled = boardUpdate.busy || launchingGameIds.size > 0;
+      update.addEventListener('click', () => updateBoard());
+      actions.appendChild(update);
+    } else if (!['unavailable', 'checking', 'startup-error'].includes(state.status)) {
       const primary = document.createElement('button');
       primary.type = 'button';
       primary.className = 'gold-button download-primary';
@@ -724,16 +760,16 @@ function renderDownloads() {
       primary.addEventListener('click', () => runGameAction(game.id));
       actions.appendChild(primary);
     }
-    if (state.hasInstalled && state.status !== 'installed') {
+    if (state.hasInstalled && (boardUpdate || state.status !== 'installed')) {
       const launchExisting = document.createElement('button');
       launchExisting.type = 'button';
       launchExisting.className = 'ghost-button';
       launchExisting.textContent = launching ? '正在啟動…' : '啟動現有版本';
-      launchExisting.disabled = busy || state.restartRequired === true;
+      launchExisting.disabled = (boardUpdate ? boardUpdate.programBusy || launchingGameIds.size > 0 : busy) || state.restartRequired === true;
       launchExisting.addEventListener('click', () => launchInstalledGame(game.id));
       actions.appendChild(launchExisting);
     }
-    if (downloadActive) {
+    if (boardUpdate ? boardUpdate.canPause : downloadActive) {
       const pause = document.createElement('button');
       pause.type = 'button';
       pause.className = 'cancel-button';
@@ -743,7 +779,7 @@ function renderDownloads() {
     }
     if (game.id === 'board' && state.appVersion && !busy) {
       for (const [method, label] of [['checkBoardProgram', '檢查航海錄更新'], ['rollbackBoardProgram', '回到上一版']]) {
-        if (typeof api[method] !== 'function' || (method === 'rollbackBoardProgram' && !state.canRollback)) continue;
+        if ((boardUpdate && method === 'checkBoardProgram') || typeof api[method] !== 'function' || (method === 'rollbackBoardProgram' && !state.canRollback)) continue;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ghost-button';
@@ -780,34 +816,7 @@ function renderDownloads() {
     row.append(visual, content, right);
     downloadList.appendChild(row);
   }
-  if (snapshot.opfa && typeof api.installOpfa === 'function') {
-    const state = snapshot.opfa;
-    const row = document.createElement('article');
-    row.className = 'download-row';
-    const content = document.createElement('div');
-    content.className = 'download-copy';
-    const title = document.createElement('h3');
-    title.textContent = 'OPFA 格鬥素材';
-    const detail = document.createElement('p');
-    const labels = { checking: '正在檢查本機素材', installed: '已完成安裝', restart_required: '新版素材已驗證，請重開 App 啟用', downloading: '下載中', paused: '已暫停，可接續下載' };
-    detail.textContent = state.error || (labels[state.status] || '尚未安裝') + ' · ' + formatBytes(state.verifiedBytes) + ' / ' + formatBytes(state.totalBytes);
-    content.append(title,detail);
-    const actions = document.createElement('div');
-    actions.className = 'download-actions';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'gold-button';
-    button.disabled = ['checking', 'restart_required'].includes(state.status);
-    button.textContent = ({ installed: '檢查素材更新', restart_required: '重開 App 後啟用', downloading: '暫停下載', paused: '接續下載' })[state.status] || '下載／修復素材';
-    button.addEventListener('click',async () => {
-      const result = await (state.status === 'downloading' ? api.pauseOpfa() : api.installOpfa());
-      if (!result.ok) detail.textContent = result.error || '目前無法執行。';
-    });
-    actions.append(button);
-    row.append(content, actions);
-    downloadList.append(row);
-  }
-  downloadDot.hidden = !GAMES.some((game) => ['preparing', 'downloading', 'verifying', 'update', 'error', 'repair'].includes(snapshot.games?.[game.id]?.status));
+  downloadDot.hidden = !boardUpdateActivity(snapshot.games?.board || {})?.needsUpdate && !GAMES.some((game) => ['preparing', 'downloading', 'verifying', 'update', 'error', 'repair'].includes(snapshot.games?.[game.id]?.status));
 }
 
 function renderAll() {
@@ -906,10 +915,20 @@ async function submitAuth(event) {
 
 async function runGameAction(gameId) {
   const state = snapshot.games?.[gameId] || {};
+  if (gameId === 'board' && boardUpdateActivity(state)?.needsUpdate) return updateBoard();
   if (state.status === 'installed') return launchInstalledGame(gameId);
   try {
     const result = await api.installGame(gameId);
     if (!result?.ok) showToast(result?.error || '無法開始下載。');
+  } catch (_) {
+    showToast('啟動器暫時沒有回應。');
+  }
+}
+
+async function updateBoard() {
+  try {
+    const result = await api.installGame('board');
+    if (!result?.ok) showToast(result?.error || '無法開始航海錄更新。');
   } catch (_) {
     showToast('啟動器暫時沒有回應。');
   }

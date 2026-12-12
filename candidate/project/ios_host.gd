@@ -8,6 +8,9 @@ var board_updates: Node
 var opfa_installer: Node
 var opfa_http: Node
 var opfa_origin := ""
+var board_update_generation := 0
+var board_program_checking := false
+var board_opfa_checking := false
 var board_revision := ""
 var board_config: Dictionary = {}
 var launcher_retry: Timer
@@ -85,9 +88,12 @@ func _request(method: String,args: Dictionary) -> Dictionary:
 		if not value is Dictionary:return {"ok":false,"error":"secure storage unavailable"}
 		if method=="getNativeState":
 			installed_version=str(value.get("appVersion","iOS"))
-			value.opfa=opfa_installer.snapshot()
 			value.preferences=preferences;value.cacheRoot="iPhone App 儲存空間";value.freeBytes=null
 			var board_state: Dictionary=board_updates.state()
+			var media: Dictionary = opfa_installer.snapshot()
+			media.checkingUpdate = board_opfa_checking
+			board_state.opfa = media
+			board_state.checkingUpdate = board_program_checking
 			board_state.programRevision=board_revision
 			board_state.appVersion=installed_version
 			value.games={"marineford":_marineford_request("state"),"board":board_state,"card":{"status":"installed","hasInstalled":true,"removable":false,"onlineOnly":true,"installedVersion":"線上版","remoteVersion":"線上版"},"chess":{"status":"installed","hasInstalled":true,"removable":false,"onlineOnly":true,"installedVersion":"線上版","remoteVersion":"線上版"}}
@@ -140,9 +146,25 @@ func _marineford_request(method: String) -> Dictionary:
 	return result if result is Dictionary else {"ok":false,"status":"error","error":"素材儲存空間無法使用。"}
 
 func _board_request(method: String,args: Dictionary) -> Dictionary:
-	if method=="cancelInstall":return {"ok":bool(board_updates.cancel())}
-	if method=="checkBoardProgram":
-		board_updates.check_remote()
+	if method in ["installGame", "cancelInstall", "checkBoardProgram"]:
+		var session: Variant = JSON.parse_string(bridge.call("session_request", "getNativeState", "{}"))
+		if not session is Dictionary or str(session.get("secret", "")).is_empty():
+			return {"ok":false, "error":"請先登入。"}
+		if is_instance_valid(game) or not str(bridge.call("web_game_active")).is_empty():
+			return {"ok":false, "error":"請先結束目前遊戲。"}
+		if method == "cancelInstall":
+			board_update_generation += 1
+			var paused_program: bool = board_updates.cancel()
+			var paused_opfa: bool = opfa_installer.pause()
+			return {"ok":paused_program or paused_opfa}
+		if board_program_checking or board_opfa_checking or board_updates.state().status == "downloading" or opfa_installer.status == "downloading":
+			return {"ok":true}
+		board_update_generation += 1
+		board_program_checking = true
+		board_opfa_checking = true
+		_board_state_changed()
+		_update_board_program.call_deferred(board_update_generation)
+		_update_board_opfa.call_deferred(board_update_generation)
 		return {"ok":true}
 	if is_instance_valid(game):return {"ok":false,"error":"請先結束航海錄。"}
 	if method=="checkBoardProgramQa":
@@ -152,6 +174,26 @@ func _board_request(method: String,args: Dictionary) -> Dictionary:
 		return {"ok":false,"error":"請確認測試邀請連結，並等目前的檢查完成後再試。"}
 	var began: bool=board_updates.rollback() if method=="rollbackBoardProgram" else board_updates.install()
 	return {"ok":true} if began else {"ok":false,"error":"目前沒有可套用的航海錄更新，請稍後再試。"}
+
+func _board_install_allowed(generation: int) -> bool:
+	if generation != board_update_generation or is_instance_valid(game) or not str(bridge.call("web_game_active")).is_empty():
+		return false
+	var session: Variant = JSON.parse_string(bridge.call("session_request", "getNativeState", "{}"))
+	return session is Dictionary and not str(session.get("secret", "")).is_empty()
+
+func _update_board_program(generation: int) -> void:
+	await board_updates.refresh_for_install()
+	if _board_install_allowed(generation) and board_updates.state().status == "update":
+		board_updates.install()
+	board_program_checking = false
+	_board_state_changed()
+
+func _update_board_opfa(generation: int) -> void:
+	await opfa_installer.refresh_for_install()
+	if _board_install_allowed(generation) and opfa_installer.status in ["missing", "paused", "error"]:
+		opfa_installer.install()
+	board_opfa_checking = false
+	_board_state_changed()
 
 func _board_state_changed() -> void:
 	if bridge!=null:bridge.call("launcher_games_changed")

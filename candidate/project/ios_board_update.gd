@@ -108,8 +108,8 @@ func state() -> Dictionary:
 		"reusedBytes": _reused if _installing else int(_disk.get("reusedBytes", 0)),
 		"downloadedBytes": _received + _reused, "totalBytes": _total}
 
-func check_remote() -> void:
-	if not _ready_to_update or _checking or _installing or Time.get_ticks_msec() < _next_check_ms:
+func check_remote(force: bool = false) -> void:
+	if not _ready_to_update or _checking or _installing or (not force and Time.get_ticks_msec() < _next_check_ms):
 		return
 	_checking = true
 	_next_check_ms = Time.get_ticks_msec() + 60000
@@ -120,9 +120,18 @@ func check_remote() -> void:
 		result = _read_local_qa_manifest()
 	if _valid_manifest(result):
 		_remote = result
+		_message = ""
 	else:
 		_remote = {}
+		_message = "無法確認航海錄程式版本，請重試。"
 	changed.emit()
+
+func refresh_for_install() -> void:
+	if _checking:
+		while _checking:
+			await changed
+	elif not _offers_update():
+		await check_remote(true)
 
 func _can_check_qa() -> bool:
 	return _ready_to_update and not _checking and not _installing and not _blocked_until_restart and int(_disk.highWater) == 0 and _disk.pending == BUNDLED
