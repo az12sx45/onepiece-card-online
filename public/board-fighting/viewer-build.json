@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "build": "c06fe7adeb7324aa17edf638a627bf76dcb150456eee22364dbceb1a2ccaeff0",
+  "build": "4c3a52fad2ad161fc24a43e9893f0a7fb31cec7cd0a5b3db67ba6f8709083fd7",
   "inputs": [
     "index.html",
     "installed-content.json",
@@ -12,6 +12,12 @@
     "ikemen-match.mjs",
     "ikemen-web-match.mjs",
     "ikemen-touch.mjs",
+    "stage-panorama.mjs",
+    "dojo-controls.mjs",
+    "dojo-catalog.json",
+    "dojo-check.lua",
+    "dojo-runtime.lua",
+    "dojo-deck.webp",
     "combat-links.mjs",
     "roster-art.mjs",
     "historic-roster.json",
@@ -35,5 +41,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "dc139bebf7bfa0634a5f155100dd9515697089769922376647359b97c591ba9e"
+  "bundleSha256": "a442782f601020b48f3ce1324906a698e692e56947089097c0ec5bf55d98f132"
 }

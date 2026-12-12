@@ -58,6 +58,7 @@ const stageNames = {
   "whikey-peaks": "威士忌山峰"
 };
 import selection from './opfa-select/roster.json';
+import {dojoModes,lessonsFor,movesFor,gestureLabel,shortcut} from './dojo-controls.mjs';
 
 export function sourceSelection(catalog, fighters) {
   const labels = new Map(fighters.map(f => [f.id, f]));
@@ -92,12 +93,23 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
   const pages = panel.querySelector('.practice-pages');
   const confirm = panel.querySelector('.picker-confirm');
   const book = panel.querySelector('.picker-book');
+  const back=document.createElement('button');
+  back.type='button';book.before(back);
+  const setup=document.getElementById('dojo-settings').content.firstElementChild.cloneNode(true);
+  panel.prepend(setup);
+  const modes=document.getElementById('dojo-modes');
+  const modeField=setup.querySelector('[name="mode"]');
+  const courseField=setup.querySelector('[name="course"]');
+  const dummyField=setup.querySelector('[name="dummy"]');
+  const guardField=setup.querySelector('[name="guard"]');
+  modeField.replaceChildren(...Object.entries(dojoModes).map(([id,label])=>new Option(label,id)));
+  modeField.value='training';
   const stageField = document.createElement('select');
   stageField.className='practice-stage';
   stageField.setAttribute('aria-label','練習場地');
   stageField.add(new Option('場地・角色主場',''));
   for (const stage of stages) stageField.add(new Option(stageNames[stage.id] || stage.id,stage.id));
-  confirm.before(stageField);
+  setup.querySelector('.stage-setting').append(stageField);
   const guide = document.getElementById('practice-guide');
   const guidePages = guide.querySelector('.guide-pages');
   const guideText = guide.querySelector('.guide-scroll');
@@ -111,11 +123,29 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
       generation++;
       events.abort();
       signal.removeEventListener('abort',abort);
-      panel.hidden=true; guide.hidden=true; stageField.remove();
+      panel.hidden=true; modes.hidden=true; guide.hidden=true; setup.remove();back.remove();
       if (pair) resolve(pair); else reject(signal.reason || new Error('已離開選角'));
     }
     function abort() { finish(null); }
     signal.addEventListener('abort',abort,{once:true});
+    let previousCourseKey;
+    function settings() {
+      const mode=modeField.value, id=fighters[selected[0]].id;
+      const isCourse=mode==='tutorials'||mode==='trials';
+      const key=mode+id;
+      const lessons=isCourse?lessonsFor(id,mode):[];
+      if(key!==previousCourseKey){
+        previousCourseKey=key;
+        courseField.replaceChildren(...lessons.map((s,i)=>new Option(s.title,String(i))));
+        if(isCourse && !lessons.length)courseField.add(new Option('此版本未附原作課程',''));
+      }
+      courseField.parentElement.hidden=!isCourse;
+      dummyField.parentElement.hidden=mode!=='training';
+      guardField.parentElement.hidden=mode!=='training';
+      confirm.disabled=isCourse && !lessons.length;
+      return {mode,lesson:isCourse?lessons[Number(courseField.value)]:undefined,
+        dummymode:dummyField.value,guardmode:guardField.value};
+    }
     function draw() {
       const index=selected[side], current=fighters[index], other=fighters[selected[1-side]];
       const page=Math.floor(index/8);
@@ -127,7 +157,9 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
       panel.querySelector('.picker-rival img').src=image(other.id,'art');
       panel.querySelector('.picker-rival strong').textContent=other.name;
       panel.querySelector('.picker-rival small').textContent=side ? '出戰・已選定' : '陪練・待選';
-      confirm.textContent=side ? '開始練習' : '選定出戰角色';
+      confirm.textContent=side ? '開始'+dojoModes[modeField.value] : '選定出戰角色';
+      back.textContent=side ? '重選出戰' : '返回模式';
+      settings();
       grid.replaceChildren();
       for (let i=page*8;i<Math.min(page*8+8,fighters.length);i++) {
         const f=fighters[i], button=document.createElement('button');
@@ -149,12 +181,17 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
     async function openGuide(){
       const id=++generation, fighter=fighters[selected[side]];
       guide.querySelector('h2').textContent=fighter.name+'・原作招式表';
-      guide.querySelector('#guide-input-keys').textContent='前、後依面向對手判定。U／I／O 對應 A／B／C，手機可切換 XYZ。';
+      guide.querySelector('#guide-input-keys').textContent='按住「技能」，滑到顯示招式的按鈕，再放開。滑到空處放開可取消。鍵盤用 P 搭配 U／I／O。';
       guide.hidden=false;guidePage=0;lines=['正在讀取角色招式表…'];drawGuide();
       try {
         const result=await readMoveList(fighter.id);
         if(id!==generation)return;
-        lines=originalMoveLines(result);
+        const moves=movesFor(fighter.id);
+        const quick=['KeyU','KeyI','KeyO'].map((key,i)=>{
+          const action=shortcut(moves,key,[],[],1);
+          return action?'技能 → '+['普攻','重擊','招式'][i]+'　'+action.name:null;
+        }).filter(Boolean);
+        lines=[...quick,...moves.map(([slot,name])=>name+'　'+gestureLabel(slot)),'原作指令',...originalMoveLines(result)];
         if(!lines.length)lines=['原角色未附文字招式表。'];
       } catch { if(id!==generation)return;lines=['未能讀取招式表，請返回後再試。']; }
       drawGuide();
@@ -164,12 +201,21 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
     book.addEventListener('click',openGuide,opts);
     grid.addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(b){selected[side]=Number(b.dataset.index);draw();}},opts);
     pages.addEventListener('click',e=>{const b=e.target.closest('[data-delta]');if(b){selected[side]=(Math.floor(selected[side]/8)+Number(b.dataset.delta))*8;draw();}},opts);
-    confirm.addEventListener('click',()=>{if(!side){side=1;draw();}else finish([...selected.map(i=>fighters[i].id),stageField.value]);},opts);
+    modeField.addEventListener('change',draw,opts);
+    back.addEventListener('click',()=>{if(side){side=0;draw();}else{panel.hidden=true;modes.hidden=false;modes.querySelector('button').focus();}},opts);
+    confirm.addEventListener('click',()=>{if(!side){side=1;draw();}else finish([...selected.map(i=>fighters[i].id),stageField.value,settings()]);},opts);
     panel.addEventListener('keydown',e=>{
       if(!guide.hidden)return;
       const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
       if(delta){e.preventDefault();selected[side]=Math.min(fighters.length-1,Math.max(0,selected[side]+delta));draw();grid.querySelector('[aria-pressed="true"]').focus();}
     },opts);
-    panel.dataset.portraitPair='';panel.hidden=false;draw();confirm.focus();
+    modes.addEventListener('click',e=>{
+      const pick=e.target.closest('[data-mode]');
+      if(!pick)return;
+      modeField.value=pick.dataset.mode;
+      modes.hidden=true;panel.hidden=false;draw();confirm.focus();
+    },opts);
+    panel.dataset.portraitPair='';panel.hidden=true;modes.hidden=false;
+    modes.querySelector('button').focus();
   });
 }

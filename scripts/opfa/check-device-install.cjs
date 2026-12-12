@@ -28,8 +28,9 @@ async function run() {
     role:'host',mode:'versusCpu',roomCode:null,
     p1:{playerId:'cpu-3',name:'競技 CPU 3',controller:'cpu',character:'opfa-chopper'},
     p2:{playerId:'1',name:'船長',controller:'human',character:'opfa-kalifa'}};
-  const expected = mode==='practice' ? ['opfa-kaku','opfa-donkrieg'] : [request.p1.character,request.p2.character];
-  if (mode==='practice') {
+  const practice=['practice','training','tutorials','trials'].includes(mode);
+  const expected = practice ? ['opfa-kaku','opfa-donkrieg'] : [request.p1.character,request.p2.character];
+  if (practice) {
     request.eventId='practice:offline'; request.matchId='practice:offline:1';
     request.p1={playerId:'1',name:'船長',controller:'human'};
     request.p2={playerId:'cpu-3',name:'競技 CPU 3',controller:'cpu'};
@@ -56,8 +57,11 @@ async function run() {
       report.blockedNetworkRequests = [];
       report.offline = false;
     }
-    const ctx = await browser.newContext({offline:!local,serviceWorkers:'block',viewport:{width:852,height:393},
-      hasTouch:true,isMobile:true});
+    const desktop=process.env.OPFA_TEST_DESKTOP==='1';
+    const viewport=desktop?{width:1366,height:768}:{width:852,height:393};
+    const activate=el=>desktop?el.click():el.tap();
+    report.viewport=viewport;
+    const ctx = await browser.newContext({offline:!local,serviceWorkers:'block',viewport,hasTouch:!desktop,isMobile:!desktop});
     await ctx.route('**/*',async route => {
       const r = route.request();
       if (local) {
@@ -93,6 +97,7 @@ async function run() {
     page.on('pageerror',e => pageErrors.push(e.message));
     report.consoleTail = [];
     page.on('console',m=>{
+      if (/QA ORIGINAL (CHORD|ATTACK)|QA STATE/.test(m.text())) (report.actions ||= []).push(m.text().slice(0,160));
       report.consoleTail.push(m.text().slice(0,240));
       if (report.consoleTail.length > 24) report.consoleTail.shift();
     });
@@ -136,31 +141,67 @@ async function run() {
         assert.ok(report.signedCatalogView.width > 0);
       }
     }
-    await page.locator('#begin').tap();
-    if (mode==='practice') {
+    await activate(page.locator('#begin'));
+    if (practice) {
+      const modeMenu = page.locator('#dojo-modes');
+      await modeMenu.waitFor();
+      const screen = name => page.screenshot({path:path.join(path.dirname(out),engine+'-'+mode+'-'+name+'.png')});
+      await screen('modes');
+      await activate(modeMenu.locator('[data-mode="'+(mode==='practice'?'spar':mode)+'"]'));
       const pages = page.locator('.practice-pages'), cards = page.locator('[data-fighter-id]');
       await cards.first().waitFor();
+      async function pageNumber(){return Number((await pages.locator('output').textContent()).split('/')[0])-1;}
+      async function goTo(goal){
+        for(let step=0;step<8;step++){
+          const current=await pageNumber();
+          if(current===goal)return;
+          const delta=Math.sign(goal-current);
+          await activate(pages.locator('[data-delta="'+delta+'"]'));
+          await page.waitForFunction(n=>Number(document.querySelector('.practice-pages output').textContent.split('/')[0])===n,current+delta+1);
+        }
+        assert.equal(await pageNumber(),goal);
+      }
       const ids=[];
-      for(let i=0;i<8;i++) {
+      if(mode!=='practice') {
+        // The full 61-portrait traversal is covered by spar. A course check
+        // goes straight to its actual page using the installed provider order.
+        const kit=require('../../public/board-fighting/installed-content.json');
+        const url=origin+'/board-fighting/installed/'+assets.manifest.contentId+'/'+kit.files.roster[0];
+        const response=await assets.respond(new Request(url));
+        ids.push(...(await response.json()).fighters.filter(f=>!f.variantOf).map(f=>f.id));
+      } else for(let i=0;i<8;i++) {
         ids.push(...await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.fighterId)));
         await cards.locator('img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
-        if(i<7) await pages.locator('[data-delta="1"]').tap();
+        if(i<7) await goTo(i+1);
       }
       assert.equal(new Set(ids).size,61);
       assert.ok(ids.every(id=>id.startsWith('opfa-')));
       report.selectorFighters=ids.length;
       for(const id of expected) {
         const goal=Math.floor(ids.indexOf(id)/8);
-        const current=Number((await pages.locator('output').textContent()).split('/')[0])-1;
-        for(let i=0;i<Math.abs(current-goal);i++)
-          await pages.locator(goal<current?'[data-delta="-1"]':'[data-delta="1"]').tap();
-        await page.locator('[data-fighter-id="'+id+'"]').tap();
+        await goTo(goal);
+        await activate(page.locator('[data-fighter-id="'+id+'"]'));
         await page.locator('.picker-hero img').evaluate(img=>img.decode());
-        await page.locator('.picker-confirm').tap();
+        if (id===expected[0]) {
+          await screen('picker');
+          if(process.env.OPFA_QA_STAGE)await page.locator('.practice-stage').selectOption(process.env.OPFA_QA_STAGE);
+          if (mode==='tutorials'||mode==='trials') report.course = await page.locator('[name=course] option:checked').textContent();
+        }
+        await activate(page.locator('.picker-confirm'));
+        if(id===expected[0])await page.locator('#practice-picker[data-step="1"]').waitFor();
       }
     }
-    await page.waitForFunction(()=>document.body.dataset.fightingPhase==='fight',null,{timeout:180000});
+    await page.waitForFunction(()=>document.body.dataset.fightingPhase==='fight'||document.body.dataset.fightingPhase==='error',null,{timeout:360000});
+    assert.equal(await page.locator('body').getAttribute('data-fighting-phase'),'fight');
     const button = page.locator('[data-control-side=p1] [data-opfa-input=a]');
+    if (['training','tutorials','trials'].includes(mode)) {
+      await require('./check-dojo-input.cjs')({page,engine,mode,out,events,report,assert});
+      assert.equal(pageErrors.length,0,pageErrors.join('\n'));
+      assert.deepEqual(report.blockedNetworkRequests,[]);
+      assert.ok(report.rangeReads>0);
+      report.ok=true;
+      return;
+    }
     if (engine === 'webkit') await button.tap(); else await page.keyboard.press('u');
     // The original round timer counts game frames. A software renderer can take
     // longer than wall-clock match time even while the fighters are advancing.
@@ -171,7 +212,7 @@ async function run() {
     assert.ok(result,'engine produced a result');
     assert.deepEqual([result.data.p1Character,result.data.p2Character],expected);
     assert.ok([0,1,2].includes(result.data.winnerSide));
-    await page.locator('#return').tap();
+    await activate(page.locator('#return'));
     for(let n=0;n<30 && !events.some(e=>e.type==='closed');n++) await page.waitForTimeout(100);
     assert.deepEqual(events.map(e=>e.type),['ready','match-started','match-result','closed']);
     assert.equal(failures.length,0,failures.join('\n'));

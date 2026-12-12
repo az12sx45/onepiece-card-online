@@ -2956,3 +2956,8 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 - `scripts/opfa/build-local-viewer.cjs` 從已驗證的素材包產生手機本地入口。選角背景與程式使用同一個裝置網址，真人連線保留 PeerJS。`scripts/opfa/check-loopback-server.cjs` 提供 WebKit 回歸測試的本機 HTTP 服務。
 
 `scripts/opfa/check-device-install.cjs` 的 `OPFA_TEST_SIGNED_CATALOG_B=1` 使用簽署測試包所含的頁面標記與新增圖片路徑，驗證更新後的入口已可選角與對戰。
+
+
+## 2026-12-13　佛克西格鬥道場與橫向畫面
+
+`public/board-fighting/installed-picker.mjs` 接模式、角色、陪練及課目選擇。`dojo-controls.mjs` 對應觸控出招、課目提示與必殺技量表；`dojo-runtime.lua` 和 `dojo-check.lua` 在實際 Ikemen 回合讀取訓練狀態。`stage-panorama.mjs` 在該場 WebGL2 畫布擴展繪圖投影並同步裁切血條，結束後清除事件和繪圖掛鉤。`dojo-deck.webp` 是選單甲板插畫。
