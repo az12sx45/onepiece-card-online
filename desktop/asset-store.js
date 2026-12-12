@@ -676,6 +676,7 @@ class AssetStore extends EventEmitter {
     this.gameStates = new Map();
     this.activeInstall = null;
     this.activeRemoval = null;
+    this.additionalCacheAssets = [];
     this.verifiedBlobs = new Map();
     this.invalidBlobs = new Map();
     this.integrityRecords = new Map();
@@ -1884,7 +1885,7 @@ class AssetStore extends EventEmitter {
     }
   }
 
-  async ensureManifestBlobs(gameId, manifest, signal, assetBlobBaseUrl, downloadState) {
+  async ensureManifestBlobs(gameId, manifest, signal, assetBlobBaseUrl, downloadState, immutableSource) {
     throwIfAborted(signal);
     const unique = new Map();
     for (const asset of manifest.assets) if (!unique.has(asset.sha256)) unique.set(asset.sha256, asset);
@@ -1921,7 +1922,7 @@ class AssetStore extends EventEmitter {
     };
     if (missing.length || gameId !== 'marineford') {
       this.emitProgress(gameId, { ...runtime, ...downloadState, status: 'downloading', currentFile: '準備下載…' }, true);
-      await this.downloadQueue(gameId, missing, DOWNLOAD_MAX_SLOTS, runtime, signal, assetBlobBaseUrl);
+      await this.downloadQueue(gameId, missing, DOWNLOAD_MAX_SLOTS, runtime, signal, assetBlobBaseUrl, immutableSource);
     }
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
@@ -1941,7 +1942,7 @@ class AssetStore extends EventEmitter {
     return runtime;
   }
 
-  async downloadQueue(gameId, assets, concurrency, runtime, signal, assetBlobBaseUrl = '') {
+  async downloadQueue(gameId, assets, concurrency, runtime, signal, assetBlobBaseUrl = '', immutableSource) {
     const slots = Math.max(1, Math.min(DOWNLOAD_MAX_SLOTS, Math.floor(Number(concurrency) || 1)));
     const queue = assets.map((asset) => ({
       asset,
@@ -1972,7 +1973,7 @@ class AssetStore extends EventEmitter {
                 lastReported = received;
                 runtime.downloadedBytes += delta;
                 this.emitProgress(gameId, { ...runtime, currentFile: path.posix.basename(entry.asset.path) });
-              }, { assetBlobBaseUrl });
+              }, { assetBlobBaseUrl, immutableSource });
               runtime.completedFiles += 1;
               this.emitProgress(gameId, { ...runtime, currentFile: path.posix.basename(entry.asset.path) }, true);
             } catch (error) {
@@ -1995,9 +1996,9 @@ class AssetStore extends EventEmitter {
     }
   }
 
-  async downloadBlob(asset, signal, onProgress, { assetBlobBaseUrl = '' } = {}) {
+  async downloadBlob(asset, signal, onProgress, { assetBlobBaseUrl = '', immutableSource } = {}) {
     const approvedAssetBlobBaseUrl = validateAssetBlobBaseUrl(assetBlobBaseUrl, this.catalogValidationOptions);
-    const sources = approvedAssetBlobBaseUrl
+    const sources = immutableSource ? [{ url: immutableSource(asset.sha256), immutable: true }] : approvedAssetBlobBaseUrl
       ? [
           { url: encodeAssetBlobUrl(approvedAssetBlobBaseUrl, asset.sha256), immutable: true },
           { url: encodeAssetUrl(this.origin, asset.path), immutable: false }
@@ -2204,7 +2205,7 @@ class AssetStore extends EventEmitter {
     for (const receipt of this.receipts.values()) {
       for (const asset of receipt.manifest.assets) keepBlobHashes.add(asset.sha256);
     }
-    for (const asset of this.marinefordMedia?.manifest.assets || []) {
+    for (const asset of [...this.additionalCacheAssets, ...(this.marinefordMedia?.manifest.assets || [])]) {
       keepBlobHashes.add(asset.sha256);
       protectedPartialSizes.set(asset.sha256, asset.size);
     }

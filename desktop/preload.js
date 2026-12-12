@@ -46,6 +46,8 @@ contextBridge.exposeInMainWorld('onePieceDesktop', Object.freeze({
   getLauncherContentUpdateState: () => ipcRenderer.invoke('launcher:get-content-update-state'),
   checkLauncherContentUpdate: () => ipcRenderer.invoke('launcher:check-content-update'),
   applyLauncherContentUpdate: () => ipcRenderer.invoke('launcher:apply-content-update'),
+  installOpfa: () => ipcRenderer.invoke('launcher:install-opfa'),
+  pauseOpfa: () => ipcRenderer.invoke('launcher:pause-opfa'),
   installGame: (gameId) => ipcRenderer.invoke('launcher:install-game', gameId),
   retryGameIntegrity: (gameId) => ipcRenderer.invoke('launcher:retry-game-integrity', gameId),
   cancelInstall: (gameId) => ipcRenderer.invoke('launcher:cancel-install', gameId),

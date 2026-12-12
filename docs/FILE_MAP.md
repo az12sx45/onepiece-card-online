@@ -2946,3 +2946,10 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 ### OPFA 選角素材
 
 `public/board-fighting/opfa-select/` 供派對選角與共用 viewer 使用。桌面套件另保留選擇模式所引用的 `public/images/board/foxy-party/opfa-motif/title.webp`。
+
+
+## OPFA 本機安裝
+
+- `scripts/opfa/build-device-install.cjs` 以正式遊戲及角色原檔重建可簽署的素材清單與內容儲存區。
+- `scripts/opfa/device-asset-reader.cjs` 提供隔離測試用的本機 GET、HEAD 和 ZIP 範圍讀取。缺檔或毀損會回報修復。
+- `scripts/opfa/check-device-install.cjs` 支援在瀏覽器關閉外網後，以正式對戰核心、實際按鍵、自然勝負與離場訊息核對完整安裝。可指定發布端的讀取器檢查相同清單。

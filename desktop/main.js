@@ -47,6 +47,8 @@ const { HttpsProgramRuntime } = require('./program-runtime');
 const { installGameCursorPolicy } = require('./game-cursor-policy');
 const { createNativeCardRunner } = require('./native-card-runner');
 const { createFightingHost } = require('./fighting-host');
+const { OpfaInstaller } = require('./opfa-install');
+let opfaInstaller;
 
 const REMOTE_ORIGIN = 'https://onepiece-card-online.onrender.com';
 const ASSET_ORIGIN = 'https://game-assets.rihdi.tw';
@@ -896,7 +898,17 @@ async function prepareGameSession(gameId) {
         verifyAsset: gameId === 'marineford' ? verifyMarinefordRuntimeAsset : undefined,
         onFailure: queueRuntimeAssetRepair
       });
-      await targetSession.protocol.handle('https', (request) => programRuntime.handle(request));
+      await targetSession.protocol.handle('https', async request => {
+        const url = new URL(request.url);
+        if (gameId === 'board' && opfaInstaller && url.origin === REMOTE_ORIGIN) {
+          if (url.pathname.startsWith('/board-fighting/opfa-select/')) return opfaInstaller.selectionResponse(request, url);
+          if (url.pathname === '/api/board-fighting/provider' && request.method === 'GET' && !url.search) {
+            const localProvider = await opfaInstaller.providerResponse(request);
+            if (localProvider) return localProvider;
+          }
+        }
+        return programRuntime.handle(request);
+      });
       if (gameId === 'marineford') await targetSession.protocol.handle('http', (request) => programRuntime.handle(request));
       gameProgramRuntimes.set(gameId, programRuntime);
     } catch (error) {
@@ -1001,7 +1013,8 @@ async function composeState(assetSnapshot) {
       minimizeToTrayOnGameLaunch: false,
       gameDisplayMode: 'borderless'
     },
-    ...assets
+    ...assets,
+    opfa: opfaInstaller && { ...opfaInstaller.state }
   };
 }
 
@@ -1034,6 +1047,8 @@ function publicError(error, fallback = '操作失敗，請稍後再試。') {
 function registerLauncherIpc() {
   fightingHost = createFightingHost({ WebContentsView, session, ipcMain,
     getBoardWindow: () => gameWindows.get('board'),
+    getOfflinePack: version => opfaInstaller?.getPack(version),
+    onOfflineFailure: () => opfaInstaller?.reportUnavailable(),
     isBoardAuthorized: event => {
       if (!authenticated || authService?.previewMode) return false;
       try {
@@ -1219,6 +1234,12 @@ function registerLauncherIpc() {
     app.quit();
     return { ok: true, state: { ...launcherContentState } };
   }, { requiresAssets: true }));
+  ipcMain.handle('launcher:install-opfa', guarded(() => {
+    if (!authenticated || authService.previewMode) return { ok: false, error: '請先以正式帳號登入。' };
+    return opfaInstaller.start();
+  }, { localOnly: true, requiresAssets: true }));
+  ipcMain.handle('launcher:pause-opfa', guarded(() => assetStore.cancelInstall('opfa'),
+    { localOnly: true, requiresAssets: true }));
   ipcMain.handle('launcher:install-game', guarded(async (_event, gameId) => {
     if (!authenticated || authService.previewMode) return { ok: false, error: '請先以正式帳號登入。' };
     if (!ALLOWED_GAME_IDS.has(gameId)) return { ok: false, error: '此遊戲尚未開放下載。' };
@@ -1268,6 +1289,7 @@ function registerLauncherIpc() {
     await clearGameSessionStorage();
     disposeGameSessions();
     await assetStore.setCacheRoot(result.filePaths[0]);
+    opfaInstaller.check().then(() => broadcastState()).catch(() => {});
     await authService.setCacheRoot(assetStore.cacheRoot);
     return { ok: true, state: await composeState() };
   }, { requiresAssets: true }));
@@ -2258,7 +2280,9 @@ async function initializeServices() {
     mainWindow?.webContents.send('launcher:session-kicked', {});
     await broadcastState();
   });
+  opfaInstaller = new OpfaInstaller(assetStore);
   assetReadyPromise = assetStore.init().then(() => {
+    opfaInstaller.check().then(() => broadcastState()).catch(() => {});
     assetReady = true;
     broadcastState().catch(() => {});
     readyPromise.then(() => checkRemoteUpdates().catch(() => {})).catch(() => {});

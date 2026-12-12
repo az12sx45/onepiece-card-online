@@ -756,6 +756,38 @@ function renderDownloads() {
     row.append(visual, content, right);
     downloadList.appendChild(row);
   }
+  if (snapshot.opfa) {
+    const { status, bytes, error } = snapshot.opfa;
+    const row = document.createElement('article');
+    row.className = 'download-row';
+    const content = document.createElement('div');
+    content.className = 'download-copy';
+    const title = document.createElement('h3');
+    title.textContent = 'OPFA 格鬥素材';
+    const detail = document.createElement('p');
+    const transfer = snapshot.games?.opfa;
+    detail.textContent = error || ({
+      installed: '已安裝',
+      checking: '正在檢查本機檔案',
+      downloading: transfer?.downloadedBytes ? '已下載 ' + formatBytes(transfer.downloadedBytes) : '正在準備下載',
+      paused: '已暫停，可接續下載'
+    }[status] || '選角與戰鬥所需素材') + ' · ' + formatBytes(bytes);
+    content.append(title, detail);
+    const actions = document.createElement('div');
+    actions.className = 'download-actions';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'gold-button';
+    button.disabled = status === 'checking';
+    button.textContent = ({ installed: '重新檢查與修復', downloading: '暫停下載', paused: '繼續下載' })[status] || '下載素材';
+    button.addEventListener('click', async () => {
+      const result = await (status === 'downloading' ? api.pauseOpfa() : api.installOpfa());
+      if (!result.ok) detail.textContent = result.error;
+    });
+    actions.append(button);
+    row.append(content, actions);
+    downloadList.append(row);
+  }
   downloadDot.hidden = !GAMES.some((game) => ['preparing', 'downloading', 'verifying', 'update', 'error', 'repair'].includes(snapshot.games?.[game.id]?.status));
 }
 
@@ -1133,7 +1165,7 @@ document.addEventListener('click', (event) => {
 api?.onState(applyLauncherState);
 
 api?.onProgress((progress) => {
-  if (!progress?.gameId || !byId[progress.gameId]) return;
+  if (!progress?.gameId || (!byId[progress.gameId] && progress.gameId !== 'opfa')) return;
   snapshot.games = { ...snapshot.games, [progress.gameId]: { ...(snapshot.games[progress.gameId] || {}), ...progress } };
   renderRail();
   if (selectedGameId === progress.gameId) renderFeature();

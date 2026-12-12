@@ -1,6 +1,6 @@
 {
   "name": "onepiece-tabletop-desktop",
-  "version": "1.2.35",
+  "version": "1.2.36",
   "private": true,
   "description": "Windows launcher for ONE PIECE tabletop games with account login, verified game downloads and incremental updates.",
   "main": "main.js",
@@ -72,7 +72,11 @@
       "launcher.css",
       "launcher.js",
       "assets/one_piece_tabletop_launcher_icon_v1.ico",
-      "package.json"
+      "package.json",
+      "opfa-local-reader.js",
+      "opfa-install.js",
+      "opfa-content-manifest.json",
+      "opfa-origin-objects.json"
     ],
     "extraResources": [
       {

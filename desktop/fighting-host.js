@@ -104,7 +104,7 @@ function allowedResource(details, origin = OFFICIAL_ORIGIN) {
 
 function createFightingHost({ WebContentsView, session, ipcMain, getBoardWindow, isBoardAuthorized,
   origin = OFFICIAL_ORIGIN, preload = path.join(__dirname, 'fighting-viewer-preload.js'),
-  show = true } = {}) {
+  show = true, getOfflinePack, onOfflineFailure } = {}) {
   // origin is an app-owned construction option for isolated QA, never an IPC input.
   const parsedOrigin = cleanUrl(origin);
   if (!parsedOrigin || parsedOrigin.origin !== origin || !['https:', 'http:'].includes(parsedOrigin.protocol)) throw new Error('invalid fighting host origin');
@@ -169,6 +169,7 @@ function createFightingHost({ WebContentsView, session, ipcMain, getBoardWindow,
       // Only actual detach + destroyed WebContents permits the terminal receipt.
       if (slot.queue.length >= 32) slot.queue.shift();
       push(slot, 'closed', { reason });
+      if (slot.offlinePack) slot.session.protocol.unhandle(parsedOrigin.protocol.slice(0, -1));
       slot.session.webRequest.onBeforeRequest(null);
       slot.session.webRequest.onBeforeSendHeaders(null);
       slot.session.webRequest.onHeadersReceived(null);
@@ -211,13 +212,39 @@ function createFightingHost({ WebContentsView, session, ipcMain, getBoardWindow,
     }
     if (prior?.view) return { opened: false, error: 'viewer_closing' };
     if (prior) archiveTerminal(board.webContents.id, prior);
+    let offlinePack;
+    if (getOfflinePack) {
+      offlinePack = await getOfflinePack(request.providerVersion);
+      if (!offlinePack) {
+        return { opened: false, error: '請先從啟動器下載管理安裝或修復 OPFA 格鬥素材。' };
+      }
+      if ((slots.get(board.webContents.id) || null) !== (prior || null)) return { opened: false, error: 'viewer_busy' };
+    }
     const nonce = crypto.randomBytes(32).toString('hex');
     const targetSession = session.fromPartition(`onepiece-fighting-${nonce}`, { cache: false });
+    if (offlinePack) {
+      targetSession.protocol.handle(parsedOrigin.protocol.slice(0, -1), async req => {
+        const url = cleanUrl(req.url);
+        if (!url || url.hash) return new Response(null, { status: 404 });
+        if (url.origin !== origin) {
+          if (request.mode === 'online' && url.origin === 'https://0.peerjs.com' &&
+              (url.pathname === '/peerjs' || url.pathname.startsWith('/peerjs/'))) {
+            return targetSession.fetch(req, { bypassCustomProtocolHandlers: true, redirect: 'error' });
+          }
+          return new Response(null, { status: 404 });
+        }
+        if (url.search) return new Response(null, { status: 404 });
+        const response = await offlinePack.serve(req.method, url.pathname, req.headers);
+        if (response.status === 503) onOfflineFailure?.();
+        return response;
+      });
+    }
     targetSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
     targetSession.setPermissionCheckHandler(() => false);
     targetSession.setDevicePermissionHandler?.(() => false);
     targetSession.on('will-download', event => event.preventDefault());
-    targetSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => callback({ cancel: !allowedResource(details, origin) }));
+    targetSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => callback({ cancel: !allowedResource(details, origin) ||
+      (offlinePack && request.mode !== 'online' && cleanUrl(details.url)?.origin === 'wss://0.peerjs.com') }));
     targetSession.webRequest.onBeforeSendHeaders((details, callback) => {
       const headers = { ...details.requestHeaders };
       for (const name of Object.keys(headers)) if (['cookie', 'authorization', 'proxy-authorization'].includes(name.toLowerCase())) delete headers[name];
@@ -234,7 +261,7 @@ function createFightingHost({ WebContentsView, session, ipcMain, getBoardWindow,
         webviewTag: false, navigateOnDragDrop: false, spellcheck: false, devTools: false } });
     view.setBackgroundColor('#071b27');
     const slot = { input: request, request: { ...request, nonce }, view, contents: view.webContents, board, session: targetSession, ownerContents: board.webContents,
-      queue: [], seen: new Set(), errors: 0, closed: false, closing: false, listeners: [] };
+      offlinePack, queue: [], seen: new Set(), errors: 0, closed: false, closing: false, listeners: [] };
     slots.set(board.webContents.id, slot);
     viewers.set(view.webContents.id, slot);
     const listen = (target, eventName, callback) => { target.on(eventName, callback); slot.listeners.push([target, eventName, callback]); };

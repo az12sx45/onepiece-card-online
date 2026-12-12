@@ -10213,3 +10213,7 @@ WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬
 ### 2026-12-12 Windows 遊戲版本目錄時間
 
 當發布流程只更新 catalog v3 內的單款遊戲時，也要重新產生 top-level createdAt。時間須嚴格晚於前一份目錄，且不得早於目錄所引用的任何遊戲 manifest。更新器的遠端 manifest 檢查仍禁止降版，已安裝版本的更新按鈕另外依 catalog 時間判斷。本次只修意外沿用的目錄時間，所有遊戲 manifest 與安裝指標保留原版。用前兩份 Board 正式 manifest 模擬安裝收據，原 AssetStore 的 refreshRemoteCatalog 與已驗證快取讀回均由「等待線上版本確認」改為「已有新版本可下載」。
+
+## 2026-12-12 OPFA Windows 本機供應候選
+
+下載管理新增獨立 OPFA 格鬥素材。桌面已驗簽程式套件釘住完整清單，素材沿固定 SHA URL 和現有可續傳 CAS 安裝；格鬥 partition 優先只供應已安裝且驗過的資源。未安裝請回下載管理，沒有格鬥素材網路回退。本機讀取測試核過全 1,447 物件及 ZIP Range。尚未發布，正式 immutable 讀回及 Electron 全鏈驗收另計。
