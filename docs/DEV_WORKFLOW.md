@@ -10213,3 +10213,12 @@ WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬
 ### 2026-12-12 Windows 遊戲版本目錄時間
 
 當發布流程只更新 catalog v3 內的單款遊戲時，也要重新產生 top-level createdAt。時間須嚴格晚於前一份目錄，且不得早於目錄所引用的任何遊戲 manifest。更新器的遠端 manifest 檢查仍禁止降版，已安裝版本的更新按鈕另外依 catalog 時間判斷。本次只修意外沿用的目錄時間，所有遊戲 manifest 與安裝指標保留原版。用前兩份 Board 正式 manifest 模擬安裝收據，原 AssetStore 的 refreshRemoteCatalog 與已驗證快取讀回均由「等待線上版本確認」改為「已有新版本可下載」。
+
+
+## 2026-12-12　OPFA 完整本機素材安裝
+
+執行 `node scripts/opfa/build-device-install.cjs OPFA_ROOT RUNTIME VENDOR_FILES STORE`，用已驗證的原檔產出可供啟動器簽入的清單。唯一物件串流驗長度與 SHA-256 後寫入 STORE/blobs/sha256/前兩碼/雜湊。完整清單最後寫入 STORE/manifests，可重跑並重用已核驗物件。下載管理須在完整核驗後才標示可玩，對戰僅讀已安裝物件。派對房間、回報勝負和真人連線沿用原有網路。
+
+本批已核對原作 61 人，1,457 個資源路徑對應 1,447 個獨立物件，共 2,603,242,853 bytes。資料包包含原作兩個執行器、角色、場地、聲音、介面與圖像。測試包採 Windows 瀏覽器實際引擎及已發 iOS 文件啟動腳本，模擬原生接收端。喬巴對卡莉法在關閉外網的 WebKit 測試中，自磁碟讀取 84 次，回報開打、結果及離場。此為安裝目錄與供應合約的測試。已裝 iOS v072 的格鬥視窗使用臨時資料區，未提供本機素材讀取介面。
+
+另以 `node --test tests/board-opfa-device-assets.test.cjs` 驗證本機檔案損壞、遺失與 ZIP 範圍讀取。版本切換時，原遊戲資料與正在使用的安裝版本由啟動器保留。

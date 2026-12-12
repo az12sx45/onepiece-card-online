@@ -20,6 +20,12 @@ async function checkFile(file, expectedHash, expectedBytes) {
   } finally {await handle.close();}
 }
 
+function installedViewerHtml(html) {
+  const directive = "script-src 'self' https://onepiece-card-online.onrender.com/board-fighting/";
+  if (html.split(directive).length !== 2) throw Error('installed_viewer_csp_mismatch');
+  return html.replace(directive, directive.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
+}
+
 async function openInstalledProvider({installationRoot, runtimeFiles, featureRoot, publicReceipt, fetchObject}) {
   const storage = publicReceipt ? await openPublishedInstallation(publicReceipt, fetchObject) : null;
   const root = storage ? null : await fsp.realpath(installationRoot);
@@ -61,11 +67,9 @@ async function openInstalledProvider({installationRoot, runtimeFiles, featureRoo
     installedContent:{indexSha256:kit.files.index[1],rosterSha256:kit.rosterSha256,modes:['versusCpu','cpuVsCpu','online','local']}};
   const mountPath='/board-fighting/installed/'+kit.contentId;
   const html = await fsp.readFile(path.join(featureRoot,'index.html'),'utf8');
-  const directive = "script-src 'self' https://onepiece-card-online.onrender.com/board-fighting/";
-  if (html.split(directive).length !== 2) throw Error('installed_viewer_csp_mismatch');
   // Only an explicitly registered source-content provider serves this document.
   // The hosted legacy viewer and additional native CSP policies keep their own restrictions.
-  const installedHtml = html.replace(directive, directive.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
+  const installedHtml = installedViewerHtml(html);
   function registerProviderRoutes(app) {
     app.get('/board-fighting/index.html',(_req,res)=>res.set('Cache-Control','no-store').type('html').send(installedHtml));
     app.get(['/api/board-fighting/provider','/board-fighting/installed-provider.json'],(_req,res)=>res.set({'Cache-Control':'no-store','Access-Control-Allow-Origin':'*'}).json(info));
@@ -153,4 +157,4 @@ function configureInstalledProvider(previous, env = process.env) {
   return {resolveProvider:async () => { await ready; return getProviderSnapshot(); },
     getProviderSnapshot,registerProviderRoutes};
 }
-module.exports={openInstalledProvider,configureInstalledProvider};
+module.exports={openInstalledProvider,configureInstalledProvider,installedViewerHtml};
