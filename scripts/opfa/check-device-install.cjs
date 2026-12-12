@@ -41,9 +41,18 @@ async function run() {
   const start = Date.now();
   let pulse, local;
   try {
-    if (process.env.OPFA_TEST_LOOPBACK === '1') {
-      local = await require('./check-loopback-server.cjs').openTestServer(assets,report);
-      report.transport = 'real loopback HTTP, WebKit bridge test double';
+    const nativeOrigin = process.env.OPFA_TEST_GODOT_ORIGIN;
+    if (nativeOrigin || process.env.OPFA_TEST_LOOPBACK === '1') {
+      if (nativeOrigin) {
+        const url = new URL(nativeOrigin);
+        if (url.origin !== nativeOrigin || url.hostname !== '127.0.0.1' || url.protocol !== 'http:' || !url.port)
+          throw new Error('Expected a bound loopback test origin');
+        local = {origin:nativeOrigin,path:'/board-fighting/index.html'};
+      } else {
+        local = await require('./check-loopback-server.cjs').openTestServer(assets,report);
+      }
+      report.transport = nativeOrigin ? 'iOS candidate Godot loopback HTTP and document-start script in Windows browser' :
+        'real loopback HTTP, WebKit bridge test double';
       report.blockedNetworkRequests = [];
       report.offline = false;
     }
@@ -71,6 +80,16 @@ async function run() {
       }
     });
     const page = await ctx.newPage();
+    if (nativeOrigin) page.on('response',async response=>{
+      try {
+        if (new URL(response.url()).origin !== nativeOrigin) return;
+        report.requests++;
+        if (response.status() === 206) report.rangeReads++;
+        if (!response.ok()) failures.push(response.status()+' '+response.url());
+        if (response.request().method() !== 'HEAD')
+          report.localBytes += Number((await response.allHeaders())['content-length'] || 0);
+      } catch (e) { failures.push(e.message); }
+    });
     page.on('pageerror',e => pageErrors.push(e.message));
     report.consoleTail = [];
     page.on('console',m=>{
@@ -90,7 +109,11 @@ async function run() {
       assert.equal(event.matchId,request.matchId);
       events.push({type:event.type,data:event.data,ms:Date.now()-start});
     });
-    if (local) {
+    if (nativeOrigin) {
+      if (bootstrap.split('__PO_FIGHTING_ORIGIN__').length!==2) throw new Error('Expected local-capable iOS document-start script');
+      const script = bootstrap.replace('__PO_FIGHTING_ORIGIN__',JSON.stringify(nativeOrigin));
+      await page.addInitScript({content:'window.webkit={messageHandlers:{poFighting:{postMessage:s=>window.recordNative(s)}}};\n'+script});
+    } else if (local) {
       await page.addInitScript(({request,origin,path})=>{
         if (window.top === window && location.origin===origin && location.pathname===path)
           window.POFightingHost={protocol:1,request,postMessage:m=>window.recordNative(JSON.stringify(m))};
@@ -146,7 +169,7 @@ async function run() {
     assert.ok(report.rangeReads>0);
     if (local) assert.deepEqual(report.blockedNetworkRequests,[]);
     report.ok=true;
-  } finally { clearInterval(pulse); await browser.close(); await local?.close(); }
+  } finally { clearInterval(pulse); await browser.close(); await local?.close?.(); }
 }
 run().catch(e=>{ report.ok=false;report.error=e.message;process.exitCode=1; })
   .finally(async()=>{await fs.writeFile(path.resolve(out),JSON.stringify(report,null,2));console.log(JSON.stringify(report));});

@@ -10228,3 +10228,5 @@ WebKit 和 Chromium 在相同分配限制下分別推進 1502 與 1510 個模擬
 原選角背景 CSS 指向正式網站。新版宿主可用 `node scripts/opfa/build-local-viewer.cjs STORE MANIFEST_SHA OUTPUT_HTML` 產生與該素材包配套的入口。它會核對原頁雜湊與背景清單，將背景改讀同一個裝置目錄，並從內容安全策略移除正式網站的素材來源。腳本、人物和場地的位元組保持原樣。
 
 以 `OPFA_TEST_LOOPBACK=1` 跑 `check-device-install.cjs` 時，瀏覽器只能連繫該場的本機 HTTP 服務。Windows WebKit 使用真 WASM 引擎、測試用原生訊息接收端，已驗喬巴對卡莉法開打、實際按鍵、勝負與離場，84 次本機讀取、31 次分段讀取、外部請求零次。手機原生下載與 WKWebView 掛載由啟動器另驗，既有 v072 不包含該宿主功能。
+
+若有啟動器候選的 Godot 本機服務，可改設 `OPFA_TEST_GODOT_ORIGIN=http://127.0.0.1:實際連接埠` 並提供候選的 `po_fighting_bootstrap.h`。WebKit 會用實際服務與文件初始化腳本測量。候選服務回應了 162 次，含 71 個範圍讀取。61 位原作選角均可解碼；卡古對克里克回報開打、勝負與關閉，對外請求零次。測試替代了原生訊息接收端，並讀隔離的已安裝素材庫。
