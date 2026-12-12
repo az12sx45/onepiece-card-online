@@ -780,6 +780,33 @@ function renderDownloads() {
     row.append(visual, content, right);
     downloadList.appendChild(row);
   }
+  if (snapshot.opfa && typeof api.installOpfa === 'function') {
+    const state = snapshot.opfa;
+    const row = document.createElement('article');
+    row.className = 'download-row';
+    const content = document.createElement('div');
+    content.className = 'download-copy';
+    const title = document.createElement('h3');
+    title.textContent = 'OPFA 格鬥素材';
+    const detail = document.createElement('p');
+    const labels = { checking: '正在檢查本機素材', installed: '已完成安裝', downloading: '下載中', paused: '已暫停，可接續下載' };
+    detail.textContent = state.error || (labels[state.status] || '尚未安裝') + ' · ' + formatBytes(state.verifiedBytes) + ' / ' + formatBytes(state.totalBytes);
+    content.append(title,detail);
+    const actions = document.createElement('div');
+    actions.className = 'download-actions';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'gold-button';
+    button.disabled = state.status === 'checking';
+    button.textContent = ({ installed: '重新檢查', downloading: '暫停下載', paused: '接續下載' })[state.status] || '下載／修復素材';
+    button.addEventListener('click',async () => {
+      const result = await (state.status === 'downloading' ? api.pauseOpfa() : api.installOpfa());
+      if (!result.ok) detail.textContent = result.error || '目前無法執行。';
+    });
+    actions.append(button);
+    row.append(content, actions);
+    downloadList.append(row);
+  }
   downloadDot.hidden = !GAMES.some((game) => ['preparing', 'downloading', 'verifying', 'update', 'error', 'repair'].includes(snapshot.games?.[game.id]?.status));
 }
 

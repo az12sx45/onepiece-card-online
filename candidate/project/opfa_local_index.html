@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'self'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>海賊格鬥祭</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{--viewport-width:100vw;--viewport-height:100dvh;--viewport-left:0px;--viewport-top:0px;--skill-size:clamp(44px,11.5vmin,72px);--stick-size:clamp(120px,32vmin,176px);--safe-width:calc(var(--viewport-width) - env(safe-area-inset-left) - env(safe-area-inset-right));--safe-height:calc(var(--viewport-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom));--arena-height:min(calc(var(--safe-width)*9/16),var(--safe-height));--arena-bottom-gap:calc(env(safe-area-inset-bottom) + (var(--safe-height) - var(--arena-height))*.5);--meter-clearance:calc(var(--arena-bottom-gap) + max(36px,calc(var(--arena-height)*.09)))}
+    html,body{margin:0;overflow:hidden;background:#07040c;color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;overscroll-behavior:none}
+    html{width:100%;height:100%}
+    body{position:fixed;left:var(--viewport-left);top:var(--viewport-top);width:var(--viewport-width);height:var(--viewport-height);display:flex;align-items:center;justify-content:center;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    /* Game surfaces never open iOS callouts; room/chat editors remain editable. */
+    body,body *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    body :read-write,input,textarea,select{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
+    body{background:#0b111b}#screen{position:relative;z-index:1}
+    /* Keep the complete original 640x360 arena, with controls over its corners. */
+    #screen{display:block;image-rendering:pixelated;aspect-ratio:16/9;width:min(calc(var(--viewport-width) - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((var(--viewport-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))!important;height:auto!important;max-width:100%;max-height:100%}
+    #status{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:radial-gradient(ellipse at center,#153e55,#07040c 75%);text-align:center;padding:24px}
+    #status[hidden]{display:none}h1{color:#f7d477;font-size:clamp(24px,5vw,42px);margin:0}#status p{max-width:680px;line-height:1.6}
+    button{font:inherit;color:#fff;background:#75431c;border:2px solid #d9ac57;border-radius:12px;min-height:44px;padding:8px 18px;touch-action:none;-webkit-tap-highlight-color:transparent}
+    #return{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:30;min-width:72px;font-size:12px;padding:7px 10px;background:#101b2ac9;box-shadow:0 2px 8px #0007}
+    #identity{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:22;max-width:calc(100% - 112px);font-size:13px;color:#ffe1a0;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body[data-fighting-phase="fight"] #identity{display:none}
+    body[data-fighting-phase="fight"] #return{top:max(60px,calc(env(safe-area-inset-top) + 44px));min-width:44px;max-width:64px;padding:6px;font-size:11px;opacity:.75}
+    /* Keep both original bottom meter strips unobstructed at every arena scale. */
+    #touch{position:absolute;inset:0;pointer-events:none;z-index:15;--edge-right:max(12px,env(safe-area-inset-right));--edge-bottom:var(--meter-clearance)}
+    #touch[hidden],body[data-fighting-phase="error"] #touch{display:none}
+    .player-controls{position:absolute;inset:0;pointer-events:none}
+    .joystick{position:absolute;width:var(--stick-size);height:var(--stick-size);left:max(18px,env(safe-area-inset-left));bottom:calc(var(--meter-clearance) + 8px);pointer-events:auto;touch-action:none;border-radius:50%;border:1px solid #f0cd844a;background:radial-gradient(circle,#10273755 0 38%,#0a172a18 39% 58%,#d4ad5638 59% 61%,#0a172a22 62%);box-shadow:inset 0 0 20px #0003;user-select:none;-webkit-user-select:none}
+    .joystick:before,.joystick:after{content:"";position:absolute;inset:46% 11%;border-radius:50%;background:#e9cb7926;pointer-events:none}.joystick:after{inset:11% 46%}
+    .joystick-thumb{position:absolute;left:29%;top:29%;width:42%;height:42%;border:2px solid #d6b46d99;border-radius:50%;background:radial-gradient(circle at 35% 25%,#8dbac1aa,#18394bd9 65%);box-shadow:0 3px 12px #0008;pointer-events:none;will-change:transform}
+    .joystick.pressed{border-color:#e6c5789c}.joystick.pressed .joystick-thumb{border-color:#f8d98e;background:radial-gradient(circle at 35% 25%,#a9d5dbaa,#23536eea 65%)}
+    .attacks{position:absolute;right:var(--edge-right);bottom:var(--edge-bottom);width:calc(var(--skill-size)*4);height:calc(var(--skill-size)*4);pointer-events:none}
+    .touch-button{position:absolute;width:var(--skill-size);height:var(--skill-size);min-width:44px;min-height:44px;border-radius:50%;pointer-events:auto;padding:0;font-size:clamp(11px,2.8vmin,17px);font-weight:700;background:radial-gradient(circle at 32% 25%,#285363d9,#0c1c2cd9 70%);border-color:#dfbb73c9;box-shadow:0 3px 10px #0008,inset 0 1px 4px #fff2;user-select:none;-webkit-user-select:none;text-shadow:0 1px 2px #000}
+    .touch-button.pressed{background:radial-gradient(circle at 32% 25%,#ba9651eb,#614421ee 75%);border-color:#ffe2a2;box-shadow:0 1px 5px #0008,inset 0 0 12px #ffc75c55}
+    /* Five actions follow the right thumb's arc around the larger light attack. */
+    .attacks .light{width:calc(var(--skill-size)*1.3);height:calc(var(--skill-size)*1.3);right:calc(var(--skill-size)*.1);bottom:calc(var(--skill-size)*.1);font-size:clamp(14px,3.5vmin,22px);background:radial-gradient(circle at 32% 25%,#44747be8,#143448e8 70%);border-width:3px}
+    .attacks .heavy{right:calc(var(--skill-size)*2.95);bottom:calc(var(--skill-size)*.25)}
+    .attacks .throw{right:calc(var(--skill-size)*2.744);bottom:calc(var(--skill-size)*1.283)}
+    .attacks .special{right:calc(var(--skill-size)*2.159);bottom:calc(var(--skill-size)*2.159)}
+    .attacks .ultimate{right:calc(var(--skill-size)*1.283);bottom:calc(var(--skill-size)*2.744);border-color:#eac782;background:radial-gradient(circle at 32% 25%,#79572ddd,#291b1cdd 70%)}
+    .attacks .super{right:calc(var(--skill-size)*.25);bottom:calc(var(--skill-size)*2.95);border-color:#e5bc76;background:radial-gradient(circle at 32% 25%,#813d38dd,#29151cdd 70%)}
+    #touch-confirm{left:calc(50% - 44px);bottom:max(8px,env(safe-area-inset-bottom));width:88px;height:44px;border-radius:14px;font-size:14px}
+    body[data-fighting-phase="fight"] #touch-confirm{display:none}body[data-fighting-phase="result"] .player-controls{display:none}
+    .local-touch{--skill-size:44px;--stick-size:clamp(88px,calc(var(--arena-height) - 190px),112px)}.local-touch .player-controls{width:50%}.local-touch [data-control-side="p2"]{left:50%}
+    .local-touch .joystick{left:max(12px,env(safe-area-inset-left));bottom:calc(var(--meter-clearance) + 104px)}.local-touch [data-control-side="p2"] .joystick{left:auto;right:max(12px,env(safe-area-inset-right))}
+    .local-touch .attacks{left:max(12px,env(safe-area-inset-left));right:auto;bottom:var(--meter-clearance);width:144px;height:96px}.local-touch [data-control-side="p2"] .attacks{left:auto;right:max(12px,env(safe-area-inset-right))}
+    .local-touch .attacks .touch-button{width:44px;height:44px;min-width:44px;right:auto;bottom:auto;font-size:11px;border-width:2px}
+    .local-touch .attacks .touch-button:nth-child(3n+1){left:0}.local-touch .attacks .touch-button:nth-child(3n+2){left:48px}.local-touch .attacks .touch-button:nth-child(3n){left:96px}
+    .local-touch .attacks .touch-button:nth-child(-n+3){top:0}.local-touch .attacks .touch-button:nth-child(n+4){top:48px}
+    .local-touch[data-fighting-phase="fight"] #return{right:calc(50% - 28px);max-width:56px;top:max(48px,calc(env(safe-area-inset-top) + 44px))}
+    @media(orientation:landscape) and (max-height:340px){body[data-fighting-phase="fight"] #return{right:calc(50% - 28px);max-width:56px;top:max(44px,calc(env(safe-area-inset-top) + 40px))}}
+    @media(orientation:portrait){:root{--skill-size:44px;--stick-size:112px}.joystick{bottom:30px}.attacks{bottom:22px}#identity{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){.joystick-thumb{will-change:auto}}
+    #practice-guide-button{position:absolute;left:max(6px,env(safe-area-inset-left));top:max(60px,calc(env(safe-area-inset-top) + 44px));z-index:24;background:#142937dc;font-size:12px}
+    #practice-guide{position:absolute;inset:0;z-index:40;background:#091a27f7;color:#f7eed7;padding:clamp(8px,2vh,22px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
+    #practice-guide[hidden]{display:none}#practice-guide header{display:flex;align-items:center;justify-content:space-between}#practice-guide h2{margin:0;color:#f1cc84}#practice-guide p{margin:.4em 0;font-size:clamp(12px,2.5vmin,17px)}
+    .guide-scroll{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}.guide-scroll *{touch-action:pan-y}.guide-scroll table{border-collapse:collapse;width:100%}.guide-scroll td,.guide-scroll th{padding:.45em;text-align:left;border-bottom:1px solid #324959}.guide-scroll th{position:sticky;top:0;background:#173342;color:#f0c980}
+    #practice-picker{position:absolute;inset:0;z-index:25;display:grid;grid-template-columns:minmax(120px,32%) 1fr;grid-template-rows:1fr auto;gap:8px 14px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:#fff1d5;background:radial-gradient(ellipse at 12% 65%,#345164,#112634 55%,#091622)}
+    #practice-picker[hidden]{display:none}.picker-hero{grid-row:1/3;min-height:0;display:flex;flex-direction:column;justify-content:center;margin:0}.picker-hero h2{margin:0;font:700 clamp(20px,5vmin,38px) serif}.picker-hero img{width:100%;height:0;flex:1;object-fit:contain}.picker-title{color:#ebc27a}.picker-name{font:bold clamp(20px,6vmin,48px) serif}
+    .practice-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(66px,11vw,108px),1fr));grid-auto-rows:min-content;gap:5px;overflow:auto;touch-action:pan-y;align-content:start;margin-top:44px;padding:3px}.practice-roster *{touch-action:pan-y}.practice-roster button{display:grid;justify-items:center;padding:3px;background:#182f3c;border:1px solid #61757c;border-radius:2px;font-size:clamp(12px,2.4vmin,16px)}.practice-roster button[aria-pressed=true]{background:#455344;outline:2px solid #ffd884;outline-offset:-2px}.practice-roster img{width:100%;height:clamp(30px,10vmin,70px);object-fit:contain}.picker-commands{display:flex;align-items:center;justify-content:flex-end;gap:8px}.picker-book{background:#162f40}.picker-confirm{justify-self:end;background:#e2b86a;color:#122a38;font-weight:bold}
+
+    #practice-picker{isolation:isolate;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(72px,29%) auto;gap:5px 0;padding:8px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(110deg,#1d1027d9,#101e31a8),url("./vendor/one-piexel-848d-7cc20484d6f219cc/stages/dressrosa.png") center/cover,#101623}
+    .picker-hero,.picker-rival{position:relative;grid-row:1;min-height:0;min-width:0;overflow:hidden;display:flex;justify-content:flex-end;flex-direction:column;align-items:start;padding:8px 6%;box-sizing:border-box;background:linear-gradient(120deg,#842425bc,#c9472d5c);border-bottom:3px solid #ff9566}
+    .picker-hero{grid-column:1}.picker-rival{grid-column:2;align-items:end;background:linear-gradient(120deg,#2b78b388,#132c56d9);border-color:#79d0ff}
+    .picker-hero img,.picker-rival img{position:absolute;right:8%;top:0;width:78%;height:160%;object-fit:contain;object-position:center top;filter:drop-shadow(5px 5px 0 #10152377);z-index:0}
+    .picker-rival img{right:auto;left:8%}.picker-hero h2,.picker-rival small{position:absolute;z-index:1;top:4px;left:8px;font:italic 800 clamp(14px,2.8vmin,22px)/1.1 system-ui;color:#ffebc8;background:#131b2de8;padding:5px 8px}
+    .picker-hero .picker-title,.picker-hero .picker-name,.picker-rival strong{position:relative;z-index:1;color:white;text-shadow:2px 2px 3px #101b2d}.picker-name,.picker-rival strong{font:italic 900 clamp(20px,6vmin,50px)/1.05 system-ui}
+    #practice-picker[data-step="1"] .picker-hero{grid-column:2;background:linear-gradient(120deg,#2b78b388,#132c56d9);border-color:#79d0ff}#practice-picker[data-step="1"] .picker-rival{grid-column:1;background:linear-gradient(120deg,#842425bc,#c9472d5c);border-color:#ff9566;align-items:start}
+    .picker-vs{pointer-events:none;grid-column:1/3;grid-row:1;place-self:center;z-index:1;font:italic 1000 clamp(32px,10vmin,86px)/1 system-ui;color:#ffda80;text-shadow:4px 4px #192235}
+    .practice-roster{grid-column:1/3;grid-row:2;margin:0;grid-template-columns:repeat(auto-fill,minmax(clamp(48px,8vw,95px),1fr));gap:3px;background:#0c1424db}.practice-roster button{border-radius:0;border:0;border-bottom:2px solid #566886;padding:0;background:linear-gradient(130deg,#31435b,#131e31)}.practice-roster img{height:clamp(28px,8vmin,70px)}.practice-roster button[aria-pressed=true]{background:#863c26;border-color:#ffc357}.picker-commands{grid-column:1/3;grid-row:3}
+    #practice-picker{position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;grid-template-columns:27% 46% 27%;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0;background:#101929}
+    #practice-picker .picker-hero,#practice-picker .picker-rival{grid-row:1/3;height:auto;border:0;border-radius:0;padding:8px;justify-content:flex-end}
+    #practice-picker .picker-hero{grid-column:1;background:repeating-linear-gradient(115deg,#fff1 0 2px,transparent 2px 30px),linear-gradient(150deg,#5a2136,#b84738)}
+    #practice-picker .picker-rival{grid-column:3;align-items:end;background:linear-gradient(155deg,#244578,#29769d)}
+    #practice-picker[data-step="1"] .picker-hero{grid-column:3;background:linear-gradient(155deg,#244578,#29769d)}#practice-picker[data-step="1"] .picker-rival{grid-column:1;align-items:start;background:linear-gradient(150deg,#5a2136,#b84738)}
+    #practice-picker .picker-hero img,#practice-picker .picker-rival img{inset:10% -8% auto;width:116%;height:82%;object-position:50% 85%;object-fit:contain}
+    #practice-picker .picker-hero h2,#practice-picker .picker-rival small{top:max(7px,env(safe-area-inset-top));left:6px;background:#111827d9;color:#ffdf9d;font:italic 800 clamp(12px,2.6vmin,25px)/1.2 system-ui}
+    #practice-picker .picker-title,#practice-picker .picker-name,#practice-picker .picker-rival strong{max-width:100%;overflow-wrap:anywhere;background:#111828c7;padding:2px 6px}
+    #practice-picker .picker-name,#practice-picker .picker-rival strong{margin-bottom:max(5px,env(safe-area-inset-bottom));font:italic 900 clamp(21px,5.3vmin,56px)/1.08 system-ui}
+    #practice-picker .picker-vs{display:none}
+    .guide-radar svg{display:block;margin:auto;width:min(100%,340px);height:auto;background:#12202d}
+    .picker-stats{position:relative;z-index:2;align-self:stretch;background:#101c2af2;border-top:1px solid #54727f}
+    .picker-stats svg{width:100%;height:clamp(88px,28vmin,150px);display:block;font-family:system-ui,sans-serif}
+    #practice-picker .practice-roster{grid-column:2;grid-row:1;min-height:0;align-self:stretch;margin:0;padding:max(8px,env(safe-area-inset-top)) 5px 4px;grid-template-columns:repeat(auto-fill,minmax(clamp(43px,5.8vw,96px),1fr));background:linear-gradient(150deg,#293952,#111b2c);border-left:3px solid #ecab72;border-right:3px solid #8fc9e1}
+    #practice-picker .practice-roster button{min-height:44px;min-width:0}#practice-picker .practice-roster button span{background:#111c2d;width:100%}#practice-picker .practice-roster button[aria-pressed=true] span{background:#ffce6f;color:#182637}
+    #practice-picker .practice-roster img{height:clamp(30px,7vmin,75px)}
+    #practice-picker .picker-commands{grid-column:2;grid-row:2;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px 2px max(4px,env(safe-area-inset-bottom));background:#111b2c}
+    #practice-picker .picker-commands button{font-size:clamp(12px,2.6vmin,18px);padding:4px 8px}
+    body:has(#practice-picker:not([hidden])) #return{top:auto;bottom:max(4px,env(safe-area-inset-bottom));right:max(4px,env(safe-area-inset-right));border-radius:2px;opacity:.91}
+    #practice-picker .picker-rival strong,#practice-picker[data-step="1"] .picker-stats{margin-bottom:clamp(48px,8vmin,66px)}
+
+    /* One shared, hollow illustrated bezel leaves the arena visible through every control. */
+    .joystick,.attacks .touch-button{--control-rim:url(data:image/webp;base64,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);border:0;background:radial-gradient(circle,#0e243754 38%,#0b1f346e 80%,transparent 82%);box-shadow:none}
+    .attacks .touch-button::after,.joystick::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--control-rim) center/100% 100% no-repeat;border-radius:50%;opacity:.78}
+    .joystick::after{display:none}.joystick-thumb{background:radial-gradient(circle at 35% 25%,#8aaeb285,#19334b88);border-color:#c7dce2a8}
+    .attacks .touch-button{color:#fff5dc;text-shadow:0 1px 3px #08131e,0 0 4px #08131e}
+    .attacks .touch-button.pressed,.joystick.pressed{background:radial-gradient(circle,#ac854878,#15384c66);outline:2px solid #f1c879bb;outline-offset:-3px}
+    .touch-button.pressed::after,.joystick.pressed::before{opacity:1}
+
+#practice-picker{grid-template-rows:minmax(0,1fr) auto auto}
+#practice-picker .picker-hero,#practice-picker .picker-rival{grid-row:1/4}
+#practice-picker[data-portrait-pair] :is(.picker-hero,.picker-rival){
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:clamp(26px,7vmin,48px) minmax(0,1fr) clamp(20px,4.9vmin,35px) clamp(29px,7.3vmin,62px) clamp(88px,28vmin,150px)
+}
+#practice-picker[data-portrait-pair] :is(.picker-hero,.picker-rival) img{
+  position:static;grid-area:2/1;align-self:stretch;min-height:0;width:100%;height:100%;
+  object-fit:contain;object-position:center bottom
+}
+#practice-picker[data-portrait-pair] .picker-title{grid-area:3/1;align-self:end;justify-self:start}
+#practice-picker[data-portrait-pair] :is(.picker-name,.picker-rival strong){grid-area:4/1;align-self:center;justify-self:start;margin:0}
+#practice-picker[data-portrait-pair] .picker-stats{grid-area:5/1;margin:0}
+body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #return{left:max(4px,env(safe-area-inset-left));right:auto}
+#practice-picker .practice-roster{grid-row:1;grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:0;align-content:stretch;min-height:0;overflow:hidden}
+#practice-picker .practice-roster button{height:100%;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#practice-picker .practice-roster img{min-height:0;max-height:62%;object-fit:contain}
+#practice-picker .practice-roster img[src*="/opfa-select/opfa-"],#practice-picker .practice-roster img[src*="/sprites/opfa-"]{flex:1 1 0;height:0;max-height:calc(100% - 1.4em);width:100%}
+#practice-picker .practice-pages{grid-column:2;grid-row:2}#practice-picker .picker-commands{grid-row:3}
+.practice-pages,.guide-pages{display:flex;align-items:center;justify-content:center;gap:8px}
+.practice-pages button,.guide-pages button{min-height:40px;font-size:14px;padding:3px 9px}.practice-pages output,.guide-pages output{min-width:4em;text-align:center}
+#practice-guide:not([hidden]){display:flex;flex-direction:column;overflow:hidden}#practice-guide .guide-scroll{flex:1;min-height:0;overflow:hidden}
+#practice-guide .guide-radar{height:calc(100% - 48px)}#practice-guide .guide-radar svg{height:100%;width:100%}
+#practice-move{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 44px));left:50%;transform:translateX(-50%);pointer-events:none;z-index:23;padding:4px 14px;border-radius:4px;background:#091a27dc;color:#ffe6a7;font-weight:700;max-width:55%;text-align:center}
+#practice-guide .command-grid{table-layout:fixed;margin:4px 0;font-size:clamp(11px,2.8vmin,18px)}
+#practice-guide .command-grid th:first-child{width:13%}
+#practice-guide .command-grid td,#practice-guide .command-grid th{padding:clamp(3px,1vmin,8px) 5px;line-height:1.15}
+#practice-guide td,#practice-guide th{padding:3px 8px}#practice-guide p{margin:3px 0}
+.practice-roster [hidden],.guide-scroll [hidden]{display:none!important}
+#touch-move-hint{position:absolute;z-index:26;bottom:18%;left:50%;transform:translateX(-50%);max-width:68%;padding:.45em .85em;background:#101a2ae8;border-radius:.5em;color:#ffe4a9;text-align:center;font-size:clamp(12px,2.8vh,17px);pointer-events:none}
+    .opfa-controls .attacks [hidden]{display:none!important}
+    .opfa-controls [data-opfa-input]{line-height:1.05;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+    .opfa-controls [data-opfa-input]::before{content:attr(data-caption);font-size:clamp(9px,2.6vmin,13px);order:1}
+    .opfa-controls .attacks .ultimate{right:calc(var(--skill-size)*1.45);bottom:calc(var(--skill-size)*1.05)}
+    .local-touch .opfa-controls .attacks .ultimate{left:48px;right:auto;bottom:auto;top:48px}
+    /* Single-player and online. Coordinates are measured from the thumb's
+       resting position at the lower right; leave the bottom meter visible. */
+    body:not(.local-touch) .opfa-controls .attacks {
+      --skill: clamp(46px, 13vmin, 72px);
+      --basic: calc(var(--skill) * 1.52);
+      right: max(16px, calc(env(safe-area-inset-right) + 8px));
+      bottom: var(--edge-bottom);
+      width: calc(var(--skill) * 3.2);
+      height: calc(var(--skill) * 3.15);
+    }
+    body:not(.local-touch) .opfa-controls [data-opfa-input] {
+      width: var(--skill);
+      height: var(--skill);
+      font-size: clamp(10px, 2.6vmin, 14px);
+      color: #d7e9ed;
+      gap: 0;
+    }
+    body:not(.local-touch) .opfa-controls [data-opfa-input]::before {
+      order: -1;
+      font-size: clamp(13px, 3.4vmin, 20px);
+      color: #fff5dc;
+    }
+    body:not(.local-touch) .opfa-controls .light {
+      width: var(--basic); height: var(--basic);
+      right: 0; bottom: 0;
+    }
+    body:not(.local-touch) .opfa-controls .heavy {
+      right: calc(var(--skill) * 2.05); bottom: calc(var(--skill) * .15);
+    }
+    body:not(.local-touch) .opfa-controls .special {
+      right: calc(var(--skill) * 1.68); bottom: calc(var(--skill) * 1.55);
+    }
+    body:not(.local-touch) .opfa-controls .ultimate {
+      right: calc(var(--skill) * .27); bottom: calc(var(--skill) * 2.02);
+    }
+    .attacks [hidden]{display:none!important}
+    .direct-skills .touch-button[aria-disabled="true"]{opacity:.45;filter:saturate(.25)}
+    .direct-skills .touch-button.gesture-target{outline:2px solid #ffe39a;outline-offset:2px}
+    .player-controls.direct-skills.selecting-finisher [data-opfa-input="a"]::before{content:"必殺"}
+    .player-controls.direct-skills.selecting-finisher [data-opfa-input="b"]::before{content:"超必"}
+    body:not(.local-touch) .direct-skills .attacks{
+      --skill:clamp(45px,11.8vmin,64px);--basic:calc(var(--skill)*1.4);
+      width:calc(var(--skill)*4.25);height:calc(var(--skill)*2.85)
+    }
+    body:not(.local-touch) .direct-skills .light{right:0;bottom:0}
+    body:not(.local-touch) .direct-skills .heavy{right:calc(var(--skill)*1.58);bottom:0}
+    body:not(.local-touch) .direct-skills .special{right:calc(var(--skill)*2.77);bottom:calc(var(--skill)*.24)}
+    body:not(.local-touch) .direct-skills .throw{right:calc(var(--skill)*2.96);bottom:calc(var(--skill)*1.41)}
+    body:not(.local-touch) .direct-skills .ultimate{right:calc(var(--skill)*1.72);bottom:calc(var(--skill)*1.28)}
+    body:not(.local-touch) .direct-skills .direct-super{right:calc(var(--skill)*.48);bottom:calc(var(--skill)*1.61)}
+    .local-touch .direct-skills .attacks .ultimate{right:auto;left:48px;top:48px;bottom:auto}
+    #guide-input-keys{margin:0;padding:2px 0;color:#ffe6a7;font-size:clamp(10px,2.7vmin,15px)}
+    .practice-stage {max-width:32%;min-width:0;border:1px solid #9d8857;border-radius:5px;background:#182540;color:#f8e6be;font:inherit;padding:0 .4em}
+    #ikemen-canvas { position:fixed; inset:0; width:100%; height:100%; object-fit:contain; background:#07040c }
+    .ikemen-bank { position:absolute; left:50%; transform:translateX(-50%); bottom:max(8px,env(safe-area-inset-bottom)); pointer-events:auto; display:flex; gap:.4em }
+    .ikemen-bank[hidden] { display:none }
+    .ikemen-bank button { color:#fff; background:#13243ecc; border:1px solid #8396b4; border-radius:.5em; min-height:32px }
+    #practice-picker .picker-stats[data-source-list] { overflow:hidden; padding:.3em; white-space:pre-line; font-size:clamp(10px,2.3vmin,16px) }
+
+    #practice-picker[data-portrait-pair]{background:#16131b url("./opfa-select/select.webp") center/cover no-repeat}
+    #practice-picker[data-portrait-pair] :is(.picker-hero,.picker-rival){background:linear-gradient(0deg,#110c0ef0,transparent 68%);border:0;grid-template-rows:auto minmax(0,1fr) auto auto}
+    #practice-picker[data-portrait-pair] .picker-hero img,#practice-picker[data-portrait-pair] .picker-rival img{height:100%;width:100%;object-fit:contain}
+    #practice-picker[data-portrait-pair] .practice-roster{background:#251b19c9;border:1px solid #b79863}
+    #practice-picker[data-portrait-pair] .practice-roster button{background:#231b1be6;border:1px solid #957d59;border-radius:2px}
+    #practice-picker[data-portrait-pair] .practice-roster button[aria-pressed=true]{border:2px solid #ffda74}
+    #practice-picker[data-portrait-pair] .practice-roster img{image-rendering:pixelated}
+    #practice-picker[data-portrait-pair] .picker-stats:empty{display:none}
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="640" height="360" aria-label="海賊格鬥祭"></canvas>
+  <section id="practice-picker" hidden><figure class="picker-hero"><h2>選擇出戰角色</h2><img alt=""><small class="picker-title"></small><strong class="picker-name"></strong><div class="picker-stats"></div></figure><div class="picker-rival"><small></small><img alt=""><strong></strong></div><div class="picker-vs" aria-hidden="true">VS</div><div class="practice-roster" aria-label="格鬥角色"></div><nav class="practice-pages" aria-label="角色頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="picker-commands"><button type="button" class="picker-book">招式表</button><button type="button" class="picker-confirm">選定出戰角色</button></div></section>
+  <button type="button" hidden id="practice-guide-button">招式表</button>
+  <output hidden id="practice-move"></output>
+  <section hidden id="practice-guide" role="dialog" aria-modal="true" aria-labelledby="practice-guide-title"><header><h2 id="practice-guide-title">招式表</h2><button type="button">返回</button></header><p id="guide-input-keys">前＝朝對手，後＝離開對手。鍵盤預設 C 普攻、V 重擊、B 招式、F 投技、G 必殺、H 超必。</p><nav class="guide-pages" aria-label="招式頁"><button type="button" data-delta="-1">上一頁</button><output></output><button type="button" data-delta="1">下一頁</button></nav><div class="guide-scroll"><div class="guide-radar"></div><p>六軸依本期角色同項最低至最高繪製。輕擊首段為站立輕攻擊第一段傷害，起跳為垂直初速。</p><table><thead><tr><th>招式</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
+  <div id="identity"></div>
+  <button id="return" type="button" aria-label="返回航海錄賽程">返回航程</button>
+  <section id="status" aria-live="polite"><h1>海賊格鬥祭</h1><p id="status-text">正在準備對戰…</p><button id="begin" type="button" hidden>準備上場</button></section>
+  <output id="touch-move-hint" role="status" hidden></output>
+  <div id="touch" hidden aria-label="手機格鬥操控">
+    <div class="player-controls" data-control-side="p1">
+      <div class="ikemen-bank" hidden><button type="button" data-ikemen-bank aria-pressed="false">切換 XYZ</button><button type="button" data-ikemen-start hidden>Start</button></div>
+      <div class="joystick" data-joystick data-up="KeyW" data-down="KeyS" data-left="KeyA" data-right="KeyD" role="group" aria-label="玩家一方向搖桿"><span class="joystick-thumb" aria-hidden="true"></span></div>
+      <div class="attacks">
+        <button class="touch-button light" data-code="KeyC" aria-label="輕攻擊">普攻</button>
+        <button class="touch-button heavy" data-code="KeyV" aria-label="重攻擊">重擊</button>
+        <button class="touch-button special" data-code="KeyB" aria-label="特殊招式">招式</button>
+        <button class="touch-button throw" data-code="KeyF" aria-label="投技">投技</button>
+        <button class="touch-button ultimate" data-code="KeyG" data-super-code="KeyH" aria-label="必殺；推住方向再按為超必">必殺</button>
+        <button class="touch-button direct-super" data-code="KeyH" aria-label="超必" hidden>超必</button>
+      </div>
+    </div>
+    <button id="touch-confirm" class="touch-button" data-code="Enter">確認</button>
+  </div>
+  <script defer src="./bootstrap.bundle.js"></script>
+</body>
+</html>

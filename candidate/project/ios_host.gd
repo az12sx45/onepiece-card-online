@@ -5,6 +5,9 @@ var preferences: Dictionary = {"gameDisplayMode":"fullscreen","minimizeToTrayOnG
 var installed_version: String = "iOS"
 var native_game_id: String = ""
 var board_updates: Node
+var opfa_installer: Node
+var opfa_http: Node
+var opfa_origin := ""
 var board_revision := ""
 var board_config: Dictionary = {}
 var launcher_retry: Timer
@@ -22,6 +25,14 @@ func _ready() -> void:
 	var config: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://ios-board-program-v1.json"))
 	if config is Dictionary:board_config=config
 	board_updates.setup(board_config)
+	opfa_installer = preload("res://ios_opfa_install.gd").new()
+	add_child(opfa_installer)
+	opfa_http = preload("res://ios_opfa_loopback.gd").new()
+	add_child(opfa_http)
+	opfa_origin = opfa_http.setup(opfa_installer)
+	opfa_installer.changed.connect(_opfa_state_changed)
+	opfa_installer.setup(bridge)
+	_opfa_state_changed()
 	resized.connect(_layout)
 	launcher_retry = Timer.new()
 	launcher_retry.wait_time = 0.5
@@ -74,12 +85,22 @@ func _request(method: String,args: Dictionary) -> Dictionary:
 		if not value is Dictionary:return {"ok":false,"error":"secure storage unavailable"}
 		if method=="getNativeState":
 			installed_version=str(value.get("appVersion","iOS"))
+			value.opfa=opfa_installer.snapshot()
 			value.preferences=preferences;value.cacheRoot="iPhone App 儲存空間";value.freeBytes=null
 			var board_state: Dictionary=board_updates.state()
 			board_state.programRevision=board_revision
 			board_state.appVersion=installed_version
 			value.games={"marineford":_marineford_request("state"),"board":board_state,"card":{"status":"installed","hasInstalled":true,"removable":false,"onlineOnly":true,"installedVersion":"線上版","remoteVersion":"線上版"},"chess":{"status":"installed","hasInstalled":true,"removable":false,"onlineOnly":true,"installedVersion":"線上版","remoteVersion":"線上版"}}
 		return value
+	if method in ["installOpfa", "pauseOpfa"]:
+		var session: Variant=JSON.parse_string(bridge.call("session_request","getNativeState","{}"))
+		if not session is Dictionary or str(session.get("secret","")).is_empty():
+			return {"ok":false,"error":"請先登入。"}
+		if is_instance_valid(game):
+			return {"ok":false,"error":"請先回到啟動器。"}
+		if method=="installOpfa":
+			return {"ok":opfa_installer.install(),"error":"請等目前的素材檢查完成。"}
+		return {"ok":opfa_installer.pause()}
 	if method=="savePreferences":
 		if args.get("gameDisplayMode","fullscreen")!="fullscreen":return {"ok":false,"error":"iPhone 使用系統管理的橫向全螢幕。"}
 		return {"ok":true,"preferences":preferences}
@@ -198,3 +219,7 @@ func _layout() -> void:
 		if safe.size.x>0 and safe.size.y>0:
 			area = (inverse * Rect2(safe)).intersection(area)
 	game.position=area.position; game.size=area.size
+
+func _opfa_state_changed() -> void:
+	bridge.call("fighting_set_local_pack",opfa_origin,opfa_installer.catalog.version,opfa_installer.status=="installed")
+	_board_state_changed()

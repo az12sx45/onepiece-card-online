@@ -3,7 +3,7 @@
 // request placeholder is replaced with JSON, never with page-provided source.
 static const char *POFightingBootstrap = R"POJS((function () {
 'use strict';
-if (window !== window.top || location.origin !== 'https://onepiece-card-online.onrender.com' || location.pathname !== '/board-fighting/index.html' || location.search) return;
+if (window !== window.top || location.origin !== __PO_FIGHTING_ORIGIN__ || location.pathname !== '/board-fighting/index.html' || location.search) return;
 const request = __PO_FIGHTING_REQUEST__;
 function freeze(value) {
   if (value && typeof value === 'object') { Object.keys(value).forEach(k => freeze(value[k])); Object.freeze(value); }

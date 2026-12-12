@@ -558,7 +558,7 @@ class SocialService extends EventEmitter {
     const games = Object.fromEntries(['card', 'board', 'chess', 'marineford'].map(id => [id, { status: 'missing', hasInstalled: false, removable: false, ...(nativeState.games?.[id] || {}) }]));
     return { stateRevision: ++stateRevision, authenticated, restoringSession: false, previewMode: false,
       profile: authenticated ? auth.accountSummary() : null, preferences: auth.state.preferences,
-      cacheRoot: nativeState.cacheRoot || 'iPhone App 儲存空間', freeBytes: nativeState.freeBytes ?? null, catalogSource: 'remote', games };
+      cacheRoot: nativeState.cacheRoot || 'iPhone App 儲存空間', freeBytes: nativeState.freeBytes ?? null, catalogSource: 'remote', games, opfa: nativeState.opfa };
   }
   async function broadcast() { const state = compose(); publish('state', state); return state; }
   async function nativeStateRefresh() {
@@ -621,6 +621,12 @@ class SocialService extends EventEmitter {
   }
   for (const method of ['installGame', 'cancelInstall', 'uninstallGame', 'launchGame']) api[method] = gameId => gameAction(method, gameId);
   if (document.documentElement.dataset.host === 'ios') {
+    for (const method of ['installOpfa', 'pauseOpfa']) api[method] = async () => {
+      await ensureLoaded();
+      if (!authenticated) return { ok: false, error: '請先登入。' };
+      const result = await nativeCall(method);
+      return { ...result, state: await nativeStateRefresh() };
+    };
     api.checkBoardProgram = gameId => gameAction('checkBoardProgram', gameId);
     api.checkBoardProgramQa = (gameId, invite) => gameAction('checkBoardProgramQa', gameId, { invite });
     api.rollbackBoardProgram = gameId => gameAction('rollbackBoardProgram', gameId);

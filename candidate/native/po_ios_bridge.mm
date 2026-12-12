@@ -104,6 +104,8 @@ protected:
         ClassDB::bind_method(D_METHOD("video_volume","value"),&PoIOSBridge::video_volume);
         ClassDB::bind_method(D_METHOD("video_state"),&PoIOSBridge::video_state);
         ClassDB::bind_method(D_METHOD("download_begin","identifier","digest","destination","size"),&PoIOSBridge::download_begin);
+        ClassDB::bind_method(D_METHOD("opfa_exclude_from_backup","directory"),&PoIOSBridge::opfa_exclude_from_backup);
+        ClassDB::bind_method(D_METHOD("download_opfa_begin","identifier","digest","destination","size","engine"),&PoIOSBridge::download_opfa_begin);
         ClassDB::bind_method(D_METHOD("download_poll","identifier"),&PoIOSBridge::download_poll);
         ClassDB::bind_method(D_METHOD("download_forget","identifier"),&PoIOSBridge::download_forget);
         ClassDB::bind_method(D_METHOD("launcher_show","reload"),&PoIOSBridge::launcher_show);
@@ -115,6 +117,8 @@ protected:
         ClassDB::bind_method(D_METHOD("web_game_open","game_id"),&PoIOSBridge::web_game_open);
         ClassDB::bind_method(D_METHOD("web_game_active"),&PoIOSBridge::web_game_active);
         ClassDB::bind_method(D_METHOD("fighting_available"),&PoIOSBridge::fighting_available);
+        ClassDB::bind_method(D_METHOD("fighting_set_local_pack","origin","version","installed"),&PoIOSBridge::fighting_set_local_pack);
+        ClassDB::bind_method(D_METHOD("fighting_online_active"),&PoIOSBridge::fighting_online_active);
         ClassDB::bind_method(D_METHOD("fighting_open","request_json"),&PoIOSBridge::fighting_open);
         ClassDB::bind_method(D_METHOD("fighting_poll","binding_json"),&PoIOSBridge::fighting_poll);
         ClassDB::bind_method(D_METHOD("fighting_close","binding_json"),&PoIOSBridge::fighting_close);
@@ -144,6 +148,17 @@ public:
         });return opened;
     }
     ~PoIOSBridge() override { [downloader close]; video_remove(); ui([&]{[fighting closeReason:@"host-dispose"];fighting=nil;[marineford close];marineford=nil;[webGame close];webGame=nil;[launcher close];launcher=nil;}); }
+    void fighting_set_local_pack(const String &origin,const String &version,bool installed){
+        NSString *address=ns(origin),*provider=ns(version);
+        if(address.length&&[address rangeOfString:@"^http://127[.]0[.]0[.]1:[0-9]{1,5}\\z" options:NSRegularExpressionSearch].location==NSNotFound)return;
+        NSURL *parsed=[NSURL URLWithString:address];
+        if(installed&&(!parsed.port||parsed.port.intValue<1||parsed.port.intValue>65535||![provider hasPrefix:@"opfa-install-v1:"]||provider.length>128))return;
+        ui([&]{
+            if(!fighting)fighting=[POFightingWebGame new];
+            fighting.localOrigin=address;fighting.localVersion=provider;fighting.localInstalled=installed;
+        });
+    }
+    bool fighting_online_active(){bool value=false;ui([&]{value=fighting.active&&[fighting.request[@"mode"] isEqual:@"online"];});return value;}
     bool fighting_available(){if(@available(iOS 11.0,*))return true;return false;}
     bool fighting_active(){bool value=false;ui([&]{value=fighting.active;});return value;}
     String fighting_open(const String &request_json){
@@ -252,6 +267,23 @@ public:
     bool download_begin(const String &identifier,const String &digest,const String &destination,int64_t size){
         if(!downloader)downloader=[[PODownloader alloc] init];
         return [downloader begin:ns(identifier) digest:ns(digest) destination:ns(destination) size:size];
+    }
+    bool opfa_exclude_from_backup(const String &directory){
+        NSString *folder=[ns(directory) stringByStandardizingPath];
+        if(![folder hasPrefix:[NSHomeDirectory().stringByStandardizingPath stringByAppendingString:@"/"]]||
+           ![folder hasSuffix:@"/po-opfa-assets/v1"])return false;
+        return [[NSURL fileURLWithPath:folder isDirectory:YES] setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nullptr];
+    }
+    bool download_opfa_begin(const String &identifier,const String &digest,const String &destination,int64_t size,bool engine){
+        NSString *sha=ns(digest);
+        if(sha.length!=64||[sha rangeOfString:@"^[a-f0-9]{64}\\z" options:NSRegularExpressionSearch].location==NSNotFound)return false;
+        NSString *relative=[NSString stringWithFormat:@"/po-opfa-assets/v1/blobs/sha256/%@/%@.part",[sha substringToIndex:2],sha];
+        NSString *file=[ns(destination) stringByStandardizingPath];
+        if(![file hasSuffix:relative])return false;
+        if(!downloader)downloader=[[PODownloader alloc] init];
+        if(!engine)return [downloader begin:ns(identifier) digest:sha destination:file size:size];
+        NSString *address=[@"https://game-assets.rihdi.tw/board-fighting/ikemen/sha256/" stringByAppendingString:sha];
+        return [downloader beginURL:address identifier:ns(identifier) destination:file limit:size exact:YES];
     }
     String download_poll(const String &identifier){return json([downloader poll:ns(identifier)]?:@{@"state":@"failed"});}
     void download_forget(const String &identifier){[downloader forget:ns(identifier)];}

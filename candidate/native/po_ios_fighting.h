@@ -30,6 +30,10 @@ static const BOOL POFightingOnlineConfigured = YES;
 @property(nonatomic,strong) POFightingContainerController *containerController;
 @property(nonatomic,weak) UIViewController *ownerController;
 @property(nonatomic) BOOL active;
+@property(nonatomic,copy) NSString *localOrigin;
+@property(nonatomic,copy) NSString *localVersion;
+@property(nonatomic,copy) NSURL *documentURL;
+@property(nonatomic) BOOL localInstalled;
 - (NSDictionary *)open:(NSDictionary *)request;
 - (NSArray *)poll:(NSDictionary *)binding;
 - (NSDictionary *)close:(NSDictionary *)binding;
@@ -101,9 +105,18 @@ static const BOOL POFightingOnlineConfigured = YES;
 - (void)finish { [self closeReason:@"native-close"]; }
 - (void)inactive:(NSNotification *)notification { [self closeReason:@"app-inactive"]; }
 - (void)rotated:(NSNotification *)notification { if (_active) [self releaseInputs:@"orientationchange"]; }
+- (BOOL)matchesDocument:(NSURL *)url {
+    return url && !url.user && !url.password && !url.query && !url.fragment && [url.absoluteString isEqual:_documentURL.absoluteString];
+}
 - (NSDictionary *)open:(NSDictionary *)request {
     if (!POFightingRequest(request)) return @{@"opened":@NO,@"error":@"invalid-request"};
     if (_active) return @{@"opened":@NO,@"error":@"opening-active"};
+    NSString *version=request[@"providerVersion"];
+    BOOL usesLocal=[version hasPrefix:@"opfa-install-v1:"];
+    if(usesLocal && (!_localInstalled || !_localOrigin.length || ![version isEqual:_localVersion]))
+        return @{@"opened":@NO,@"error":@"請先從下載管理安裝或修復 OPFA 格鬥素材。"};
+    NSString *origin=usesLocal?_localOrigin:@"https://onepiece-card-online.onrender.com";
+    _documentURL=[NSURL URLWithString:[origin stringByAppendingString:@"/board-fighting/index.html"]];
     if ([request[@"mode"] isEqual:@"online"] && !POFightingOnlineConfigured) return @{@"opened":@NO,@"error":@"online-signaling-unverified"};
     if (@available(iOS 11.0,*)) {} else { return @{@"opened":@NO,@"error":@"unsupported-webkit"}; }
     UIWindow *window=nil;
@@ -130,6 +143,7 @@ static const BOOL POFightingOnlineConfigured = YES;
     configuration.allowsInlineMediaPlayback=YES;configuration.mediaTypesRequiringUserActionForPlayback=WKAudiovisualMediaTypeNone;
     configuration.applicationNameForUserAgent=@"PO_FIGHTING_IOS/1";
     NSString *bootstrap=[[NSString stringWithUTF8String:POFightingBootstrap] stringByReplacingOccurrencesOfString:@"__PO_FIGHTING_REQUEST__" withString:POFightingJSON(_request)];
+    bootstrap=[bootstrap stringByReplacingOccurrencesOfString:@"__PO_FIGHTING_ORIGIN__" withString:[NSString stringWithFormat:@"'%@'",origin]];
     [configuration.userContentController addUserScript:[[WKUserScript alloc] initWithSource:bootstrap injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
     _messageProxy=[POFightingMessageProxy new];_messageProxy.owner=self;
     [configuration.userContentController addScriptMessageHandler:_messageProxy name:@"poFighting"];
@@ -139,13 +153,23 @@ static const BOOL POFightingOnlineConfigured = YES;
     [NSLayoutConstraint activateConstraints:@[[web.topAnchor constraintEqualToAnchor:_surface.topAnchor],[web.leadingAnchor constraintEqualToAnchor:_surface.leadingAnchor],[web.trailingAnchor constraintEqualToAnchor:_surface.trailingAnchor],[web.bottomAnchor constraintEqualToAnchor:_surface.bottomAnchor]]];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(inactive:) name:UIApplicationWillResignActiveNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(rotated:) name:UIDeviceOrientationDidChangeNotification object:nil];
-    NSArray *rules=POFightingResourceRules();
+    NSMutableArray *rules=[POFightingResourceRules() mutableCopy];
+    if(usesLocal){
+        NSIndexSet *remoteRules=[rules indexesOfObjectsPassingTest:^BOOL(NSDictionary *rule, NSUInteger index, BOOL *stop) {
+            NSString *filter=rule[@"trigger"][@"url-filter"];
+            if([filter containsString:@"onrender"] || [filter containsString:@"one-piexel"])return YES;
+            return ![request[@"mode"] isEqual:@"online"] && [filter containsString:@"peerjs"];
+        }];
+        [rules removeObjectsAtIndexes:remoteRules];
+        NSString *localFilter=[NSString stringWithFormat:@"^http://127[.]0[.]0[.]1:%@/board-fighting/",_documentURL.port];
+        [rules addObject:@{@"trigger":@{@"url-filter":localFilter},@"action":@{@"type":@"ignore-previous-rules"}}];
+    }
     NSString *nonce=_request[@"nonce"];__weak POFightingWebGame *weakSelf=self;
-    [[WKContentRuleListStore defaultStore] compileContentRuleListForIdentifier:@"po-fighting-static-v1" encodedContentRuleList:POFightingJSON(rules) completionHandler:^(WKContentRuleList *list,NSError *error) {
+    [[WKContentRuleListStore defaultStore] compileContentRuleListForIdentifier:(usesLocal?@"po-fighting-local-v1":@"po-fighting-static-v1") encodedContentRuleList:POFightingJSON(rules) completionHandler:^(WKContentRuleList *list,NSError *error) {
         POFightingWebGame *owner=weakSelf;if (!owner.active || ![owner.request[@"nonce"] isEqual:nonce] || owner.web!=web) return;
         if (!list || error) { [owner fail:@"resource-policy-unavailable"];return; }
         [web.configuration.userContentController addContentRuleList:list];
-        [web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:POFightingEntry] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:30]];
+        [web loadRequest:[NSURLRequest requestWithURL:owner.documentURL cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:30]];
     }];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,30*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         POFightingWebGame *owner=weakSelf;if (owner.active && [owner.request[@"nonce"] isEqual:nonce] && ![owner.seen containsObject:@"ready"]) [owner fail:@"viewer-ready-timeout"];
@@ -167,7 +191,7 @@ static const BOOL POFightingOnlineConfigured = YES;
     [_web evaluateJavaScript:script completionHandler:nil];return @{@"updated":@YES};
 }
 - (void)receive:(WKScriptMessage *)message {
-    if (!_active || ![message.name isEqual:@"poFighting"] || message.webView!=_web || !message.frameInfo.isMainFrame || !POFightingEntryURL(message.frameInfo.request.URL) || !POFightingEntryURL(_web.URL)) return;
+    if (!_active || ![message.name isEqual:@"poFighting"] || message.webView!=_web || !message.frameInfo.isMainFrame || ![self matchesDocument:message.frameInfo.request.URL] || ![self matchesDocument:_web.URL]) return;
     NSDictionary *value=POFightingParse(message.body);
     if (!POFightingKeys(value,@[@"protocol",@"eventId",@"matchId",@"nonce",@"type",@"data"],@[@"protocol",@"eventId",@"matchId",@"nonce",@"type",@"data"]) ||
         !POFightingNumber(value[@"protocol"],1,1) || ![value[@"eventId"] isEqual:_request[@"eventId"]] ||
@@ -180,12 +204,12 @@ static const BOOL POFightingOnlineConfigured = YES;
     if (!_ledger.push(std::string(POFightingJSON(value).UTF8String))) [self fail:@"message-queue-full"];
 }
 - (void)webView:(WKWebView *)web decidePolicyForNavigationAction:(WKNavigationAction *)action decisionHandler:(void (^)(WKNavigationActionPolicy))handler {
-    BOOL allowed=web==_web && action.targetFrame.isMainFrame && POFightingEntryURL(action.request.URL);
+    BOOL allowed=web==_web && action.targetFrame.isMainFrame && [self matchesDocument:action.request.URL];
     handler(allowed?WKNavigationActionPolicyAllow:WKNavigationActionPolicyCancel);
     if (!allowed && action.targetFrame.isMainFrame) [self fail:@"navigation-blocked"];
 }
 - (void)webView:(WKWebView *)web decidePolicyForNavigationResponse:(WKNavigationResponse *)response decisionHandler:(void (^)(WKNavigationResponsePolicy))handler {
-    BOOL allowed=web==_web && response.isForMainFrame && POFightingEntryURL(response.response.URL);
+    BOOL allowed=web==_web && response.isForMainFrame && [self matchesDocument:response.response.URL];
     handler(allowed?WKNavigationResponsePolicyAllow:WKNavigationResponsePolicyCancel);
     if (!allowed) [self fail:@"navigation-response-blocked"];
 }

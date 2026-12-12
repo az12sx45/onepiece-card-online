@@ -326,6 +326,10 @@ ios.release="res://addons/po-ios/po-ios.xcframework"
     for record in launcher['files']:
         if sha(app/'launcher-web'/record['path'])!=record['sha256']:raise ValueError('Launcher bundle mismatch: '+record['path'])
     info=plistlib.loads((app/'Info.plist').read_bytes())
+    if args.fighting_host_v072:
+        ats=info.setdefault('NSAppTransportSecurity',{})
+        ats.setdefault('NSExceptionDomains',{})['127.0.0.1']={'NSExceptionAllowsInsecureHTTPLoads':True}
+        (app/'Info.plist').write_bytes(plistlib.dumps(info))
     if info['CFBundleIdentifier']!='tw.rihdi.po.native.ios': raise ValueError('Unexpected bundle identifier')
     if args.board_update_host_v070 and int(info['CFBundleVersion']) != 70:
         raise ValueError('Unexpected Board update host build number')

@@ -2,7 +2,7 @@ name: iOS fighting host72 full unsigned candidate
 on:
   workflow_dispatch:
   push:
-    branches: [candidate/board-fighting-ios-full-20261130, fix/ios-launcher-window-retry-20261208]
+    branches: [candidate/board-fighting-ios-full-20261130, fix/ios-launcher-window-retry-20261208, candidate/ios-opfa-device-cache]
     paths:
       - candidate/**
       - .github/workflows/ios-fighting-full-v072.yml
