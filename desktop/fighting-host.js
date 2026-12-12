@@ -234,6 +234,10 @@ function createFightingHost({ WebContentsView, session, ipcMain, getBoardWindow,
           return new Response(null, { status: 404 });
         }
         if (url.search) return new Response(null, { status: 404 });
+        // Only multiplayer needs live ICE credentials. All viewer assets stay on the pinned pack.
+        if (request.mode === 'online' && req.method === 'GET' && url.pathname === '/board-fighting/ice') {
+          return targetSession.fetch(req, { bypassCustomProtocolHandlers: true, redirect: 'error' });
+        }
         const response = await offlinePack.serve(req.method, url.pathname, req.headers);
         if (response.status === 503) onOfflineFailure?.();
         return response;
