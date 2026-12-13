@@ -1629,6 +1629,64 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     var _a;
     return ((_a = dojo_catalog_default.fighters[id]) == null ? void 0 : _a.moves) || [];
   }
+  function hudSideOffsets(width, height, leftInset = 0, rightInset = 0) {
+    if (!(width > 0 && height > 0)) return [0, 0];
+    const coreWidth = Math.min(width, height * 4 / 3);
+    const margin = (width - coreWidth) / 2;
+    return [leftInset, rightInset].map((inset) => Math.round(Math.max(0, margin - inset - 14) * 0.75 * 1280 / coreWidth));
+  }
+  function spreadFightHud(definition, [left, right]) {
+    if (!left && !right) return definition;
+    return definition.replace(/^\[(Lifebar|Powerbar|Face|WinIcon|WinCount)\][^\n]*\n[^[]*/gmi, (section, title) => {
+      let moved = section.replace(
+        /^(p([12])\.pos\s*=\s*)(-?\d+)(\s*,)/gmi,
+        (_, prefix, side, x, comma) => prefix + (Number(x) + (side === "1" ? -left : right)) + comma
+      );
+      if (title.toLowerCase() !== "powerbar") return moved;
+      if (moved.includes("p1.bg1.spr = 201,0") && moved.includes("p2.bg2.anim = 2045")) {
+        const l = "-2048,-2048," + (640 - left) + ",2048";
+        const r = 640 + right + ",-2048,3328,2048";
+        moved = moved.trimEnd() + "\np1.bg1.window = " + l + "\np2.bg2.window = " + r + "\np2.bg1.spr = 201,0\np2.bg1.scale = 1.4,1.4\np2.bg1.layerno = 2\np2.bg1.offset = -115,0\np2.bg1.window = " + r + "\np1.bg2.anim = 2045\np1.bg2.layerno = 0\np1.bg2.offset = 115,0\np1.bg2.window = " + l + "\n\n";
+      }
+      if (/^p1\.bg0\.offset\s*=/mi.test(moved)) {
+        return moved.replace(/^(p1\.bg0\.offset\s*=\s*)(-?\d+),/mi, (_, prefix, x) => prefix + (Number(x) + left) + ",");
+      }
+      return moved.replace(/^(p1\.bg0\.anim\s*=\s*250)\s*$/mi, "$1\np1.bg0.offset = " + left + ",0\n");
+    });
+  }
+  function commandKeys(slot, facing) {
+    const mask = Math.floor(slot / 10);
+    return [...directionKeys(slot % 10, facing), "KeyP", ...attackKeys.filter((_, i) => mask & 1 << i)];
+  }
+  function spreadCharacterHud(bytes, [left, right]) {
+    if (!left && !right) return bytes;
+    const source = new TextDecoder("windows-1252").decode(bytes);
+    const blocks = /^\[state [^\]\r\n]+\][^\n]*\n[\s\S]*?(?=^\[|(?![\s\S]))/gmi;
+    const position = /^pos\s*=\s*ifelse\(teamside\s*=\s*1,\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*(\d+)/mi;
+    const edits = [];
+    for (const block of source.matchAll(blocks)) {
+      const [body] = block;
+      if (!/^type\s*=\s*explod\b/mi.test(body) || !/^postype\s*=\s*left\b/mi.test(body) || !/^id\s*=\s*(8300|8400|8450|8470|8475|8485|8490|8491|8613|8630)\s*(?:;|$)/mi.test(body)) continue;
+      const pos = position.exec(body);
+      if (!pos || Number(pos[3]) > 32) continue;
+      const start = block.index + pos.index;
+      const value = "pos = ifelse(teamside = 1," + (Number(pos[1]) - Math.round(left / 4)) + "," + (Number(pos[2]) + Math.round(right / 4)) + ")," + pos[3];
+      edits.push({ start, end: start + pos[0].length, bytes: new TextEncoder().encode(value) });
+    }
+    if (!edits.length) return bytes;
+    const length = edits.reduce((n, e) => n + e.bytes.length - (e.end - e.start), bytes.length);
+    const out = new Uint8Array(length);
+    let from = 0, to = 0;
+    for (const edit of edits) {
+      out.set(bytes.subarray(from, edit.start), to);
+      to += edit.start - from;
+      out.set(edit.bytes, to);
+      to += edit.bytes.length;
+      from = edit.end;
+    }
+    out.set(bytes.subarray(from), to);
+    return out;
+  }
   function directionKeys(direction, facing) {
     const keys = [];
     if (direction <= 3) keys.push("KeyS");
@@ -1707,8 +1765,161 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
+  // public/board-fighting/command-deck.mjs
+  function bindCommandDeck(panel, moves, cast, signal) {
+    const trigger = panel.querySelector(".throw");
+    const deck = panel.querySelector(".opfa-command-list");
+    const grid = deck.querySelector(".command-choices");
+    const counter = deck.querySelector("output");
+    const prev = deck.querySelector('[data-page="-1"]');
+    const next = deck.querySelector('[data-page="1"]');
+    const doc = panel.ownerDocument, view = doc.defaultView;
+    const perPage = 6;
+    let page = 0, origin = null, hovered = null, pressed = null;
+    let lastPointer = 0;
+    trigger.hidden = false;
+    trigger.classList.add("move-menu-key");
+    trigger.textContent = "\u62DB\u5F0F\u76E4";
+    trigger.setAttribute("aria-label", "\u958B\u555F\u672C\u89D2\u8272\u62DB\u5F0F\u76E4");
+    trigger.setAttribute("aria-expanded", "false");
+    const listen = (node, type, fn, extra = {}) => node.addEventListener(type, fn, { ...extra, signal });
+    function highlight(button) {
+      hovered == null ? void 0 : hovered.classList.remove("move-aim");
+      hovered = button;
+      hovered == null ? void 0 : hovered.classList.add("move-aim");
+    }
+    function draw() {
+      grid.replaceChildren();
+      for (const [slot, name] of moves.slice(page * perPage, (page + 1) * perPage)) {
+        const button = doc.createElement("button");
+        button.type = "button";
+        button.dataset.slot = String(slot);
+        button.textContent = name;
+        grid.append(button);
+      }
+      const pages = Math.ceil(moves.length / perPage);
+      counter.textContent = page + 1 + " / " + pages;
+      prev.disabled = page === 0;
+      next.disabled = page + 1 === pages;
+    }
+    function open() {
+      if (!deck.hidden) return;
+      draw();
+      deck.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+    }
+    function close() {
+      origin = null;
+      pressed = null;
+      highlight(null);
+      deck.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+    function choose(button) {
+      if (!button || !grid.contains(button)) return;
+      const row = moves.find(([slot]) => slot === Number(button.dataset.slot));
+      close();
+      if (row) cast(row);
+    }
+    function under(e) {
+      var _a;
+      const target = (_a = doc.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("[data-slot]");
+      return target && grid.contains(target) ? target : null;
+    }
+    listen(trigger, "pointerdown", (e) => {
+      if (e.button !== 0 || origin) return;
+      lastPointer = Date.now();
+      e.preventDefault();
+      if (!deck.hidden) {
+        close();
+        return;
+      }
+      open();
+      origin = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try {
+        trigger.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    });
+    listen(view, "pointermove", (e) => {
+      if ((origin == null ? void 0 : origin.id) === e.pointerId) highlight(under(e));
+    });
+    listen(view, "pointerup", (e) => {
+      if ((origin == null ? void 0 : origin.id) !== e.pointerId) return;
+      const moved = Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 8;
+      origin = null;
+      highlight(null);
+      lastPointer = Date.now();
+      if (!moved) return;
+      const destination = under(e);
+      if (destination) choose(destination);
+      else close();
+    });
+    listen(trigger, "click", (e) => {
+      if (e.detail === 0 && Date.now() - lastPointer > 500) {
+        if (deck.hidden) open();
+        else close();
+      }
+    });
+    function activate(button) {
+      if (!button || button.disabled || deck.hidden) return;
+      if (button.hasAttribute("data-slot")) choose(button);
+      else if (button.hasAttribute("data-page")) {
+        page += Number(button.dataset.page);
+        draw();
+      } else close();
+    }
+    listen(deck, "pointerdown", (e) => {
+      if (e.button !== 0) return;
+      lastPointer = Date.now();
+      pressed = { id: e.pointerId, button: e.target.closest("button") };
+    });
+    listen(deck, "pointerup", (e) => {
+      var _a;
+      if ((pressed == null ? void 0 : pressed.id) !== e.pointerId) return;
+      const button = pressed.button;
+      pressed = null;
+      lastPointer = Date.now();
+      if (button && ((_a = doc.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("button")) === button) activate(button);
+    });
+    listen(deck, "click", (e) => {
+      if (e.detail === 0 && Date.now() - lastPointer > 500) activate(e.target.closest("button"));
+    });
+    listen(doc, "pointerdown", (e) => {
+      var _a, _b, _c, _d;
+      if (deck.hidden || deck.contains(e.target) || trigger.contains(e.target)) return;
+      if (!panel.contains(e.target) && ((_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, ".player-controls"))) return;
+      if (!((_d = (_c = e.target).closest) == null ? void 0 : _d.call(_c, "[data-joystick]"))) close();
+    }, { capture: true });
+    listen(view, "keydown", (e) => {
+      if (!deck.hidden && e.code === "Escape") {
+        close();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, { capture: true });
+    listen(view, "pointercancel", (e) => {
+      if ((origin == null ? void 0 : origin.id) === e.pointerId || (pressed == null ? void 0 : pressed.id) === e.pointerId) close();
+    });
+    listen(trigger, "lostpointercapture", (e) => {
+      if ((origin == null ? void 0 : origin.id) === e.pointerId) close();
+    });
+    listen(view, "blur", close);
+    listen(view, "orientationchange", close);
+    listen(view, "po-fighting-release-inputs", close);
+    listen(doc, "visibilitychange", () => {
+      if (doc.hidden) close();
+    });
+    signal.addEventListener("abort", close, { once: true });
+  }
+  var init_command_deck = __esm({
+    "public/board-fighting/command-deck.mjs"() {
+    }
+  });
+
   // public/board-fighting/ikemen-touch.mjs
   function bindIkemenTouch(panel, sendKey, signal, options = {}) {
+    var _a;
     const stick = panel.querySelector("[data-joystick]");
     const face = {
       light: ["KeyU", "U", "\u666E\u653B"],
@@ -1757,6 +1968,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
     const edgeQueues = /* @__PURE__ */ new Map();
     const emitted = /* @__PURE__ */ new Set();
+    const commandInputs = /* @__PURE__ */ new Set(["KeyA", "KeyD", "KeyW", "KeyS", "KeyU", "KeyI", "KeyO", "KeyJ", "KeyK", "KeyL", "KeyP"]);
+    let deckPulse = null;
     let frame = null;
     function emit2(key, down) {
       if (down) emitted.add(key);
@@ -1784,8 +1997,47 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       const before = counts.get(key) || 0, after = before + delta;
       if (after) counts.set(key, after);
       else counts.delete(key);
-      if (!before || !after) queue(key, after > 0);
+      if ((!before || !after) && !(deckPulse && commandInputs.has(key))) queue(key, after > 0);
     }
+    function endDeckPulse(restore) {
+      if (!deckPulse) return;
+      view.cancelAnimationFrame(deckPulse.frame);
+      for (const key of commandInputs) if (emitted.has(key)) emit2(key, false);
+      deckPulse = null;
+      if (restore) {
+        for (const key of commandInputs) if (counts.has(key)) queue(key, true);
+      }
+    }
+    function castNamed([slot]) {
+      endDeckPulse(false);
+      for (const key of commandInputs) {
+        edgeQueues.delete(key);
+        if (emitted.has(key)) emit2(key, false);
+      }
+      const p = { frame: 0 };
+      deckPulse = p;
+      function afterPolls(callback, minimumMs) {
+        const since = view.performance.now();
+        let polls = 0;
+        function tick(now) {
+          if (++polls >= 2 && now - since >= minimumMs) callback();
+          else p.frame = view.requestAnimationFrame(tick);
+        }
+        p.frame = view.requestAnimationFrame(tick);
+      }
+      afterPolls(() => {
+        const keys2 = commandKeys(slot, options.facing()), modifier = keys2.indexOf("KeyP");
+        for (const key of keys2.slice(0, modifier)) emit2(key, true);
+        afterPolls(() => {
+          for (const key of keys2.slice(modifier)) emit2(key, true);
+          afterPolls(() => {
+            for (const key of keys2.slice(modifier)) emit2(key, false);
+            afterPolls(() => endDeckPulse(true), 0);
+          }, 160);
+        }, 50);
+      }, 0);
+    }
+    if ((_a = options.moves) == null ? void 0 : _a.length) bindCommandDeck(panel, options.moves, castNamed, signal);
     function keys(contact, next) {
       for (const key of contact.keys) if (!next.includes(key)) change(key, -1);
       for (const key of next) if (!contact.keys.includes(key)) change(key, 1);
@@ -1815,8 +2067,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       } else if (p.selecting) preview(p, targetAt(e));
     }
     function targetAt(e) {
-      var _a;
-      const el = (_a = panel.ownerDocument.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("[data-opfa-input]");
+      var _a2;
+      const el = (_a2 = panel.ownerDocument.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a2.closest("[data-opfa-input]");
       if (buttons.has(el)) return el;
       if (!options.moves) return null;
       let closest = null, best = 12;
@@ -1836,7 +2088,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       return shortcut(options.moves, buttons.get(target), Array.from(held, (b) => buttons.get(b)), direction, options.facing());
     }
     function preview(p, target) {
-      var _a, _b;
+      var _a2, _b;
       if (options.moves) {
         for (const button of buttons.keys()) {
           if (!button.dataset.opfaInput) continue;
@@ -1844,7 +2096,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (mapped) button.dataset.preview = mapped.name;
           else delete button.dataset.preview;
         }
-        const name = (_a = choice(target, p.held.values(), p.direction)) == null ? void 0 : _a.name;
+        const name = (_a2 = choice(target, p.held.values(), p.direction)) == null ? void 0 : _a2.name;
         options.hint(target ? name ? "\u653E\u958B\u30FB" + name : "\u653E\u958B\u9001\u51FA\u539F\u4F5C\u6307\u4EE4" : "\u79FB\u56DE\u6309\u9375\u51FA\u62DB\uFF0C\u653E\u958B\u6B64\u8655\u53D6\u6D88");
       }
       (_b = p.hover) == null ? void 0 : _b.classList.remove("gesture-target");
@@ -1865,12 +2117,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       }, 140);
     }
     function end(id) {
-      var _a, _b;
+      var _a2, _b;
       const p = pointers.get(id);
       if (!p) return;
       if (p.modifier) p.modifier.held.delete(id);
       if (p.selecting) {
-        (_a = p.hover) == null ? void 0 : _a.classList.remove("gesture-target");
+        (_a2 = p.hover) == null ? void 0 : _a2.classList.remove("gesture-target");
         panel.classList.remove("aiming");
         for (const button of buttons.keys()) delete button.dataset.preview;
         (_b = options.hint) == null ? void 0 : _b.call(options, "");
@@ -1881,6 +2133,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       if (p.target === stick) stick.firstElementChild.style.transform = "";
     }
     function releaseAll() {
+      endDeckPulse(false);
       for (const id of [...pointers.keys()]) end(id);
       for (const pulse of pulses) {
         view.clearTimeout(pulse.timer);
@@ -1899,7 +2152,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
     for (const el of [stick, ...buttons.keys()]) {
       el.addEventListener("pointerdown", (e) => {
-        var _a;
+        var _a2;
         if (e.button !== 0 || pointers.has(e.pointerId) || el === stick && [...pointers.values()].some((p2) => p2.target === stick)) return;
         e.preventDefault();
         try {
@@ -1916,7 +2169,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             return;
           }
           p.selecting = true;
-          p.direction = [...((_a = [...pointers.values()].find((contact) => contact.target === stick)) == null ? void 0 : _a.keys) || []];
+          p.direction = [...((_a2 = [...pointers.values()].find((contact) => contact.target === stick)) == null ? void 0 : _a2.keys) || []];
           p.held = /* @__PURE__ */ new Map();
           panel.classList.add("aiming");
           preview(p, el);
@@ -1946,6 +2199,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   var init_ikemen_touch = __esm({
     "public/board-fighting/ikemen-touch.mjs"() {
       init_dojo_controls();
+      init_command_deck();
     }
   });
 
@@ -2286,7 +2540,8 @@ end
     runtime = globalThis,
     practice,
     onInputState,
-    mobileHud = false
+    mobileHud = false,
+    hudOffsets = [0, 0]
   }) {
     var _a;
     if ((request == null ? void 0 : request.protocol) !== 1 || ![webEngine, installedVersion].includes(request.providerVersion) || request.role !== "host" && !(request.mode === "online" && request.role === "guest") || !request.eventId || !request.matchId || !request.nonce) throw new Error("unsupported_match_binding");
@@ -2314,9 +2569,10 @@ end
         await fsCall(fs, "close", fd);
       }
     }
-    if (mobileHud) {
+    if (mobileHud || hudOffsets.some(Boolean)) {
       const fightDef = "data/fight.def";
-      await writeText(fightDef, mobilePowerbarLayout(await readOutput(fs, fightDef, 128e3)));
+      const original = await readOutput(fs, fightDef, 128e3);
+      await writeText(fightDef, spreadFightHud(mobileHud ? mobilePowerbarLayout(original) : original, hudOffsets));
     }
     if (onInputState || specialPractice) {
       const debugFile = "external/script/debug.lua";
@@ -8370,7 +8626,7 @@ end
       async function openGuide() {
         const id = ++generation, fighter = fighters[selected[side]];
         guide.querySelector("h2").textContent = fighter.name + "\u30FB\u539F\u4F5C\u62DB\u5F0F\u8868";
-        guide.querySelector("#guide-input-keys").textContent = "\u6309\u4F4F\u300C\u6280\u80FD\u300D\uFF0C\u6ED1\u5230\u986F\u793A\u62DB\u5F0F\u7684\u6309\u9215\uFF0C\u518D\u653E\u958B\u3002\u6ED1\u5230\u7A7A\u8655\u653E\u958B\u53EF\u53D6\u6D88\u3002\u9375\u76E4\u7528 P \u642D\u914D U\uFF0FI\uFF0FO\u3002";
+        guide.querySelector("#guide-input-keys").textContent = "\u6309\u4F4F\u300C\u6280\u80FD\u300D\u62D6\u5230\u653B\u64CA\u9375\uFF0C\u6216\u5F9E\u300C\u62DB\u5F0F\u76E4\u300D\u62D6\u5230\u62DB\u540D\u518D\u653E\u958B\u3002\u8F15\u9EDE\u62DB\u5F0F\u76E4\u53EF\u7FFB\u9801\u9EDE\u9078\u3002\u9375\u76E4\u7528 P \u642D\u914D U\uFF0FI\uFF0FO\u3002";
         guide.hidden = false;
         guidePage = 0;
         lines = ["\u6B63\u5728\u8B80\u53D6\u89D2\u8272\u62DB\u5F0F\u8868\u2026"];
@@ -8536,8 +8792,13 @@ end
   });
 
   // public/board-fighting/stage-panorama.mjs
-  function installStagePanorama(canvas, signal) {
+  function installStagePanorama(canvas, signal, hudOffsets = [0, 0]) {
     const original = canvas.getContext;
+    if (hudOffsets.some(Boolean)) {
+      const minAspect = 4 / 3 * (1 + Math.max(...hudOffsets) / 640);
+      canvas.style.maxHeight = 100 / minAspect + "vw";
+      canvas.style.marginBlock = "auto";
+    }
     let release2 = () => {
     };
     canvas.getContext = function(kind, ...args) {
@@ -8615,6 +8876,10 @@ end
     signal.addEventListener("abort", () => {
       canvas.getContext = original;
       release2();
+      if (hudOffsets.some(Boolean)) {
+        canvas.style.removeProperty("max-height");
+        canvas.style.removeProperty("margin-block");
+      }
     }, { once: true });
   }
   var init_stage_panorama = __esm({
@@ -8716,6 +8981,21 @@ end
       signal.addEventListener("abort", stop, { once: true });
       document.head.append(script);
     });
+  }
+  async function readHudMember(fs, member, size) {
+    if (!Number.isInteger(size) || size < 1 || size > 1 << 20) throw new Error("invalid_hud_source_size");
+    const fd = await fsCall(fs, "open", "/ikemen/" + member, fs.constants.O_RDONLY, 0);
+    try {
+      const bytes = new Uint8Array(size);
+      for (let at = 0; at < size; ) {
+        const read = await fsCall(fs, "read", fd, bytes, at, size - at, at);
+        if (!read) throw new Error("incomplete_hud_source");
+        at += read;
+      }
+      return bytes;
+    } finally {
+      await fsCall(fs, "close", fd);
+    }
   }
   async function writeMember(fs, member, data, signal) {
     let directory = "/ikemen";
@@ -8835,12 +9115,25 @@ end
       signal.throwIfAborted();
       const canvas = document.getElementById("screen");
       canvas.id = "ikemen-canvas";
-      installStagePanorama(canvas, signal);
+      const bounds = canvas.getBoundingClientRect();
+      const style = getComputedStyle(document.body);
+      const hudOffsets = hudSideOffsets(bounds.width, bounds.height, parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0);
+      if (hudOffsets.some(Boolean)) {
+        for (const member of paths) {
+          if (!/_(ia|constants)\.cns$/i.test(member)) continue;
+          const original = await readHudMember(window.fs, member, source.files[member].bytes);
+          const adjusted = spreadCharacterHud(original, hudOffsets);
+          if (adjusted !== original) await writeMember(window.fs, member, adjusted, signal);
+        }
+      }
+      installStagePanorama(canvas, signal, hudOffsets);
       const controls = document.getElementById("touch");
       const panel = controls.querySelector('[data-control-side="p1"]');
       const mobileHud = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
       const visible = request.mode !== "cpuVsCpu" && mobileHud;
-      controls.hidden = !visible;
+      const keyboardMenu = !mobileHud && request.mode !== "cpuVsCpu";
+      document.body.classList.toggle("opfa-keyboard", keyboardMenu);
+      controls.hidden = !visible && !keyboardMenu;
       document.body.classList.toggle("touch-mode", visible);
       const inputs2 = new AbortController();
       const facing = [1, -1];
@@ -8919,7 +9212,8 @@ end
           signal,
           practice,
           mobileHud,
-          onInputState: visible || (practice == null ? void 0 : practice.lesson) ? updateHud : void 0,
+          hudOffsets,
+          onInputState: visible || keyboardMenu || (practice == null ? void 0 : practice.lesson) ? updateHud : void 0,
           onStarted: (event) => {
             onPlaying();
             document.body.dataset.fightingPhase = "fight";
@@ -10005,7 +10299,7 @@ end
             status,
             statusText,
             fail,
-            build: "4c3a52fad2ad161fc24a43e9893f0a7fb31cec7cd0a5b3db67ba6f8709083fd7",
+            build: "844ecdd582806694427c30e27d60a41fee4e0e85fb3f274b9eea111935013e6f",
             takeControls() {
               touchControls.dispose();
               touchControls = null;
@@ -10033,7 +10327,7 @@ end
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "4c3a52fad2ad161fc24a43e9893f0a7fb31cec7cd0a5b3db67ba6f8709083fd7" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
+        if (currentManifest.viewerBuild !== "844ecdd582806694427c30e27d60a41fee4e0e85fb3f274b9eea111935013e6f" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

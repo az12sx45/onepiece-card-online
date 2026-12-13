@@ -1,6 +1,7 @@
 // Feed the original engine the same physical key transitions as a keyboard.
 // Chord recognition, facing, charge times, move conditions and cancels stay in the game.
-import { shortcut } from './dojo-controls.mjs';
+import { shortcut,commandKeys } from './dojo-controls.mjs';
+import { bindCommandDeck } from './command-deck.mjs';
 export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   const stick = panel.querySelector('[data-joystick]');
   const face = {light:['KeyU','U','普攻'], heavy:['KeyI','I','重擊'],
@@ -47,6 +48,10 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   // place both edges in the same poll and look identical to no input at all.
   const edgeQueues = new Map();
   const emitted = new Set();
+  // While a named move is being sent, the selected native chord owns these
+  // inputs. Keep recording physical touches so a held stick resumes afterwards.
+  const commandInputs=new Set(['KeyA','KeyD','KeyW','KeyS','KeyU','KeyI','KeyO','KeyJ','KeyK','KeyL','KeyP']);
+  let deckPulse=null;
   let frame = null;
   function emit(key, down) {
     if (down) emitted.add(key);
@@ -74,8 +79,47 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
     const before=counts.get(key)||0, after=before+delta;
     if (after) counts.set(key,after);
     else counts.delete(key);
-    if (!before || !after) queue(key, after > 0);
+    if ((!before || !after) && !(deckPulse && commandInputs.has(key)))queue(key, after > 0);
   }
+  function endDeckPulse(restore){
+    if(!deckPulse)return;
+    view.cancelAnimationFrame(deckPulse.frame);
+    for(const key of commandInputs)if(emitted.has(key))emit(key,false);
+    deckPulse=null;
+    if(restore)for(const key of commandInputs)if(counts.has(key))queue(key,true);
+  }
+  function castNamed([slot]){
+    endDeckPulse(false);
+    for(const key of commandInputs){
+      edgeQueues.delete(key);
+      if(emitted.has(key))emit(key,false);
+    }
+    const p={frame:0};
+    deckPulse=p;
+    // The original decoder snapshots the direction when P first becomes
+    // active. Let it poll the stick before the chord, even with a slow GPU.
+    function afterPolls(callback,minimumMs){
+      const since=view.performance.now();
+      let polls=0;
+      function tick(now){
+        if(++polls>=2 && now-since>=minimumMs)callback();
+        else p.frame=view.requestAnimationFrame(tick);
+      }
+      p.frame=view.requestAnimationFrame(tick);
+    }
+    afterPolls(()=>{
+      const keys=commandKeys(slot,options.facing()),modifier=keys.indexOf('KeyP');
+      for(const key of keys.slice(0,modifier))emit(key,true);
+      afterPolls(()=>{
+        for(const key of keys.slice(modifier))emit(key,true);
+        afterPolls(()=>{
+          for(const key of keys.slice(modifier))emit(key,false);
+          afterPolls(()=>endDeckPulse(true),0);
+        },160);
+      },50);
+    },0);
+  }
+  if(options.moves?.length)bindCommandDeck(panel,options.moves,castNamed,signal);
   function keys(contact, next) {
     for (const key of contact.keys) if (!next.includes(key)) change(key,-1);
     for (const key of next) if (!contact.keys.includes(key)) change(key,1);
@@ -159,6 +203,7 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
     if (p.target===stick) stick.firstElementChild.style.transform='';
   }
   function releaseAll() {
+    endDeckPulse(false);
     for (const id of [...pointers.keys()]) end(id);
     for (const pulse of pulses) {
       view.clearTimeout(pulse.timer);

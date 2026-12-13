@@ -239,6 +239,22 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     .opfa-dojo:not(.local-touch) .ikemen-bank {left:max(8px,env(safe-area-inset-left));top:max(60px,calc(env(safe-area-inset-top) + 44px));bottom:auto;transform:none}
     .opfa-dojo .ikemen-bank button {min-height:38px;padding:4px 7px;font-size:12px;color:#c3d9d7;background:#142a38ba;border-color:#81a4a888}
     @media(orientation:portrait){.dojo-modes nav{width:100%}#practice-picker[data-portrait-pair]{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#practice-picker[data-portrait-pair] .dojo-setup{padding:32px 0 0;flex-wrap:wrap}.dojo-setup label{min-width:40%}}
+    body:not(.local-touch) .opfa-controls .move-menu-key {right:calc(var(--skill)*3.08);bottom:calc(var(--skill)*.96);width:calc(var(--skill)*1.04);height:calc(var(--skill)*1.04);font:700 clamp(12px,2.7vmin,16px)/1 system-ui;border-color:#83d7c8;color:#dcfff6}
+    .local-touch .opfa-controls .move-menu-key {left:0;top:48px;display:block!important}
+    .opfa-command-list {position:absolute;right:var(--edge-right);bottom:var(--edge-bottom);width:clamp(200px,36vw,328px);max-width:calc(100% - 12px);z-index:8;background:#102430f2;color:#fff5dd;padding:6px;border:1px solid #7ca99e;border-radius:10px;pointer-events:auto;box-shadow:0 3px 14px #06161a99}
+    .opfa-command-list[hidden]{display:none}
+    .opfa-command-list header,.opfa-command-list nav {display:flex;align-items:center;gap:4px}
+    .opfa-command-list header {justify-content:space-between;margin:0 0 4px}
+    .opfa-command-list output {min-width:36px;text-align:center;font:600 12px/1 system-ui;font-variant-numeric:tabular-nums}
+    .opfa-command-list button {position:static;min-width:34px;min-height:34px;padding:3px 6px;border-radius:5px;font:650 clamp(12px,2.9vmin,15px)/1.15 system-ui;background:#294049;color:#fff4db;touch-action:manipulation}
+    .opfa-command-list button:disabled {opacity:.36}
+    .command-choices {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .command-choices button {min-height:clamp(38px,10.5vmin,52px);overflow-wrap:anywhere}
+    .command-choices .move-aim,.command-choices button:focus-visible {outline:2px solid #ffc969;background:#605137}
+    .local-touch [data-control-side=p1] .opfa-command-list {left:var(--edge-right);right:auto}
+    .opfa-keyboard .opfa-controls .joystick,.opfa-keyboard .opfa-controls .ikemen-bank,.opfa-keyboard .opfa-controls .attacks button:not(.move-menu-key){display:none!important}
+    body.opfa-keyboard .opfa-controls .move-menu-key {right:0;bottom:0}
+    body.opfa-dojo:not(.local-touch)[data-fighting-phase=fight] .ikemen-bank,body.opfa-dojo[data-fighting-phase=fight] #return{top:max(25vh,calc(env(safe-area-inset-top) + 50px))}
   </style>
 </head>
 <body>
@@ -271,6 +287,10 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
         <button class="touch-button ultimate" data-code="KeyG" data-super-code="KeyH" aria-label="必殺；推住方向再按為超必">必殺</button>
         <button class="touch-button direct-super" data-code="KeyH" aria-label="超必" hidden>超必</button>
       </div>
+      <section class="opfa-command-list" aria-label="角色招式盤" hidden>
+        <header><strong>招式盤</strong><nav aria-label="招式翻頁"><button type="button" data-page="-1" aria-label="上一頁">‹</button><output aria-live="polite"></output><button type="button" data-page="1" aria-label="下一頁">›</button><button type="button" aria-label="關閉招式盤">×</button></nav></header>
+        <div class="command-choices"></div>
+      </section>
     </div>
     <button id="touch-confirm" class="touch-button" data-code="Enter">確認</button>
   </div>

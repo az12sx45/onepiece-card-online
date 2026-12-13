@@ -1,8 +1,15 @@
 // Ikemen submits original stage layers and sprites to an offscreen WebGL surface,
 // followed by a full-screen presentation pass. Adjust the draw projection only;
 // the fight camera, collision coordinates and synchronized state stay in Ikemen.
-export function installStagePanorama(canvas,signal) {
+export function installStagePanorama(canvas,signal,hudOffsets=[0,0]) {
   const original=canvas.getContext;
+  // The engine loads fight.def once per bout. If a player rotates mid-bout,
+  // keep both HUD anchors inside the visible frame until the next layout load.
+  if(hudOffsets.some(Boolean)){
+    const minAspect=4/3*(1+Math.max(...hudOffsets)/640);
+    canvas.style.maxHeight=(100/minAspect)+'vw';
+    canvas.style.marginBlock='auto';
+  }
   let release=()=>{};
   canvas.getContext=function(kind,...args){
     const gl=original.call(this,kind,...args);
@@ -66,5 +73,11 @@ export function installStagePanorama(canvas,signal) {
     release=()=>{observer.disconnect();for(const [name,method] of originals)gl[name]=method;canvas.style.removeProperty('object-fit');};
     return gl;
   };
-  signal.addEventListener('abort',()=>{canvas.getContext=original;release();},{once:true});
+  signal.addEventListener('abort',()=>{
+    canvas.getContext=original;release();
+    if(hudOffsets.some(Boolean)){
+      canvas.style.removeProperty('max-height');
+      canvas.style.removeProperty('margin-block');
+    }
+  },{once:true});
 }

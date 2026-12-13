@@ -10252,3 +10252,7 @@ Windows WebKit 實測 61 個原作角色可選，卡古對克里克開打、回�
 ### 2026-12-13 Windows 1.2.38 OPFA 道場／全景發行候選
 
 將 desktop/opfa-content-manifest.json、opfa-install.js、opfa-origin-objects.json 對齊經全量驗證的新材質清單。此版仍重用原有 CAS、引擎與 61 人，本機候選讀過新三路徑；Asar 實查 Windows 1.2.38 與素材雜湊相符。加上 desktop/package.json 與 lock 的版本升號。四件兩端共用的 immutable 下載已讀回驗證，公開版號待桌面自然完賽回報。
+
+## 2026-12-13　第五顆技能鍵與戰鬥計分
+
+格鬥顯示層使用 `scripts/build-board-fighting.cjs` 建置，`scripts/opfa/build-device-install.cjs` 產生本機素材清單。驗證第五顆按鈕時，從 `scripts/opfa/check-device-install.cjs` 的 training 入口以卡古進場，拖曳後放開，核對原引擎收到的指令、狀態、第二頁和取消。WebKit 與 Chromium 的紀錄需分開留存。

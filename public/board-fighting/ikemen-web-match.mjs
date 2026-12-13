@@ -6,7 +6,7 @@ export const webEngine = 'opfa-ikemen-web:' + coreSha256.slice(0, 32);
 import kit from './installed-content.json' with {type:'json'};
 import dojoRuntime from './dojo-runtime.lua';
 import dojoCheck from './dojo-check.lua';
-import { mobilePowerbarLayout } from './dojo-controls.mjs';
+import { mobilePowerbarLayout, spreadFightHud } from './dojo-controls.mjs';
 export const installedVersion = kit.version;
 
 export function fsCall(fs, method, ...args) {
@@ -38,7 +38,7 @@ async function readOutput(fs, path, limit, allowEmpty = false) {
 // The caller closes that document on cancellation. Do not deliver a late result to a new bout.
 export async function runInstalledWebMatch({
   catalog, request, stageId, engineBytes, signal, onStarted, seconds = 99, cpuLevel = 8,
-  runtime = globalThis, practice, onInputState, mobileHud = false,
+  runtime = globalThis, practice, onInputState, mobileHud = false, hudOffsets = [0,0],
 }) {
   if (request?.protocol !== 1 || ![webEngine,installedVersion].includes(request.providerVersion) || (request.role !== 'host' && !(request.mode === 'online' && request.role === 'guest')) ||
       !request.eventId || !request.matchId || !request.nonce) throw new Error('unsupported_match_binding');
@@ -66,9 +66,10 @@ export async function runInstalledWebMatch({
       if(await fsCall(fs,'write',fd,bytes,0,bytes.length,0)!==bytes.length)throw new Error('practice_file_incomplete');
     } finally {await fsCall(fs,'close',fd);}
   }
-  if(mobileHud){
+  if(mobileHud || hudOffsets.some(Boolean)){
     const fightDef='data/fight.def';
-    await writeText(fightDef,mobilePowerbarLayout(await readOutput(fs,fightDef,128000)));
+    const original=await readOutput(fs,fightDef,128000);
+    await writeText(fightDef,spreadFightHud(mobileHud ? mobilePowerbarLayout(original) : original,hudOffsets));
   }
   if(onInputState || specialPractice) {
     const debugFile='external/script/debug.lua';

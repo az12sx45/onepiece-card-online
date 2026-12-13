@@ -2961,3 +2961,8 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 ## 2026-12-13　佛克西格鬥道場與橫向畫面
 
 `public/board-fighting/installed-picker.mjs` 接模式、角色、陪練及課目選擇。`dojo-controls.mjs` 對應觸控出招、課目提示與必殺技量表；`dojo-runtime.lua` 和 `dojo-check.lua` 在實際 Ikemen 回合讀取訓練狀態。`stage-panorama.mjs` 在該場 WebGL2 畫布擴展繪圖投影並同步裁切血條，結束後清除事件和繪圖掛鉤。`dojo-deck.webp` 是選單甲板插畫。
+
+
+## 2026-12-13　第五顆技能鍵與戰鬥計分
+
+`public/board-fighting/command-deck.mjs` 管理每位玩家的招式盤、翻頁和觸碰取消。`ikemen-touch.mjs` 將選定招式送成原作方向及按鍵，`dojo-controls.mjs` 處理角色指令與 HUD 座標。`installed-entry.mjs` 在本場記憶體內套用角色分數及防禦、爆發量表的位置。

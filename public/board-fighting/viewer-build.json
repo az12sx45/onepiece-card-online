@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "build": "4c3a52fad2ad161fc24a43e9893f0a7fb31cec7cd0a5b3db67ba6f8709083fd7",
+  "build": "844ecdd582806694427c30e27d60a41fee4e0e85fb3f274b9eea111935013e6f",
   "inputs": [
     "index.html",
     "installed-content.json",
@@ -12,6 +12,7 @@
     "ikemen-match.mjs",
     "ikemen-web-match.mjs",
     "ikemen-touch.mjs",
+    "command-deck.mjs",
     "stage-panorama.mjs",
     "dojo-controls.mjs",
     "dojo-catalog.json",
@@ -41,5 +42,5 @@
     "display.json",
     "roster.json"
   ],
-  "bundleSha256": "a442782f601020b48f3ce1324906a698e692e56947089097c0ec5bf55d98f132"
+  "bundleSha256": "3f8e05ac8fe0cdf6dac7f0c8987e2705a2983bfad2d764fc321c806880398bec"
 }

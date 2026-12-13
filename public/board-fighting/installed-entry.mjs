@@ -5,7 +5,7 @@ import { describeBout } from './ikemen-match.mjs';
 import { runInstalledWebMatch, installedVersion, fsCall } from './ikemen-web-match.mjs';
 import { openTournamentLink, watchTournament } from './installed-net.mjs';
 import { selectPracticePair, sourceSelection } from './installed-picker.mjs';
-import { movesFor,lessonGlyph } from './dojo-controls.mjs';
+import { movesFor,lessonGlyph,hudSideOffsets,spreadCharacterHud } from './dojo-controls.mjs';
 import dojoBackdrop from './dojo-deck.webp';
 import {installStagePanorama} from './stage-panorama.mjs';
 
@@ -44,6 +44,19 @@ async function loadScript(base, [name, hex], signal) {
   });
 }
 
+async function readHudMember(fs,member,size) {
+  if(!Number.isInteger(size) || size<1 || size>1<<20)throw new Error('invalid_hud_source_size');
+  const fd=await fsCall(fs,'open','/ikemen/'+member,fs.constants.O_RDONLY,0);
+  try{
+    const bytes=new Uint8Array(size);
+    for(let at=0;at<size;){
+      const read=await fsCall(fs,'read',fd,bytes,at,size-at,at);
+      if(!read)throw new Error('incomplete_hud_source');
+      at+=read;
+    }
+    return bytes;
+  }finally{await fsCall(fs,'close',fd);}
+}
 async function writeMember(fs,member,data,signal) {
   let directory = '/ikemen';
   const parts = member.split('/');
@@ -159,12 +172,25 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     signal.throwIfAborted();
     const canvas = document.getElementById('screen');
     canvas.id = 'ikemen-canvas';
-    installStagePanorama(canvas,signal);
+    const bounds=canvas.getBoundingClientRect();
+    const style=getComputedStyle(document.body);
+    const hudOffsets=hudSideOffsets(bounds.width,bounds.height,parseFloat(style.paddingLeft)||0,parseFloat(style.paddingRight)||0);
+    if(hudOffsets.some(Boolean)){
+      for(const member of paths){
+        if(!/_(ia|constants)\.cns$/i.test(member))continue;
+        const original=await readHudMember(window.fs,member,source.files[member].bytes);
+        const adjusted=spreadCharacterHud(original,hudOffsets);
+        if(adjusted!==original)await writeMember(window.fs,member,adjusted,signal);
+      }
+    }
+    installStagePanorama(canvas,signal,hudOffsets);
     const controls = document.getElementById('touch');
     const panel = controls.querySelector('[data-control-side="p1"]');
     const mobileHud=navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
     const visible = request.mode !== 'cpuVsCpu' && mobileHud;
-    controls.hidden = !visible;
+    const keyboardMenu=!mobileHud && request.mode!=='cpuVsCpu';
+    document.body.classList.toggle('opfa-keyboard',keyboardMenu);
+    controls.hidden = !visible && !keyboardMenu;
     document.body.classList.toggle('touch-mode', visible);
     const inputs = new AbortController();
     const facing=[1,-1];
@@ -211,8 +237,8 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
         });
         window.VoyageIkemenLink = link;
       }
-      const result = await runInstalledWebMatch({catalog,request,stageId,engineBytes,signal,practice,mobileHud,
-        onInputState:visible || practice?.lesson?updateHud:undefined,onStarted:event=>{
+      const result = await runInstalledWebMatch({catalog,request,stageId,engineBytes,signal,practice,mobileHud,hudOffsets,
+        onInputState:visible || keyboardMenu || practice?.lesson?updateHud:undefined,onStarted:event=>{
         onPlaying();
         document.body.dataset.fightingPhase='fight';
         post(event.type,event.data);

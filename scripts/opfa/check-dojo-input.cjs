@@ -15,6 +15,73 @@ module.exports = async function checkDojoInput({page,engine,mode,out,events,repo
   async function touch(el,type,id,pos) {
     await el.dispatchEvent(type,{pointerType:'touch',pointerId:id,isPrimary:true,bubbles:true,button:0,buttons:type==='pointerup'?0:1,clientX:pos.x,clientY:pos.y});
   }
+  const desktop=process.env.OPFA_TEST_DESKTOP==='1';
+  async function verifyDeck(){
+    const trigger=panel.locator('.move-menu-key'), deck=panel.locator('.opfa-command-list');
+    const activate=el=>desktop?el.click():el.tap();
+    await page.evaluate(()=>{
+      window.deckInputTrace=[];
+      for(const type of ['keydown','keyup','pointerdown','pointerup']){
+        window.addEventListener(type,e=>window.deckInputTrace.push([Math.round(performance.now()),type,e.code||e.target.closest?.('button')?.textContent]),true);
+      }
+    });
+    await screenshot('hud');
+    const startPos=await point(trigger);
+    if(desktop){
+      await page.mouse.move(startPos.x,startPos.y);
+      await page.mouse.down();
+    }else await touch(trigger,'pointerdown',42,startPos);
+    const slot=deck.locator('[data-slot="4"]');
+    const endPos=await point(slot);
+    const initial=(report.actions||[]).length;
+    if(desktop)await page.mouse.move(endPos.x,endPos.y,{steps:3});
+    else await touch(trigger,'pointermove',42,endPos);
+    assert.equal(await slot.evaluate(el=>el.classList.contains('move-aim')),true);
+    assert.ok(!(report.actions||[]).slice(initial).some(s=>s.includes('ORIGINAL CHORD')));
+    await screenshot('deck');
+    if(desktop)await page.mouse.up();
+    else await touch(trigger,'pointerup',42,endPos);
+    async function checkAction(index,slot,state) {
+      const deadline=Date.now()+30000;
+      do{
+        const rows=(report.actions||[]).slice(index);
+        if(rows.some(s=>s==='QA ORIGINAL CHORD '+slot) && rows.some(s=>s.includes('QA STATE '+state+' ')))return;
+        await page.waitForTimeout(160);
+      }while(Date.now()<deadline);
+      report.deckInputTrace=await page.evaluate(()=>window.deckInputTrace);
+      assert.fail('no native slot '+slot+' and state '+state);
+    }
+    await checkAction(initial,4,1300);
+    await activate(trigger);
+    const source=require('../../public/board-fighting/dojo-catalog.json').fighters['opfa-kaku'].moves;
+    const observed=[];
+    for(let i=0;i<Math.ceil(source.length/6);i++){
+      observed.push(...await deck.locator('[data-slot]').evaluateAll(els=>els.map(el=>[Number(el.dataset.slot),el.textContent])));
+      if(i+1<Math.ceil(source.length/6))await activate(deck.locator('[data-page="1"]'));
+    }
+    assert.deepEqual(observed,source);report.deck=observed;
+    const waitIdle=Date.now()+35000;
+    while(!(report.actions||[]).slice(initial+1).some(s=>s.startsWith('QA STATE 0 ')) && Date.now()<waitIdle)await page.waitForTimeout(200);
+    const second=(report.actions||[]).length;
+    if(!desktop){
+      const backwards=await point(stick,-.44);
+      await touch(stick,'pointerdown',24,backwards);
+    }
+    await activate(deck.locator('[data-slot="15"]'));
+    await checkAction(second,15,3000);
+    if(!desktop)await touch(stick,'pointerup',24,await point(stick));
+    assert.equal(await deck.isHidden(),true);
+    report.deckInputTrace=await page.evaluate(()=>window.deckInputTrace);
+  }
+  if(mode==='training'){
+    await verifyDeck();
+    if(desktop){
+      await page.locator('#return').click();
+      await page.waitForTimeout(200);
+      assert.deepEqual(events.map(e=>e.type),['ready','match-started','closed']);
+      return;
+    }
+  }
   if(mode==='tutorials') {
     await feedback.waitFor({timeout:60000});
     report.steps=[await feedback.textContent()];

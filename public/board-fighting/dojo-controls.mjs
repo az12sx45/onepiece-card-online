@@ -20,6 +20,72 @@ export function lessonsFor(id,mode) {
   return ids.map(index=>catalog.lessons[index]);
 }
 export function movesFor(id) { return catalog.fighters[id]?.moves || []; }
+// The original HUD is 1280 units wide inside a 4:3 game frame. Use only the
+// extra horizontal space and reserve room for the device's notch on either side.
+export function hudSideOffsets(width,height,leftInset=0,rightInset=0) {
+  if (!(width>0 && height>0))return [0,0];
+  const coreWidth=Math.min(width,height*4/3);
+  const margin=(width-coreWidth)/2;
+  return [leftInset,rightInset].map(inset=>Math.round(Math.max(0,margin-inset-14)*.75*1280/coreWidth));
+}
+export function spreadFightHud(definition,[left,right]) {
+  if(!left && !right)return definition;
+  return definition.replace(/^\[(Lifebar|Powerbar|Face|WinIcon|WinCount)\][^\n]*\n[^[]*/gmi,(section,title)=>{
+    let moved=section.replace(/^(p([12])\.pos\s*=\s*)(-?\d+)(\s*,)/gmi,
+      (_,prefix,side,x,comma)=>prefix+(Number(x)+(side==='1'?-left:right))+comma);
+    // The compass is attached to P1's power plate in the source fight.def.
+    if(title.toLowerCase()!=='powerbar')return moved;
+    // Both meter frames are baked into one sprite, and their shadows into
+    // one animation. Give each side its own clipped view of those two layers.
+    if(moved.includes('p1.bg1.spr = 201,0') && moved.includes('p2.bg2.anim = 2045')){
+      const l='-2048,-2048,'+(640-left)+',2048';
+      const r=(640+right)+',-2048,3328,2048';
+      moved=moved.trimEnd()+'\np1.bg1.window = '+l+'\np2.bg2.window = '+r+
+        '\np2.bg1.spr = 201,0\np2.bg1.scale = 1.4,1.4\np2.bg1.layerno = 2\np2.bg1.offset = -115,0\np2.bg1.window = '+r+
+        '\np1.bg2.anim = 2045\np1.bg2.layerno = 0\np1.bg2.offset = 115,0\np1.bg2.window = '+l+'\n\n';
+    }
+    if(/^p1\.bg0\.offset\s*=/mi.test(moved)){
+      return moved.replace(/^(p1\.bg0\.offset\s*=\s*)(-?\d+),/mi,(_,prefix,x)=>prefix+(Number(x)+left)+',');
+    }
+    return moved.replace(/^(p1\.bg0\.anim\s*=\s*250)\s*$/mi,'$1\np1.bg0.offset = '+left+',0\n');
+  });
+}
+export function commandKeys(slot,facing) {
+  const mask=Math.floor(slot/10);
+  return [...directionKeys(slot%10,facing),'KeyP',...attackKeys.filter((_,i)=>mask & (1<<i))];
+}
+// OPFA draws HI score, its digits and the guard/burst fills from each fighter's
+// CNS, in a separate 320-unit space. Move only their screen-bound visual anchors.
+export function spreadCharacterHud(bytes,[left,right]) {
+  if(!left && !right)return bytes;
+  const source=new TextDecoder('windows-1252').decode(bytes);
+  const blocks=/^\[state [^\]\r\n]+\][^\n]*\n[\s\S]*?(?=^\[|(?![\s\S]))/gmi;
+  const position=/^pos\s*=\s*ifelse\(teamside\s*=\s*1,\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*(\d+)/mi;
+  const edits=[];
+  for(const block of source.matchAll(blocks)){
+    const [body]=block;
+    if(!/^type\s*=\s*explod\b/mi.test(body) || !/^postype\s*=\s*left\b/mi.test(body) ||
+      !/^id\s*=\s*(8300|8400|8450|8470|8475|8485|8490|8491|8613|8630)\s*(?:;|$)/mi.test(body))continue;
+    const pos=position.exec(body);
+    if(!pos || Number(pos[3])>32)continue;
+    const start=block.index+pos.index;
+    const value='pos = ifelse(teamside = 1,'+(Number(pos[1])-Math.round(left/4))+','+
+      (Number(pos[2])+Math.round(right/4))+'),'+pos[3];
+    edits.push({start,end:start+pos[0].length,bytes:new TextEncoder().encode(value)});
+  }
+  if(!edits.length)return bytes;
+  // All edited expressions are ASCII. Copy all other bytes verbatim, including
+  // the original non-UTF-8 comments and controller text.
+  const length=edits.reduce((n,e)=>n+e.bytes.length-(e.end-e.start),bytes.length);
+  const out=new Uint8Array(length);
+  let from=0,to=0;
+  for(const edit of edits){
+    out.set(bytes.subarray(from,edit.start),to);to+=edit.start-from;
+    out.set(edit.bytes,to);to+=edit.bytes.length;from=edit.end;
+  }
+  out.set(bytes.subarray(from),to);
+  return out;
+}
 export function directionKeys(direction, facing) {
   const keys=[];
   if(direction<=3)keys.push('KeyS');

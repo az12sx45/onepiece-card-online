@@ -1,7 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shortcut,directionKeys,relativeDirection,movesFor,lessonsFor,lessonGlyph,mobilePowerbarLayout} from '../public/board-fighting/dojo-controls.mjs';
+import {shortcut,commandKeys,directionKeys,relativeDirection,movesFor,lessonsFor,lessonGlyph,mobilePowerbarLayout,hudSideOffsets,spreadFightHud,spreadCharacterHud} from '../public/board-fighting/dojo-controls.mjs';
 import catalog from '../public/board-fighting/dojo-catalog.json' with {type:'json'};
+
+test('the fifth button exposes each installed fighter slot using its source direction and attack mask',()=>{
+  let count=0;
+  for(const id of Object.keys(catalog.fighters)){
+    const slots=new Set();
+    for(const [slot,name] of movesFor(id)){
+      assert.ok(name && !slots.has(slot),id);
+      slots.add(slot);
+      for(const facing of [-1,1]){
+        const keys=commandKeys(slot,facing);
+        assert.equal(keys.filter(key=>key==='KeyP').length,1,id);
+        const attacks=['KeyU','KeyI','KeyO'].reduce((mask,key,i)=>mask+(keys.includes(key)?2**i:0),0);
+        assert.equal(10*attacks+relativeDirection(keys,facing),slot,id);
+      }
+    }
+    count+=slots.size;
+  }
+  assert.equal(count,720);
+});
+test('split HUD uses each safe margin separately and keeps the timer and compass centred',()=>{
+  assert.deepEqual(hudSideOffsets(640,480),[0,0]);
+  assert.deepEqual(hudSideOffsets(390,844),[0,0]);
+  const [left,right]=hudSideOffsets(852,393,48,12);
+  assert.ok(left>0 && right>left);
+  const sample='[Lifebar]\np1.pos = 10,5\np2.pos = 70,5\n[Time]\npos = 640,30\n[Powerbar]\np1.pos = 15,-575\np1.bg0.anim = 250\np1.bg0.offset = 0,475\np2.pos = 130,-575\n';
+  const moved=spreadFightHud(sample,[left,right]);
+  assert.ok(moved.includes('p1.pos = '+(10-left)+',5'));
+  assert.ok(moved.includes('p2.pos = '+(70+right)+',5'));
+  assert.ok(moved.includes('p1.bg0.offset = '+left+',475'));
+  assert.ok(moved.includes('[Time]\npos = 640,30'));
+  assert.equal(spreadFightHud(sample,[0,0]),sample);
+});
+test('the score and gauge visuals move together, preserving attack positions and source bytes',()=>{
+  const score='[State 8600, Ones]\r\ntype = Explod\r\nID = 8630\r\npostype = left\r\npos = ifelse(teamside = 1,84,284),6\r\n';
+  const guard=score.replace('8630','8400').replace('284),6','284),24');
+  const attack=score.replace('postype = left','postype = p1');
+  const header=Buffer.from([59,233,13,10]);
+  const source=Buffer.concat([header,Buffer.from(score+guard+attack)]);
+  const expected=Buffer.concat([header,Buffer.from(score.replace('84,284','64,294')+guard.replace('84,284','64,294')+attack)]);
+  assert.deepEqual(Buffer.from(spreadCharacterHud(source,[80,40])),expected);
+  assert.equal(spreadCharacterHud(source,[0,0]),source);
+});
 
 test('neutral drag targets send an existing character command, including its exact attack mask',()=>{
   assert.equal(Object.keys(catalog.fighters).length,61);
