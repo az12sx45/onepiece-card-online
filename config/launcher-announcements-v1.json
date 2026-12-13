@@ -6,7 +6,7 @@
       "id": "board-20261213-opfa-command-deck-hud",
       "status": "published",
       "publishedAt": "2026-12-13T06:55:29.326Z",
-      "scope": "board",
+      "scope": "launcher",
       "category": "update",
       "version": "Windows 1.2.39／iOS OPFA 素材更新 2",
       "title": "新世界航海錄｜第五顆招式鍵與雙側戰鬥資訊",
@@ -19,10 +19,6 @@
       "requiredRelease": {
         "kind": "launcher",
         "version": "1.2.39"
-      },
-      "cta": {
-        "kind": "game",
-        "gameId": "board"
       }
     },
     {
