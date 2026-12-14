@@ -2412,7 +2412,16 @@ end
     const directory = "save/voyage-" + crypto.randomUUID();
     const resultFile = directory + "/result.txt";
     const bout = describeBout(catalog, request, { stageId, resultFile, seconds, cpuLevel });
-    const go = new runtime.Go();
+    class MatchGo extends runtime.Go {
+      _makeFuncWrapper(id) {
+        const invoke = super._makeFuncWrapper(id);
+        const match = this;
+        return function(...args) {
+          if (!match.exited) return invoke.apply(this, args);
+        };
+      }
+    }
+    const go = new MatchGo();
     const module = await WebAssembly.instantiate(engineBytes, go.importObject);
     signal.throwIfAborted();
     const fs = runtime.fs;
@@ -10161,7 +10170,7 @@ end
             status,
             statusText,
             fail,
-            build: "5d864c22407662cef3d5604d7ba359e7efc32667338c193d07cd997d2b84625a",
+            build: "c82da7b5a420738975eb1b907378f691ae448764f3dab544e930d67e5ad49e7b",
             takeControls() {
               touchControls.dispose();
               touchControls = null;
@@ -10189,7 +10198,7 @@ end
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "5d864c22407662cef3d5604d7ba359e7efc32667338c193d07cd997d2b84625a" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
+        if (currentManifest.viewerBuild !== "c82da7b5a420738975eb1b907378f691ae448764f3dab544e930d67e5ad49e7b" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

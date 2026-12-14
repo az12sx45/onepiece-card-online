@@ -50,7 +50,18 @@ export async function runInstalledWebMatch({
   const directory = 'save/voyage-' + crypto.randomUUID();
   const resultFile = directory + '/result.txt';
   const bout = describeBout(catalog, request, { stageId, resultFile, seconds, cpuLevel });
-  const go = new runtime.Go();
+  class MatchGo extends runtime.Go {
+    _makeFuncWrapper(id) {
+      const invoke = super._makeFuncWrapper(id);
+      const match = this;
+      // A keyup or animation callback can arrive between the final result and window close.
+      // Callbacks belong to the Go instance which registered them.
+      return function (...args) {
+        if (!match.exited) return invoke.apply(this, args);
+      };
+    }
+  }
+  const go = new MatchGo();
   const module = await WebAssembly.instantiate(engineBytes, go.importObject);
   signal.throwIfAborted();
   const fs = runtime.fs;
