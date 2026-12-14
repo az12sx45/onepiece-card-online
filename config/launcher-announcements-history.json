@@ -700,6 +700,25 @@
         "kind": "launcher",
         "version": "1.2.38"
       }
+    },
+    {
+      "id": "board-20261213-opfa-command-deck-hud",
+      "status": "published",
+      "publishedAt": "2026-12-13T06:55:29.326Z",
+      "scope": "launcher",
+      "category": "update",
+      "version": "Windows 1.2.39／iOS OPFA 素材更新 2",
+      "title": "新世界航海錄｜第五顆招式鍵與雙側戰鬥資訊",
+      "summary": "可用第五顆「招式盤」拖放出招，或點開翻頁選招。雙方計分、頭像、血量和必殺技量表分列兩側。",
+      "body": [
+        "招式盤依角色列出原作簡易指令。倒數留在畫面中央。",
+        "iOS 已安裝 v072 單鍵更新版，在下載管理按「更新航海錄」，驗證完成後重開 App。",
+        "Windows 先更新啟動器至 1.2.39，再從下載管理更新航海錄素材。全景版素材已裝齊時，兩端都只需補三件，約 1.21 MB。"
+      ],
+      "requiredRelease": {
+        "kind": "launcher",
+        "version": "1.2.39"
+      }
     }
   ]
 }
