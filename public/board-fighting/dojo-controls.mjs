@@ -119,6 +119,9 @@ function neutralShortcuts(moves) {
   return chosen;
 }
 export function shortcut(moves, target, held, direction, facing) {
+  // Dragging to X releases the native P command without an A/B/C modifier.
+  // This keeps all four original skill families available on the same gesture.
+  if(target==='extra')target='KeyP';
   const codes=[...new Set([...held,target])];
   if(codes.some(code=>!attackKeys.includes(code) && code!=='KeyP'))return null;
   const mask=attackKeys.reduce((sum,key,i)=>sum+(codes.includes(key)?1<<i:0),0);

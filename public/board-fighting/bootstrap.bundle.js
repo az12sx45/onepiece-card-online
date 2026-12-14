@@ -1724,6 +1724,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     return chosen;
   }
   function shortcut(moves, target, held, direction, facing) {
+    if (target === "extra") target = "KeyP";
     const codes = [.../* @__PURE__ */ new Set([...held, target])];
     if (codes.some((code) => !attackKeys.includes(code) && code !== "KeyP")) return null;
     const mask = attackKeys.reduce((sum, key, i) => sum + (codes.includes(key) ? 1 << i : 0), 0);
@@ -1765,161 +1766,8 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
   });
 
-  // public/board-fighting/command-deck.mjs
-  function bindCommandDeck(panel, moves, cast, signal) {
-    const trigger = panel.querySelector(".throw");
-    const deck = panel.querySelector(".opfa-command-list");
-    const grid = deck.querySelector(".command-choices");
-    const counter = deck.querySelector("output");
-    const prev = deck.querySelector('[data-page="-1"]');
-    const next = deck.querySelector('[data-page="1"]');
-    const doc = panel.ownerDocument, view = doc.defaultView;
-    const perPage = 6;
-    let page = 0, origin = null, hovered = null, pressed = null;
-    let lastPointer = 0;
-    trigger.hidden = false;
-    trigger.classList.add("move-menu-key");
-    trigger.textContent = "\u62DB\u5F0F\u76E4";
-    trigger.setAttribute("aria-label", "\u958B\u555F\u672C\u89D2\u8272\u62DB\u5F0F\u76E4");
-    trigger.setAttribute("aria-expanded", "false");
-    const listen = (node, type, fn, extra = {}) => node.addEventListener(type, fn, { ...extra, signal });
-    function highlight(button) {
-      hovered == null ? void 0 : hovered.classList.remove("move-aim");
-      hovered = button;
-      hovered == null ? void 0 : hovered.classList.add("move-aim");
-    }
-    function draw() {
-      grid.replaceChildren();
-      for (const [slot, name] of moves.slice(page * perPage, (page + 1) * perPage)) {
-        const button = doc.createElement("button");
-        button.type = "button";
-        button.dataset.slot = String(slot);
-        button.textContent = name;
-        grid.append(button);
-      }
-      const pages = Math.ceil(moves.length / perPage);
-      counter.textContent = page + 1 + " / " + pages;
-      prev.disabled = page === 0;
-      next.disabled = page + 1 === pages;
-    }
-    function open() {
-      if (!deck.hidden) return;
-      draw();
-      deck.hidden = false;
-      trigger.setAttribute("aria-expanded", "true");
-    }
-    function close() {
-      origin = null;
-      pressed = null;
-      highlight(null);
-      deck.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-    }
-    function choose(button) {
-      if (!button || !grid.contains(button)) return;
-      const row = moves.find(([slot]) => slot === Number(button.dataset.slot));
-      close();
-      if (row) cast(row);
-    }
-    function under(e) {
-      var _a;
-      const target = (_a = doc.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("[data-slot]");
-      return target && grid.contains(target) ? target : null;
-    }
-    listen(trigger, "pointerdown", (e) => {
-      if (e.button !== 0 || origin) return;
-      lastPointer = Date.now();
-      e.preventDefault();
-      if (!deck.hidden) {
-        close();
-        return;
-      }
-      open();
-      origin = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      try {
-        trigger.setPointerCapture(e.pointerId);
-      } catch {
-      }
-    });
-    listen(view, "pointermove", (e) => {
-      if ((origin == null ? void 0 : origin.id) === e.pointerId) highlight(under(e));
-    });
-    listen(view, "pointerup", (e) => {
-      if ((origin == null ? void 0 : origin.id) !== e.pointerId) return;
-      const moved = Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 8;
-      origin = null;
-      highlight(null);
-      lastPointer = Date.now();
-      if (!moved) return;
-      const destination = under(e);
-      if (destination) choose(destination);
-      else close();
-    });
-    listen(trigger, "click", (e) => {
-      if (e.detail === 0 && Date.now() - lastPointer > 500) {
-        if (deck.hidden) open();
-        else close();
-      }
-    });
-    function activate(button) {
-      if (!button || button.disabled || deck.hidden) return;
-      if (button.hasAttribute("data-slot")) choose(button);
-      else if (button.hasAttribute("data-page")) {
-        page += Number(button.dataset.page);
-        draw();
-      } else close();
-    }
-    listen(deck, "pointerdown", (e) => {
-      if (e.button !== 0) return;
-      lastPointer = Date.now();
-      pressed = { id: e.pointerId, button: e.target.closest("button") };
-    });
-    listen(deck, "pointerup", (e) => {
-      var _a;
-      if ((pressed == null ? void 0 : pressed.id) !== e.pointerId) return;
-      const button = pressed.button;
-      pressed = null;
-      lastPointer = Date.now();
-      if (button && ((_a = doc.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("button")) === button) activate(button);
-    });
-    listen(deck, "click", (e) => {
-      if (e.detail === 0 && Date.now() - lastPointer > 500) activate(e.target.closest("button"));
-    });
-    listen(doc, "pointerdown", (e) => {
-      var _a, _b, _c, _d;
-      if (deck.hidden || deck.contains(e.target) || trigger.contains(e.target)) return;
-      if (!panel.contains(e.target) && ((_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, ".player-controls"))) return;
-      if (!((_d = (_c = e.target).closest) == null ? void 0 : _d.call(_c, "[data-joystick]"))) close();
-    }, { capture: true });
-    listen(view, "keydown", (e) => {
-      if (!deck.hidden && e.code === "Escape") {
-        close();
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    }, { capture: true });
-    listen(view, "pointercancel", (e) => {
-      if ((origin == null ? void 0 : origin.id) === e.pointerId || (pressed == null ? void 0 : pressed.id) === e.pointerId) close();
-    });
-    listen(trigger, "lostpointercapture", (e) => {
-      if ((origin == null ? void 0 : origin.id) === e.pointerId) close();
-    });
-    listen(view, "blur", close);
-    listen(view, "orientationchange", close);
-    listen(view, "po-fighting-release-inputs", close);
-    listen(doc, "visibilitychange", () => {
-      if (doc.hidden) close();
-    });
-    signal.addEventListener("abort", close, { once: true });
-  }
-  var init_command_deck = __esm({
-    "public/board-fighting/command-deck.mjs"() {
-    }
-  });
-
   // public/board-fighting/ikemen-touch.mjs
   function bindIkemenTouch(panel, sendKey, signal, options = {}) {
-    var _a;
     const stick = panel.querySelector("[data-joystick]");
     const face = {
       light: ["KeyU", "U", "\u666E\u653B"],
@@ -1931,7 +1779,16 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     const pulses = /* @__PURE__ */ new Set();
     const view = panel.ownerDocument.defaultView;
     panel.classList.add("opfa-controls");
-    panel.querySelector(".throw").hidden = true;
+    const extra = panel.querySelector(".throw");
+    extra.hidden = !options.moves;
+    if (options.moves) {
+      extra.classList.add("opfa-extra-key");
+      extra.dataset.opfaInput = "x";
+      extra.dataset.caption = "\u539F\u4F5C X";
+      extra.textContent = "";
+      extra.setAttribute("aria-label", "\u539F\u4F5C X\uFF0C\u6216\u5F9E\u6280\u80FD\u62D6\u81F3\u6B64\u9375\u65BD\u653E\u65B9\u5411\u6280");
+      buttons.set(extra, "KeyJ");
+    }
     for (const [klass, [key, letter, caption]] of Object.entries(face)) {
       const b = panel.querySelector("." + klass);
       b.dataset.caption = caption;
@@ -1969,7 +1826,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     const edgeQueues = /* @__PURE__ */ new Map();
     const emitted = /* @__PURE__ */ new Set();
     const commandInputs = /* @__PURE__ */ new Set(["KeyA", "KeyD", "KeyW", "KeyS", "KeyU", "KeyI", "KeyO", "KeyJ", "KeyK", "KeyL", "KeyP"]);
-    let deckPulse = null;
+    let gesturePulse = null;
     let frame = null;
     function emit2(key, down) {
       if (down) emitted.add(key);
@@ -1997,25 +1854,25 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       const before = counts.get(key) || 0, after = before + delta;
       if (after) counts.set(key, after);
       else counts.delete(key);
-      if ((!before || !after) && !(deckPulse && commandInputs.has(key))) queue(key, after > 0);
+      if ((!before || !after) && !(gesturePulse && commandInputs.has(key))) queue(key, after > 0);
     }
-    function endDeckPulse(restore) {
-      if (!deckPulse) return;
-      view.cancelAnimationFrame(deckPulse.frame);
+    function endGesturePulse(restore) {
+      if (!gesturePulse) return;
+      view.cancelAnimationFrame(gesturePulse.frame);
       for (const key of commandInputs) if (emitted.has(key)) emit2(key, false);
-      deckPulse = null;
+      gesturePulse = null;
       if (restore) {
         for (const key of commandInputs) if (counts.has(key)) queue(key, true);
       }
     }
-    function castNamed([slot]) {
-      endDeckPulse(false);
+    function sendCommand(slot) {
+      endGesturePulse(false);
       for (const key of commandInputs) {
         edgeQueues.delete(key);
         if (emitted.has(key)) emit2(key, false);
       }
       const p = { frame: 0 };
-      deckPulse = p;
+      gesturePulse = p;
       function afterPolls(callback, minimumMs) {
         const since = view.performance.now();
         let polls = 0;
@@ -2032,12 +1889,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           for (const key of keys2.slice(modifier)) emit2(key, true);
           afterPolls(() => {
             for (const key of keys2.slice(modifier)) emit2(key, false);
-            afterPolls(() => endDeckPulse(true), 0);
+            afterPolls(() => endGesturePulse(true), 0);
           }, 160);
         }, 50);
       }, 0);
     }
-    if ((_a = options.moves) == null ? void 0 : _a.length) bindCommandDeck(panel, options.moves, castNamed, signal);
     function keys(contact, next) {
       for (const key of contact.keys) if (!next.includes(key)) change(key, -1);
       for (const key of next) if (!contact.keys.includes(key)) change(key, 1);
@@ -2067,9 +1923,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       } else if (p.selecting) preview(p, targetAt(e));
     }
     function targetAt(e) {
-      var _a2;
-      const el = (_a2 = panel.ownerDocument.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a2.closest("[data-opfa-input]");
-      if (buttons.has(el)) return el;
+      var _a;
+      const el = (_a = panel.ownerDocument.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("[data-opfa-input]");
+      if (el && buttons.has(el)) return el;
       if (!options.moves) return null;
       let closest = null, best = 12;
       for (const button of buttons.keys()) {
@@ -2084,11 +1940,11 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       return closest;
     }
     function choice(target, held, direction) {
-      if (!options.moves || !target) return null;
-      return shortcut(options.moves, buttons.get(target), Array.from(held, (b) => buttons.get(b)), direction, options.facing());
+      if (!options.moves || !target || buttons.get(target) === "KeyP") return null;
+      return shortcut(options.moves, target === extra ? "extra" : buttons.get(target), Array.from(held, (b) => buttons.get(b)), direction, options.facing());
     }
     function preview(p, target) {
-      var _a2, _b;
+      var _a, _b;
       if (options.moves) {
         for (const button of buttons.keys()) {
           if (!button.dataset.opfaInput) continue;
@@ -2096,18 +1952,23 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
           if (mapped) button.dataset.preview = mapped.name;
           else delete button.dataset.preview;
         }
-        const name = (_a2 = choice(target, p.held.values(), p.direction)) == null ? void 0 : _a2.name;
-        options.hint(target ? name ? "\u653E\u958B\u30FB" + name : "\u653E\u958B\u9001\u51FA\u539F\u4F5C\u6307\u4EE4" : "\u79FB\u56DE\u6309\u9375\u51FA\u62DB\uFF0C\u653E\u958B\u6B64\u8655\u53D6\u6D88");
+        const name = (_a = choice(target, p.held.values(), p.direction)) == null ? void 0 : _a.name;
+        options.hint(target === p.target ? "\u62D6\u81F3\u653B\u64CA\u9375\uFF0C\u653E\u958B\u51FA\u62DB" : target ? name ? "\u653E\u958B\u30FB" + name : "\u653E\u958B\u9001\u51FA\u539F\u4F5C\u6307\u4EE4" : "\u79FB\u56DE\u6309\u9375\u51FA\u62DB\uFF0C\u653E\u958B\u6B64\u8655\u53D6\u6D88");
       }
       (_b = p.hover) == null ? void 0 : _b.classList.remove("gesture-target");
       p.hover = target;
       target == null ? void 0 : target.classList.add("gesture-target");
     }
     function cast(target, held, direction) {
-      if (!target) return;
+      if (!target || options.moves && buttons.get(target) === "KeyP") return;
       const chosen = choice(target, held, direction);
-      const chord = /* @__PURE__ */ new Set([...(chosen == null ? void 0 : chosen.keys) || direction, "KeyP"]);
-      for (const key of (chosen == null ? void 0 : chosen.attacks) || [...held, target].map((button) => buttons.get(button))) chord.add(key);
+      if (chosen) {
+        sendCommand(chosen.slot);
+        return;
+      }
+      if (target === extra && !options.moves) return;
+      const chord = /* @__PURE__ */ new Set([...direction, "KeyP"]);
+      for (const button of [...held, target]) if (button !== extra) chord.add(buttons.get(button));
       const pulse = { keys: [] };
       pulses.add(pulse);
       keys(pulse, [...chord]);
@@ -2117,12 +1978,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       }, 140);
     }
     function end(id) {
-      var _a2, _b;
+      var _a, _b;
       const p = pointers.get(id);
       if (!p) return;
       if (p.modifier) p.modifier.held.delete(id);
       if (p.selecting) {
-        (_a2 = p.hover) == null ? void 0 : _a2.classList.remove("gesture-target");
+        (_a = p.hover) == null ? void 0 : _a.classList.remove("gesture-target");
         panel.classList.remove("aiming");
         for (const button of buttons.keys()) delete button.dataset.preview;
         (_b = options.hint) == null ? void 0 : _b.call(options, "");
@@ -2133,7 +1994,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       if (p.target === stick) stick.firstElementChild.style.transform = "";
     }
     function releaseAll() {
-      endDeckPulse(false);
+      endGesturePulse(false);
       for (const id of [...pointers.keys()]) end(id);
       for (const pulse of pulses) {
         view.clearTimeout(pulse.timer);
@@ -2152,7 +2013,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     }
     for (const el of [stick, ...buttons.keys()]) {
       el.addEventListener("pointerdown", (e) => {
-        var _a2;
+        var _a;
         if (e.button !== 0 || pointers.has(e.pointerId) || el === stick && [...pointers.values()].some((p2) => p2.target === stick)) return;
         e.preventDefault();
         try {
@@ -2169,7 +2030,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
             return;
           }
           p.selecting = true;
-          p.direction = [...((_a2 = [...pointers.values()].find((contact) => contact.target === stick)) == null ? void 0 : _a2.keys) || []];
+          p.direction = [...((_a = [...pointers.values()].find((contact) => contact.target === stick)) == null ? void 0 : _a.keys) || []];
           p.held = /* @__PURE__ */ new Map();
           panel.classList.add("aiming");
           preview(p, el);
@@ -2199,7 +2060,6 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   var init_ikemen_touch = __esm({
     "public/board-fighting/ikemen-touch.mjs"() {
       init_dojo_controls();
-      init_command_deck();
     }
   });
 
@@ -8626,7 +8486,7 @@ end
       async function openGuide() {
         const id = ++generation, fighter = fighters[selected[side]];
         guide.querySelector("h2").textContent = fighter.name + "\u30FB\u539F\u4F5C\u62DB\u5F0F\u8868";
-        guide.querySelector("#guide-input-keys").textContent = "\u6309\u4F4F\u300C\u6280\u80FD\u300D\u62D6\u5230\u653B\u64CA\u9375\uFF0C\u6216\u5F9E\u300C\u62DB\u5F0F\u76E4\u300D\u62D6\u5230\u62DB\u540D\u518D\u653E\u958B\u3002\u8F15\u9EDE\u62DB\u5F0F\u76E4\u53EF\u7FFB\u9801\u9EDE\u9078\u3002\u9375\u76E4\u7528 P \u642D\u914D U\uFF0FI\uFF0FO\u3002";
+        guide.querySelector("#guide-input-keys").textContent = "\u6309\u4F4F\u300C\u6280\u80FD\u300D\uFF0C\u62D6\u5230\u666E\u653B\u3001\u91CD\u64CA\u3001\u62DB\u5F0F\u6216\u539F\u4F5C X\uFF0C\u770B\u5230\u62DB\u540D\u5F8C\u653E\u958B\u3002\u79FB\u51FA\u6309\u9375\u653E\u958B\u53EF\u53D6\u6D88\uFF1B\u6416\u687F\u53EF\u642D\u914D\u65B9\u5411\u3002\u9375\u76E4\u7528\u65B9\u5411\u8207 P\uFF0BU\uFF0FI\uFF0FO\u3002";
         guide.hidden = false;
         guidePage = 0;
         lines = ["\u6B63\u5728\u8B80\u53D6\u89D2\u8272\u62DB\u5F0F\u8868\u2026"];
@@ -9131,9 +8991,7 @@ end
       const panel = controls.querySelector('[data-control-side="p1"]');
       const mobileHud = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
       const visible = request.mode !== "cpuVsCpu" && mobileHud;
-      const keyboardMenu = !mobileHud && request.mode !== "cpuVsCpu";
-      document.body.classList.toggle("opfa-keyboard", keyboardMenu);
-      controls.hidden = !visible && !keyboardMenu;
+      controls.hidden = !visible;
       document.body.classList.toggle("touch-mode", visible);
       const inputs2 = new AbortController();
       const facing = [1, -1];
@@ -9213,7 +9071,7 @@ end
           practice,
           mobileHud,
           hudOffsets,
-          onInputState: visible || keyboardMenu || (practice == null ? void 0 : practice.lesson) ? updateHud : void 0,
+          onInputState: visible || (practice == null ? void 0 : practice.lesson) ? updateHud : void 0,
           onStarted: (event) => {
             onPlaying();
             document.body.dataset.fightingPhase = "fight";
@@ -9272,7 +9130,7 @@ end
     });
     takeControls();
     statusText.textContent = request.eventId.startsWith("practice:") ? "\u9078\u64C7\u51FA\u6230\u89D2\u8272\u8207\u966A\u7DF4\u89D2\u8272\u3002" : "\u5C0D\u6230\u5DF2\u6E96\u5099\u597D\u3002";
-    begin.addEventListener("click", async () => {
+    const launch = async () => {
       begin.hidden = true;
       status.hidden = true;
       try {
@@ -9280,10 +9138,14 @@ end
       } catch (error) {
         if (!signal.aborted) fail(error);
       }
-    }, { once: true, signal });
+    };
     post("ready");
-    begin.hidden = false;
-    if (request.mode === "cpuVsCpu") begin.click();
+    if (request.eventId.startsWith("practice:")) {
+      begin.addEventListener("click", launch, { once: true, signal });
+      begin.hidden = false;
+    } else {
+      await launch();
+    }
   }
   var files, archive;
   var init_installed_entry = __esm({
@@ -10299,7 +10161,7 @@ end
             status,
             statusText,
             fail,
-            build: "844ecdd582806694427c30e27d60a41fee4e0e85fb3f274b9eea111935013e6f",
+            build: "5d864c22407662cef3d5604d7ba359e7efc32667338c193d07cd997d2b84625a",
             takeControls() {
               touchControls.dispose();
               touchControls = null;
@@ -10327,7 +10189,7 @@ end
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "844ecdd582806694427c30e27d60a41fee4e0e85fb3f274b9eea111935013e6f" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
+        if (currentManifest.viewerBuild !== "5d864c22407662cef3d5604d7ba359e7efc32667338c193d07cd997d2b84625a" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

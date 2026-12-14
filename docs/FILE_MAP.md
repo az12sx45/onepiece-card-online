@@ -2966,3 +2966,6 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 ## 2026-12-13　第五顆技能鍵與戰鬥計分
 
 `public/board-fighting/command-deck.mjs` 管理每位玩家的招式盤、翻頁和觸碰取消。`ikemen-touch.mjs` 將選定招式送成原作方向及按鍵，`dojo-controls.mjs` 處理角色指令與 HUD 座標。`installed-entry.mjs` 在本場記憶體內套用角色分數及防禦、爆發量表的位置。
+
+
+12 月 14 日。public/board-fighting/installed-entry.mjs 決定配對場次自動開打和練習入口；ikemen-touch.mjs 處理按下、拖曳、鬆開和取消；dojo-controls.mjs 將落點與搖桿方向轉為原作輸入。touch 測試依 61 位角色的已登錄指令逐一核對。

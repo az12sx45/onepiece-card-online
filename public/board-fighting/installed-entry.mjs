@@ -188,9 +188,7 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     const panel = controls.querySelector('[data-control-side="p1"]');
     const mobileHud=navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
     const visible = request.mode !== 'cpuVsCpu' && mobileHud;
-    const keyboardMenu=!mobileHud && request.mode!=='cpuVsCpu';
-    document.body.classList.toggle('opfa-keyboard',keyboardMenu);
-    controls.hidden = !visible && !keyboardMenu;
+    controls.hidden = !visible;
     document.body.classList.toggle('touch-mode', visible);
     const inputs = new AbortController();
     const facing=[1,-1];
@@ -238,7 +236,7 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
         window.VoyageIkemenLink = link;
       }
       const result = await runInstalledWebMatch({catalog,request,stageId,engineBytes,signal,practice,mobileHud,hudOffsets,
-        onInputState:visible || keyboardMenu || practice?.lesson?updateHud:undefined,onStarted:event=>{
+        onInputState:visible || practice?.lesson?updateHud:undefined,onStarted:event=>{
         onPlaying();
         document.body.dataset.fightingPhase='fight';
         post(event.type,event.data);
@@ -284,10 +282,16 @@ export async function openOriginalBattle({request,featureBase,signal,post,press,
   });
   takeControls();
   statusText.textContent = request.eventId.startsWith('practice:') ? '選擇出戰角色與陪練角色。' : '對戰已準備好。';
-  begin.addEventListener('click',async () => {
+  const launch = async () => {
     begin.hidden = true;status.hidden = true;
     try { await start(); } catch (error) { if (!signal.aborted) fail(error); }
-  },{once:true,signal});
-  post('ready');begin.hidden = false;
-  if (request.mode === 'cpuVsCpu') begin.click();
+  };
+  post('ready');
+  if (request.eventId.startsWith('practice:')) {
+    begin.addEventListener('click',launch,{once:true,signal});
+    begin.hidden = false;
+  } else {
+    // The tournament already confirmed this pair in the bracket.
+    await launch();
+  }
 }

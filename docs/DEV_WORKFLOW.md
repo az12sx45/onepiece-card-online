@@ -10256,3 +10256,6 @@ Windows WebKit 實測 61 個原作角色可選，卡古對克里克開打、回�
 ## 2026-12-13　第五顆技能鍵與戰鬥計分
 
 格鬥顯示層使用 `scripts/build-board-fighting.cjs` 建置，`scripts/opfa/build-device-install.cjs` 產生本機素材清單。驗證第五顆按鈕時，從 `scripts/opfa/check-device-install.cjs` 的 training 入口以卡古進場，拖曳後放開，核對原引擎收到的指令、狀態、第二頁和取消。WebKit 與 Chromium 的紀錄需分開留存。
+
+
+12 月 14 日。已選角的弗克西對戰在本機格鬥視窗收到場次後直接載入，練習入口仍顯示模式與選角。回歸以有相同場次、雙方角色和 nonce 的配對要求執行 check-device-install.cjs；錦標賽測試不點第二個開始。check-dojo-input.cjs 另用原作回報的輸入槽與角色狀態驗證觸控。

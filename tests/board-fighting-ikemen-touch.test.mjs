@@ -1,6 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bindIkemenTouch } from '../public/board-fighting/ikemen-touch.mjs';
+import { directionKeys, movesFor, shortcut } from '../public/board-fighting/dojo-controls.mjs';
+import catalog from '../public/board-fighting/dojo-catalog.json' with { type: 'json' };
+
+test('each installed easy command has a physical drag destination on either facing', () => {
+  const destination = new Map([[0,'extra'],[1,'KeyU'],[2,'KeyI'],[4,'KeyO']]);
+  const fighters=Object.keys(catalog.fighters);
+  assert.equal(fighters.length,61);
+  for (const id of fighters) {
+    const moves=movesFor(id);
+    for (const [slot,name] of moves) {
+      for (const facing of [-1,1]) {
+        const button=destination.get(Math.floor(slot/10));
+        assert.ok(button,id+' '+slot);
+        const row=shortcut(moves,button,[],directionKeys(slot%10,facing),facing);
+        assert.equal(row?.slot,slot,id+' '+slot);
+        assert.equal(row.name,name);
+      }
+    }
+  }
+});
 
 function controls() {
   const callbacks = new Set();

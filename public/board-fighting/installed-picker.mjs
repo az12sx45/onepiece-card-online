@@ -181,7 +181,7 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
     async function openGuide(){
       const id=++generation, fighter=fighters[selected[side]];
       guide.querySelector('h2').textContent=fighter.name+'・原作招式表';
-      guide.querySelector('#guide-input-keys').textContent='按住「技能」拖到攻擊鍵，或從「招式盤」拖到招名再放開。輕點招式盤可翻頁點選。鍵盤用 P 搭配 U／I／O。';
+      guide.querySelector('#guide-input-keys').textContent='按住「技能」，拖到普攻、重擊、招式或原作 X，看到招名後放開。移出按鍵放開可取消；搖桿可搭配方向。鍵盤用方向與 P＋U／I／O。';
       guide.hidden=false;guidePage=0;lines=['正在讀取角色招式表…'];drawGuide();
       try {
         const result=await readMoveList(fighter.id);

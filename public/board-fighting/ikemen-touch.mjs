@@ -1,7 +1,6 @@
 // Feed the original engine the same physical key transitions as a keyboard.
 // Chord recognition, facing, charge times, move conditions and cancels stay in the game.
 import { shortcut,commandKeys } from './dojo-controls.mjs';
-import { bindCommandDeck } from './command-deck.mjs';
 export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   const stick = panel.querySelector('[data-joystick]');
   const face = {light:['KeyU','U','普攻'], heavy:['KeyI','I','重擊'],
@@ -10,7 +9,16 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   const pulses = new Set();
   const view = panel.ownerDocument.defaultView;
   panel.classList.add('opfa-controls');
-  panel.querySelector('.throw').hidden = true;
+  const extra=panel.querySelector('.throw');
+  extra.hidden=!options.moves;
+  if(options.moves){
+    extra.classList.add('opfa-extra-key');
+    extra.dataset.opfaInput='x';
+    extra.dataset.caption='原作 X';
+    extra.textContent='';
+    extra.setAttribute('aria-label','原作 X，或從技能拖至此鍵施放方向技');
+    buttons.set(extra,'KeyJ');
+  }
   for (const [klass,[key,letter,caption]] of Object.entries(face)) {
     const b=panel.querySelector('.'+klass);
     b.dataset.caption=caption;
@@ -51,7 +59,7 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   // While a named move is being sent, the selected native chord owns these
   // inputs. Keep recording physical touches so a held stick resumes afterwards.
   const commandInputs=new Set(['KeyA','KeyD','KeyW','KeyS','KeyU','KeyI','KeyO','KeyJ','KeyK','KeyL','KeyP']);
-  let deckPulse=null;
+  let gesturePulse=null;
   let frame = null;
   function emit(key, down) {
     if (down) emitted.add(key);
@@ -79,23 +87,23 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
     const before=counts.get(key)||0, after=before+delta;
     if (after) counts.set(key,after);
     else counts.delete(key);
-    if ((!before || !after) && !(deckPulse && commandInputs.has(key)))queue(key, after > 0);
+    if ((!before || !after) && !(gesturePulse && commandInputs.has(key)))queue(key, after > 0);
   }
-  function endDeckPulse(restore){
-    if(!deckPulse)return;
-    view.cancelAnimationFrame(deckPulse.frame);
+  function endGesturePulse(restore){
+    if(!gesturePulse)return;
+    view.cancelAnimationFrame(gesturePulse.frame);
     for(const key of commandInputs)if(emitted.has(key))emit(key,false);
-    deckPulse=null;
+    gesturePulse=null;
     if(restore)for(const key of commandInputs)if(counts.has(key))queue(key,true);
   }
-  function castNamed([slot]){
-    endDeckPulse(false);
+  function sendCommand(slot){
+    endGesturePulse(false);
     for(const key of commandInputs){
       edgeQueues.delete(key);
       if(emitted.has(key))emit(key,false);
     }
     const p={frame:0};
-    deckPulse=p;
+    gesturePulse=p;
     // The original decoder snapshots the direction when P first becomes
     // active. Let it poll the stick before the chord, even with a slow GPU.
     function afterPolls(callback,minimumMs){
@@ -114,12 +122,11 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
         for(const key of keys.slice(modifier))emit(key,true);
         afterPolls(()=>{
           for(const key of keys.slice(modifier))emit(key,false);
-          afterPolls(()=>endDeckPulse(true),0);
+          afterPolls(()=>endGesturePulse(true),0);
         },160);
       },50);
     },0);
   }
-  if(options.moves?.length)bindCommandDeck(panel,options.moves,castNamed,signal);
   function keys(contact, next) {
     for (const key of contact.keys) if (!next.includes(key)) change(key,-1);
     for (const key of next) if (!contact.keys.includes(key)) change(key,1);
@@ -146,7 +153,7 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
   }
   function targetAt(e) {
     const el=panel.ownerDocument.elementFromPoint(e.clientX,e.clientY)?.closest('[data-opfa-input]');
-    if(buttons.has(el))return el;
+    if(el && buttons.has(el))return el;
     if(!options.moves)return null;
     let closest=null, best=12;
     for(const button of buttons.keys()){
@@ -158,8 +165,8 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
     return closest;
   }
   function choice(target,held,direction) {
-    if(!options.moves || !target)return null;
-    return shortcut(options.moves,buttons.get(target),Array.from(held,b=>buttons.get(b)),direction,options.facing());
+    if(!options.moves || !target || buttons.get(target)==='KeyP')return null;
+    return shortcut(options.moves,target===extra?'extra':buttons.get(target),Array.from(held,b=>buttons.get(b)),direction,options.facing());
   }
   function preview(p, target) {
     if(options.moves){
@@ -169,17 +176,19 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
         if(mapped)button.dataset.preview=mapped.name;else delete button.dataset.preview;
       }
       const name=choice(target,p.held.values(),p.direction)?.name;
-      options.hint(target?(name?'放開・'+name:'放開送出原作指令'):'移回按鍵出招，放開此處取消');
+      options.hint(target===p.target?'拖至攻擊鍵，放開出招':target?(name?'放開・'+name:'放開送出原作指令'):'移回按鍵出招，放開此處取消');
     }
     p.hover?.classList.remove('gesture-target');
     p.hover=target;
     target?.classList.add('gesture-target');
   }
   function cast(target, held, direction) {
-    if (!target) return;
+    if (!target || options.moves && buttons.get(target)==='KeyP') return;
     const chosen=choice(target,held,direction);
-    const chord=new Set([...(chosen?.keys || direction),'KeyP']);
-    for (const key of chosen?.attacks || [...held,target].map(button=>buttons.get(button))) chord.add(key);
+    if (chosen) {sendCommand(chosen.slot);return;}
+    if (target===extra && !options.moves) return;
+    const chord=new Set([...direction,'KeyP']);
+    for (const button of [...held,target]) if(button!==extra) chord.add(buttons.get(button));
     const pulse={keys:[]};
     pulses.add(pulse);
     // Both keyboard edges must be visible in the same input poll.
@@ -203,7 +212,7 @@ export function bindIkemenTouch(panel, sendKey, signal, options={}) {
     if (p.target===stick) stick.firstElementChild.style.transform='';
   }
   function releaseAll() {
-    endDeckPulse(false);
+    endGesturePulse(false);
     for (const id of [...pointers.keys()]) end(id);
     for (const pulse of pulses) {
       view.clearTimeout(pulse.timer);

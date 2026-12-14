@@ -28,6 +28,12 @@ async function run() {
     role:'host',mode:'versusCpu',roomCode:null,
     p1:{playerId:'cpu-3',name:'競技 CPU 3',controller:'cpu',character:'opfa-chopper'},
     p2:{playerId:'1',name:'船長',controller:'human',character:'opfa-kalifa'}};
+  if (mode==='tournament' && process.env.OPFA_QA_TOURNAMENT_REQUEST) {
+    const bound = JSON.parse(await fs.readFile(process.env.OPFA_QA_TOURNAMENT_REQUEST,'utf8'));
+    assert.equal(bound.providerVersion,request.providerVersion);
+    for (const key of Object.keys(request)) assert.ok(Object.hasOwn(bound,key),key);
+    Object.assign(request,bound);
+  }
   const practice=['practice','training','tutorials','trials'].includes(mode);
   const expected = practice ? ['opfa-kaku','opfa-donkrieg'] : [request.p1.character,request.p2.character];
   if (practice) {
@@ -58,7 +64,7 @@ async function run() {
       report.offline = false;
     }
     const desktop=process.env.OPFA_TEST_DESKTOP==='1';
-    const viewport=desktop?{width:1366,height:768}:{width:852,height:393};
+    const viewport=desktop?{width:960,height:540}:{width:852,height:393};
     const activate=el=>desktop?el.click():el.tap();
     report.viewport=viewport;
     const ctx = await browser.newContext({offline:!local,serviceWorkers:'block',viewport,hasTouch:!desktop,isMobile:!desktop});
@@ -141,8 +147,8 @@ async function run() {
         assert.ok(report.signedCatalogView.width > 0);
       }
     }
-    await activate(page.locator('#begin'));
     if (practice) {
+      await activate(page.locator('#begin'));
       const modeMenu = page.locator('#dojo-modes');
       await modeMenu.waitFor();
       const screen = name => page.screenshot({path:path.join(path.dirname(out),engine+'-'+mode+'-'+name+'.png')});
@@ -206,8 +212,19 @@ async function run() {
     // The original round timer counts game frames. A software renderer can take
     // longer than wall-clock match time even while the fighters are advancing.
     const deadline=Date.now()+12*60*1000;
-    while (Date.now()<deadline && !events.some(e=>['error','match-result'].includes(e.type)))
-      await page.waitForTimeout(1000);
+    const forward=request.p1.controller==='human'?'d':'a';
+    let attack=0;
+    while (Date.now()<deadline && !events.some(e=>['error','match-result'].includes(e.type))) {
+      if (desktop && mode==='tournament') {
+        await page.keyboard.down(forward);
+        await page.waitForTimeout(220);
+        await page.keyboard.up(forward);
+        const key=['u','u','i','o'][attack++ % 4];
+        await page.keyboard.down(key);
+        await page.waitForTimeout(160);
+        await page.keyboard.up(key);
+      } else await page.waitForTimeout(1000);
+    }
     const result = events.find(e=>e.type==='match-result');
     assert.ok(result,'engine produced a result');
     assert.deepEqual([result.data.p1Character,result.data.p2Character],expected);
