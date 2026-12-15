@@ -738,6 +738,24 @@
         "kind": "launcher",
         "version": "1.2.40"
       }
+    },
+    {
+      "id": "board-20261215-opfa-fair-start",
+      "status": "published",
+      "publishedAt": "2026-12-15T07:55:29.346Z",
+      "scope": "launcher",
+      "category": "update",
+      "version": "Windows 1.2.41／iOS OPFA 素材更新 4",
+      "title": "新世界航海錄｜格鬥進場提速與公平倒數",
+      "summary": "優化弗克西挑戰與派對的本機讀圖。場地準備完成後顯示 3、2、1，倒數完才開打。",
+      "body": [
+        "真人對戰請雙方更新到同一新版，觀戰端也需更新。",
+        "iOS 從下載管理按「更新航海錄」，完成後重開 App。Windows 先更新啟動器至 1.2.41，再更新航海錄素材。全量素材已裝齊時，兩端各補三檔，約 1.21 MB。"
+      ],
+      "requiredRelease": {
+        "kind": "launcher",
+        "version": "1.2.41"
+      }
     }
   ]
 }

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "revision": 163,
+  "revision": 164,
   "announcements": [
     {
-      "id": "board-20261215-opfa-fair-start",
+      "id": "board-20261215-opfa-thumb-controls",
       "status": "published",
-      "publishedAt": "2026-12-15T07:55:29.346Z",
+      "publishedAt": "2026-12-15T08:51:11.541Z",
       "scope": "launcher",
       "category": "update",
-      "version": "Windows 1.2.41／iOS OPFA 素材更新 4",
-      "title": "新世界航海錄｜格鬥進場提速與公平倒數",
-      "summary": "優化弗克西挑戰與派對的本機讀圖。場地準備完成後顯示 3、2、1，倒數完才開打。",
+      "version": "Windows 1.2.42／iOS OPFA 素材更新 5",
+      "title": "新世界航海錄｜格鬥固定手機按鍵",
+      "summary": "弗克西挑戰與派對採固定手機按鍵，普攻、重擊、招式、投技及受身可直接按。",
       "body": [
-        "真人對戰請雙方更新到同一新版，觀戰端也需更新。",
-        "iOS 從下載管理按「更新航海錄」，完成後重開 App。Windows 先更新啟動器至 1.2.41，再更新航海錄素材。全量素材已裝齊時，兩端各補三檔，約 1.21 MB。"
+        "按住技能拖到普攻、重擊、招式或投技，再放開即可出招。滑出按鍵區後放開可取消；搭檔鍵須有可用隊友。",
+        "iOS 從下載管理按「更新航海錄」，完成後重開 App。Windows 先更新啟動器至 1.2.42，再更新航海錄素材。全量素材已裝齊時，兩端各補三檔，約 1.21 MB。"
       ],
       "requiredRelease": {
         "kind": "launcher",
-        "version": "1.2.41"
+        "version": "1.2.42"
       }
     },
     {
