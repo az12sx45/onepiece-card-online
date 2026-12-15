@@ -2972,3 +2972,10 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 
 
 ## 2026-12-15｜public/board-fighting/installed-entry.mjs 處理本機資源、記憶體內單檔 ZIP（SFF 原始內容不重編碼，超過 20 MiB 走原讀檔路徑）、開局提示；ikemen-web-match.mjs 處理原引擎驗證、平行編譯、僅本場有效的 fight.def 與 Lua 倒數標記；installed-net.mjs 的連線握手版本 3 避免新舊控制時點混用；index.html 定義數字樣式。scripts/opfa/check-device-install.cjs 觀察實際呈現畫格，檢查數字依序可見且未被載入提示遮住。
+
+
+## 2026-12-15｜OPFA 手機固定出招鍵
+
+public/board-fighting/index.html 控制安全區、半透明右手按鍵和搖桿。ikemen-touch.mjs 負責圖示、按住與放開、方向邊界、放開搖桿與手勢取消、原始按鍵送出。dojo-controls.mjs 和 installed-picker.mjs 對應課程與招式表。生成檔為 bootstrap.bundle.js 和 viewer-build.json。
+
+測試在 tests/board-fighting-ikemen-touch.test.mjs 和 scripts/opfa/check-dojo-input.cjs。畫面與實際輸入紀錄放在 D:/Codex_QA/board-opfa-thumb-controls-20261215。

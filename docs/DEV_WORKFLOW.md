@@ -10268,3 +10268,10 @@ Windows WebKit 實測 61 個原作角色可選，卡古對克里克開打、回�
 從 bf3276d9 建置。修改 public/board-fighting 的 installed-entry.mjs、ikemen-web-match.mjs、installed-net.mjs、index.html 和生成的 bootstrap.bundle.js、viewer-build.json；scripts/opfa/check-device-install.cjs 在每個畫面更新記錄倒數與遮罩。執行 node scripts/build-board-fighting.cjs、node scripts/opfa/build-device-install.cjs（原安裝、執行檔、素材與隔離 store）、三套 ikemen-stage、ikemen-touch、dojo-controls 15 項。設定 BOARD_OPFA_PUBLIC_RECEIPT 指向已驗證的 config/board-opfa-installed-public-readback-20261212.json 後 npm start 五路徑通過；未指定安裝來源的首次測試 provider 503 另存。
 
 D:/Codex_QA/board-opfa-fair-start-20261215：最終 viewer 9ea0111a。final-webkit、final-chromium 皆經 Socket.IO 測試房與原配對，選角、倒數、CPU 真實結果、返回及下一場通過。challenge-webkit / challenge-chromium 在測試房以 service.attach、海格及 runner 驗證引擎結果；drag.json 驗證練習拖放。61 位圖檔檢查在 roster-check.json（43 位走記憶體封裝，18 位保留直接讀取；卡古、克里克從基本包取檔，第一次只讀散檔的 QA 缺檔已修正）。兩個 Chrome 情境以本機 PeerServer 和真 RTC 通道、客端晚 6 秒、測試局長 3 秒及 P2 初始 500 體力，驗證兩邊同步後各自完整倒數、同結果、可離場。沒有實測公網 PvP 或實體 iPhone。
+
+
+## 2026-12-15｜OPFA 手機固定出招鍵
+
+從 deb1f692 開始，調整 public/board-fighting/index.html、ikemen-touch.mjs、dojo-controls.mjs、installed-picker.mjs。重建 bootstrap.bundle.js、viewer-build.json 和本機素材清單。測試更新 tests/board-fighting-ikemen-touch.test.mjs、scripts/opfa/check-dojo-input.cjs。固定六個攻擊與輔助指令，避免切鍵後普攻變成別的指令。搖桿加入回中及斜向邊界緩衝，拖曳時鬆開搖桿會更新招式，方向穩定時放開立即送出指令，避免搖桿重複觸發。
+
+核對 BOARD_GAME_STATE 客戶端推送與接收及伺服器拒絕派對一般快照的流程。本次不更動同步、賽事權限或判定。QA 位於 D:/Codex_QA/board-opfa-thumb-controls-20261215。viewer 3c571174，Node 20 項、npm start 5 路徑、WebKit 和 Chromium 各 11 種配置檢查通過。training/drag.json 驗卡古後方向拖至投技的 1300、滑出取消及第二次技能指令。direct/press.json 另驗單按投技 800、受身鍵前滾 700 後普攻 200，未在受擊情境驗證成功受身。final-webkit、final-chromium 及 challenge-*.json 顯示兩端派對和挑戰各一場，皆有 3、2、1 倒數、引擎結果及關閉，兩場派對均回到下一場。測試採本機素材、瀏覽器與測試橋接，未操作真 iPhone、私人帳號或存檔，未測本版跨網路真人連線。

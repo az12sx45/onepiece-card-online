@@ -181,17 +181,19 @@ export function selectPracticePair({fighters, stages, featureBase, signal, readM
     async function openGuide(){
       const id=++generation, fighter=fighters[selected[side]];
       guide.querySelector('h2').textContent=fighter.name+'・原作招式表';
-      guide.querySelector('#guide-input-keys').textContent='按住「技能」，拖到普攻、重擊、招式或原作 X，看到招名後放開。移出按鍵放開可取消；搖桿可搭配方向。鍵盤用方向與 P＋U／I／O。';
+      guide.querySelector('#guide-input-keys').textContent='技能拖至普攻、重擊、招式或投技，放開出招，滑出取消。搭配搖桿可變招。鍵盤用方向與 P＋U／I／O，單按 P 對應拖至投技。';
       guide.hidden=false;guidePage=0;lines=['正在讀取角色招式表…'];drawGuide();
       try {
         const result=await readMoveList(fighter.id);
         if(id!==generation)return;
         const moves=movesFor(fighter.id);
-        const quick=['KeyU','KeyI','KeyO'].map((key,i)=>{
+        const quick=['KeyU','KeyI','KeyO','extra'].map((key,i)=>{
           const action=shortcut(moves,key,[],[],1);
-          return action?'技能 → '+['普攻','重擊','招式'][i]+'　'+action.name:null;
+          return action?'技能 → '+['普攻','重擊','招式','投技'][i]+'　'+action.name:null;
         }).filter(Boolean);
-        lines=[...quick,...moves.map(([slot,name])=>name+'　'+gestureLabel(slot)),'原作指令',...originalMoveLines(result)];
+        lines=[...quick,...moves.map(([slot,name])=>name+'　'+gestureLabel(slot)),
+          '原作指令','A 普攻　B 重擊　C 招式','X 搭檔　Y 受身　Z 投技',
+          '搭檔需有可用隊友，受身需看時機。',...originalMoveLines(result)];
         if(!lines.length)lines=['原角色未附文字招式表。'];
       } catch { if(id!==generation)return;lines=['未能讀取招式表，請返回後再試。']; }
       drawGuide();

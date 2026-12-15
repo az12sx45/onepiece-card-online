@@ -26,7 +26,8 @@ module.exports = async function checkDojoInput({page,engine,mode,out,events,repo
       assert.deepEqual(events.map(e=>e.type),['ready','match-started','closed']);
       return;
     }
-    const extra=panel.locator('[data-opfa-input=x]'),origin=await point(skill),dest=await point(extra);
+    await screenshot('idle');
+    const extra=panel.locator('[data-opfa-input=z]'),origin=await point(skill),dest=await point(extra);
     const backward=await point(stick,-.44);
     await touch(stick,'pointerdown',17,backward);
     const i=(report.actions||[]).length;

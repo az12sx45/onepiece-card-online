@@ -119,7 +119,7 @@ function neutralShortcuts(moves) {
   return chosen;
 }
 export function shortcut(moves, target, held, direction, facing) {
-  // Dragging to X releases the native P command without an A/B/C modifier.
+  // Dragging to Throw releases the native P command without an A/B/C modifier.
   // This keeps all four original skill families available on the same gesture.
   if(target==='extra')target='KeyP';
   const codes=[...new Set([...held,target])];
@@ -141,13 +141,13 @@ export function shortcut(moves, target, held, direction, facing) {
 }
 export function gestureLabel(slot) {
   const mask=Math.floor(slot/10);
-  const buttons=['輕','重','技'].filter((_,i)=>mask & (1<<i));
-  return [directionName[slot%10],buttons.length?'技能＋'+buttons.join('＋'):'技能'].filter(Boolean).join(' · ');
+  const buttons=['普攻','重擊','招式'].filter((_,i)=>mask & (1<<i));
+  return [directionName[slot%10],'技能 → '+(buttons.join('＋')||'投技')].filter(Boolean).join(' · ');
 }
 export function lessonGlyph(text=''){
   const directions={DF:'前下',DB:'後下',UF:'前上',UB:'後上',F:'前',B:'後',D:'下',U:'上'};
   const motions={QCF:'下→前下→前',QCB:'下→後下→後',HCF:'後→後下→下→前下→前',HCB:'前→前下→下→後下→後'};
-  const attacks={A:'普攻',B:'重擊',C:'招式',X:'原作 X',Y:'原作 Y',Z:'原作 Z'};
+  const attacks={A:'普攻',B:'重擊',C:'招式',X:'搭檔',Y:'受身',Z:'投技'};
   return text.replace(/_AIRR?/gi,'空中 ').replace(/_HD/g,'（按住）')
     .replace(/_(QCF|QCB|HCF|HCB)/g,(_,s)=>motions[s]+' ')
     .replace(/\^([ABCXYZ])\1?/gi,(_,s)=>attacks[s.toUpperCase()]+' ')

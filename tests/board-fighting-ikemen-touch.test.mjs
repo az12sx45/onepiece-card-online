@@ -22,9 +22,11 @@ test('each installed easy command has a physical drag destination on either faci
   }
 });
 
-function controls() {
+function controls(options={}) {
   const callbacks = new Set();
   const window = new EventTarget();
+  let clock=0;
+  window.performance={now:()=>clock};
   window.setTimeout = setTimeout;
   window.clearTimeout = clearTimeout;
   window.requestAnimationFrame = fn => { callbacks.add(fn); return fn; };
@@ -33,13 +35,13 @@ function controls() {
   document.defaultView = window;
   const panel = new Element();
   panel.ownerDocument = document;
-  const buttons = new Map(['[data-joystick]','.light','.heavy','.special','.ultimate','.throw','[data-ikemen-bank]','[data-ikemen-start]']
+  const buttons = new Map(['[data-joystick]','.light','.heavy','.special','.ultimate','.throw','.direct-super','[data-ikemen-bank]','[data-ikemen-start]']
     .map(s => [s, new Element()]));
   panel.querySelector = name => buttons.get(name);
   document.elementFromPoint = () => buttons.get('.light');
   const controller = new AbortController();
   const sent = [];
-  bindIkemenTouch(panel, (code, down) => sent.push([code,down]), controller.signal);
+  bindIkemenTouch(panel, (code, down) => sent.push([code,down]), controller.signal,options);
   function pointer(button, type, id, x = 50, y = 50) {
     const e = new Event(type,{cancelable:true});
     Object.assign(e,{pointerId:id,button:0,clientX:x,clientY:y});
@@ -48,7 +50,8 @@ function controls() {
   function frame() {
     const batch = [...callbacks];
     callbacks.clear();
-    for (const callback of batch) callback();
+    clock+=20;
+    for (const callback of batch) callback(clock);
   }
   return { sent, pointer, frame, buttons, document, abort: () => controller.abort(), window };
 }
@@ -61,8 +64,75 @@ class Element extends EventTarget {
   getBoundingClientRect() { return {left:0,top:0,width:100,height:100}; }
   setPointerCapture() {}
   setAttribute() {}
+  removeAttribute() {}
   closest() { return this; }
 }
+
+function dojo(hints=[]){
+  return controls({moves:[[14,'後方'],[15,'中立'],[4,'方向']],facing:()=>1,hint:text=>hints.push(text)});
+}
+
+test('the six attacks stay mapped after pressing tag, recovery and throw',()=>{
+  const p=dojo();
+  for(const [button,code] of [['[data-ikemen-bank]','KeyJ'],['.direct-super','KeyK'],['.throw','KeyL'],
+    ['.light','KeyU'],['.heavy','KeyI'],['.special','KeyO'],['[data-ikemen-start]','Enter']]){
+    p.pointer(button,'pointerdown',1);p.frame();
+    p.pointer(button,'pointerup',1);p.frame();
+    p.buttons.get(button).dispatchEvent(new Event('click'));
+    assert.deepEqual(p.sent.slice(-2),[[code,true],[code,false]]);
+  }
+  p.abort();
+});
+
+test('letting go of movement while aiming updates the preview and clears the command direction',()=>{
+  const hints=[],p=dojo(hints);
+  p.pointer('[data-joystick]','pointerdown',1,5);p.frame();
+  p.pointer('.ultimate','pointerdown',2);
+  p.pointer('.ultimate','pointermove',2);
+  assert.match(hints.at(-1),/後方/);
+  p.pointer('[data-joystick]','pointerup',1);p.frame();
+  assert.match(hints.at(-1),/中立/);
+  assert.deepEqual(p.sent,[['KeyA',true],['KeyA',false]]);
+  p.pointer('.ultimate','pointerup',2);
+  for(let i=0;i<20;i++)p.frame();
+  assert.deepEqual(p.sent.slice(2),[['KeyP',true],['KeyU',true],['KeyP',false],['KeyU',false]]);
+  p.abort();
+});
+
+test('a settled stick casts on lift and stays held without a second dash edge',()=>{
+  const p=dojo();
+  p.pointer('[data-joystick]','pointerdown',1,5);p.frame();p.frame();
+  p.pointer('.ultimate','pointerdown',2);p.pointer('.ultimate','pointermove',2);
+  assert.deepEqual(p.sent,[['KeyA',true]]);
+  p.pointer('.ultimate','pointerup',2);
+  assert.deepEqual(p.sent,[['KeyA',true],['KeyP',true],['KeyU',true]]);
+  for(let i=0;i<20;i++)p.frame();
+  p.pointer('[data-joystick]','pointerup',1);
+  assert.deepEqual(p.sent.filter(([code])=>code==='KeyA'),[['KeyA',true],['KeyA',false]]);
+  p.abort();
+});
+
+test('releasing on throw sends a bare P command and does not trigger a throw',()=>{
+  const p=dojo();
+  p.document.elementFromPoint=()=>p.buttons.get('.throw');
+  p.pointer('[data-joystick]','pointerdown',1,5);p.frame();
+  p.pointer('.ultimate','pointerdown',2);
+  p.pointer('.ultimate','pointerup',2);
+  for(let i=0;i<20;i++)p.frame();
+  assert.deepEqual(p.sent,[['KeyA',true],['KeyP',true],['KeyP',false]]);
+  p.abort();
+});
+
+test('stick hysteresis filters jitter around neutral and the down-forward boundary',()=>{
+  const p=dojo();
+  p.pointer('[data-joystick]','pointerdown',1,59);
+  assert.deepEqual(p.sent,[]);
+  for(const [x,y] of [[62,50],[58,50],[90,68],[90,73],[90,66],[90,60],[56,50]]){
+    p.pointer('[data-joystick]','pointermove',1,x,y);p.frame();
+  }
+  assert.deepEqual(p.sent,[['KeyD',true],['KeyS',true],['KeyS',false],['KeyD',false]]);
+  p.abort();
+});
 
 test('a quick tap and immediate second tap expose distinct game input edges', () => {
   const p=controls();

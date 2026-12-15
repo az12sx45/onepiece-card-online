@@ -1746,14 +1746,14 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   }
   function gestureLabel(slot) {
     const mask = Math.floor(slot / 10);
-    const buttons = ["\u8F15", "\u91CD", "\u6280"].filter((_, i) => mask & 1 << i);
-    return [directionName[slot % 10], buttons.length ? "\u6280\u80FD\uFF0B" + buttons.join("\uFF0B") : "\u6280\u80FD"].filter(Boolean).join(" \xB7 ");
+    const buttons = ["\u666E\u653B", "\u91CD\u64CA", "\u62DB\u5F0F"].filter((_, i) => mask & 1 << i);
+    return [directionName[slot % 10], "\u6280\u80FD \u2192 " + (buttons.join("\uFF0B") || "\u6295\u6280")].filter(Boolean).join(" \xB7 ");
   }
   function lessonGlyph(text = "") {
-    const directions = { DF: "\u524D\u4E0B", DB: "\u5F8C\u4E0B", UF: "\u524D\u4E0A", UB: "\u5F8C\u4E0A", F: "\u524D", B: "\u5F8C", D: "\u4E0B", U: "\u4E0A" };
+    const directions2 = { DF: "\u524D\u4E0B", DB: "\u5F8C\u4E0B", UF: "\u524D\u4E0A", UB: "\u5F8C\u4E0A", F: "\u524D", B: "\u5F8C", D: "\u4E0B", U: "\u4E0A" };
     const motions = { QCF: "\u4E0B\u2192\u524D\u4E0B\u2192\u524D", QCB: "\u4E0B\u2192\u5F8C\u4E0B\u2192\u5F8C", HCF: "\u5F8C\u2192\u5F8C\u4E0B\u2192\u4E0B\u2192\u524D\u4E0B\u2192\u524D", HCB: "\u524D\u2192\u524D\u4E0B\u2192\u4E0B\u2192\u5F8C\u4E0B\u2192\u5F8C" };
-    const attacks = { A: "\u666E\u653B", B: "\u91CD\u64CA", C: "\u62DB\u5F0F", X: "\u539F\u4F5C X", Y: "\u539F\u4F5C Y", Z: "\u539F\u4F5C Z" };
-    return text.replace(/_AIRR?/gi, "\u7A7A\u4E2D ").replace(/_HD/g, "\uFF08\u6309\u4F4F\uFF09").replace(/_(QCF|QCB|HCF|HCB)/g, (_, s) => motions[s] + " ").replace(/\^([ABCXYZ])\1?/gi, (_, s) => attacks[s.toUpperCase()] + " ").replace(/[~_]\*?(DF|DB|UF|UB|Ff?|Bb?|Dd?|Uu?)/g, (_, s) => directions[s.replace(/[a-z]/g, "")] + " ").replace(/_\+_?/g, "\uFF0B").replace(/_-_?/g, " \u2192 ").replace(/_\._?/g, "\uFF0F").replace(/[_~]/g, " ").replace(/\s+/g, " ").trim();
+    const attacks = { A: "\u666E\u653B", B: "\u91CD\u64CA", C: "\u62DB\u5F0F", X: "\u642D\u6A94", Y: "\u53D7\u8EAB", Z: "\u6295\u6280" };
+    return text.replace(/_AIRR?/gi, "\u7A7A\u4E2D ").replace(/_HD/g, "\uFF08\u6309\u4F4F\uFF09").replace(/_(QCF|QCB|HCF|HCB)/g, (_, s) => motions[s] + " ").replace(/\^([ABCXYZ])\1?/gi, (_, s) => attacks[s.toUpperCase()] + " ").replace(/[~_]\*?(DF|DB|UF|UB|Ff?|Bb?|Dd?|Uu?)/g, (_, s) => directions2[s.replace(/[a-z]/g, "")] + " ").replace(/_\+_?/g, "\uFF0B").replace(/_-_?/g, " \u2192 ").replace(/_\._?/g, "\uFF0F").replace(/[_~]/g, " ").replace(/\s+/g, " ").trim();
   }
   var dojoModes, directionName, attackKeys, neutralCache;
   var init_dojo_controls = __esm({
@@ -1767,6 +1767,9 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
   });
 
   // public/board-fighting/ikemen-touch.mjs
+  function paint(button) {
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 64 64">' + glyphs[button.dataset.opfaInput] + "</svg>";
+  }
   function bindIkemenTouch(panel, sendKey, signal, options = {}) {
     const stick = panel.querySelector("[data-joystick]");
     const face = {
@@ -1780,20 +1783,28 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     const view = panel.ownerDocument.defaultView;
     panel.classList.add("opfa-controls");
     const extra = panel.querySelector(".throw");
+    const recovery = panel.querySelector(".direct-super");
     extra.hidden = !options.moves;
     if (options.moves) {
       extra.classList.add("opfa-extra-key");
-      extra.dataset.opfaInput = "x";
-      extra.dataset.caption = "\u539F\u4F5C X";
-      extra.textContent = "";
-      extra.setAttribute("aria-label", "\u539F\u4F5C X\uFF0C\u6216\u5F9E\u6280\u80FD\u62D6\u81F3\u6B64\u9375\u65BD\u653E\u65B9\u5411\u6280");
-      buttons.set(extra, "KeyJ");
+      extra.dataset.opfaInput = "z";
+      extra.dataset.caption = "\u6295\u6280";
+      paint(extra);
+      extra.setAttribute("aria-label", "\u6295\u6280\uFF0C\u6216\u5F9E\u6280\u80FD\u62D6\u81F3\u6B64\u9375\u65BD\u653E\u65B9\u5411\u6280");
+      buttons.set(extra, "KeyL");
+      recovery.hidden = false;
+      recovery.dataset.opfaInput = "y";
+      recovery.dataset.caption = "\u53D7\u8EAB";
+      recovery.setAttribute("aria-label", "\u53D7\u8EAB\uFF0C\u4F9D\u6642\u6A5F\u53EF\u53D6\u6D88");
+      paint(recovery);
+      buttons.set(recovery, "KeyK");
     }
     for (const [klass, [key, letter, caption]] of Object.entries(face)) {
       const b = panel.querySelector("." + klass);
       b.dataset.caption = caption;
       b.dataset.opfaInput = { light: "a", heavy: "b", special: "c", ultimate: "skill" }[klass];
-      b.textContent = options.moves ? "" : letter;
+      if (options.moves) paint(b);
+      else b.textContent = letter;
       b.setAttribute("aria-label", letter + " " + caption);
       buttons.set(b, key);
     }
@@ -1803,25 +1814,31 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       bank.parentElement.hidden = false;
       buttons.set(start, "Enter");
       if (options.moves) {
-        bank.textContent = "\u539F\u4F5C\u9375";
-        bank.setAttribute("aria-label", "\u5207\u63DB\u539F\u4F5C X\u3001Y\u3001Z \u6309\u9375");
+        bank.removeAttribute("aria-pressed");
+        bank.textContent = "\u642D\u6A94";
+        bank.setAttribute("aria-label", "\u642D\u6A94\uFF0C\u9700\u6709\u53EF\u7528\u968A\u53CB");
+        buttons.set(bank, "KeyJ");
+        start.hidden = false;
+        start.textContent = "\u958B\u59CB";
+        start.setAttribute("aria-label", "\u958B\u59CB\u9375");
+      } else {
+        let alternate = false;
+        bank.addEventListener("click", () => {
+          if ([...pointers.values()].some((p) => p.target !== stick)) return;
+          alternate = !alternate;
+          bank.setAttribute("aria-pressed", String(alternate));
+          bank.textContent = alternate ? "\u5207\u63DB ABC" : "\u5207\u63DB XYZ";
+          start.hidden = !alternate;
+          for (const [i, cls] of ["light", "heavy", "special"].entries()) {
+            const button = panel.querySelector("." + cls);
+            const [code, letter, caption] = alternate ? ["Key" + "JKL"[i], "JKL"[i], "XYZ"[i]] : face[cls];
+            buttons.set(button, code);
+            button.dataset.caption = caption;
+            button.textContent = letter;
+            button.setAttribute("aria-label", letter + " " + caption);
+          }
+        }, { signal });
       }
-      let alternate = false;
-      bank.addEventListener("click", () => {
-        if ([...pointers.values()].some((p) => p.selecting)) return;
-        alternate = !alternate;
-        bank.setAttribute("aria-pressed", String(alternate));
-        bank.textContent = options.moves ? alternate ? "\u8FD4\u56DE\u4E3B\u9375" : "\u539F\u4F5C\u9375" : alternate ? "\u5207\u63DB ABC" : "\u5207\u63DB XYZ";
-        start.hidden = !alternate;
-        for (const [i, cls] of ["light", "heavy", "special"].entries()) {
-          const button = panel.querySelector("." + cls);
-          const [code, letter, caption] = alternate ? ["Key" + "JKL"[i], "JKL"[i], "XYZ"[i]] : face[cls];
-          buttons.set(button, code);
-          button.dataset.caption = caption;
-          button.textContent = options.moves ? "" : letter;
-          button.setAttribute("aria-label", letter + " " + caption);
-        }
-      }, { signal });
     }
     const edgeQueues = /* @__PURE__ */ new Map();
     const emitted = /* @__PURE__ */ new Set();
@@ -1859,17 +1876,28 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     function endGesturePulse(restore) {
       if (!gesturePulse) return;
       view.cancelAnimationFrame(gesturePulse.frame);
-      for (const key of commandInputs) if (emitted.has(key)) emit2(key, false);
       gesturePulse = null;
-      if (restore) {
-        for (const key of commandInputs) if (counts.has(key)) queue(key, true);
+      for (const key of commandInputs) {
+        const held = restore && counts.has(key);
+        if (emitted.has(key) && !held) emit2(key, false);
+        else if (!emitted.has(key) && held) queue(key, true);
       }
     }
     function sendCommand(slot) {
-      endGesturePulse(false);
-      for (const key of commandInputs) {
-        edgeQueues.delete(key);
-        if (emitted.has(key)) emit2(key, false);
+      const requested = commandKeys(slot, options.facing());
+      const directionsOnly = requested.slice(0, requested.indexOf("KeyP"));
+      const settled = !gesturePulse && !edgeQueues.size;
+      const aligned = !gesturePulse && [...commandInputs].every((key) => {
+        var _a;
+        return !((_a = edgeQueues.get(key)) == null ? void 0 : _a.length) && emitted.has(key) === directionsOnly.includes(key);
+      });
+      const idle = settled && !emitted.size;
+      if (!aligned) {
+        endGesturePulse(false);
+        for (const key of commandInputs) {
+          edgeQueues.delete(key);
+          if (emitted.has(key)) emit2(key, false);
+        }
       }
       const p = { frame: 0 };
       gesturePulse = p;
@@ -1882,17 +1910,26 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
         }
         p.frame = view.requestAnimationFrame(tick);
       }
-      afterPolls(() => {
-        const keys2 = commandKeys(slot, options.facing()), modifier = keys2.indexOf("KeyP");
-        for (const key of keys2.slice(0, modifier)) emit2(key, true);
+      function fire() {
+        const chord = requested.slice(requested.indexOf("KeyP"));
+        for (const key of chord) emit2(key, true);
         afterPolls(() => {
-          for (const key of keys2.slice(modifier)) emit2(key, true);
-          afterPolls(() => {
-            for (const key of keys2.slice(modifier)) emit2(key, false);
-            afterPolls(() => endGesturePulse(true), 0);
-          }, 160);
-        }, 50);
-      }, 0);
+          for (const key of chord) emit2(key, false);
+          afterPolls(() => endGesturePulse(true), 0);
+        }, 160);
+      }
+      function orient() {
+        for (const key of directionKeysForSlot()) emit2(key, true);
+        afterPolls(fire, 50);
+      }
+      function directionKeysForSlot() {
+        const keys2 = commandKeys(slot, options.facing());
+        return keys2.slice(0, keys2.indexOf("KeyP"));
+      }
+      if (aligned && settled) fire();
+      else if (aligned) afterPolls(fire, 50);
+      else if (idle) orient();
+      else afterPolls(orient, 0);
     }
     function keys(contact, next) {
       for (const key of contact.keys) if (!next.includes(key)) change(key, -1);
@@ -1900,6 +1937,7 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       contact.keys = next;
     }
     function updateStickKeys(p, direction) {
+      if (p.keys.length === direction.length && direction.every((key, i) => key === p.keys[i])) return;
       keys(p, direction);
       for (const contact of pointers.values()) if (contact.selecting) {
         contact.direction = [...direction];
@@ -1907,31 +1945,39 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       }
     }
     function move(e) {
+      var _a;
       const p = pointers.get(e.pointerId);
       if (!p) return;
       if (p.target === stick) {
         const r = stick.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
-        const length = Math.hypot(x, y), factor = 36 / Math.max(1, length);
+        const length = Math.hypot(x, y), factor = 63 / Math.max(1, length);
         stick.firstElementChild.style.transform = "translate(" + x * factor + "%," + y * factor + "%)";
-        if (length < 0.24) {
+        if (length < (p.keys.length ? 0.14 : 0.21)) {
+          p.sector = void 0;
+          stick.classList.remove("steering");
           updateStickKeys(p, []);
           return;
         }
-        const octant = (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
-        updateStickKeys(p, [["KeyD"], ["KeyD", "KeyS"], ["KeyS"], ["KeyS", "KeyA"], ["KeyA"], ["KeyA", "KeyW"], ["KeyW"], ["KeyW", "KeyD"]][octant]);
+        const angle = Math.atan2(y, x) / (Math.PI / 4);
+        if (p.sector !== void 0 && Math.abs((angle - p.sector + 12) % 8 - 4) < 0.59) return;
+        p.sector = (Math.round(angle) + 8) % 8;
+        stick.classList.add("steering");
+        (_a = stick.style) == null ? void 0 : _a.setProperty("--heading", p.sector * 45 + "deg");
+        updateStickKeys(p, directions[p.sector]);
       } else if (p.selecting) preview(p, targetAt(e));
     }
-    function targetAt(e) {
+    function targetAt(e, allowance = 11) {
       var _a;
       const el = (_a = panel.ownerDocument.elementFromPoint(e.clientX, e.clientY)) == null ? void 0 : _a.closest("[data-opfa-input]");
-      if (el && buttons.has(el)) return el;
+      if (el && buttons.has(el)) return el === recovery ? null : el;
       if (!options.moves) return null;
-      let closest = null, best = 12;
+      let closest = null, best = allowance;
       for (const button of buttons.keys()) {
-        if (!button.dataset.opfaInput || button.hidden) continue;
+        if (!button.dataset.opfaInput || button.hidden || button === recovery && e.type !== "pointerdown") continue;
         const r = button.getBoundingClientRect();
-        const dist = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+        if (!r.width || !r.height) continue;
+        const dist = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) - Math.min(r.width, r.height) / 2;
         if (dist < best) {
           best = dist;
           closest = button;
@@ -1946,15 +1992,12 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     function preview(p, target) {
       var _a, _b;
       if (options.moves) {
-        for (const button of buttons.keys()) {
-          if (!button.dataset.opfaInput) continue;
-          const mapped = choice(button, p.held.values(), p.direction);
-          if (mapped) button.dataset.preview = mapped.name;
-          else delete button.dataset.preview;
-        }
         const name = (_a = choice(target, p.held.values(), p.direction)) == null ? void 0 : _a.name;
-        options.hint(target === p.target ? "\u62D6\u81F3\u653B\u64CA\u9375\uFF0C\u653E\u958B\u51FA\u62DB" : target ? name ? "\u653E\u958B\u30FB" + name : "\u653E\u958B\u9001\u51FA\u539F\u4F5C\u6307\u4EE4" : "\u79FB\u56DE\u6309\u9375\u51FA\u62DB\uFF0C\u653E\u958B\u6B64\u8655\u53D6\u6D88");
+        const hint = target === p.target ? "\u62D6\u81F3\u653B\u64CA\u9375\uFF0C\u653E\u958B\u51FA\u62DB" : target ? name ? "\u653E\u958B\u30FB" + name : "\u653E\u958B\u9001\u51FA\u539F\u4F5C\u6307\u4EE4" : "\u653E\u958B\u53D6\u6D88";
+        if (p.hint !== hint) options.hint(hint);
+        p.hint = hint;
       }
+      if (p.hover === target) return;
       (_b = p.hover) == null ? void 0 : _b.classList.remove("gesture-target");
       p.hover = target;
       target == null ? void 0 : target.classList.add("gesture-target");
@@ -1981,12 +2024,18 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       var _a, _b;
       const p = pointers.get(id);
       if (!p) return;
-      if (p.modifier) p.modifier.held.delete(id);
+      if (p.modifier) {
+        p.modifier.held.delete(id);
+        if (pointers.has(p.modifier.id)) preview(p.modifier, p.modifier.hover);
+      }
       if (p.selecting) {
         (_a = p.hover) == null ? void 0 : _a.classList.remove("gesture-target");
         panel.classList.remove("aiming");
-        for (const button of buttons.keys()) delete button.dataset.preview;
         (_b = options.hint) == null ? void 0 : _b.call(options, "");
+      }
+      if (p.target === stick) {
+        stick.classList.remove("steering");
+        updateStickKeys(p, []);
       }
       keys(p, []);
       pointers.delete(id);
@@ -2011,37 +2060,45 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
       if (p == null ? void 0 : p.selecting) cast(targetAt(e), [...p.held.values()], p.direction);
       end(e.pointerId);
     }
+    function begin(el, e) {
+      var _a;
+      if (e.button !== 0 || pointers.has(e.pointerId) || el === stick && [...pointers.values()].some((p2) => p2.target === stick)) return;
+      e.preventDefault();
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+      }
+      const p = { id: e.pointerId, target: el, keys: [] };
+      pointers.set(e.pointerId, p);
+      el.classList.add("pressed");
+      if (el === stick) move(e);
+      else if (buttons.get(el) === "KeyP") {
+        if ([...pointers.values()].some((other) => other !== p && other.selecting)) {
+          end(e.pointerId);
+          return;
+        }
+        p.selecting = true;
+        p.direction = [...((_a = [...pointers.values()].find((contact) => contact.target === stick)) == null ? void 0 : _a.keys) || []];
+        p.held = /* @__PURE__ */ new Map();
+        panel.classList.add("aiming");
+        preview(p, el);
+      } else {
+        const modifier = [...pointers.values()].find((other) => other.selecting);
+        if (modifier && el !== start && el !== bank && el !== recovery) {
+          p.modifier = modifier;
+          modifier.held.set(e.pointerId, el);
+          preview(modifier, modifier.hover);
+        } else keys(p, [buttons.get(el)]);
+      }
+    }
+    const pad = panel.querySelector(".attacks");
+    if (options.moves && pad) pad.addEventListener("pointerdown", (e) => {
+      if (e.target !== pad) return;
+      const near = targetAt(e, 6);
+      if (near) begin(near, e);
+    }, { signal });
     for (const el of [stick, ...buttons.keys()]) {
-      el.addEventListener("pointerdown", (e) => {
-        var _a;
-        if (e.button !== 0 || pointers.has(e.pointerId) || el === stick && [...pointers.values()].some((p2) => p2.target === stick)) return;
-        e.preventDefault();
-        try {
-          el.setPointerCapture(e.pointerId);
-        } catch {
-        }
-        const p = { target: el, keys: [] };
-        pointers.set(e.pointerId, p);
-        el.classList.add("pressed");
-        if (el === stick) move(e);
-        else if (buttons.get(el) === "KeyP") {
-          if ([...pointers.values()].some((other) => other !== p && other.selecting)) {
-            end(e.pointerId);
-            return;
-          }
-          p.selecting = true;
-          p.direction = [...((_a = [...pointers.values()].find((contact) => contact.target === stick)) == null ? void 0 : _a.keys) || []];
-          p.held = /* @__PURE__ */ new Map();
-          panel.classList.add("aiming");
-          preview(p, el);
-        } else {
-          const modifier = [...pointers.values()].find((other) => other.selecting);
-          if (modifier && el !== start) {
-            p.modifier = modifier;
-            modifier.held.set(e.pointerId, el);
-          } else keys(p, [buttons.get(el)]);
-        }
-      }, { signal });
+      el.addEventListener("pointerdown", (e) => begin(el, e), { signal });
       el.addEventListener("pointermove", move, { signal });
       el.addEventListener("pointerup", lift, { signal });
       for (const event of ["pointercancel", "lostpointercapture"])
@@ -2057,9 +2114,40 @@ function ${names.translate}(e,t){return globalThis.__PO_ONE_PIEXEL__.translate(e
     view.addEventListener("po-fighting-release-inputs", releaseAll, { signal });
     signal.addEventListener("abort", releaseAll, { once: true });
   }
+  var glyphs, directions;
   var init_ikemen_touch = __esm({
     "public/board-fighting/ikemen-touch.mjs"() {
       init_dojo_controls();
+      glyphs = {
+        a: `<g stroke="#271323" stroke-width="2" stroke-linejoin="round">
+    <path fill="#ac4934" d="M55 64 39 49 18 44 9 31 17 14 42 8 57 21 48 37 66 48"/>
+    <path fill="#f09057" d="m24 37 13 1 8-14 12-2-8 15 16 16-9 9-18-16-12-1Z"/>
+    <path fill="#ffbf79" d="M6 21 11 11 37 6 43 14 36 24 40 29 34 42 14 45 7 38 9 32 5 28 9 23Z"/>
+    <path fill="#e68151" d="m34 42 5-14-3-5 8-10-4-5-8 5-5 9-5-2-4 7 3 7 10-1Z"/>
+    <path fill="#ffca82" d="m23 31-2-7 7-10 12-3 9 5-4 8-9-1-5 8Z"/>
+    <path fill="#ffe6a9" d="m44 20 6-6 9 6-8 12-5 2-6-6Z"/>
+    <path d="m9 23 10-2M9 32l10-2m-7 8 10-2m1-21 3-5m5 34 10-3" fill="none"/>
+    </g><path fill="#ffecd0" d="m9 20 5-8 11-2-8 7Zm2 4 8-2-6 6Zm0 9 8-1-6 4Zm16-14 5-5 10-1-6 4Zm18 22 14 11-16-9Z"/>`,
+        b: `<path fill="#ff7036" d="m1 50 8-21 4 4L24 3l3 14L42 1l-1 10L63 6 51 25l11-5-16 25 4 2L21 63l6-13Z"/>
+    <path fill="#ffca40" d="M0 58 16 36l-1-8 8 4 5-17 4 10 27-17-15 21 13-3-15 12 4 2-12 3-10 13 3-13Z"/>
+    <path fill="#fff2b6" d="M2 57 29 32l-5-8 10 5 16-12-9 15 17-4-23 11-6 10 1-11Z"/>
+    <path stroke="#8c171f" stroke-width="3" d="m9 52 21-17-3 7Z"/>`,
+        c: `<path fill="#258adc" d="M1 38Q33 34 55 1L48 21 63 9Q42 53 6 60l18-16Z"/>
+    <path fill="#64fcff" d="M1 43Q37 36 53 8L43 27l19-14Q40 44 3 54l23-13Z"/>
+    <path fill="white" d="M0 51Q38 36 59 14 43 39 0 51M9 30Q25 23 38 7L27 25Z"/>
+    <path fill="#b4fdff" d="m21 55 20-12-8 9 21-12-27 20Z"/>`,
+        z: `<path fill="#b387ff" d="M3 25 14 9l13-4 14 3 9 9 4-8 7 26-24-8 7-4Q31 4 3 25M61 39 49 56 35 60 21 56 14 48l-4 8-7-26 24 8-7 4q15 17 41-3"/>
+    <path fill="#fff8ff" d="M8 20Q33-8 50 22l3-6 5 15-14-5 4-2Q33 4 8 20M56 44Q31 72 14 42l-3 6-5-15 14 5-4 2Q31 60 56 44"/>
+    <path fill="#e8c8ff" d="M32 18 42 32 32 46 22 32Z"/>`,
+        y: `<path fill="#40cbc3" d="M32 3 56 12Q60 43 32 61 5 43 8 12Z"/>
+    <path fill="#1c5362" d="M32 10 50 17Q50 40 32 53 14 40 14 17Z"/>
+    <path fill="#d2fff5" d="m17 36 15-19 15 19-15-8Zm4 8 11-12 11 12-11-5Z"/>`,
+        skill: `<path fill="#059484" d="M4 28 33 3l-1 9L61 2 49 30l11-3L24 62l6-21L5 52 17 26Z"/>
+    <path fill="#62ffe3" d="M8 46 21 22l-9 3L40 3l-7 15L60 2 37 31l17-5-32 35 7-23Z"/>
+    <path fill="white" d="M9 45 33 14l-5 12 26-17-27 31 7-14Zm17 11 14-24 5 1Z"/>
+    <path fill="#d6fff4" d="m11 9 2 6 5 2-7 1-1 6-2-6-5-1 6-2Zm37 31 3 6 7 1-7 2-3 8-1-8-6-2 6-1Z"/>`
+      };
+      directions = [["KeyD"], ["KeyD", "KeyS"], ["KeyS"], ["KeyS", "KeyA"], ["KeyA"], ["KeyA", "KeyW"], ["KeyW"], ["KeyW", "KeyD"]];
     }
   });
 
@@ -8533,7 +8621,7 @@ end)
       async function openGuide() {
         const id = ++generation, fighter = fighters[selected[side]];
         guide.querySelector("h2").textContent = fighter.name + "\u30FB\u539F\u4F5C\u62DB\u5F0F\u8868";
-        guide.querySelector("#guide-input-keys").textContent = "\u6309\u4F4F\u300C\u6280\u80FD\u300D\uFF0C\u62D6\u5230\u666E\u653B\u3001\u91CD\u64CA\u3001\u62DB\u5F0F\u6216\u539F\u4F5C X\uFF0C\u770B\u5230\u62DB\u540D\u5F8C\u653E\u958B\u3002\u79FB\u51FA\u6309\u9375\u653E\u958B\u53EF\u53D6\u6D88\uFF1B\u6416\u687F\u53EF\u642D\u914D\u65B9\u5411\u3002\u9375\u76E4\u7528\u65B9\u5411\u8207 P\uFF0BU\uFF0FI\uFF0FO\u3002";
+        guide.querySelector("#guide-input-keys").textContent = "\u6280\u80FD\u62D6\u81F3\u666E\u653B\u3001\u91CD\u64CA\u3001\u62DB\u5F0F\u6216\u6295\u6280\uFF0C\u653E\u958B\u51FA\u62DB\uFF0C\u6ED1\u51FA\u53D6\u6D88\u3002\u642D\u914D\u6416\u687F\u53EF\u8B8A\u62DB\u3002\u9375\u76E4\u7528\u65B9\u5411\u8207 P\uFF0BU\uFF0FI\uFF0FO\uFF0C\u55AE\u6309 P \u5C0D\u61C9\u62D6\u81F3\u6295\u6280\u3002";
         guide.hidden = false;
         guidePage = 0;
         lines = ["\u6B63\u5728\u8B80\u53D6\u89D2\u8272\u62DB\u5F0F\u8868\u2026"];
@@ -8542,11 +8630,19 @@ end)
           const result = await readMoveList(fighter.id);
           if (id !== generation) return;
           const moves = movesFor(fighter.id);
-          const quick = ["KeyU", "KeyI", "KeyO"].map((key, i) => {
+          const quick = ["KeyU", "KeyI", "KeyO", "extra"].map((key, i) => {
             const action = shortcut(moves, key, [], [], 1);
-            return action ? "\u6280\u80FD \u2192 " + ["\u666E\u653B", "\u91CD\u64CA", "\u62DB\u5F0F"][i] + "\u3000" + action.name : null;
+            return action ? "\u6280\u80FD \u2192 " + ["\u666E\u653B", "\u91CD\u64CA", "\u62DB\u5F0F", "\u6295\u6280"][i] + "\u3000" + action.name : null;
           }).filter(Boolean);
-          lines = [...quick, ...moves.map(([slot, name]) => name + "\u3000" + gestureLabel(slot)), "\u539F\u4F5C\u6307\u4EE4", ...originalMoveLines(result)];
+          lines = [
+            ...quick,
+            ...moves.map(([slot, name]) => name + "\u3000" + gestureLabel(slot)),
+            "\u539F\u4F5C\u6307\u4EE4",
+            "A \u666E\u653B\u3000B \u91CD\u64CA\u3000C \u62DB\u5F0F",
+            "X \u642D\u6A94\u3000Y \u53D7\u8EAB\u3000Z \u6295\u6280",
+            "\u642D\u6A94\u9700\u6709\u53EF\u7528\u968A\u53CB\uFF0C\u53D7\u8EAB\u9700\u770B\u6642\u6A5F\u3002",
+            ...originalMoveLines(result)
+          ];
           if (!lines.length) lines = ["\u539F\u89D2\u8272\u672A\u9644\u6587\u5B57\u62DB\u5F0F\u8868\u3002"];
         } catch {
           if (id !== generation) return;
@@ -9795,8 +9891,8 @@ end)
           if (!move) {
             if (slot === "team_call" && forms && ((_d = definition.voyageCrew) == null ? void 0 : _d.baseOnly))
               return { label: "\u642D\u6A94", hint: "\u8ACB\u5148\u56DE\u5230\u57FA\u672C\u578B\u614B\uFF0C\u518D\u547C\u53EB\u642D\u6A94\u3002" };
-            const directions = Object.entries(definition.voyageUltimateInputs || {}).filter(([, key]) => moveFor(key)).map(([direction]) => direction);
-            return { label: directions.length ? "\u65B9\u5411\u6280" : "\u672A\u6536\u9304", hint: directions.length ? "\u65B9\u5411\u6280\uFF1A" + directions.map((n) => ({ "2": "\u4E0B", "4": "\u5F8C", "6": "\u524D" }[n] || n) + "\uFF0B\u5FC5\u6BBA").join("\u3001") : "\u9019\u500B\u89D2\u8272\u7248\u672C\u76EE\u524D\u6C92\u6709\u6536\u9304\u6B64\u5FC5\u6BBA\u6280\u3002" };
+            const directions2 = Object.entries(definition.voyageUltimateInputs || {}).filter(([, key]) => moveFor(key)).map(([direction]) => direction);
+            return { label: directions2.length ? "\u65B9\u5411\u6280" : "\u672A\u6536\u9304", hint: directions2.length ? "\u65B9\u5411\u6280\uFF1A" + directions2.map((n) => ({ "2": "\u4E0B", "4": "\u5F8C", "6": "\u524D" }[n] || n) + "\uFF0B\u5FC5\u6BBA").join("\u3001") : "\u9019\u500B\u89D2\u8272\u7248\u672C\u76EE\u524D\u6C92\u6709\u6536\u9304\u6B64\u5FC5\u6BBA\u6280\u3002" };
           }
           const label = slot === "stanceSwitch" && !actor.voyageGearActive ? forms ? "\u9000\u5F62" : "\u8B8A\u8EAB" : variant ? slot === "team_call" ? "\u642D\u6A94" : slot === "ultimate2" ? "\u8D85\u5FC5" : "\u5FC5\u6BBA" : useSuper ? "\u8D85\u5FC5" : "\u5FC5\u6BBA";
           let reason = "";
@@ -9943,8 +10039,8 @@ end)
             if (stick.octant == null || separation > 0.5 + 6 / 45)
               stick.octant = (Math.round(sector) + 8) % 8;
             const octant = stick.octant;
-            const directions = [["right"], ["right", "down"], ["down"], ["down", "left"], ["left"], ["left", "up"], ["up"], ["up", "right"]];
-            setCodes(event.pointerId, directions[octant].map((direction) => element.dataset[direction]));
+            const directions2 = [["right"], ["right", "down"], ["down"], ["down", "left"], ["left"], ["left", "up"], ["up"], ["up", "right"]];
+            setCodes(event.pointerId, directions2[octant].map((direction) => element.dataset[direction]));
           }
           on2(element, "pointerdown", (event) => {
             if (stick.pointerId !== null || !capture(element, event)) return;
@@ -10307,7 +10403,7 @@ end)
             status,
             statusText,
             fail,
-            build: "9ea0111a6cc9ec5c7fc5041080e0aa16d47b96e37e7b9d5418682be722f19789",
+            build: "3c571174363482d362341228a10b9f191965c7f84caaef66639c2189a748c665",
             takeControls() {
               touchControls.dispose();
               touchControls = null;
@@ -10335,7 +10431,7 @@ end)
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "9ea0111a6cc9ec5c7fc5041080e0aa16d47b96e37e7b9d5418682be722f19789" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
+        if (currentManifest.viewerBuild !== "3c571174363482d362341228a10b9f191965c7f84caaef66639c2189a748c665" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

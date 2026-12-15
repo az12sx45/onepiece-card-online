@@ -138,41 +138,6 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     .opfa-controls [data-opfa-input]::before{content:attr(data-caption);font-size:clamp(9px,2.6vmin,13px);order:1}
     .opfa-controls .attacks .ultimate{right:calc(var(--skill-size)*1.45);bottom:calc(var(--skill-size)*1.05)}
     .local-touch .opfa-controls .attacks .ultimate{left:48px;right:auto;bottom:auto;top:48px}
-    /* Single-player and online. Coordinates are measured from the thumb's
-       resting position at the lower right; leave the bottom meter visible. */
-    body:not(.local-touch) .opfa-controls .attacks {
-      --skill: clamp(46px, 13vmin, 72px);
-      --basic: calc(var(--skill) * 1.52);
-      right: max(16px, calc(env(safe-area-inset-right) + 8px));
-      bottom: var(--edge-bottom);
-      width: calc(var(--skill) * 3.2);
-      height: calc(var(--skill) * 3.15);
-    }
-    body:not(.local-touch) .opfa-controls [data-opfa-input] {
-      width: var(--skill);
-      height: var(--skill);
-      font-size: clamp(10px, 2.6vmin, 14px);
-      color: #d7e9ed;
-      gap: 0;
-    }
-    body:not(.local-touch) .opfa-controls [data-opfa-input]::before {
-      order: -1;
-      font-size: clamp(13px, 3.4vmin, 20px);
-      color: #fff5dc;
-    }
-    body:not(.local-touch) .opfa-controls .light {
-      width: var(--basic); height: var(--basic);
-      right: 0; bottom: 0;
-    }
-    body:not(.local-touch) .opfa-controls .heavy {
-      right: calc(var(--skill) * 2.05); bottom: calc(var(--skill) * .15);
-    }
-    body:not(.local-touch) .opfa-controls .special {
-      right: calc(var(--skill) * 1.68); bottom: calc(var(--skill) * 1.55);
-    }
-    body:not(.local-touch) .opfa-controls .ultimate {
-      right: calc(var(--skill) * .27); bottom: calc(var(--skill) * 2.02);
-    }
     .attacks [hidden]{display:none!important}
     .direct-skills .touch-button[aria-disabled="true"]{opacity:.45;filter:saturate(.25)}
     .direct-skills .touch-button.gesture-target{outline:2px solid #ffe39a;outline-offset:2px}
@@ -231,19 +196,111 @@ body:has(#practice-picker[data-portrait-pair][data-step="1"]:not([hidden])) #ret
     .dojo-setup select,.dojo-setup .practice-stage {display:block;width:100%;max-width:100%;min-width:0;min-height:29px;color:#fff0c8;background:#152a38;border:0;font:700 clamp(11px,2.7vmin,16px) system-ui;touch-action:manipulation}
     .dojo-setup select,.dojo-setup .practice-stage {-webkit-appearance:none;appearance:none;background:#193645;color:#fff2d9;border-bottom:2px solid #81b0ad;border-radius:2px;padding-inline:4px}
     body.opfa-dojo:has(#practice-picker:not([hidden])) #return {top:max(6px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));bottom:auto;left:auto;min-width:54px;min-height:34px}
-    .opfa-dojo .opfa-controls .touch-button {border:1.5px solid #97c4c1bb;color:#fff9e7;background:radial-gradient(circle at 42% 32%,#294d5ac4,#0b1d32a8 82%);box-shadow:inset 0 0 0 3px #d2e8db20,0 2px 5px #030b1759}
-    .opfa-dojo .opfa-controls .ultimate {border-color:#f3c077;background:radial-gradient(circle at 42% 32%,#815930b8,#30202cbd)}
-    .opfa-dojo .opfa-controls.aiming .gesture-target {outline:3px solid #ffcf79;background:#3b4b47ed}
-    .opfa-controls.aiming [data-preview]::before {content:attr(data-preview)!important;font-size:clamp(10px,2.6vmin,15px)!important;max-width:95%;overflow-wrap:anywhere;line-height:1.08}
     .opfa-dojo #touch-move-hint:not([hidden]),#dojo-step:not([hidden]) {display:block;position:fixed;z-index:24;left:50%;top:17%;transform:translateX(-50%);max-width:60%;background:#102634eb;color:#ffdc93;border-left:3px solid #faaf53;padding:5px 10px;font:650 clamp(12px,3vmin,18px)/1.2 system-ui;pointer-events:none}
     #dojo-step:not([hidden]) {top:auto;bottom:max(38px,env(safe-area-inset-bottom));max-width:46%;color:#e5f2ee;border-color:#78c9bd}
     .opfa-dojo #touch-move-hint:not([hidden]) {bottom:auto;width:max-content;height:auto;max-width:min(65vw,420px)}
-    .opfa-dojo:not(.local-touch) .ikemen-bank {left:max(8px,env(safe-area-inset-left));top:max(60px,calc(env(safe-area-inset-top) + 44px));bottom:auto;transform:none}
     .opfa-dojo .ikemen-bank button {min-height:38px;padding:4px 7px;font-size:12px;color:#c3d9d7;background:#142a38ba;border-color:#81a4a888}
     @media(orientation:portrait){.dojo-modes nav{width:100%}#practice-picker[data-portrait-pair]{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#practice-picker[data-portrait-pair] .dojo-setup{padding:32px 0 0;flex-wrap:wrap}.dojo-setup label{min-width:40%}}
-    body:not(.local-touch) .opfa-controls .opfa-extra-key {right:calc(var(--skill)*3.08);bottom:calc(var(--skill)*.96);width:calc(var(--skill)*1.04);height:calc(var(--skill)*1.04);font:700 clamp(12px,2.7vmin,16px)/1 system-ui;border-color:#83d7c8;color:#dcfff6}
-    .local-touch .opfa-controls .opfa-extra-key {left:0;top:48px;display:block!important}
+    /* Touch OPFA: the skill key sits on the thumb arc. Keep the
+       thumb anchor clear of the home indicator and the display cutout. */
+    body.opfa-dojo:not(.local-touch) .opfa-controls {
+      --unit:clamp(47px,min(13.8vmin,8.7vw),76px);
+      --pad-bottom:max(15px,calc(env(safe-area-inset-bottom) + 4px),3.5vmin);
+      --stick-size:clamp(125px,37vmin,196px);
+    }
+    body.opfa-dojo:not(.local-touch) .opfa-controls .attacks {
+      right:max(calc(env(safe-area-inset-right) + 2px),min(4.8vw,11vmin));
+      bottom:var(--pad-bottom);
+      width:calc(var(--unit)*4.58);height:calc(var(--unit)*3.41);
+      pointer-events:auto;touch-action:none;
+    }
+    .opfa-dojo .opfa-controls .attacks .light    {--accent:#ffcf68;--ink:#693912;--size:1.59;--x:1.03;--y:.98}
+    .opfa-dojo .opfa-controls .attacks .heavy    {--accent:#ff9579;--ink:#742a25;--size:1.13;--x:2.65;--y:.58}
+    .opfa-dojo .opfa-controls .attacks .special  {--accent:#85ceff;--ink:#16437c;--size:1.12;--x:.78;--y:2.72}
+    .opfa-dojo .opfa-controls .attacks .throw    {--accent:#d3b7ff;--ink:#382855;--size:1.02;--x:3.99;--y:.55}
+    .opfa-dojo .opfa-controls .attacks .direct-super {--accent:#89e3de;--ink:#144953;--size:1.00;--x:3.76;--y:1.81}
+    .opfa-dojo .opfa-controls .attacks .ultimate {--accent:#71ffe1;--ink:#006361;--size:1.24;--x:2.32;--y:2.06}
+    body.opfa-dojo:not(.local-touch) .opfa-controls .attacks [data-opfa-input] {
+      --diameter:calc(var(--unit)*var(--size));
+      width:var(--diameter);height:var(--diameter);
+      right:calc(var(--unit)*var(--x) - var(--diameter)*.5);
+      bottom:calc(var(--unit)*var(--y) - var(--diameter)*.5);
+      font:800 calc(var(--unit)*.23)/1 system-ui;gap:0;
+    }
+    .opfa-dojo .opfa-controls .attacks .touch-button {
+      -webkit-appearance:none;appearance:none;
+      border:1.5px solid var(--accent);color:var(--accent);
+      background:radial-gradient(circle at 45% 8%,#ffffff38,transparent 50%),linear-gradient(#07162966 35%,#070e19d1 90%);
+      opacity:.83;box-shadow:0 0 0 2px #0b11248a,0 3px 6px #02081670,inset 0 2px 1px #ffffff42;
+      text-shadow:0 1px 2px #000,0 0 4px #000;touch-action:none;
+    }
+    .opfa-dojo .opfa-controls .attacks .light {background:radial-gradient(circle,#44283952 46%,#1b1524bf 78%)}
+    .opfa-dojo .opfa-controls .attacks .touch-button::after {
+      background:none;inset:3px;border:1px solid currentColor;
+      border-width:1px 0 2px;opacity:.55;transform:rotate(-26deg)
+    }
+    .opfa-dojo .opfa-controls .attacks .touch-button::before {
+      order:1;color:#fff9ea;white-space:nowrap;font-size:inherit;line-height:1.12
+    }
+    .opfa-dojo .opfa-controls .attacks .touch-button svg {
+      width:61%;height:61%;pointer-events:none;filter:drop-shadow(0 1px 1px #000b)
+    }
+    body.opfa-dojo:not(.local-touch) .opfa-controls .attacks .light::before {font-size:calc(var(--unit)*.272)}
+    .opfa-dojo .opfa-controls .attacks .light svg {width:68%;height:68%;transform:rotate(-8deg)}
+    .opfa-dojo .opfa-controls .attacks .throw svg {width:52%;height:52%}
+    .opfa-dojo .opfa-controls .attacks .ultimate {
+      border-width:2px;background:linear-gradient(#00636172,#0d2337bb);
+      box-shadow:0 0 0 3px #0b1827a6,0 0 0 4px #78fbe3ad,inset 0 1px 8px #80ffdd59
+    }
+    .opfa-dojo .opfa-controls .attacks .direct-super {opacity:.66}
+    .opfa-dojo .opfa-controls.aiming .attacks .direct-super {opacity:.26}
+    .opfa-dojo .opfa-controls .ikemen-bank button {min-width:44px;min-height:40px;touch-action:none}
+    .opfa-dojo .opfa-controls .ikemen-bank .pressed {border-color:#fff;color:white;background:#286c78}
+    .opfa-dojo .opfa-controls .attacks .touch-button:is(.pressed,.gesture-target) {
+      opacity:1;outline:2px solid #fff8e9;outline-offset:1px;
+      background:radial-gradient(circle at center,var(--ink) 35%,var(--accent));
+      box-shadow:0 0 15px var(--accent),inset 0 0 6px #fff9
+    }
+    .opfa-dojo .opfa-controls.aiming .attacks .gesture-target:not(.ultimate)::after{
+      inset:-7px;border:2px solid #fff3be;opacity:1;transform:none
+    }
+    .opfa-dojo .opfa-controls .joystick {
+      border:1.5px solid #e5ffffa1;background:radial-gradient(circle,#02162f12 34%,#07182e59 35% 59%,#0a20345e 60%);
+      box-shadow:0 1px 5px #0006,inset 0 0 0 5px #03142957,inset 0 0 0 6px #b8f1ed70;
+    }
+    body.opfa-dojo:not(.local-touch) .opfa-controls .joystick {
+      left:max(calc(env(safe-area-inset-left) + 8px),min(8.6vw,21vmin));
+      bottom:calc(var(--pad-bottom) + 1.5vmin)
+    }
+    .opfa-dojo .opfa-controls .joystick::before {
+      inset:8px;border-radius:50%;opacity:.83;
+      background:repeating-conic-gradient(from -6deg,#ebffffdb 0 12deg,transparent 12deg 45deg);
+      -webkit-mask:radial-gradient(circle,transparent 63%,black 64%);
+      mask:radial-gradient(circle,transparent 63%,black 64%)
+    }
+    .opfa-dojo .opfa-controls .joystick::after{
+      display:block;position:absolute;content:"";inset:-3px;pointer-events:none;
+      border-radius:50%;border:4px solid transparent;transform:rotate(var(--heading,0deg))
+    }
+    body.opfa-dojo:not(.local-touch) .joystick::before {pointer-events:auto;inset:-11px;
+      -webkit-mask:radial-gradient(circle,transparent 51%,black 52% 55%,transparent 56%);
+      mask:radial-gradient(circle,transparent 51%,black 52% 55%,transparent 56%)}
+    .opfa-dojo .opfa-controls .joystick.steering::after {border-right-color:#86ffe2}
+    .opfa-dojo .opfa-controls .joystick-thumb {
+      z-index:1;border:1.5px solid #e0f9f0bf;
+      background:radial-gradient(circle at 40% 26%,#89d1cdba,#205364ce 54%,#0d2536e0);
+      box-shadow:0 2px 6px #03142994,inset 0 0 0 3px #071f365c,inset 0 0 0 4px #cffdf77a
+    }
+    .opfa-dojo .opfa-controls .joystick.pressed .joystick-thumb {border-color:#a1ffe9;box-shadow:0 0 10px #59fce399}
+    .local-touch .opfa-controls .attacks {pointer-events:auto;touch-action:none}
+    .local-touch .opfa-controls .attacks .touch-button::before {font-size:10px}
+    .local-touch .opfa-controls .attacks .opfa-extra-key {left:0;top:48px}
+    .local-touch .opfa-controls .attacks .ultimate {left:48px;top:48px}
+    .local-touch .opfa-controls .attacks .direct-super {left:96px;top:48px}
+    .local-touch .opfa-controls .ikemen-bank{bottom:auto;top:max(10px,env(safe-area-inset-top))}
+    .opfa-dojo:not(.local-touch) .ikemen-bank {left:max(8px,env(safe-area-inset-left));top:max(60px,calc(env(safe-area-inset-top) + 44px));bottom:auto;transform:none}
     body.opfa-dojo:not(.local-touch)[data-fighting-phase=fight] .ikemen-bank,body.opfa-dojo[data-fighting-phase=fight] #return{top:max(25vh,calc(env(safe-area-inset-top) + 50px))}
+    body.opfa-dojo:not(.local-touch)[data-fighting-phase=fight] #return {right:max(8px,env(safe-area-inset-right));max-width:68px;white-space:nowrap}
   </style>
 </head>
 <body>
