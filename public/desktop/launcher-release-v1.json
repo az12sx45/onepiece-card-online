@@ -3,17 +3,17 @@
   "channel": "stable",
   "platform": "win32",
   "arch": "x64",
-  "version": "1.2.40",
-  "publishedAt": "2026-12-14T10:04:35.403Z",
+  "version": "1.2.41",
+  "publishedAt": "2026-12-15T07:57:48.183Z",
   "artifact": {
-    "fileName": "ONE-PIECE-Tabletop-Launcher-1.2.40-x64.exe",
-    "bytes": 324977423,
-    "sha256": "4ba89440d19e5b2336e71a6ac2a80bf0f031f2be0818261e6e90f8681e65763b",
-    "url": "https://game-assets.rihdi.tw/desktop/launcher/releases/1.2.40/ONE-PIECE-Tabletop-Launcher-1.2.40-x64.exe"
+    "fileName": "ONE-PIECE-Tabletop-Launcher-1.2.41-x64.exe",
+    "bytes": 324977309,
+    "sha256": "abc816f454dff408777a8266e20db2370e57095eacd3a591f1dc1febdbadbce9",
+    "url": "https://game-assets.rihdi.tw/desktop/launcher/releases/1.2.41/ONE-PIECE-Tabletop-Launcher-1.2.41-x64.exe"
   },
   "signature": {
     "algorithm": "Ed25519",
     "keyId": "launcher-ed25519-cadd711c990664d5715de23131cadf45",
-    "value": "DeYzdJr839mu/QQC8E22jP633Da3xa648BiABcaXFwVWlQp/JzSrcNRHpQuzGq6+9vz8lLoUnmSzQiKpO2bjCg=="
+    "value": "ZFKuWAwGHTzrWplNME1SgpOrMXptsl/HadCILFFmZsjpOY0K9HOAsy9awlHVI+9oNky+U5D3Nha4faQ1ky19Bw=="
   }
 }

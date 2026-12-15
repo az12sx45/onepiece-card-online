@@ -719,6 +719,25 @@
         "kind": "launcher",
         "version": "1.2.39"
       }
+    },
+    {
+      "id": "board-20261214-opfa-tournament-skill-drag",
+      "status": "published",
+      "publishedAt": "2026-12-14T10:03:36.586Z",
+      "scope": "launcher",
+      "category": "update",
+      "version": "Windows 1.2.40／iOS OPFA 素材更新 3",
+      "title": "新世界航海錄｜派對開賽與技能拖放修正",
+      "summary": "派對選好角色開始後直接進入對戰，結束後回到賽程。",
+      "body": [
+        "技能鍵拖到另一顆攻擊鍵再放開即可出招，不會打開招名清單。拖離或取消可收回這次輸入。",
+        "修正格鬥結算後可能影響返回賽程的錯誤。",
+        "iOS 在下載管理按「更新航海錄」，完成後重開 App。Windows 先透過啟動器更新到 1.2.40，再更新航海錄素材。已裝齊上一版素材時，兩端各補三檔，約 1.20 MB。"
+      ],
+      "requiredRelease": {
+        "kind": "launcher",
+        "version": "1.2.40"
+      }
     }
   ]
 }
