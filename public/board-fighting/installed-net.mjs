@@ -11,7 +11,8 @@ async function createFightingPeer(featureBase, signal, createPeer) {
 }
 
 function binding(request) {
-  return {protocol:2, event:request.eventId, match:request.matchId, version:request.providerVersion,
+  // Older hosts ignore extra keys. Negotiate the new control lock both ways.
+  return {protocol:3, event:request.eventId, match:request.matchId, version:request.providerVersion,
     p1:request.p1.character, p2:request.p2.character};
 }
 

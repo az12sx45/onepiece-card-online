@@ -2388,6 +2388,18 @@ end
       await fsCall(fs, "close", fd);
     }
   }
+  async function prepareWebEngine(engineBytes, mode) {
+    const previous = compiled.get(engineBytes);
+    if ((previous == null ? void 0 : previous.mode) === mode) return previous.promise;
+    const promise = (async () => {
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", engineBytes));
+      const actual = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      if (actual !== (mode === "online" ? installed_content_default.files.online[1] : coreSha256)) throw new Error("engine_identity_mismatch");
+      return WebAssembly.compile(engineBytes);
+    })();
+    compiled.set(engineBytes, { mode, promise });
+    return promise;
+  }
   async function runInstalledWebMatch({
     catalog,
     request,
@@ -2395,6 +2407,7 @@ end
     engineBytes,
     signal,
     onStarted,
+    onCountdown,
     seconds = 99,
     cpuLevel = 8,
     runtime = globalThis,
@@ -2403,12 +2416,10 @@ end
     mobileHud = false,
     hudOffsets = [0, 0]
   }) {
-    var _a;
+    var _a, _b;
     if ((request == null ? void 0 : request.protocol) !== 1 || ![webEngine, installedVersion].includes(request.providerVersion) || request.role !== "host" && !(request.mode === "online" && request.role === "guest") || !request.eventId || !request.matchId || !request.nonce) throw new Error("unsupported_match_binding");
     signal.throwIfAborted();
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", engineBytes));
-    const actual = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    if (actual !== (request.mode === "online" ? installed_content_default.files.online[1] : coreSha256)) throw new Error("engine_identity_mismatch");
+    const compiledEngine = await prepareWebEngine(engineBytes, request.mode);
     const directory = "save/voyage-" + crypto.randomUUID();
     const resultFile = directory + "/result.txt";
     const bout = describeBout(catalog, request, { stageId, resultFile, seconds, cpuLevel });
@@ -2422,7 +2433,7 @@ end
       }
     }
     const go = new MatchGo();
-    const module = await WebAssembly.instantiate(engineBytes, go.importObject);
+    const instance = await WebAssembly.instantiate(compiledEngine, go.importObject);
     signal.throwIfAborted();
     const fs = runtime.fs;
     runtime.process.chdir("/ikemen");
@@ -2438,18 +2449,34 @@ end
         await fsCall(fs, "close", fd);
       }
     }
-    if (mobileHud || hudOffsets.some(Boolean)) {
-      const fightDef = "data/fight.def";
-      const original = await readOutput(fs, fightDef, 128e3);
-      await writeText(fightDef, spreadFightHud(mobileHud ? mobilePowerbarLayout(original) : original, hudOffsets));
-    }
-    if (onInputState || specialPractice) {
-      const debugFile = "external/script/debug.lua";
-      const debug = await readOutput(fs, debugFile, 18e4);
+    const fightDef = "data/fight.def";
+    const original = await readOutput(fs, fightDef, 128e3);
+    const controlTime = /^([ \t]*ctrl\.time[ \t]*=[ \t]*)30(?=[ \t;\r\n]|$)/gim;
+    if (((_a = original.match(controlTime)) == null ? void 0 : _a.length) !== 1) throw new Error("unknown_round_timing");
+    const rounds = original.replace(controlTime, (_, prefix) => prefix + "180");
+    await writeText(fightDef, spreadFightHud(mobileHud ? mobilePowerbarLayout(rounds) : rounds, hudOffsets));
+    const debugFile = "external/script/debug.lua";
+    const debug = await readOutput(fs, debugFile, 18e4);
+    const needsDojo = onInputState || specialPractice;
+    if (needsDojo) {
       await writeText(directory + "/controls.json", JSON.stringify(specialPractice ? practice : {}));
       if (practice == null ? void 0 : practice.lesson) await writeText(directory + "/check.lua", dojo_check_default);
-      await writeText(debugFile, debug + "\n" + dojo_runtime_default);
     }
+    const introRuntime = `
+local countdownPath = logPath:gsub('result%.txt$', 'countdown')
+local lastCount
+hook.add('loop', 'voyageRoundIntro', function()
+    if matchStarted or roundState() ~= 1 then return end
+    local ticks = gameVar('introtime')
+    local count = ticks >= 180 and 4 or math.ceil(ticks / 60)
+    if count == lastCount then return end
+    local f = assert(io.open(countdownPath, 'w'))
+    f:write(tostring(count))
+    f:close()
+    lastCount = count
+end)
+`;
+    await writeText(debugFile, debug + introRuntime + (needsDojo ? "\n" + dojo_runtime_default : ""));
     if (specialPractice) {
       const mainFile = "external/script/main.lua", main = await readOutput(fs, mainFile, 5e5);
       const anchor = "setGameMode('quickvs')";
@@ -2478,7 +2505,7 @@ end
       if (!signal.aborted) (_a2 = runtime.__ikemenResumeAudio) == null ? void 0 : _a2.call(runtime);
     };
     for (const event of ["pointerdown", "touchend", "keydown"]) {
-      (_a = runtime.addEventListener) == null ? void 0 : _a.call(runtime, event, resumeAudio, { capture: true, passive: true, signal: audioEvents.signal });
+      (_b = runtime.addEventListener) == null ? void 0 : _b.call(runtime, event, resumeAudio, { capture: true, passive: true, signal: audioEvents.signal });
     }
     let exitCode, started = false;
     go.exit = (code) => {
@@ -2495,6 +2522,16 @@ end
         await fsCall(fs, "stat", directory + "/started");
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
+        let count;
+        try {
+          count = await readOutput(fs, directory + "/countdown", 1, true);
+        } catch (e) {
+          if (e.code !== "ENOENT") throw e;
+        }
+        if (!started && !signal.aborted && /^[1-4]$/.test(count) && count !== previousCount) {
+          previousCount = count;
+          onCountdown == null ? void 0 : onCountdown(Number(count));
+        }
         return;
       }
       if (started || signal.aborted) return;
@@ -2514,7 +2551,7 @@ end
         }
       });
     }
-    let observeError, readingInput = false, lastInput;
+    let observeError, previousCount, readingInput = false, lastInput;
     const poll = setInterval(() => {
       if (!observeError && !started) observeStart().catch((error) => {
         observeError = error;
@@ -2533,7 +2570,7 @@ end
       }
     }, 100);
     try {
-      await go.run(module.instance);
+      await go.run(instance);
       signal.throwIfAborted();
       if (exitCode !== 0) throw new Error("engine_exited_without_result");
       if (observeError) throw observeError;
@@ -2547,7 +2584,7 @@ end
     } finally {
       audioEvents.abort();
       clearInterval(poll);
-      for (const file of [resultFile, localConfig, ...["started", "outcome", "controls.json", "check.lua", "touch-state"].map((name) => directory + "/" + name)]) {
+      for (const file of [resultFile, localConfig, ...["started", "countdown", "outcome", "controls.json", "check.lua", "touch-state"].map((name) => directory + "/" + name)]) {
         try {
           await fsCall(fs, "unlink", file);
         } catch (error) {
@@ -2557,7 +2594,7 @@ end
       await fsCall(fs, "rmdir", directory);
     }
   }
-  var coreSha256, webEngine, installedVersion;
+  var coreSha256, webEngine, installedVersion, compiled;
   var init_ikemen_web_match = __esm({
     "public/board-fighting/ikemen-web-match.mjs"() {
       init_ikemen_match();
@@ -2568,6 +2605,7 @@ end
       coreSha256 = "ddddb40af4de6c431e160f59237750c88eaaec09615bdc068b8aede1c184e935";
       webEngine = "opfa-ikemen-web:" + coreSha256.slice(0, 32);
       installedVersion = installed_content_default.version;
+      compiled = /* @__PURE__ */ new WeakMap();
     }
   });
 
@@ -7335,7 +7373,7 @@ end
   }
   function binding(request) {
     return {
-      protocol: 2,
+      protocol: 3,
       event: request.eventId,
       match: request.matchId,
       version: request.providerVersion,
@@ -8889,6 +8927,75 @@ end
       await fsCall(fs, "close", fd);
     }
   }
+  async function spriteArchive(fs, fd, size) {
+    const name = new TextEncoder().encode("sprites.sff");
+    const directory = 30 + name.length + size, end = directory + 46 + name.length;
+    const bytes = new Uint8Array(end + 22), view = new DataView(bytes.buffer);
+    const data = bytes.subarray(30 + name.length, directory);
+    if (await fsCall(fs, "read", fd, data, 0, size, 0) !== size) throw new Error("incomplete_sprites");
+    const crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let crc2 = n;
+      for (let i = 0; i < 8; i++) crc2 = crc2 >>> 1 ^ (crc2 & 1 ? 3988292384 : 0);
+      crcTable[n] = crc2;
+    }
+    let crc = -1;
+    for (let i = 0; i < data.length; i++) crc = crcTable[(crc ^ data[i]) & 255] ^ crc >>> 8;
+    const u16 = (i, v) => view.setUint16(i, v, true), u32 = (i, v) => view.setUint32(i, v, true);
+    u32(0, 67324752);
+    u16(4, 20);
+    u32(14, ~crc);
+    u32(18, data.length);
+    u32(22, data.length);
+    u16(26, name.length);
+    bytes.set(name, 30);
+    u32(directory, 33639248);
+    u16(directory + 4, 20);
+    bytes.set(bytes.subarray(4, 30), directory + 6);
+    bytes.set(name, directory + 46);
+    u32(end, 101010256);
+    u16(end + 8, 1);
+    u16(end + 10, 1);
+    u32(end + 12, end - directory);
+    u32(end + 16, directory);
+    return bytes;
+  }
+  async function useMemorySprites(fs, definitions, signal) {
+    const mounted = /* @__PURE__ */ new Set();
+    for (const path2 of definitions) {
+      signal.throwIfAborted();
+      const dir = path2.slice(0, path2.lastIndexOf("/") + 1);
+      const { size } = await fsCall(fs, "stat", "/ikemen/" + path2);
+      const bytes = await readHudMember(fs, path2, size);
+      const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
+      if (text.includes("\uFFFD")) continue;
+      let next = text;
+      const fields = /^[ \t]*(?:sprite|sff|fightfx\.sff)[ \t]*=[ \t]*([\w .-]+\.sff)(?=[\s;]|$)/gim;
+      for (const match of text.matchAll(fields)) {
+        const source = dir + match[1];
+        if (!mounted.has(source)) {
+          let fd;
+          try {
+            fd = await fsCall(fs, "open", "/ikemen/" + source, fs.constants.O_RDONLY, 0);
+          } catch (error) {
+            if (error.code === "ENOENT") continue;
+            throw error;
+          }
+          try {
+            const info = await fsCall(fs, "fstat", fd);
+            if (info.size > 20 * 1024 * 1024) continue;
+            await writeMember(fs, source + ".zip", await spriteArchive(fs, fd, info.size), signal);
+            mounted.add(source);
+          } finally {
+            await fsCall(fs, "close", fd);
+          }
+        }
+        next = next.replace(match[0], () => match[0] + ".zip/sprites.sff");
+      }
+      if (next !== text) await writeMember(fs, path2, new TextEncoder().encode(next), signal);
+    }
+    for (const source of mounted) await fsCall(fs, "unlink", "/ikemen/" + source);
+  }
   async function prepareInstalledEntry({ request, featureBase, signal, post, press, fighters, onLoading, onPlaying, onDisconnect, onWaiting, onWatchEnd }) {
     if (request.providerVersion === installedVersion && request.mode === "online" && request.role === "spectator") {
       return async function observe() {
@@ -8912,8 +9019,28 @@ end
     function readMoveList(id) {
       return (installed_moves_default[id] || []).map(([name, input]) => [name, input].filter(Boolean).join(" ")).join("\n");
     }
+    async function mountBase() {
+      const archiveUrl = new URL(archive.name, base);
+      const head = await fetch(archiveUrl, { method: "HEAD", signal, credentials: "omit", redirect: "error" });
+      if (!head.ok || head.headers.get("ETag") !== '"' + archive.sha256 + '"' || Number(head.headers.get("Content-Length")) !== archive.bytes || head.headers.get("Accept-Ranges") !== "bytes") throw new Error("\u683C\u9B25\u8CC7\u6599\u5305\u7248\u672C\u6216\u5206\u6BB5\u8B80\u53D6\u4E0D\u76F8\u7B26\u3002");
+      await loadScript(base, files.go, signal);
+      await loadScript(base, files.fs, signal);
+      signal.throwIfAborted();
+      const mounted = await window.mountZipIndex(archiveUrl.href, "/ikemen");
+      if (!mounted.lazy || mounted.total !== archive.bytes) throw new Error("\u683C\u9B25\u8CC7\u6599\u88DD\u8F09\u5931\u6557\u3002");
+    }
+    async function prepareResources() {
+      const online = request.mode === "online";
+      const engine = read(online ? files.online : files.core).then((engineBytes) => ({
+        engineBytes,
+        preparing: prepareWebEngine(engineBytes, request.mode).then(() => null, (error) => error)
+      }));
+      const [compiled2, hooks] = await Promise.all([engine, read(online ? files.onlineHooks : files.hooks), mountBase()]);
+      return { ...compiled2, hooks };
+    }
     return async function start() {
       onLoading();
+      const resources = prepareResources().catch((error2) => ({ error: error2 }));
       const [catalog, source] = await Promise.all([files.roster, files.index].map(async (descriptor) => JSON.parse(new TextDecoder().decode(await read(descriptor)))));
       const playable = sourceSelection(catalog, fighters);
       let practiceStage, practice;
@@ -8927,21 +9054,17 @@ end
       const bout = describeBout(catalog, request, { stageId: practiceStage, resultFile: "save/voyage-check/result.txt" });
       const stageId = bout.stage;
       const paths = /* @__PURE__ */ new Set();
+      const definitions = /* @__PURE__ */ new Set(["data/fight.def"]);
       for (const id of [bout.p1Character, bout.p2Character]) {
         const fighter = catalog.fighters.find((row) => !row.variantOf && row.id === id);
+        definitions.add(fighter.definition);
         for (const member of source.profiles[fighter.definition]) paths.add(member);
       }
       const stage = catalog.stages.find((row) => row.id === stageId);
       for (const member of source.stages[stage.definition]) paths.add(member);
-      const archiveUrl = new URL(archive.name, base);
-      const head = await fetch(archiveUrl, { method: "HEAD", signal, credentials: "omit", redirect: "error" });
-      if (!head.ok || head.headers.get("ETag") !== '"' + archive.sha256 + '"' || Number(head.headers.get("Content-Length")) !== archive.bytes || head.headers.get("Accept-Ranges") !== "bytes") throw new Error("\u683C\u9B25\u8CC7\u6599\u5305\u7248\u672C\u6216\u5206\u6BB5\u8B80\u53D6\u4E0D\u76F8\u7B26\u3002");
-      const [engineBytes, hooks] = await Promise.all([read(request.mode === "online" ? files.online : files.core), read(request.mode === "online" ? files.onlineHooks : files.hooks)]);
-      await loadScript(base, files.go, signal);
-      await loadScript(base, files.fs, signal);
+      const { engineBytes, hooks, preparing, error } = await resources;
+      if (error) throw error;
       signal.throwIfAborted();
-      const mounted = await window.mountZipIndex(archiveUrl.href, "/ikemen");
-      if (!mounted.lazy || mounted.total !== archive.bytes) throw new Error("\u683C\u9B25\u8CC7\u6599\u88DD\u8F09\u5931\u6557\u3002");
       const members = [];
       for (const member of paths) {
         const row = source.files[member];
@@ -8973,8 +9096,8 @@ end
               await fsCall(window.fs, "close", fd);
             }
             onLoading(++loaded, members.length);
-          } catch (error) {
-            failure ??= error;
+          } catch (error2) {
+            failure ??= error2;
           }
         }
       }
@@ -8995,6 +9118,7 @@ end
           if (adjusted !== original) await writeMember(window.fs, member, adjusted, signal);
         }
       }
+      await useMemorySprites(window.fs, definitions, signal);
       installStagePanorama(canvas, signal, hudOffsets);
       const controls = document.getElementById("touch");
       const panel = controls.querySelector('[data-control-side="p1"]');
@@ -9055,6 +9179,9 @@ end
       }
       const humanSide = request.p1.controller === "cpu" && request.p2.controller === "human" || request.role === "guest" ? 1 : 0;
       bindIkemenTouch(panel, press, inputs2.signal, touchOptions(humanSide ? request.p2 : request.p1, humanSide));
+      const countdown = document.createElement("div");
+      countdown.id = "round-countdown";
+      countdown.setAttribute("aria-live", "assertive");
       let link;
       let finished = false;
       try {
@@ -9065,12 +9192,14 @@ end
             featureBase,
             signal,
             onRoom: (roomCode) => post("room-created", { roomCode }),
-            onDisconnect: (error) => {
-              if (!finished && !signal.aborted) onDisconnect(error);
+            onDisconnect: (error2) => {
+              if (!finished && !signal.aborted) onDisconnect(error2);
             }
           });
           window.VoyageIkemenLink = link;
         }
+        const compileError = await preparing;
+        if (compileError) throw compileError;
         const result = await runInstalledWebMatch({
           catalog,
           request,
@@ -9080,8 +9209,15 @@ end
           practice,
           mobileHud,
           hudOffsets,
+          onCountdown(count) {
+            onPlaying();
+            document.body.dataset.fightingPhase = "countdown";
+            countdown.textContent = count === 4 ? "\u6E96\u5099" : String(count);
+            if (!countdown.isConnected) document.body.append(countdown);
+          },
           onInputState: visible || (practice == null ? void 0 : practice.lesson) ? updateHud : void 0,
-          onStarted: (event) => {
+          onStarted(event) {
+            countdown.remove();
             onPlaying();
             document.body.dataset.fightingPhase = "fight";
             post(event.type, event.data);
@@ -9092,6 +9228,7 @@ end
         link == null ? void 0 : link.finishWatching();
         post(result.type, result.data);
       } finally {
+        countdown.remove();
         if (link) {
           delete window.VoyageIkemenLink;
           if (!finished) link.close();
@@ -9122,7 +9259,7 @@ end
       press,
       fighters: provider.fighters,
       onLoading(done, total) {
-        statusText.textContent = total ? `\u6B63\u5728\u8F09\u5165\u89D2\u8272\u8207\u5834\u5730\uFF08${done}\uFF0F${total}\uFF09` : "\u6B63\u5728\u8F09\u5165\u5169\u4F4D\u89D2\u8272\u3001\u5834\u5730\u8207\u539F\u4F5C\u683C\u9B25\u5F15\u64CE\u2026";
+        statusText.textContent = total && done === total ? "\u89D2\u8272\u8207\u5834\u5730\u5DF2\u5C31\u7DD2\uFF0C\u6B63\u5728\u555F\u52D5\u5C0D\u6230\u2026" : total ? `\u6B63\u5728\u8F09\u5165\u89D2\u8272\u8207\u5834\u5730\uFF08${done}\uFF0F${total}\uFF09` : "\u6B63\u5728\u8F09\u5165\u5169\u4F4D\u89D2\u8272\u3001\u5834\u5730\u8207\u539F\u4F5C\u683C\u9B25\u5F15\u64CE\u2026";
         status.hidden = false;
       },
       onWatchEnd() {
@@ -10170,7 +10307,7 @@ end
             status,
             statusText,
             fail,
-            build: "c82da7b5a420738975eb1b907378f691ae448764f3dab544e930d67e5ad49e7b",
+            build: "9ea0111a6cc9ec5c7fc5041080e0aa16d47b96e37e7b9d5418682be722f19789",
             takeControls() {
               touchControls.dispose();
               touchControls = null;
@@ -10198,7 +10335,7 @@ end
           return result.value;
         });
         const [currentManifest, locale, display] = values;
-        if (currentManifest.viewerBuild !== "c82da7b5a420738975eb1b907378f691ae448764f3dab544e930d67e5ad49e7b" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
+        if (currentManifest.viewerBuild !== "9ea0111a6cc9ec5c7fc5041080e0aa16d47b96e37e7b9d5418682be722f19789" || ((_c = currentManifest.selfHost) == null ? void 0 : _c.pack) !== "one-piexel-848d-2545b83a4795923a" || currentManifest.selfHost.manifestSha256 !== "e29abbf73269332e52734bb956d79ebbb2f9ba415fc5a5bf212946721d49c2f1" || await sha256(JSON.stringify(currentManifest.fighters)) !== "7bbb84a0b48d35909e20644040511ed5893230de9f92e459a132101324345e84")
           throw new Error("\u683C\u9B25\u540D\u518A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u8FD4\u56DE\u6D3E\u5C0D\u518D\u9032\u5165\u3002");
         let manifest = currentManifest;
         const prefixVersion = "one-piexel-zh-v1:848da602217fcf36.74442613.2b07a7a1.";

@@ -23,6 +23,8 @@
     button{font:inherit;color:#fff;background:#75431c;border:2px solid #d9ac57;border-radius:12px;min-height:44px;padding:8px 18px;touch-action:none;-webkit-tap-highlight-color:transparent}
     #return{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:30;min-width:72px;font-size:12px;padding:7px 10px;background:#101b2ac9;box-shadow:0 2px 8px #0007}
     #identity{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:22;max-width:calc(100% - 112px);font-size:13px;color:#ffe1a0;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #round-countdown {position:fixed;z-index:90;pointer-events:none;top:36%;left:50%;transform:translate(-50%,-50%);font:italic 1000 clamp(50px,17vmin,154px)/1 system-ui;color:#ffdb7e;white-space:nowrap;letter-spacing:.03em;-webkit-text-stroke:.06em #1c1620;paint-order:stroke fill;text-shadow:0 .05em #b24a16,0 .09em #18151f,0 .1em .26em #000b}
+    body[data-fighting-phase="countdown"] #identity,
     body[data-fighting-phase="fight"] #identity{display:none}
     body[data-fighting-phase="fight"] #return{top:max(60px,calc(env(safe-area-inset-top) + 44px));min-width:44px;max-width:64px;padding:6px;font-size:11px;opacity:.75}
     /* Keep both original bottom meter strips unobstructed at every arena scale. */

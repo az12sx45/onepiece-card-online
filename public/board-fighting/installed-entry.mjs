@@ -2,7 +2,7 @@
 // The host supplies the match identity; neither a URL parameter nor a player can select a file.
 import { bindIkemenTouch } from './ikemen-touch.mjs';
 import { describeBout } from './ikemen-match.mjs';
-import { runInstalledWebMatch, installedVersion, fsCall } from './ikemen-web-match.mjs';
+import { prepareWebEngine, runInstalledWebMatch, installedVersion, fsCall } from './ikemen-web-match.mjs';
 import { openTournamentLink, watchTournament } from './installed-net.mjs';
 import { selectPracticePair, sourceSelection } from './installed-picker.mjs';
 import { movesFor,lessonGlyph,hudSideOffsets,spreadCharacterHud } from './dojo-controls.mjs';
@@ -77,6 +77,76 @@ async function writeMember(fs,member,data,signal) {
 }
 
 export { installedVersion };
+// Store a single, already verified sprite file without recompression. Ikemen
+// uses an in-memory reader for ZIP members instead of crossing JS for every
+// sprite header field. All paths are virtual and live for this bout only.
+async function spriteArchive(fs, fd, size) {
+  const name=new TextEncoder().encode('sprites.sff');
+  const directory=30+name.length+size, end=directory+46+name.length;
+  const bytes=new Uint8Array(end+22), view=new DataView(bytes.buffer);
+  const data=bytes.subarray(30+name.length,directory);
+  if (await fsCall(fs,'read',fd,data,0,size,0)!==size) throw new Error('incomplete_sprites');
+  const crcTable = new Uint32Array(256);
+  for (let n=0;n<256;n++) {
+    let crc=n;
+    for(let i=0;i<8;i++) crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+    crcTable[n]=crc;
+  }
+  let crc=-1;
+  for(let i=0;i<data.length;i++)crc=crcTable[(crc^data[i])&255]^(crc>>>8);
+  const u16=(i,v)=>view.setUint16(i,v,true),u32=(i,v)=>view.setUint32(i,v,true);
+  // ZIP32, one stored member. The directory repeats the local header's
+  // version, flags, method, CRC, lengths and file name.
+  u32(0,0x04034b50);
+  u16(4,20);
+  u32(14,~crc);u32(18,data.length);u32(22,data.length);u16(26,name.length);
+  bytes.set(name,30);
+  u32(directory,0x02014b50);u16(directory+4,20);
+  bytes.set(bytes.subarray(4,30),directory+6);
+  bytes.set(name,directory+46);
+  u32(end,0x06054b50);u16(end+8,1);u16(end+10,1);
+  u32(end+12,end-directory);u32(end+16,directory);
+  return bytes;
+}
+
+async function useMemorySprites(fs, definitions, signal) {
+  const mounted=new Set();
+  for (const path of definitions) {
+    signal.throwIfAborted();
+    const dir=path.slice(0,path.lastIndexOf('/')+1);
+    const {size}=await fsCall(fs,'stat','/ikemen/'+path);
+    const bytes=await readHudMember(fs,path,size);
+    const text=new TextDecoder('utf-8',{ignoreBOM:true}).decode(bytes);
+    if(text.includes('\uFFFD')) continue;
+    let next=text;
+    const fields=/^[ \t]*(?:sprite|sff|fightfx\.sff)[ \t]*=[ \t]*([\w .-]+\.sff)(?=[\s;]|$)/gim;
+    for (const match of text.matchAll(fields)) {
+      const source=dir+match[1];
+      if(!mounted.has(source)) {
+        let fd;
+        try {
+          fd=await fsCall(fs,'open','/ikemen/'+source,fs.constants.O_RDONLY,0);
+        } catch(error) {
+          if(error.code==='ENOENT') continue; // Leave nonlocal references to Ikemen.
+          throw error;
+        }
+        try {
+          const info=await fsCall(fs,'fstat',fd);
+          // Large sprites use the normal file reader to bound peak mobile memory.
+          if(info.size>20*1024*1024) continue;
+          await writeMember(fs,source+'.zip',await spriteArchive(fs,fd,info.size),signal);
+          mounted.add(source);
+        } finally { await fsCall(fs,'close',fd); }
+      }
+      next=next.replace(match[0],()=>match[0]+'.zip/sprites.sff');
+    }
+    if(next!==text) await writeMember(fs,path,new TextEncoder().encode(next),signal);
+  }
+  // Release the duplicate buffers in the private in-memory FS. There is no
+  // write to the device asset store or save directory.
+  for (const source of mounted) await fsCall(fs,'unlink','/ikemen/'+source);
+}
+
 export async function prepareInstalledEntry({request,featureBase,signal,post,press,fighters,onLoading,onPlaying,onDisconnect,onWaiting,onWatchEnd}) {
   if (request.providerVersion === installedVersion && request.mode === 'online' && request.role === 'spectator') {
     return async function observe() {
@@ -97,8 +167,31 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
   function readMoveList(id) {
     return (moveBook[id] || []).map(([name,input]) => [name,input].filter(Boolean).join(' ')).join('\n');
   }
+  async function mountBase(){
+    const archiveUrl=new URL(archive.name,base);
+    const head=await fetch(archiveUrl,{method:'HEAD',signal,credentials:'omit',redirect:'error'});
+    if (!head.ok || head.headers.get('ETag') !== '"'+archive.sha256+'"' ||
+        Number(head.headers.get('Content-Length'))!==archive.bytes ||
+        head.headers.get('Accept-Ranges')!=='bytes') throw new Error('格鬥資料包版本或分段讀取不相符。');
+    await loadScript(base,files.go,signal);
+    await loadScript(base,files.fs,signal);
+    signal.throwIfAborted();
+    const mounted=await window.mountZipIndex(archiveUrl.href,'/ikemen');
+    if (!mounted.lazy || mounted.total!==archive.bytes) throw new Error('格鬥資料裝載失敗。');
+  }
+  // A practice selection may take minutes. Start the independent local reads
+  // together and handle errors immediately, even if the player exits the picker.
+  async function prepareResources(){
+    const online=request.mode==='online';
+    const engine=read(online ? files.online : files.core).then(engineBytes=>({
+      engineBytes,preparing:prepareWebEngine(engineBytes,request.mode).then(()=>null,error=>error)
+    }));
+    const [compiled,hooks]=await Promise.all([engine,read(online ? files.onlineHooks : files.hooks),mountBase()]);
+    return {...compiled,hooks};
+  }
   return async function start() {
     onLoading();
+    const resources=prepareResources().catch(error=>({error}));
     const [catalog,source] = await Promise.all([files.roster,files.index].map(async descriptor =>
       JSON.parse(new TextDecoder().decode(await read(descriptor)))));
     const playable = sourceSelection(catalog, fighters);
@@ -113,23 +206,17 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     const bout = describeBout(catalog,request,{stageId:practiceStage,resultFile:'save/voyage-check/result.txt'});
     const stageId = bout.stage;
     const paths = new Set();
+    const definitions = new Set(['data/fight.def']);
     for (const id of [bout.p1Character,bout.p2Character]) {
       const fighter = catalog.fighters.find(row => !row.variantOf && row.id === id);
+      definitions.add(fighter.definition);
       for (const member of source.profiles[fighter.definition]) paths.add(member);
     }
     const stage = catalog.stages.find(row => row.id === stageId);
     for (const member of source.stages[stage.definition]) paths.add(member);
-    const archiveUrl = new URL(archive.name,base);
-    const head = await fetch(archiveUrl,{method:'HEAD',signal,credentials:'omit',redirect:'error'});
-    if (!head.ok || head.headers.get('ETag') !== '"' + archive.sha256 + '"' ||
-        Number(head.headers.get('Content-Length')) !== archive.bytes ||
-        head.headers.get('Accept-Ranges') !== 'bytes') throw new Error('格鬥資料包版本或分段讀取不相符。');
-    const [engineBytes, hooks] = await Promise.all([read(request.mode === 'online' ? files.online : files.core),read(request.mode === 'online' ? files.onlineHooks : files.hooks)]);
-    await loadScript(base,files.go,signal);
-    await loadScript(base,files.fs,signal);
+    const {engineBytes, hooks, preparing, error}=await resources;
+    if(error) throw error;
     signal.throwIfAborted();
-    const mounted = await window.mountZipIndex(archiveUrl.href,'/ikemen');
-    if (!mounted.lazy || mounted.total !== archive.bytes) throw new Error('格鬥資料裝載失敗。');
     // The game, including its per-form command/state logic, reads the original DEF paths.
     // Only the selected pair and arena are mounted. Each non-base file is fetched by digest.
     const members = [];
@@ -183,6 +270,7 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
         if(adjusted!==original)await writeMember(window.fs,member,adjusted,signal);
       }
     }
+    await useMemorySprites(window.fs, definitions, signal);
     installStagePanorama(canvas,signal,hudOffsets);
     const controls = document.getElementById('touch');
     const panel = controls.querySelector('[data-control-side="p1"]');
@@ -224,6 +312,9 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
     }
     const humanSide=request.p1.controller==='cpu' && request.p2.controller==='human' || request.role==='guest'?1:0;
     bindIkemenTouch(panel,press,inputs.signal,touchOptions(humanSide?request.p2:request.p1,humanSide));
+    const countdown=document.createElement('div');
+    countdown.id='round-countdown';
+    countdown.setAttribute('aria-live','assertive');
     let link;
     let finished = false;
     try {
@@ -235,17 +326,29 @@ export async function prepareInstalledEntry({request,featureBase,signal,post,pre
         });
         window.VoyageIkemenLink = link;
       }
+      const compileError = await preparing;
+      if (compileError) throw compileError;
       const result = await runInstalledWebMatch({catalog,request,stageId,engineBytes,signal,practice,mobileHud,hudOffsets,
-        onInputState:visible || practice?.lesson?updateHud:undefined,onStarted:event=>{
-        onPlaying();
-        document.body.dataset.fightingPhase='fight';
-        post(event.type,event.data);
-      }});
+        onCountdown(count){
+          onPlaying();
+          document.body.dataset.fightingPhase='countdown';
+          countdown.textContent=count===4?'準備':String(count);
+          if (!countdown.isConnected) document.body.append(countdown);
+        },
+        onInputState:visible || practice?.lesson ? updateHud : undefined,
+        onStarted(event){
+          countdown.remove();
+          onPlaying();
+          document.body.dataset.fightingPhase='fight';
+          post(event.type,event.data);
+        }
+      });
       signal.throwIfAborted();
       finished = true;
       link?.finishWatching();
       post(result.type,result.data);
     } finally {
+      countdown.remove();
       if (link) {
         delete window.VoyageIkemenLink;
         if (!finished) link.close();
@@ -272,7 +375,7 @@ export async function openOriginalBattle({request,featureBase,signal,post,press,
   const start = await prepareInstalledEntry({
     request, featureBase, signal, post, press, fighters:provider.fighters,
     onLoading(done, total) {
-      statusText.textContent = total ? `正在載入角色與場地（${done}／${total}）` : '正在載入兩位角色、場地與原作格鬥引擎…';
+      statusText.textContent = total && done===total ? '角色與場地已就緒，正在啟動對戰…' : total ? `正在載入角色與場地（${done}／${total}）` : '正在載入兩位角色、場地與原作格鬥引擎…';
       status.hidden = false;
     },
     onWatchEnd() { statusText.textContent='觀戰已結束，可以返回賽程。'; status.hidden=false; },

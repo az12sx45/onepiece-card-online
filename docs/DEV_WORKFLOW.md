@@ -10261,3 +10261,10 @@ Windows WebKit 實測 61 個原作角色可選，卡古對克里克開打、回�
 12 月 14 日。已選角的弗克西對戰在本機格鬥視窗收到場次後直接載入，練習入口仍顯示模式與選角。回歸以有相同場次、雙方角色和 nonce 的配對要求執行 check-device-install.cjs；錦標賽測試不點第二個開始。check-dojo-input.cjs 另用原作回報的輸入槽與角色狀態驗證觸控。
 
 錦標賽退場測試要跨過勝負通知與按返回的間隔。對戰結束期間仍有按鍵放開或瀏覽器回呼時，舊局不得再喚醒已退出的 Go 實例；另開下一場仍須能接收輸入。
+
+
+## 2026-12-15｜OPFA 對戰進場與開局計時
+
+從 bf3276d9 建置。修改 public/board-fighting 的 installed-entry.mjs、ikemen-web-match.mjs、installed-net.mjs、index.html 和生成的 bootstrap.bundle.js、viewer-build.json；scripts/opfa/check-device-install.cjs 在每個畫面更新記錄倒數與遮罩。執行 node scripts/build-board-fighting.cjs、node scripts/opfa/build-device-install.cjs（原安裝、執行檔、素材與隔離 store）、三套 ikemen-stage、ikemen-touch、dojo-controls 15 項。設定 BOARD_OPFA_PUBLIC_RECEIPT 指向已驗證的 config/board-opfa-installed-public-readback-20261212.json 後 npm start 五路徑通過；未指定安裝來源的首次測試 provider 503 另存。
+
+D:/Codex_QA/board-opfa-fair-start-20261215：最終 viewer 9ea0111a。final-webkit、final-chromium 皆經 Socket.IO 測試房與原配對，選角、倒數、CPU 真實結果、返回及下一場通過。challenge-webkit / challenge-chromium 在測試房以 service.attach、海格及 runner 驗證引擎結果；drag.json 驗證練習拖放。61 位圖檔檢查在 roster-check.json（43 位走記憶體封裝，18 位保留直接讀取；卡古、克里克從基本包取檔，第一次只讀散檔的 QA 缺檔已修正）。兩個 Chrome 情境以本機 PeerServer 和真 RTC 通道、客端晚 6 秒、測試局長 3 秒及 P2 初始 500 體力，驗證兩邊同步後各自完整倒數、同結果、可離場。沒有實測公網 PvP 或實體 iPhone。

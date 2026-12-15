@@ -36,16 +36,29 @@ async function readOutput(fs, path, limit, allowEmpty = false) {
 
 // Each bout owns a disposable game document with its own Go runtime and mounted installation.
 // The caller closes that document on cancellation. Do not deliver a late result to a new bout.
+// Compile while the two selected fighters and the stage are being mounted.
+const compiled = new WeakMap();
+export async function prepareWebEngine(engineBytes, mode) {
+  const previous = compiled.get(engineBytes);
+  if (previous?.mode === mode) return previous.promise;
+  const promise = (async () => {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', engineBytes));
+    const actual = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    if (actual !== (mode === 'online' ? kit.files.online[1] : coreSha256)) throw new Error('engine_identity_mismatch');
+    return WebAssembly.compile(engineBytes);
+  })();
+  compiled.set(engineBytes, {mode, promise});
+  return promise;
+}
+
 export async function runInstalledWebMatch({
-  catalog, request, stageId, engineBytes, signal, onStarted, seconds = 99, cpuLevel = 8,
+  catalog, request, stageId, engineBytes, signal, onStarted, onCountdown, seconds = 99, cpuLevel = 8,
   runtime = globalThis, practice, onInputState, mobileHud = false, hudOffsets = [0,0],
 }) {
   if (request?.protocol !== 1 || ![webEngine,installedVersion].includes(request.providerVersion) || (request.role !== 'host' && !(request.mode === 'online' && request.role === 'guest')) ||
       !request.eventId || !request.matchId || !request.nonce) throw new Error('unsupported_match_binding');
   signal.throwIfAborted();
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', engineBytes));
-  const actual = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-  if (actual !== (request.mode === 'online' ? kit.files.online[1] : coreSha256)) throw new Error('engine_identity_mismatch');
+  const compiledEngine = await prepareWebEngine(engineBytes, request.mode);
 
   const directory = 'save/voyage-' + crypto.randomUUID();
   const resultFile = directory + '/result.txt';
@@ -62,7 +75,7 @@ export async function runInstalledWebMatch({
     }
   }
   const go = new MatchGo();
-  const module = await WebAssembly.instantiate(engineBytes, go.importObject);
+  const instance = await WebAssembly.instantiate(compiledEngine, go.importObject);
   signal.throwIfAborted();
   const fs = runtime.fs;
   runtime.process.chdir('/ikemen');
@@ -77,18 +90,37 @@ export async function runInstalledWebMatch({
       if(await fsCall(fs,'write',fd,bytes,0,bytes.length,0)!==bytes.length)throw new Error('practice_file_incomplete');
     } finally {await fsCall(fs,'close',fd);}
   }
-  if(mobileHud || hudOffsets.some(Boolean)){
-    const fightDef='data/fight.def';
-    const original=await readOutput(fs,fightDef,128000);
-    await writeText(fightDef,spreadFightHud(mobileHud ? mobilePowerbarLayout(original) : original,hudOffsets));
-  }
-  if(onInputState || specialPractice) {
-    const debugFile='external/script/debug.lua';
-    const debug=await readOutput(fs,debugFile,180000);
+  // RoundState 1: Ikemen locks both players and stops the match clock.
+  const fightDef='data/fight.def';
+  const original=await readOutput(fs,fightDef,128000);
+  const controlTime=/^([ \t]*ctrl\.time[ \t]*=[ \t]*)30(?=[ \t;\r\n]|$)/gim;
+  if(original.match(controlTime)?.length!==1)throw new Error('unknown_round_timing');
+  const rounds=original.replace(controlTime,(_,prefix)=>prefix+'180');
+  await writeText(fightDef,spreadFightHud(mobileHud ? mobilePowerbarLayout(rounds) : rounds,hudOffsets));
+  const debugFile='external/script/debug.lua';
+  const debug=await readOutput(fs,debugFile,180000);
+  const needsDojo=onInputState || specialPractice;
+  if(needsDojo) {
     await writeText(directory+'/controls.json',JSON.stringify(specialPractice?practice:{}));
     if(practice?.lesson)await writeText(directory+'/check.lua',dojoCheck);
-    await writeText(debugFile,debug+'\n'+dojoRuntime);
   }
+  // Publish phase changes through the same per-bout FS as voyagePlayableFrame.
+  // Countdown follows simulation ticks, never wall time or network speed.
+  const introRuntime = `
+local countdownPath = logPath:gsub('result%.txt$', 'countdown')
+local lastCount
+hook.add('loop', 'voyageRoundIntro', function()
+    if matchStarted or roundState() ~= 1 then return end
+    local ticks = gameVar('introtime')
+    local count = ticks >= 180 and 4 or math.ceil(ticks / 60)
+    if count == lastCount then return end
+    local f = assert(io.open(countdownPath, 'w'))
+    f:write(tostring(count))
+    f:close()
+    lastCount = count
+end)
+`;
+  await writeText(debugFile,debug+introRuntime+(needsDojo ? '\n'+dojoRuntime : ''));
   if(specialPractice){
     const mainFile='external/script/main.lua',main=await readOutput(fs,mainFile,500000);
     const anchor="setGameMode('quickvs')";
@@ -132,6 +164,16 @@ export async function runInstalledWebMatch({
       await fsCall(fs, 'stat', directory + '/started');
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
+      let count;
+      try {
+        count = await readOutput(fs, directory + '/countdown', 1, true);
+      } catch (e) {
+        if (e.code !== 'ENOENT') throw e;
+      }
+      if (!started && !signal.aborted && /^[1-4]$/.test(count) && count!==previousCount) {
+        previousCount=count;
+        onCountdown?.(Number(count));
+      }
       return;
     }
     if (started || signal.aborted) return;
@@ -144,7 +186,7 @@ export async function runInstalledWebMatch({
       },
     });
   }
-  let observeError, readingInput=false, lastInput;
+  let observeError, previousCount, readingInput=false, lastInput;
   const poll = setInterval(() => {
     if (!observeError && !started) observeStart().catch(error => { observeError = error; });
     if(started && onInputState && !readingInput){
@@ -161,7 +203,7 @@ export async function runInstalledWebMatch({
     }
   }, 100);
   try {
-    await go.run(module.instance);
+    await go.run(instance);
     signal.throwIfAborted();
     if (exitCode !== 0) throw new Error('engine_exited_without_result');
     if (observeError) throw observeError;
@@ -175,7 +217,7 @@ export async function runInstalledWebMatch({
   } finally {
     audioEvents.abort();
     clearInterval(poll);
-    for (const file of [resultFile, localConfig, ...['started','outcome','controls.json','check.lua','touch-state'].map(name=>directory+'/'+name)]) {
+    for (const file of [resultFile, localConfig, ...['started','countdown','outcome','controls.json','check.lua','touch-state'].map(name=>directory+'/'+name)]) {
       try { await fsCall(fs, 'unlink', file); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
     await fsCall(fs, 'rmdir', directory);

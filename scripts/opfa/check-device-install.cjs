@@ -132,6 +132,24 @@ async function run() {
     } else {
       await page.addInitScript({content:'window.webkit={messageHandlers:{poFighting:{postMessage:s=>window.recordNative(s)}}};\n'+bootstrap});
     }
+    report.phases=[];
+    await page.exposeFunction('recordPhase',phase=>report.phases.push(phase));
+    await page.addInitScript(()=>{
+      let previous;
+      const check=()=>{
+        const phase=document.body?.dataset.fightingPhase;
+        const count=document.querySelector('#round-countdown');
+        const value=count?.textContent || phase;
+        if (value && previous!==value) {
+          previous=value;
+          const loading=document.querySelector('#status');
+          window.recordPhase({value,ms:Math.round(performance.now()),
+            loading:!!loading?.getClientRects().length,visible:!!count?.getClientRects().length});
+        }
+        if (phase!=='fight' && phase!=='error')requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    });
     await page.goto(local ? local.origin+local.path : origin+'/board-fighting/index.html',{waitUntil:'domcontentloaded'});
     if (local) {
       report.secureContext = await page.evaluate(()=>isSecureContext && typeof crypto.subtle?.digest==='function');
@@ -199,6 +217,10 @@ async function run() {
     }
     await page.waitForFunction(()=>document.body.dataset.fightingPhase==='fight'||document.body.dataset.fightingPhase==='error',null,{timeout:360000});
     assert.equal(await page.locator('body').getAttribute('data-fighting-phase'),'fight');
+    await page.waitForFunction(()=>!document.querySelector('#round-countdown'));
+    const ticks=report.phases.filter(row=>/^[123]$/.test(row.value));
+    assert.deepEqual(ticks.map(row=>row.value),['3','2','1']);
+    assert.ok(ticks.every(row=>row.visible && !row.loading));
     const button = page.locator('[data-control-side=p1] [data-opfa-input=a]');
     if (['training','tutorials','trials'].includes(mode)) {
       await require('./check-dojo-input.cjs')({page,engine,mode,out,events,report,assert});

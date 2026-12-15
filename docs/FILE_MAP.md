@@ -2969,3 +2969,6 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 
 
 12 月 14 日。public/board-fighting/installed-entry.mjs 決定配對場次自動開打和練習入口；ikemen-touch.mjs 處理按下、拖曳、鬆開和取消；dojo-controls.mjs 將落點與搖桿方向轉為原作輸入。touch 測試依 61 位角色的已登錄指令逐一核對。
+
+
+## 2026-12-15｜public/board-fighting/installed-entry.mjs 處理本機資源、記憶體內單檔 ZIP（SFF 原始內容不重編碼，超過 20 MiB 走原讀檔路徑）、開局提示；ikemen-web-match.mjs 處理原引擎驗證、平行編譯、僅本場有效的 fight.def 與 Lua 倒數標記；installed-net.mjs 的連線握手版本 3 避免新舊控制時點混用；index.html 定義數字樣式。scripts/opfa/check-device-install.cjs 觀察實際呈現畫格，檢查數字依序可見且未被載入提示遮住。
