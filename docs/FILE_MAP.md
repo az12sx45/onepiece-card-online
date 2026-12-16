@@ -2979,3 +2979,9 @@ scripts/opfa/import-installed-movebook.py 從來源角色生成 installed-moves.
 public/board-fighting/index.html 控制安全區、半透明右手按鍵和搖桿。ikemen-touch.mjs 負責圖示、按住與放開、方向邊界、放開搖桿與手勢取消、原始按鍵送出。dojo-controls.mjs 和 installed-picker.mjs 對應課程與招式表。生成檔為 bootstrap.bundle.js 和 viewer-build.json。
 
 測試在 tests/board-fighting-ikemen-touch.test.mjs 和 scripts/opfa/check-dojo-input.cjs。畫面與實際輸入紀錄放在 D:/Codex_QA/board-opfa-thumb-controls-20261215。
+
+## 2026-12-17｜偉大航道爭霸戰　強化卡
+
+public/game.html 的 card-hakai-v2 各內嵌一次 mom.webp 和 kaido.webp。10 號的 hakai() 依 #enhVideo.currentTime 對時。startAt 為 0 秒，hitAt 為 417 × 1001 ÷ 30000 秒。dataset.swing 依序為 smoke、kaido、mom、impact，dataset.actors 依序為 0、1、2、2，dataset.emerge 前三段為 rise，合擊為 spell。
+
+public/videos/enh/10.mp4 由媒體流程另行更新，保留完整畫面並加入雙人對白。其餘 19 張使用 drawArrival，在落地後前 790 毫秒從牌面召喚角色，接回各自的招式和影片。

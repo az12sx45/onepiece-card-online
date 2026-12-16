@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "createdAt": "2026-12-12T08:30:14.330Z",
+  "createdAt": "2026-12-16T18:53:24.520Z",
   "assetBlobBaseUrl": "https://game-assets.rihdi.tw/desktop/blobs/sha256",
   "sourceTrees": {
     "images": "74fa0c9a822f0098f115f7e2313b31836298c58e",
@@ -10,12 +10,12 @@
   },
   "games": {
     "card": {
-      "releaseId": "package-1b7337cdeb75bb0b",
-      "manifestPath": "desktop/manifests/card-package-1b7337cdeb75bb0b.json",
-      "manifestSha256": "bd6e46114cca89ba0857b2d99f801ebc7ea7265829b822172a26090a4519b6de",
+      "releaseId": "package-89cbdae49a73ef30",
+      "manifestPath": "desktop/manifests/card-package-89cbdae49a73ef30.json",
+      "manifestSha256": "d4935f2555e4fbdeb9aa55bbb9bc5c5a1843abe1e0ef5009c48a4e634e401256",
       "entryPath": "start.html",
       "totalFiles": 1134,
-      "totalBytes": 847886504
+      "totalBytes": 848936656
     },
     "board": {
       "releaseId": "package-78a46e5f99fa493b",

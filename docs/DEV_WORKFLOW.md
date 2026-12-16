@@ -10275,3 +10275,16 @@ D:/Codex_QA/board-opfa-fair-start-20261215：最終 viewer 9ea0111a。final-webk
 從 deb1f692 開始，調整 public/board-fighting/index.html、ikemen-touch.mjs、dojo-controls.mjs、installed-picker.mjs。重建 bootstrap.bundle.js、viewer-build.json 和本機素材清單。測試更新 tests/board-fighting-ikemen-touch.test.mjs、scripts/opfa/check-dojo-input.cjs。固定六個攻擊與輔助指令，避免切鍵後普攻變成別的指令。搖桿加入回中及斜向邊界緩衝，拖曳時鬆開搖桿會更新招式，方向穩定時放開立即送出指令，避免搖桿重複觸發。
 
 核對 BOARD_GAME_STATE 客戶端推送與接收及伺服器拒絕派對一般快照的流程。本次不更動同步、賽事權限或判定。QA 位於 D:/Codex_QA/board-opfa-thumb-controls-20261215。viewer 3c571174，Node 20 項、npm start 5 路徑、WebKit 和 Chromium 各 11 種配置檢查通過。training/drag.json 驗卡古後方向拖至投技的 1300、滑出取消及第二次技能指令。direct/press.json 另驗單按投技 800、受身鍵前滾 700 後普攻 200，未在受擊情境驗證成功受身。final-webkit、final-chromium 及 challenge-*.json 顯示兩端派對和挑戰各一場，皆有 3、2、1 倒數、引擎結果及關閉，兩場派對均回到下一場。測試採本機素材、瀏覽器與測試橋接，未操作真 iPhone、私人帳號或存檔，未測本版跨網路真人連線。
+
+## 2026-12-17｜偉大航道爭霸戰　強化卡牌面召喚與霸海雙人對白
+
+- 相較安裝版，程式只在 public/game.html 的 </body> 前加入一段內嵌程式。保留原場地和出牌流程，卡片飛行、亮牌和落地時不加環繞特效。
+- 10 號「霸海」落地進入 resolve 後，隱藏的 #enhVideo 才從第 0 秒播放新版音軌。影片時間 0 至 0.75 秒先起煙，0.75 秒凱多出現，5 秒大媽加入，9.4 秒開始合擊。畫布不取播放器的影像。到第 13.9139 秒才移除畫布與隱藏標記，切到同一播放器的全幅衝擊波，連續播放到 GAME OVER。
+- public/videos/enh/10.mp4 取用玩家提供的「新增專案.mp4」兩句連續日文原聲，前段凱多嘲諷老太婆，後段大媽回嗆臭小子。新版共 28569056 位元組，SHA-256 為 b71339ae8ee8dba90a8b6984198630c19d30e68043165365b87ea7969d0ac3c0。已比對新舊影片的壓縮 H.264 畫面雜湊相同，AAC 音軌雜湊不同。
+- 程式修補檔只包含 public/game.html 和三份文件。媒體更新流程另行整合 public/videos/enh/10.mp4。兩個檔案配對更新，其餘 19 張沿用 drawArrival 和原影片。
+- 從 Git 原稿在隔離目錄正向及反向套用補丁，逐檔核對 SHA-256。
+- 10 號共 2 次離線實測。落地後 46 至 69 毫秒開始播放新版音軌。依序驗證煙霧、凱多、大媽與合擊，畫布未接收播放器的影片影像。影片第 14.024 至 14.044 秒切至全幅，第 30.497 秒自然結束。每次只起播一次，兩段都測到音訊訊號。
+- 以下為同版離線 Chrome 的出牌、登場及影片播放至結束測試，座位與手牌由本機引擎產生，結算確認由測試模擬。
+- 1280 × 720 桌面，本機串流。對手打出 10 號。
+- 844 × 390 觸控模擬，模擬 Android 快取讀取。自己打出 10 號。
+- Android、iOS 實機、正式帳號、舊進度與正式更新待驗證。

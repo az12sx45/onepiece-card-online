@@ -1,7 +1,28 @@
 {
   "schemaVersion": 1,
-  "revision": 164,
+  "revision": 165,
   "announcements": [
+    {
+      "id": "card-20261217-enhancement-summons",
+      "status": "published",
+      "publishedAt": "2026-12-16T18:53:24.520Z",
+      "scope": "card",
+      "category": "update",
+      "version": "package-89cbdae49a73ef30",
+      "title": "偉大航道爭霸戰｜全 20 張強化卡召喚演出",
+      "summary": "強化卡落地後，角色從卡面現身並施展專屬招式。",
+      "body": [
+        "黑鬍子施展暗穴道。10 號霸海加入凱多與大媽的日文原聲和繁中字幕，兩人從同一片煙幕現身，接上霸王色與原版 GAME OVER。"
+      ],
+      "requiredRelease": {
+        "kind": "card",
+        "releaseId": "package-89cbdae49a73ef30"
+      },
+      "cta": {
+        "kind": "game",
+        "gameId": "card"
+      }
+    },
     {
       "id": "board-20261215-opfa-thumb-controls",
       "status": "published",
@@ -2280,29 +2301,6 @@
         "釣魚海面使用接近整個桌機視窗的空間，減少上方留白。",
         "前景魚竿縮小並保持釣線與竿尖連接；浮標縮小約四分之一，遠處仍依距離縮小。",
         "差分更新，重新啟動啟動器即可。"
-      ],
-      "requiredRelease": {
-        "kind": "launcher",
-        "version": "1.2.23"
-      }
-    },
-    {
-      "id": "launcher-1.2.23-r27-fishing-wallet",
-      "status": "published",
-      "publishedAt": "2026-10-06T16:30:11.046Z",
-      "scope": "launcher",
-      "category": "update",
-      "version": "1.2.23 r27",
-      "title": "釣魚金幣與商城錢包分開",
-      "summary": "出售漁獲賺釣魚金幣，佛朗基強化使用專用錢包。",
-      "image": {
-        "asset": "images/launcher_announcements/launcher-fishing-wallet-r27.webp",
-        "alt": "水族箱管理顯示釣魚金幣與釣竿工房"
-      },
-      "body": [
-        "釣魚金幣從0開始，原商城餘額保留；已獲得的魚與釣竿等級保留。",
-        "出售漁獲增加釣魚金幣，強化釣竿只扣釣魚金幣。商城購物與工作收入繼續使用商城金幣，不能互相支付。",
-        "水族箱與佛朗基工房顯示專用餘額；釣魚錢包不受商城500枚上限影響。差分更新，重新啟動啟動器即可。"
       ],
       "requiredRelease": {
         "kind": "launcher",
